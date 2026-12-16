@@ -1,0 +1,20 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Backend tests (offline, use a simulated feed)
+        run: |
+          for t in test_stats test_stints test_contracts test_assets test_serve test_league test_grid; do
+            echo "== $t"; python -m tests.$t
+          done

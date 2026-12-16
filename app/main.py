@@ -1,0 +1,294 @@
+import asyncio, json
+from contextlib import asynccontextmanager
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
+                     season_label, SEASON_TYPES)
+from .db import init_db, conn
+from . import poller, reddit
+from .boxscore import build_boxscore
+from .meta import games_meta
+from . import stats as statsmod, onoff as onoffmod, mvp as mvpmod, league as leaguemod
+from .schemas import (LeagueHomeResponse, HomeResponse, Shot, RosterPlayer, LineupRow, StatsRow, LeagueRow, OnOffResponse)
+
+@asynccontextmanager
+async def lifespan(app):
+    init_db()
+    tasks = [asyncio.create_task(f()) for f in
+             (poller.live_loop, poller.schedule_loop, poller.roster_loop, poller.backfill_loop, poller.coach_loop, reddit.reddit_loop)]
+    yield
+    for t in tasks: t.cancel()
+
+app = FastAPI(title="Celtics Hub API", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET"])
+
+# Team logos, mascots and avatars: /static/logos/{ABBR}.svg, /static/mascots/{ABBR}.png, /static/avatars/{person_id}.png.
+# A missing file is a plain 404; the front end falls back to initials / the team abbreviation.
+for _sub in ("logos", "mascots", "avatars/raw"):
+    (STATIC_DIR / _sub).mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+def rows(sql, args=()):
+    with conn() as c:
+        return [dict(r) for r in c.execute(sql, args).fetchall()]
+
+# ---- shared query parameters --------------------------------------------------------------
+# ?team=BOS          three-letter code (case-insensitive); default BOS. "ALL" where noted.
+# ?season=2026-27    default: the current season; "all" = every stored season.
+# ?season_type=regular|playoffs|playin|all   default: regular.
+SeasonQ = Query(None, pattern=r"^(\d{4}-\d{2}|all)$", description="e.g. 2026-27, or 'all'")
+TypeQ = Query("regular", pattern=r"^(regular|playoffs|playin|all)$")
+
+def _team(team, default=TEAM, allow_all=False):
+    t = (team or default).upper()
+    if t == "ALL" and allow_all:
+        return t
+    if t not in NBA_TEAMS:
+        raise HTTPException(status_code=400, detail=f"unknown team '{team}'" + (" (ALL not supported here)" if t == "ALL" else ""))
+    return t
+
+def _scope(season, season_type, col="game_id"):
+    return game_scope(season or current_season(), season_type, col)
+
+def _team_games(team, prefix=""):
+    """(sql, args) matching games the team played in; ALL matches every game."""
+    if team == "ALL":
+        return "1=1", []
+    return f"({prefix}home=? OR {prefix}away=?)", [team, team]
+
+# ---- endpoints ----------------------------------------------------------------------------
+@app.get("/home", response_model=HomeResponse)
+def home(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+    team = _team(team)
+    sc, sa = _scope(season, season_type)
+    tg, ta = _team_games(team)
+    leaders = {}
+    for key, col in (("PTS", "pts"), ("REB", "reb"), ("AST", "ast")):
+        leaders[key] = rows(f"""SELECT person_id AS id, player, ROUND(AVG({col}),1) AS value, COUNT(*) AS gp
+            FROM player_games WHERE team=? AND {sc} GROUP BY person_id
+            HAVING gp>=3 ORDER BY value DESC LIMIT 3""", (team, *sa))
+    recent = rows(f"SELECT * FROM games WHERE status=3 AND {tg} AND {sc} ORDER BY start_utc DESC LIMIT 5", (*ta, *sa))
+    upcoming = rows(f"SELECT * FROM games WHERE status=1 AND {tg} AND {sc} ORDER BY start_utc ASC LIMIT 5", (*ta, *sa))
+    latest = rows(f"""SELECT * FROM games WHERE {tg} AND status IN (2,3) AND {sc}
+        ORDER BY CASE status WHEN 2 THEN 0 ELSE 1 END, start_utc DESC LIMIT 1""", (*ta, *sa))
+    return {"latest": latest, "leaders": leaders, "recent": recent, "upcoming": upcoming,
+            "reddit": reddit.get_posts(team), "mvp": mvpmod.team_mvp(team, season or current_season(), season_type)}
+
+@app.get("/league/home", response_model=LeagueHomeResponse)
+def league_home(season: str | None = SeasonQ, season_type: str = TypeQ, today: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """NBA League Homepage: the scoreboard for every game (grouped Today / Yesterday / recent), league stat leaders,
+    the Surprise Stat of the Day and the r/nba hot feed. `today` (ET date) is for testing."""
+    season = season or current_season()
+    sb = leaguemod.scoreboard(season, season_type, today)
+    return {**sb, "leaders": leaguemod.leaders(season, season_type),
+            "trivia": leaguemod.surprise_stat(season, season_type, sb["today"]),
+            "reddit": reddit.get_league_posts(), "tracked_teams": TRACKED_TEAMS}
+
+@app.get("/seasons")
+def seasons():
+    """Seasons and season types that have stored games, for the season picker."""
+    by_season: dict[str, set] = {}
+    for r in rows("SELECT game_id FROM games"):
+        gid = r["game_id"]
+        typ = next((k for k, codes in SEASON_TYPES.items() if gid[:3] in codes), None)
+        if typ:
+            by_season.setdefault(season_label(gid), set()).add(typ)
+    return {"current": current_season(), "tracked_teams": TRACKED_TEAMS,
+            "seasons": [{"season": s, "types": sorted(t)} for s, t in sorted(by_season.items(), reverse=True)]}
+
+@app.get("/games/{game_id}")
+def game(game_id: str):
+    g = rows("SELECT * FROM games WHERE game_id=?", (game_id,))
+    box = rows("SELECT * FROM player_games WHERE game_id=? ORDER BY pts DESC", (game_id,))
+    return {"game": g[0] if g else None, "box": box}
+
+@app.get("/games/{game_id}/plays")
+def plays(game_id: str, after: int = 0):
+    return rows("""SELECT * FROM plays WHERE game_id=? AND action_number>? ORDER BY action_number""",
+                (game_id, after))
+
+@app.get("/games/{game_id}/stream")
+async def stream(game_id: str):
+    q = poller.hub.subscribe()
+    async def gen():
+        try:
+            while True:
+                try:
+                    ev = await asyncio.wait_for(q.get(), timeout=15)
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"; continue
+                if ev["game_id"] == game_id:
+                    yield f"data: {json.dumps(ev)}\n\n"
+        finally:
+            poller.hub.unsubscribe(q)
+    return StreamingResponse(gen(), media_type="text/event-stream")
+
+@app.get("/shots", response_model=list[Shot])
+def shots(player_id: int | None = None, lineup: str | None = None,
+          game_id: str | None = None, team: str | None = None,
+          period: int | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """lineup = five person_ids joined by '-' (any order), or a lineup id as returned by /lineups.
+    team defaults to BOS, except when player_id or game_id is given (then all teams, as before).
+    team=ALL = no team filter. A game_id ignores season/season_type (a game belongs to one season)."""
+    where, args = [], []
+    if team or not (player_id or game_id):
+        t = _team(team, allow_all=True)
+        if t != "ALL": where.append("team=?"); args.append(t)
+    if player_id: where.append("person_id=?"); args.append(player_id)
+    if lineup:
+        parts = lineup.split("-")
+        key = "-".join(sorted(parts, key=int)) if all(p.isdigit() for p in parts) else lineup
+        where.append("lineup=?"); args.append(key)
+    if game_id:
+        where.append("game_id=?"); args.append(game_id)
+    else:
+        sc, sa = _scope(season, season_type); where.append(sc); args += sa
+    if period: where.append("period=?"); args.append(period)
+    sql = "SELECT x,y,made,is_three,player,person_id,assist_id,opp_lineup,period,clock,game_id,lineup FROM shots"
+    if where: sql += " WHERE " + " AND ".join(where)
+    return rows(sql, args)
+
+@app.get("/roster", response_model=list[RosterPlayer])
+def roster(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Players with season averages. Current season: current roster plus anyone who played for the
+    team in scope. Past seasons: only players who played for the team that season."""
+    team = _team(team)
+    season = season or current_season()
+    jsc, jsa = game_scope(season, season_type, "g.game_id")
+    ssc, ssa = game_scope(season, season_type, "game_id")
+    cond = f"p.person_id IN (SELECT person_id FROM player_games WHERE team=? AND {ssc})"
+    cargs = [team, *ssa]
+    if season == current_season():
+        cond += " OR p.team=?"; cargs.append(team)
+    return rows(f"""SELECT p.person_id AS id, p.name, p.jersey, p.position, p.jersey AS number, p.position AS pos,
+        COUNT(g.game_id) AS gp, ROUND(AVG(g.pts),1) AS pts,
+        ROUND(AVG(g.reb),1) AS reb, ROUND(AVG(g.ast),1) AS ast
+        FROM players p LEFT JOIN player_games g ON g.person_id=p.person_id AND g.team=? AND {jsc}
+        WHERE {cond} GROUP BY p.person_id ORDER BY pts DESC""", (team, *jsa, *cargs))
+
+@app.get("/players/{person_id}")
+def player(person_id: int, season: str | None = SeasonQ, season_type: str = TypeQ):
+    sc, sa = _scope(season, season_type)
+    info = rows("SELECT person_id AS id, name, jersey, position, team FROM players WHERE person_id=?", (person_id,))
+    avg = rows(f"""SELECT COUNT(*) AS gp, ROUND(AVG(pts),1) AS pts, ROUND(AVG(reb),1) AS reb,
+        ROUND(AVG(ast),1) AS ast FROM player_games WHERE person_id=? AND {sc}""", (person_id, *sa))
+    sh = rows(f"""SELECT COUNT(*) AS fga, COALESCE(SUM(made),0) AS fgm, COALESCE(SUM(is_three),0) AS fg3a,
+        COALESCE(SUM(CASE WHEN is_three=1 THEN made ELSE 0 END),0) AS fg3m
+        FROM shots WHERE person_id=? AND {sc}""", (person_id, *sa))
+    return {"player": info[0] if info else None, "averages": avg[0], "shots": sh[0]}
+
+@app.get("/lineups", response_model=list[LineupRow])
+def lineups(team: str | None = None, limit: int = 20, min_fga: int = 10,
+            season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Most-used lineups for the team (by shots taken), with player names for the shot chart picker."""
+    team = _team(team)
+    sc, sa = _scope(season, season_type)
+    names = {r["id"]: r["name"] for r in rows("SELECT person_id AS id, name FROM players")}
+    out = []
+    for r in rows(f"""SELECT lineup, COUNT(*) AS fga FROM shots WHERE team=? AND lineup!='' AND {sc}
+        GROUP BY lineup HAVING COUNT(*)>=? ORDER BY fga DESC LIMIT ?""", (team, *sa, min_fga, limit)):
+        ids = [int(i) for i in r["lineup"].split("-") if i]
+        label = " / ".join(names.get(i, str(i)).split(" ")[-1] for i in ids)
+        out.append({"id": r["lineup"], "ids": ids, "name": label, "fga": r["fga"]})
+    return out
+
+@app.get("/games/{game_id}/boxscore")
+def boxscore(game_id: str, team: str | None = None):
+    """Quarter scores, team comparison and player lines. team = which side is 'us' (default BOS if it
+    played, else the home team); pass the away/home team to get the other side's lines."""
+    poller.ensure_box(game_id)   # no-op for stored games; fetches a finished untracked game once, on demand
+    try:
+        box = build_boxscore(game_id, _team(team) if team else None)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if box is None:
+        raise HTTPException(status_code=404, detail="game not found")
+    return box
+
+@app.get("/games")
+def games(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Completed games for the team with opponent, coach, result, margin and days of rest."""
+    return games_meta(_team(team), season or current_season(), season_type)
+
+@app.get("/opponents")
+def opponents(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Players who played against the team in stored box scores (for the opponent-player filter)."""
+    team = _team(team)
+    sc, sa = _scope(season, season_type)
+    return rows(f"""SELECT DISTINCT person_id AS id, player AS name, team FROM player_games
+        WHERE team!=? AND game_id IN (SELECT game_id FROM games WHERE (home=? OR away=?) AND {sc})
+        ORDER BY team, name""", (team, team, team, *sa))
+
+@app.get("/stats/games")
+def stats_games(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """One row per player per completed game; the Stats tab aggregates these over the selected games.
+    team=ALL returns every tracked team's players."""
+    team = _team(team, allow_all=True)
+    sc, sa = _scope(season, season_type, "g.game_id")
+    tw, ta = ("1=1", []) if team == "ALL" else ("g.team=?", [team])
+    return rows(f"""SELECT g.game_id, g.person_id, g.player, g.team, g.minutes, g.pts, g.reb, g.ast, g.stl, g.blk, g.tov,
+        g.fgm, g.fga, g.fg3m, g.fg3a, g.ftm, g.fta, g.pm
+        FROM player_games g JOIN games ga ON ga.game_id=g.game_id
+        WHERE {tw} AND ga.status=3 AND {sc} ORDER BY ga.start_utc""", (*ta, *sa))
+
+PoolQ = Query("tracked", pattern="^(tracked|all)$",
+              description="percentile pool: players on tracked teams, or every player in stored box scores")
+
+def _stats(response, team, season, season_type, min_gp, min_mpg, pool):
+    items, info = statsmod.player_stats(team, season or current_season(), season_type, min_gp, min_mpg, pool)
+    response.headers["X-Percentile-Pool"] = info
+    return items
+
+@app.get("/stats", response_model=list[StatsRow])
+def stats(response: Response, team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ,
+          min_gp: int = Query(5, ge=1), min_mpg: float = Query(10.0, ge=0), pool: str = PoolQ):
+    """Per-player per-game, per-75 and per-100 stats, shooting, impact metrics and percentile ranks.
+    team=ALL returns every player in the pool. Pool details are in the X-Percentile-Pool response header."""
+    return _stats(response, _team(team, allow_all=True), season, season_type, min_gp, min_mpg, pool)
+
+@app.get("/league/stats", response_model=list[StatsRow])
+def league_stats(response: Response, season: str | None = SeasonQ, season_type: str = TypeQ,
+                 min_gp: int = Query(5, ge=1), min_mpg: float = Query(10.0, ge=0), pool: str = PoolQ):
+    """Same as /stats?team=ALL, for league-wide scatter charts."""
+    return _stats(response, "ALL", season, season_type, min_gp, min_mpg, pool)
+
+@app.get("/league", response_model=list[LeagueRow])
+def league(season: str | None = SeasonQ, season_type: str = TypeQ, min_gp: int = Query(1, ge=1), pool: str = PoolQ):
+    """Per-game averages for every player in the pool (feeds the Stats tab's league percentiles).
+    With only some teams tracked, the pool is those teams' players, so the front end falls back to team shading."""
+    return statsmod.league_rows(season or current_season(), season_type, min_gp, pool)
+
+@app.get("/onoff", response_model=OnOffResponse)
+def onoff(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ,
+          game_id: str | None = None, stints: bool = False):
+    """Per-game on-court rows (players, pairs, lineups, teams) for on/off and net rating. Add stints=true (or
+    pass game_id) for the stint segments behind the lineup barcode. Games without a complete box score are
+    left out of the rows, not guessed."""
+    return onoffmod.build(_team(team), season or current_season(), season_type, game_id, stints or bool(game_id))
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "team": TEAM, "tracked_teams": TRACKED_TEAMS, "season": current_season()}
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def _page(name: str, inject: bool = False):
+    f = ROOT / name
+    if not f.exists():
+        return None
+    html = f.read_text(encoding="utf-8")
+    if inject:   # the page then talks to the server it came from, with no configuration
+        html = html.replace("<!--celtics-api-->", "<script>window.CELTICS_API=location.origin</script>", 1)
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return (_page("Celtics_Hub.html", inject=True) or _page("index.html")
+            or HTMLResponse("<h1>Celtics Hub API Running</h1><p>Visit <a href='/docs'>/docs</a> for endpoints.</p>"))
+
+@app.get("/lite", response_class=HTMLResponse)
+def lite():
+    return _page("index.html") or HTMLResponse("<h1>No lite page installed</h1>", status_code=404)

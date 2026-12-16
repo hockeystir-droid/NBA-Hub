@@ -1,0 +1,190 @@
+# Celtics Hub backend
+
+FastAPI service: polls live NBA feeds, stores plays/shots/box scores in SQLite,
+streams live events (SSE), and serves Reddit posts.
+
+## Run
+    python -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+    export REDDIT_UA="celtics-hub/0.1 (by u/yourname)"
+    uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+## Endpoints
+- GET /home                     leaders, recent 5, next 5, Reddit posts
+- GET /games/{id}               game row + box score
+- GET /games/{id}/plays?after=N play-by-play catch-up
+- GET /games/{id}/stream        SSE: {"type":"play"|"score", ...}
+- GET /shots?player_id=&lineup=&game_id=&team=&period=   shot-chart data
+
+## Notes
+- All NBA calls are in app/nba_client.py (swap providers there).
+- Run from a home/residential connection; cloud IPs are often blocked.
+- Lineup keys are person_ids sorted and joined with "-".
+- Unverified against live feeds: field names in nba_client.season_schedule()
+  and some pbp fields (xLegacy/yLegacy, isFieldGoal). Test on a game night.
+- Check Reddit's API terms before going public; consider OAuth.
+
+- Shots now store assist_id (assistPersonId from play-by-play) for the assist-network view. Existing DBs get the column automatically on startup; shots saved before this change will have no assist data, so delete celtics.db to re-collect.
+
+## Roster endpoints
+- GET /roster            Celtics players + season averages (roster refreshed daily; also learned from box scores)
+- GET /players/{id}      one player: info, averages, shooting totals
+- GET /lineups           most-used lineups for the shot chart picker
+(The roster call uses stats.nba.com; check CommonTeamRoster column names on first run.)
+
+## Homepage feed
+GET /home returns: latest (live game if one is on, else the most recent final, with quarter scores),
+leaders (top 3 each for PTS/REB/AST), recent 5, upcoming 5, and Reddit posts.
+A backfill job processes completed games in the background (3 per 2 minutes) so leaders and shot charts
+fill in without waiting for live games. Delete celtics.db if you ran an earlier version.
+
+## Box score
+GET /games/{id}/boxscore returns quarters, team comparison bars, and Celtics player lines (min, pts, reb, ast,
+stl, blk, FG, 3PT, +/-). "available": false means the game has not been processed yet (backfill picks it up).
+/roster now also returns `number` and `pos` (aliases of jersey/position). DNPs are no longer stored, so season
+averages only count games a player played in. Delete celtics.db to re-collect box scores with the new columns.
+
+## Game selection + stats endpoints
+- GET /games         completed games: opponent, coach, result, margin, days of rest
+- GET /opponents     opposing players (opponent-player filter)
+- GET /stats/games   per-player per-game lines (Stats tab aggregates these over the selected games)
+- /shots now includes opp_lineup (the five defenders on each shot). Head coaches are looked up in the
+  background (coach_loop). Delete celtics.db to re-collect with the new columns.
+
+
+## Team & season parameters
+Every data endpoint accepts these (all optional, so older clients keep working):
+- `?team=BOS`  three-letter code, case-insensitive, default BOS. Unknown codes return 400. `ALL` is accepted only by
+  `/shots` and `/stats/games`.
+- `?season=2026-27`  default is the current season (rolls over in October); `all` spans every stored season.
+- `?season_type=regular|playoffs|playin|all`  default `regular`, so playoff games never leak into regular-season averages.
+
+Endpoints: `/home`, `/roster`, `/lineups`, `/games`, `/opponents`, `/stats/games`, `/shots`, `/players/{id}` (season only).
+- `/shots`: team defaults to BOS unless `player_id` or `game_id` is given (then all teams, as before). A `game_id` ignores
+  season/season_type. `lineup` accepts the ids returned by `/lineups` (non-numeric ids no longer crash).
+- `/games/{id}/boxscore?team=XXX` picks which side is "us" (default BOS if it played, else the home team), so the Away/Home toggle
+  works and non-Boston games render. A team that did not play returns 400.
+- `GET /seasons` lists stored seasons and which types each has, plus the current season and tracked teams.
+- Season and type are read from the NBA game id (`002` regular, `004` playoffs, `005` play-in; digits 4-5 = season start year),
+  so there are no new columns and no need to delete celtics.db.
+- Past-season rosters list only players who played for that team that season; the current season also includes the current roster.
+
+## Tracking more teams
+Ingestion is controlled by `TRACKED_TEAMS` (comma-separated tricodes, default `BOS`):
+    TRACKED_TEAMS=BOS,MIA uvicorn app.main:app
+Schedule, live polling, backfill, rosters, coaches and Reddit all follow it. Queries for a team that is not tracked return
+`[]` (except that opponents of tracked teams already have box-score data). Team subreddits live in `config.TEAM_SUBREDDITS`
+(unverified for most teams). Playoffs (004) and play-in (005) are now ingested; preseason, all-star and the Cup final are not.
+
+## Stats endpoint (Phase 2B)
+`GET /stats?team=BOS&season=2026-27` (also `/league/stats` = `team=ALL`) returns one object per player, matching the spec:
+`per_game`, `per_75`, `per_100` (pts/reb/ast/stl/blk/tov), `shooting` (fg/3p/ft/efg/ts %, rim and mid frequency + FG%, three_rate, ftr),
+`impact` (usg/ast/reb/tov %, net_rtg, on_off) and `pct` (percentile ranks), plus `team`, `qualified` and `rate_gp`.
+Extra query params: `min_gp` (default 5), `min_mpg` (default 10), `pool=tracked|all`. Percentages and rates are fractions (0.472).
+- **Possessions are derived, not stored separately.** Each box score now stores offensive/defensive rebounds and seconds played;
+  team possessions per game use the Basketball-Reference formula on both teams' totals. A player's on-court possessions are
+  estimated as `team possessions x (his seconds / (team seconds / 5))`, so per-75/100 are `stat / on-court possessions x 75|100`.
+  Exact on-court possessions would need stint tracking from play-by-play.
+- `net_rtg` = his plus/minus per 100 estimated on-court possessions; `on_off` = that minus the team's net rating while he sits
+  (including games he missed). `on_off` is null with fewer than 100 off-court possessions.
+- Shot zones: `rim` = within 4 ft of the rim center, `mid` = every other 2-pointer. `rim_freq`/`mid_freq` are shares of the player's shots.
+- **Percentiles** rank a player against *qualified* players (`min_gp`, `min_mpg`) in the pool, higher = better (turnover stats are inverted).
+  `pool=tracked` (default) = players on `TRACKED_TEAMS`, so with only BOS tracked these are Celtics-only percentiles; they become league
+  percentiles once all 30 teams are tracked. `pool=all` includes opponents, but they only have games against tracked teams.
+  Pool size is in the `X-Percentile-Pool` header. Under 5 qualified players: no percentiles. Shooting percentiles also need volume
+  (>=1 3PA or FTA per game, >=25 rim/mid attempts).
+- Games whose box score lacks offensive/defensive rebounds or minutes are left out of rate stats only (see `rate_gp` vs `gp`).
+  Boxes saved before this change are re-fetched automatically in the background (3 per 2 minutes), no need to delete celtics.db.
+- Team totals are sums of player lines, so team rebounds and team turnovers are not counted (a small possession undercount).
+- Tests: `python -m tests.test_stats`
+
+## Phase 2 contracts, on/off and league data
+- **Response schemas** (`app/schemas.py`): `/home`, `/shots`, `/roster`, `/lineups`, `/stats`, `/league`, `/onoff` are validated against
+  Pydantic models on every response, and the SSE events (`score`, `play`) are built from models too. Extra columns are allowed, so adding
+  database fields never breaks a client. `periods` in `/home` stays JSON *text* (the front end calls JSON.parse on it).
+- `GET /league?season=&season_type=&min_gp=&pool=` per-game averages for every player in the pool (feeds the Stats tab's league percentiles).
+  Includes `net` and `poss` (estimated on-court possessions per game) so the front end can do Per 75 / Per 100.
+- `GET /onoff?team=&season=&season_type=[&game_id=][&stints=true]` per-game on-court rows: `players` {pid,game,secs,pf,pa,qf,qa}, `pairs`
+  {a,b,...}, `lineups` {lineup,...}, `teams`, plus `stints` (segments for the lineup barcode) when `game_id` or `stints=true` is given.
+  Points for/against are exact (from play-by-play running score); possessions are estimated from box-score totals x (seconds / game seconds).
+  Games without a complete box score (e.g. still in progress) are left out of the rows.
+- **Stints** are built when a game finalizes (`app/stints.py`: replays substitutions, splits at every substitution and period change) and stored
+  in the `stints` table. Older finalized games are filled in by a background job (3 per 2 minutes), no need to delete celtics.db.
+  If the points from stints differ from the final score, a warning is printed (a sign of missing play-by-play rows).
+- Reddit uses `hot.json` like the spec; set `REDDIT_LISTING=top` for the day's top posts.
+- Coaches are stamped on each game when it finalizes, so a mid-season firing no longer rewrites earlier games.
+- Backfill no longer stops at the newest 30 games, and a game that fails is retried after an hour instead of being skipped until restart.
+- Plays and shots are inserted by column name.
+- Tests: `python -m tests.test_stats`, `python -m tests.test_stints`, `python -m tests.test_contracts`, browser test in `tests/frontend/`.
+
+## Front end (Celtics_Hub.html)
+Set `const API="http://<your-backend>:8000"` near the top of the script. The Stats tab now has Per game / Per 36 / Per 75 / Per 100 / Totals,
+column presets (Scoring, Playmaking, Defense & boards, Impact), percentile bars (Cells show: Bars), and an X-vs-Y scatter with an NBA-players overlay.
+Per 75 / Per 100 use estimated on-court possessions: `/onoff` for Celtics players, `/league` for everyone else.
+
+## Team logos, mascots, avatars and the Last Game MVP banner
+- **Static hosting:** `static/` is mounted at `/static` (set `STATIC_DIR` to move it). Logos `/static/logos/BOS.svg`, mascots `/static/mascots/BOS.png`,
+  avatars `/static/avatars/{person_id}.png`. Missing files 404 cleanly and the front end falls back (initials, abbreviation, logo).
+- `python -m scripts.fetch_logos [--teams BOS,MIA] [--force]` downloads the official SVG logos (only real SVG responses are saved).
+- `python -m scripts.build_avatars [--team BOS] [--all] [--ids ...] [--skip-filter] [--force]` downloads the transparent NBA headshots (kept in
+  `static/avatars/raw/`) and writes 256x256 cel-shaded, ink-outlined portraits. `--skip-filter` only crops and resizes (for portraits you illustrated
+  yourself). Existing avatars are never overwritten without `--force`. The look is controlled by the constants at the top of the script
+  (`SMOOTH`, `PALETTE`, `EDGE_T`, `DETAIL_T`, `SHADOW_T`); see `docs/avatar-style-sample.png`. Both scripts need a normal home connection.
+- **Mascots** (`static/mascots/{ABBR}.png`) are art you supply; until then the banner shows the team logo in the medallion.
+- `GET /home` now includes `mvp`: the team's highest Hollinger Game Score in its latest completed box score (even in a loss), or `null`:
+  `{person_id, name, team, pts, reb, ast, stl, blk, pm, game_score, game_id, opp}`. Game Score needs personal fouls, so `player_games` gained a `pf`
+  column; boxes saved earlier are re-fetched automatically (3 per 2 minutes). Until a game has been re-fetched, missing OREB/DREB fall back to 0.4 x REB and missing PF to 0.
+- **Front end:** `teamLogoHtml(abbr,size=24)`, `teamMascotHtml(abbr,size=54)`, `avatarHtml(id,name,size)` are used in the top bar, Home (hero, leaders, recent, upcoming),
+  the MVP banner under the recap, the game scoreboard, opponent filter pills, Player and Compare headers, and (desktop width) 24px thumbnails in the Stats table.
+  The reigning MVP gets a "★ MVP" badge in the Stats table, Player and Compare views. Without a backend (demo mode) the banner is computed from the sample rows.
+- Tests: `python -m tests.test_assets`; browser: `node tests/frontend/smoke_assets.js` (see tests/frontend/README.md).
+
+## Chart style, Shot Diet, Delta Court, PNG export, deep links (front end)
+- **Chart style drawer** (🎨 Style next to the chart title on Shot Chart, Compare and Player): palette presets (Potency = the original look, Celtics Classic, City Edition,
+  Broadcast Colorblind-Safe, Viridis Heat, Monochrome OLED, or Custom primary/secondary pickers), court surface (Dark Slate, Hardwood Parquet, Pure Black), legend / data
+  labels / league-average line toggles, court-line opacity, line-and-ribbon width (0.5-2x), marker size (0.6-1.6x), bin size for the heat map and terrain (Fine / Standard / Coarse),
+  color scale (By metric, Relative, vs League, Fixed 30-65% eFG), chart axes (Auto-fit / Zero baseline) and a minimum-shots slider (1-25) that greys out thin areas. Settings are saved in
+  localStorage and travel in the URL. The Stats table keeps its own fixed palette.
+- **Shot Diet** (Player page, and for both players on Compare): Marimekko of the five core zones; bar width = share of shots, height = eFG%, dashed league-average line (54.5%).
+- **Delta Court** (Compare): Side-by-side, Frequency Δ (A−B, percentage points of shot share) or Efficiency Δ (A−B, eFG% points). Green = A leads, gold = B leads, dark = even.
+- **PNG export** (⤓ PNG): renders the chart with a title, filter summary subtitle, its legend and a Celtics Hub watermark to a 2-4x canvas and downloads it.
+- **Deep links**: every filter, table, chart and style setting is written to the hash, e.g. `#shots?view=topo&last=10&margin=close&venue=home&smode=Per+75&vp=Viridis+Heat`.
+  Only non-default values are written; unknown keys and invalid values are ignored; older links like `#shots-view-passes` still work. Keys: see `DL` in `Celtics_Hub.html`.
+- Browser tests: `node tests/frontend/smoke_viz.js` (54 checks). Run the three suites in tests/frontend/README.md after `python seed.py` and starting the server.
+
+### Reference keys, export dialog and personal palettes (follow-up)
+- **Every chart's key now prints numbers.** Heat map: each dot size shows its share of all shots and shot count (e.g. 5.7% (56)). Potency bars show their range and midpoint and name the unit
+  (heat map / radial / terrain: -0.60..+0.60 pts/shot vs avg; zones / distance / side-by-side maps: -0.30..+0.30; FG% 20-70; pts/shot 0-1.6; or 30-65% eFG, -15..+15 vs league,
+  0th-100th rank when a color scale is chosen). Assist web: ribbon range (1 to N baskets), dot color range (40-70% eFG) and largest dot. Replay: live made / missed counts. Quarters: overall FG% and
+  eFG% plus a value on every point. Shot diet: the eFG% span of its colors. Delta court: the gap that gives full color. The legend toggle hides them with the rest of the key.
+- **The default court stays black.** Dark Slate (near-black) is the default surface; Pure Black and Hardwood Parquet are one tap away, and Reset defaults returns to black.
+- **Export dialog** (the PNG buttons open it): preview of the exact image, plus palette (Match screen, any preset, your saved palettes, or Custom colors), background (Match chart, Black, White for print),
+  and whether to include the legend and data labels. These choices only change the image, never the screen, and are remembered on this device.
+- **Personal palettes:** in Chart style, pick Primary/Secondary colors, name them and Save. They live on this device (up to 12), appear in the export dialog, and survive Reset defaults.
+  A saved palette is the Custom colors pair, so a shared link recreates it for anyone, even without the saved copy.
+
+## League homepage and Daily Immaculate Grid (Step 4)
+
+**League tab (`#league`)**: every NBA game for the last week, grouped Today / Yesterday / recent, with logos, scores, quarter pills and live badges (one SSE stream per live game). Tap a game to open `#game-<id>` with an **Away | Home | Both** toggle. Also league stat leaders (PTS, REB, AST, 3PM, STOCKS), a daily "Did you know?" card and the r/nba hot feed.
+
+- `GET /league/home?season=&season_type=` returns `{today, days[{date,label,games[]}], leaders, trivia, reddit, tracked_teams}`.
+- **Ingestion**: by default (`LEAGUE_SCOREBOARD=1`) the poller stores scores, status and quarters for every game, but play-by-play and box scores only for `TRACKED_TEAMS`. A finished game of another team has its box score fetched once, the first time someone opens it (failures retry at most once a minute). `LEAGUE_SCOREBOARD=0` restores tracked-only. Leaders and the Surprise Stat use the box scores stored so far, so they are league-wide only once every team is tracked or its games have been opened.
+- **r/nba**: cached every 10 minutes (`LEAGUE_SUBREDDIT`, default `nba`); stickied threads, NSFW and meme flairs are dropped.
+- **Surprise Stat**: from the latest completed game day, the rarest of: triple-double, 40-point game, 75%+ shooting on 10+ shots, or best Hollinger Game Score.
+
+**Immaculate Grid (`#grid`)**: 3x3 board of team, season milestone, career milestone and award labels, 9 guesses, no repeats, rarity score, emoji share text. The board is seeded by the ET date and turns over at 6:00 AM ET; "New random grid" gives unlimited practice boards. Daily progress is saved in the browser. Guesses are checked offline against `static/data/grid_index.json`, built once at home:
+
+    python -m scripts.build_grid_index --since 2000     # players active since 2000 (faster)
+    python -m scripts.build_grid_index                  # everyone nba_api knows (1-2 hours, resumable)
+    python -m scripts.build_grid_index --debug-awards   # prints each award name it saw, to check the mapping
+
+Rarity: each player has `rarity_weight` (0 famous to 1 obscure, from career points and awards). A square's rarity is the share of fitting players who are more famous than your pick (0-100); the score is the sum. Rebuilding the index changes the board for that day.
+
+## Running the hub (deployment)
+- **From the backend (simplest):** `uvicorn app.main:app --host 0.0.0.0 --port 8000`, then open `http://<server>:8000/`. The page is served with the server's own address filled in, so it is live with no setup.
+  The older small page is at `/lite`.
+- **From a plain file or another web host:** open `Celtics_Hub.html?api=http://<server>:8000` once. The address is remembered on that device; `?api=` with nothing after it clears it and returns to sample data.
+- Phase 1 fixes in this release: assist web no longer shadows `base()`, startup lets the router (not a second `ui()`) draw, court lines take their projection as a parameter, `/home` parsing accepts
+  object-or-array / string-or-object, replay waits for Play and keeps its place across restyling, and wedge/node/zone selections reset when scope, player, quarter or games change.
+- Accessibility: `prefers-reduced-motion` turns off transitions and animations (and smooth scrolling); on touch screens buttons and controls are at least 44px tall.
+- Tests: `node tests/frontend/smoke_cleanup.js` (25 checks) and `python -m tests.test_serve`.

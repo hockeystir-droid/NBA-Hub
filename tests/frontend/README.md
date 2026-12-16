@@ -1,0 +1,17 @@
+Browser tests (load the real page in jsdom against the real backend):
+
+    cd tests/frontend && npm install jsdom
+    python seed.py                       # writes /tmp/fe.db (12 games, ~1000 shots) and /tmp/fe_static
+    (cd ../.. && DB_PATH=/tmp/fe.db STATIC_DIR=/tmp/fe_static TRACKED_TEAMS=BOS,MIA,NYK,CHI python -m uvicorn app.main:app --port 8765 &)
+    node smoke.js           # Stats tab: modes, presets, bars, scatter, on/off vs /stats     (17 checks)
+    node smoke_assets.js    # logos, avatars, MVP banner, fallbacks, demo mode               (26 checks)
+    node smoke_viz.js       # chart style, shot diet, delta court, PNG export, deep links    (88 checks)
+
+jsdom has no canvas, so smoke_viz.js mocks Image / canvas / download for the export tests; the exported SVG itself is checked as real XML.
+    node smoke_cleanup.js   # Phase 1 bug fixes, deployment (served / ?api=), reduced motion, Step 1 checks   (25 checks)
+
+    # Step 4 uses its own seeded database and server (the league slate and an invented grid index)
+    SEED_LEAGUE=1 python seed.py
+    (cd ../.. && DB_PATH=/tmp/fe_league.db STATIC_DIR=/tmp/fe_league_static TRACKED_TEAMS=BOS,MIA,NYK,CHI python -m uvicorn app.main:app --port 8767 &)
+    node smoke_league.js    # league tab, Away|Home|Both, Immaculate Grid                    (49 checks)
+Backend: `python -m tests.test_league` and `python -m tests.test_grid`.

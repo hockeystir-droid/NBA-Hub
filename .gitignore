@@ -1,0 +1,25 @@
+# secrets and local config
+.env
+.env.*
+*.pem
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# local data (rebuilt by the app and scripts)
+*.db
+*.db-wal
+*.db-shm
+static/data/.grid_cache.json
+
+# NBA-owned images: rebuild with scripts.fetch_logos / scripts.build_avatars
+static/logos/
+static/avatars/
+
+# node
+node_modules/
+
+# mac
+.DS_Store
