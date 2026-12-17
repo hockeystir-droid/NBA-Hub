@@ -19,3 +19,4 @@ Backend: `python -m tests.test_league`, `python -m tests.test_grid` and `python 
 Layout (Stats tabs, inline options, filter chips, grouped chart types, left rail): `node smoke_layout.js` (24 checks, same server as smoke.js).
 Replay narrowing, best-fit line, table sorting/highlight/links: `node smoke_tables.js` (41 checks, same server as smoke.js).
 Replay player figure, Watch speed, step buttons, keyboard, click-a-shot detail card, Follow a player: `node smoke_replay.js` (34 checks, same server as smoke.js).
+Game-view replay (Watch this game, running scoreboard, Game Flow playhead and click-to-jump, five-player strip, jersey numbers from box scores): `node smoke_gamereplay.js` (24 checks, same server as smoke.js).

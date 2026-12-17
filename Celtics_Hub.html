@@ -277,6 +277,11 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 #rp button.rpstep{min-width:36px;padding:6px 10px;background:transparent;color:var(--green);font-size:18px;line-height:1}#rp button.rpstep:disabled{opacity:.35}
 .rpinfo{display:none;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--tile,var(--court));font-size:13px;line-height:1.4}.rpinfo b{font-size:14px}.rpinfo .rpl{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 @media (max-width:560px){#rp{flex-wrap:wrap}#rp input#rpBar{order:10;flex:1 1 100%;min-width:0}#rpTxt{margin-left:auto}}
+.rpboard{display:none;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--tile,var(--court))}.rpboard .tm{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;min-width:0}.rpboard b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--mute)}.rpboard b.lead{color:var(--ink)}.rpboard .clk{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--gold);text-align:center;white-space:nowrap}
+.rpstrip{display:none;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}.rpstrip .rowl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:2px 0 4px}.rpstrip .rowl+.five+.rowl{margin-top:8px}
+.rpstrip .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rpchip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:2px solid transparent;font-size:11px;text-align:center;min-width:0;background:var(--tile,var(--court))}
+.rpchip .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.rpchip small{color:var(--mute);font-size:10px;min-height:12px}.rpchip.clk{cursor:pointer}.rpchip.clk:hover{background:color-mix(in srgb,var(--green) 10%,var(--tile,var(--court)))}
+.rpchip.shooter{border-color:var(--gold)}.rpchip.fol{border-color:var(--green)}.rpchip.def{opacity:.92}body.rpOn.game #gFlow svg{cursor:pointer}
 .rpkeys{display:none;font-size:11px;color:var(--mute);margin:6px 2px 0}.rph{cursor:pointer}
 /* the player figure: dribbles with one hand and rocks side to side; .still = no looping (fast playback, so it does not flicker) */
 .rpfig .rpsw{animation:rpsway 1.9s ease-in-out infinite}.rpfig .rparm{transform-origin:11px -52px;animation:rparm .62s ease-in-out infinite}
@@ -421,7 +426,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="split">
 <div class="card" id="statsCard"><div class="stats" id="stats"></div></div>
 <div class="card" id="courtCard"><div class="vtools"><span class="vttl" id="courtTitle"></span><span class="vtb"><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="shots" title="Download as PNG">⤓ PNG</button></span></div><svg id="court" viewBox="0 0 500 490" role="img" aria-label="Shot chart"></svg>
-<div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPrev" class="rpstep" aria-label="Previous shot" title="Previous shot (left arrow)">‹</button><button id="rpPlay">Play</button><button id="rpNext" class="rpstep" aria-label="Next shot" title="Next shot (right arrow)">›</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="0.8">Watch</option><option value="10">Slow</option><option value="40" selected>Normal</option><option value="120">Fast</option><option value="400">Turbo</option></select></div><div id="rpInfo" class="rpinfo" aria-live="off"></div><p class="rpkeys" id="rpKeys">← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots</p>
+<div id="rpBoard" class="rpboard"></div><div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPrev" class="rpstep" aria-label="Previous shot" title="Previous shot (left arrow)">‹</button><button id="rpPlay">Play</button><button id="rpNext" class="rpstep" aria-label="Next shot" title="Next shot (right arrow)">›</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="0.8">Watch</option><option value="10">Slow</option><option value="40" selected>Normal</option><option value="120">Fast</option><option value="400">Turbo</option></select></div><div id="rpInfo" class="rpinfo" aria-live="off"></div><div id="rpStrip" class="rpstrip"></div><p class="rpkeys" id="rpKeys">← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots</p>
 <p class="note" id="legNote">Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).</p></div>
 <div class="ext" id="ext"></div>
 </div>
@@ -522,7 +527,7 @@ function draw(){
  svg.style.touchAction=t3?"none":"";
  svg.style.background=(hm||S.view==="Replay"||S.view==="Passes")?surfaceBg():"";
  $("ext").style.display=(hm||S.view==="Passes")?"":"none";
- $("rp").style.display=S.view==="Replay"?"flex":"none";$("rpScope").style.display=S.view==="Replay"?"flex":"none";$("rpInfo").style.display=S.view==="Replay"?"block":"none";$("rpKeys").style.display=S.view==="Replay"?"block":"none";
+ $("rp").style.display=S.view==="Replay"?"flex":"none";$("rpScope").style.display=S.view==="Replay"?"flex":"none";$("rpInfo").style.display=S.view==="Replay"?"block":"none";$("rpKeys").style.display=S.view==="Replay"?"block":"none";$("rpKeys").textContent=RPKEYS+(GAME_LOCK?" · click the Game Flow chart to jump to that moment":"");document.body.classList.toggle("rpOn",S.view==="Replay");if(S.view!=="Replay"){$("rpBoard").style.display="none";$("rpStrip").style.display="none";rpHead(0)}
  statsRow(d);
  hm?(topo?(S.terrain==="3D"?topo3D(d):topoMap(d)):S.view==="Radial"?radial(d):S.view==="Zones"?zones(d):S.view==="Distance"?distance(d):dotMap(d)):S.view==="Replay"?replay(d):S.view==="Passes"?passes(d):chartView(d);
  syncUrl();
@@ -798,6 +803,7 @@ function radial(d){
 }
 // ---- REPLAY ----------------------------------------------------------
 // Plays the filtered shots back in order (game, quarter, game clock; falls back to array order).
+let RPG=null,RPPIDS=new Set(),RPFLOWTRIED=new Set(),RPSTRIP_SIG="",RPT={};
 let RP=[],rn=0,rplay=false,rlast=0,rshown=-1,rspd=40,RPSIG="",RPSUM="",ASEL=null,RPSTEP=false;
 const RPFIG={n:-1,x:0,y:0,s:1,tx:0,ty:0};   // where the player figure stood last frame, so it can glide to the next shot
 const RPF={game:"",qs:new Set(),area:true,pid:"",fig:true};   // replay-only narrowing on top of the chart filters (game, quarters, clicked area)
@@ -834,6 +840,8 @@ function replay(d0){
  const qtxt=RPF.qs.size?[...RPF.qs].sort().map(i=>RQN[i-1]).join("+"):(S.q?QS[S.q]:"all quarters");
  RPSUM=[gtxt,qtxt].concat(A&&RPF.area?[A.label]:[],RPF.pid?[rpName(RPF.pid)]:[]).join(" \u00b7 ");
  rpScopeUI(d0,games,A);
+ RPPIDS=new Set(d0.map(x=>String(x.pid)));RPG=GAME_LOCK||RPF.game||(RP.length&&new Set(RP.map(x=>x.game)).size===1?RP[0].game:null);
+ if(RPG&&!FLOW[RPG]&&API&&!RPFLOWTRIED.has(RPG)){RPFLOWTRIED.add(RPG);const gm=GAMES.find(x=>x.id===RPG);if(gm)getFlow(RPG,gm.home).then(()=>{if(S.view==="Replay")rpFrame(true)})}
  const sg=RP.length+"|"+(RP.length?RP[0].game+":"+RP[0].seq+"|"+RP[RP.length-1].game+":"+RP[RP.length-1].seq:"")+"|"+RPSUM;
  if(sg!==RPSIG){RPSIG=sg;rn=0;rplay=false;RPFIG.n=-1}   // same shots: keep position (style changes must not restart it)
  rn=Math.min(rn,RP.length);rpFrame(true);
@@ -842,12 +850,14 @@ function replay(d0){
 // The hub has no tracking data: it knows where each SHOT happened, not where players stand between shots. So the figure is an
 // original mannequin (jersey in the palette's secondary color, number on the front) that stands at the current shot's spot and
 // glides to the next one. Between shots it rocks and dribbles. The glide is only animation, not a recorded path.
-const rpName=id=>pInfo(id).n||((OPP_PLAYERS.find(o=>String(o.id)===String(id))||{}).n)||"#"+id;
+const rpBoxP=id=>{for(const g of Object.values(GBOX))for(const t of Object.values(g||{}))for(const p of (t&&t.players)||[])if(String(p.id)===String(id))return p;return{}};   // box scores that are loaded know every player of both teams
+const rpName=id=>pInfo(id).n||((OPP_PLAYERS.find(o=>String(o.id)===String(id))||{}).n)||rpBoxP(id).name||"#"+id;
+const rpNum=id=>{const v=pInfo(id).num||rpBoxP(id).jersey||(OPP_PLAYERS.find(o=>String(o.id)===String(id))||{}).num;return v==null?"":String(v)};
 function rpClock(c){const m=/^PT(\d+)M([\d.]+)S$/.exec(String(c||""));return m?`${+m[1]}:${String(Math.floor(+m[2])).padStart(2,"0")}`:String(c||"")}
 function rpFigure(n,animate,glide){
  const s=n?RP[n-1]:RP[0];if(!s)return"";
  const p=n?P(s.x,s.y):P(0,230),sc=+Math.min(1.1,p[2]*1.5).toFixed(3),pi=pInfo(s.pid),opp=!pi.n&&OPP_PLAYERS.some(o=>String(o.id)===String(s.pid));
- const name=rpName(s.pid),parts=String(name).trim().split(/\s+/),last=parts[parts.length-1]||name,num=pi.num!=null&&String(pi.num)!==""?String(pi.num):"";
+ const name=rpName(s.pid),parts=String(name).trim().split(/\s+/),last=parts[parts.length-1]||name,num=rpNum(s.pid);
  const ini=((parts[0]||"")[0]||"")+(parts.length>1?(last[0]||""):""),lab=num||ini.toUpperCase();
  const col=opp?"#51606b":(VIZ_CFG.secondary||"#007a33"),trim=opp?"#aab4bc":(VIZ_CFG.primary||"#ba9653");
  const limb="#cfd5da",skin="#d9dee2",edge="#9aa3aa",ink=num?10.5:8.5;
@@ -879,15 +889,63 @@ function rpInfo(n){
   +`<span class="rpl">${g?eh(gLabel(g)):""}${on.length?(g?" · ":"")+"On court: "+eh(on.join(", ")):""}</span>`;
 }
 function rpStep(d){if(!RP.length)return;rplay=false;RPSTEP=d===1;rn=Math.max(0,Math.min(RP.length,Math.floor(rn)+d));rpFrame(true);RPSTEP=false}
+// ---- scoreboard, Game Flow playhead, five on the floor ------------------------------------------------------
+const rpSkip=k=>{if(rplay&&rspd>2.5){const t=performance.now();if(t-(RPT[k]||0)<120)return true;RPT[k]=t}return false};   // at fast speeds the side panels refresh ~8 times a second, not every frame
+const rpTime=s=>elapsedT(s.period||1,remSecs(s.clock));
+function rpBoard(n,force){
+ const el=$("rpBoard");if(!el)return;
+ const f=RPG&&FLOW[RPG]&&FLOW[RPG].sc?FLOW[RPG]:null,g=RPG&&GAMES.find(x=>x.id===RPG);
+ if(!f||!g||!RP.length||S.view!=="Replay"){el.style.display="none";return}
+ if(!force&&rpSkip("board"))return;
+ const s=n?RP[n-1]:null,t=s?rpTime(s):0,sc=f.sc;
+ let lo=0,hi=sc.length-1,k=-1;while(lo<=hi){const m=(lo+hi)>>1;if(sc[m].t<=t){k=m;lo=m+1}else hi=m-1}
+ const h=k>=0?sc[k].h:0,a=k>=0?sc[k].a:0,home=g.home?"BOS":g.opp,away=g.home?g.opp:"BOS";
+ el.style.display="flex";
+ el.innerHTML=`<span class="tm">${teamLogoHtml(away,24)}<span>${eh(away)}</span></span><b class="${a>h?"lead":""}" data-away>${a}</b><span class="clk">${s?clockAt(t):"TIP-OFF"}</span><b class="${h>a?"lead":""}" data-home>${h}</b><span class="tm"><span>${eh(home)}</span>${teamLogoHtml(home,24)}</span>`;
+}
+function rpHead(n){
+ const svg=document.querySelector("#gFlow svg");if(!svg)return;
+ let ln=svg.querySelector("#flowHead");
+ const f=RPG&&GAME_LOCK&&RPG===GAME_LOCK?FLOW[GAME_LOCK]:null;
+ if(S.view!=="Replay"||!RP.length||!f){if(ln)ln.remove();return}
+ const x=34+(486-34)*(n?rpTime(RP[n-1]):0)/f.T;
+ if(!ln){ln=document.createElementNS(svg.namespaceURI,"line");ln.setAttribute("id","flowHead");ln.setAttribute("y1","4");ln.setAttribute("y2","196");ln.setAttribute("pointer-events","none");ln.style.stroke="var(--gold)";ln.style.strokeWidth="2.2";svg.appendChild(ln)}
+ ln.setAttribute("x1",x.toFixed(1));ln.setAttribute("x2",x.toFixed(1));
+}
+function rpStrip(n,force){
+ const el=$("rpStrip");if(!el)return;
+ if(S.view!=="Replay"||!RP.length){el.style.display="none";return}
+ const s=n?RP[n-1]:RP[0],on=lineupIds(s),opp=(s.oppOn||[]).map(Number).filter(Boolean),defOk=opp.length>=3&&opp.every(i=>rpName(i)[0]!=="#");
+ if(!on.length&&!defOk){el.style.display="none";RPSTRIP_SIG="";return}
+ const sig=[s.pid,RPF.pid,on.join(),defOk?opp.join():"",n?1:0].join("|");
+ if(!force&&sig===RPSTRIP_SIG)return;
+ if(!force&&rpSkip("strip"))return;
+ RPSTRIP_SIG=sig;
+ const chip=(id,def)=>{const nm=rpName(id),num=rpNum(id),can=!def&&RPPIDS.has(String(id)),shot=!def&&n&&String(id)===String(s.pid),fol=!def&&RPF.pid&&String(id)===RPF.pid;
+  return `<div class="rpchip${def?" def":""}${shot?" shooter":""}${fol?" fol":""}${can?" clk":""}"${can?` data-follow="${eh(id)}" role="button" tabindex="0" title="${fol?"Stop following":"Follow"} ${eh(nm)}"`:""}>${avatarHtml(id,nm,34)}<span class="nm">${eh(String(nm).split(" ").pop())}</span><small>${num?"#"+eh(num):""}</small></div>`};
+ el.style.display="block";
+ el.innerHTML=(on.length?`<div class="rowl">${n?"On the floor":"On the floor at the first shot"}</div><div class="five">${on.map(i=>chip(i,false)).join("")}</div>`:"")
+  +(defOk?`<div class="rowl">Defending</div><div class="five">${opp.map(i=>chip(i,true)).join("")}</div>`:"");
+}
+const RPKEYS="← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots";
+function watchGame(){
+ if(!GAME_LOCK)return;
+ S.view="Replay";S.scope="Team";S.q=0;RPF.game="";RPF.qs.clear();RPF.pid="";RPF.area=true;ASEL=null;
+ rspd=.8;$("rpSpd").value="0.8";rn=0;rplay=false;RPSIG="";
+ ui();rn=0;rpFrame(true);
+ try{$("chartView").scrollIntoView({behavior:SMOOTH(),block:"start"})}catch(e){}
+ if(RP.length)rpPlay();
+}
 function rpUI(){
  const n=Math.floor(rn),b=$("rpBar");b.max=RP.length;b.value=n;
  $("rpPlay").textContent=rplay?"Pause":"Play";
  $("rpTxt").textContent=`${n}/${RP.length}${n>0&&RP[n-1]&&RP[n-1].period?" \u00b7 Q"+RP[n-1].period:""}`;
  $("rpPrev").disabled=n<=0;$("rpNext").disabled=n>=RP.length;
+ if(!rplay){rpBoard(n,true);rpStrip(n,true)}   // paused or finished: make sure the side panels show exactly this shot
 }
 function rpPlay(){if(rn>=RP.length)rn=0;rplay=true;rlast=performance.now();requestAnimationFrame(rpTick);rpUI()}
 function rpTick(ts){
- if(!rplay||S.view!=="Replay"){rplay=false;rpUI();return}
+ if(!rplay||S.view!=="Replay"||$("chartView").style.display==="none"){rplay=false;rpUI();return}
  rn=Math.max(0,Math.min(RP.length,rn+rspd*Math.max(0,ts-rlast)/1000));rlast=ts;
  if(Math.floor(rn)!==rshown)rpFrame();
  if(rn>=RP.length){rplay=false;rpUI();return}
@@ -917,7 +975,7 @@ function rpFrame(force){
  }
  const last=n?RP[n-1]:null,hit=last&&last.made;
  o+=marks+arcs+`<circle cx="${hp[0].toFixed(1)}" cy="${hp[1].toFixed(1)}" r="${hit?11:7}" fill="none" stroke="${hit?"#22c55e":"#e8ecef"}" stroke-width="2"/>`+hits+(RPF.fig?rpFigure(n,animate,glide):"");
- svg.innerHTML=o;statsRow(RP.slice(0,n));rpUI();rpInfo(n);
+ svg.innerHTML=o;statsRow(RP.slice(0,n));rpUI();rpInfo(n);rpHead(n);rpBoard(n);rpStrip(n);
 }
 // ---- ASSIST WEB ------------------------------------------------------
 // Players sit on a ring (top creator first). Each line is a pass that led to a made basket, pointing at the scorer.
@@ -1038,8 +1096,15 @@ $("rpBar").oninput=e=>{rplay=false;rn=+e.target.value;rpFrame();rpUI()};
 $("rpSpd").onchange=e=>{rspd=+e.target.value};
 $("rpPrev").onclick=()=>rpStep(-1);$("rpNext").onclick=()=>rpStep(1);
 $("court").addEventListener("click",e=>{const h=S.view==="Replay"&&e.target.closest&&e.target.closest("[data-ri]");if(!h)return;rplay=false;RPSTEP=false;rn=+h.dataset.ri+1;rpFrame(true)});
+$("rpStrip").addEventListener("click",e=>{const c=e.target.closest("[data-follow]");if(!c)return;RPF.pid=RPF.pid===c.dataset.follow?"":c.dataset.follow;draw()});
+$("rpStrip").addEventListener("keydown",e=>{const c=e.target.closest&&e.target.closest("[data-follow]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();c.click()}});
+$("gFlow").addEventListener("click",e=>{   // click the Game Flow chart: the replay jumps to that moment of the game
+ const svg=e.target.closest("svg");if(!svg||S.view!=="Replay"||!GAME_LOCK||RPG!==GAME_LOCK||!RP.length||!FLOW[GAME_LOCK])return;
+ const f=FLOW[GAME_LOCK],r=svg.getBoundingClientRect(),t=Math.max(0,Math.min(f.T,((e.clientX-r.left)/r.width*500-34)/(486-34)*f.T));
+ let i=RP.findIndex(x=>rpTime(x)>=t);if(i<0)i=RP.length;rplay=false;RPSTEP=false;rn=i;rpFrame(true)});
+$("gHead").addEventListener("click",e=>{if(e.target.closest("#gWatch"))watchGame()});
 document.addEventListener("keydown",e=>{
- if(S.view!=="Replay"||$("rp").style.display!=="flex"||$("chartView").style.display==="none"||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.defaultPrevented||S.view!=="Replay"||$("rp").style.display!=="flex"||$("chartView").style.display==="none"||e.altKey||e.ctrlKey||e.metaKey)return;
  const t=e.target,tag=t&&t.tagName;if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA"||(t&&t.isContentEditable))return;
  const k=e.key;
  if(k==="ArrowRight"||k==="ArrowLeft"){e.preventDefault();rpStep((k==="ArrowRight"?1:-1)*(e.shiftKey?10:1))}
@@ -1651,16 +1716,18 @@ function buildFlow(ev){
  return{pts,T,final:m,runs:findRuns(ev)};
 }
 function flowFromPlays(plays,bosHome){
- const ev=[];let ph=0,pa=0;
+ const ev=[],sc=[];let ph=0,pa=0;
  plays.slice().sort((a,b)=>a.action_number-b.action_number).forEach(p=>{
   const h=parseInt(p.score_home,10),a=parseInt(p.score_away,10);
   if(isNaN(h)||isNaN(a))return;
   const t=elapsedT(p.period||1,remSecs(p.clock));
   if(h>ph)ev.push({t,team:bosHome?1:-1,pts:h-ph});
   if(a>pa)ev.push({t,team:bosHome?-1:1,pts:a-pa});
+  if(h!==ph||a!==pa)sc.push({t,h,a});   // real home / away score after each scoring play (free throws too): the replay scoreboard reads this
   ph=h;pa=a;
  });
- return ev.length?buildFlow(ev):null;
+ if(!ev.length)return null;
+ const f=buildFlow(ev);f.sc=sc;return f;
 }
 function sampleFlow(g){
  if(!g||!g.quarters)return null;
@@ -1785,13 +1852,14 @@ function renderGame(b){
   $("gHead").innerHTML=`<button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><div class="note">${b?"This game has not been loaded yet. Check back shortly.":"Box score unavailable."}</div>`;
   $("gBox").innerHTML="";$("gSide").style.display="none";return;
  }
- if(!b.team||b.team==="BOS")(b.players||[]).forEach(p=>{if(!PLAYERS.some(x=>String(x.id)===String(p.id)))PLAYERS.push({id:p.id,n:p.name||"#"+p.id,pos:p.position||""})});   // only the Celtics are the roster
+ if(!b.team||b.team==="BOS")(b.players||[]).forEach(p=>{const x=PLAYERS.find(y=>String(y.id)===String(p.id));if(!x)PLAYERS.push({id:p.id,n:p.name||"#"+p.id,pos:p.position||"",num:p.jersey||""});else if(!x.num&&p.jersey)x.num=p.jersey});   // only the Celtics are the roster
  if(b.team&&b.team!=="BOS"&&b.opp!=="BOS"){GAME_FROM="league";markNav("league")}
  GTAG=`${b.home?"vs":"@"} ${b.opp} ${String(b.date||"").slice(5).replace("-","/")}`;
  renderFlowCard(b);
  const q=b.quarters,win=b.us>b.them,opp=eh(b.opp),tm=b.team||"BOS",tmH=eh(tm);
  $("gHead").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><span class="note" style="margin:0">${eh(b.date||"")} · ${b.home?"Home":"Away"} · ${eh(b.status||"")}</span></div>
   <div class="gscore"><div>${teamLogoHtml(tm,36)}<span>${tmH}</span><b>${b.us}</b></div><div><span>${tm==="BOS"?(win?"WIN":"LOSS"):eh(b.status||"")}</span></div><div>${teamLogoHtml(b.opp,36)}<span>${opp}</span><b>${b.them}</b></div></div>`
+  +(SHOTS.some(x=>x.game===b.id)?`<div class="grbtns" style="margin:8px 0 0"><button type="button" class="fbtn" id="gWatch">▶ Watch this game</button><span class="note" style="margin:0;align-self:center">Replays this game’s shots with the running score and a playhead on the Game Flow chart.</span></div>`:"")
   +(q&&q.length>=8?`<div class="twrap"><table class="st" style="min-width:0"><thead><tr><th class="pl">Team</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>T</th></tr></thead><tbody>
    <tr><td class="pl">${tmH}</td>${q.slice(0,4).map(x=>`<td>${x}</td>`).join("")}<td><b>${b.us}</b></td></tr>
    <tr><td class="pl">${opp}</td>${q.slice(4,8).map(x=>`<td>${x}</td>`).join("")}<td><b>${b.them}</b></td></tr></tbody></table></div>`:"")
