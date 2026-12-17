@@ -296,6 +296,7 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .st tbody tr{cursor:default}.st tbody tr.rsel>td{position:relative;font-weight:700}
 .st tbody tr.rsel>td::after{content:"";position:absolute;inset:0;pointer-events:none;background:color-mix(in srgb,var(--green) 16%,transparent);border-top:2px solid var(--green);border-bottom:2px solid var(--green)}
 .st tbody tr.rsel>td:first-child::after{border-left:2px solid var(--green)}.st tbody tr.rsel>td:last-child::after{border-right:2px solid var(--green)}
+.shc{width:1%;white-space:nowrap;padding-left:0;padding-right:4px}.shbtn{font:inherit;font-size:11px;font-weight:700;color:var(--green);background:var(--tile);border:1px solid var(--line);border-radius:999px;padding:2px 9px;cursor:pointer}.shbtn:hover{background:var(--green);color:#fff}
 .st tr[data-pid]>td.pl:hover,.st tr[data-gid]>td.pl:hover,.st tr[data-k]>td.pl:hover{text-decoration:underline}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script></head><body><main>
@@ -2080,21 +2081,29 @@ const teamName=t=>t==="BOS"?"Celtics":((window.NICK||{})[t]||t);
 const gameSides=b=>({home:b.home?b.team:b.opp,away:b.home?b.opp:b.team});
 const gBackLabel=b=>{GBACK=(GAME_FROM==="league"||(b&&b.team&&b.team!=="BOS"&&b.opp!=="BOS"))?"league":"home";return GBACK==="league"?"← League":"← Home"};
 function markNav(r){document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.r===r))}
-function gTable(t,x){
- const head=`<div class="lbl">${eh(teamName(t))} box score · tap a player to see their shots in this game</div>`;
+function gTable(t,x,gid){
+ const withShots=new Set(SHOTS.filter(z=>z.game===gid).map(z=>String(z.pid)));
+ const head=`<div class="lbl">${eh(teamName(t))} box score · tap \u201cShots\u201d to see a player\u2019s shots in this game</div>`;
  if(!x||x.available===false)return head+`<div class="note" style="margin:0 0 10px">The ${eh(t)} box score is not available${API?" yet. It loads the first time a finished game is opened, so check again in a moment.":" in sample mode."}</div>`;
- return head+`<div class="twrap"><table class="st" style="min-width:560px"><thead><tr><th class="pl">Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3PT</th><th>+/-</th></tr></thead><tbody>`
-  +(x.players||[]).map(p=>`<tr data-pid="${eh(p.id)}"><td class="pl">${eh(p.name||pInfo(p.id).n||"#"+p.id)}</td><td>${eh(p.min)}</td><td><b>${eh(p.pts)}</b></td><td>${eh(p.reb)}</td><td>${eh(p.ast)}</td><td>${eh(p.stl)}</td><td>${eh(p.blk)}</td><td>${eh(p.fg)}</td><td>${eh(p.tp)}</td><td>${eh(p.pm)}</td></tr>`).join("")
+ return head+`<div class="twrap"><table class="st" style="min-width:560px"><thead><tr><th class="pl">Player</th><th class="shc"></th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3PT</th><th>+/-</th></tr></thead><tbody>`
+  +(x.players||[]).map(p=>`<tr data-pid="${eh(p.id)}"><td class="pl">${eh(p.name||pInfo(p.id).n||"#"+p.id)}</td><td class="shc">${withShots.has(String(p.id))?`<button type="button" class="shbtn" data-shots="${eh(p.id)}" title="Show ${eh(p.name||"this player")}'s shots in this game" aria-label="Show shots in this game">\u25ce Shots</button>`:""}</td><td>${eh(p.min)}</td><td><b>${eh(p.pts)}</b></td><td>${eh(p.reb)}</td><td>${eh(p.ast)}</td><td>${eh(p.stl)}</td><td>${eh(p.blk)}</td><td>${eh(p.fg)}</td><td>${eh(p.tp)}</td><td>${eh(p.pm)}</td></tr>`).join("")
   +`</tbody></table></div>`;
 }
 // Away | Home | Both: whose box score(s) to show. The other side is fetched the first time it is asked for.
+function showPlayerShots(pid){
+ if(!GAME_LOCK)return;
+ const sid=PLAYERS.find(q=>String(q.id)===String(pid));if(!sid)return;
+ S.scope="Player";S.pick=sid.id;S.q=0;if(S.view==="Replay")S.view="Court";
+ rplay=false;ui();
+ try{$("chartView").scrollIntoView({behavior:SMOOTH(),block:"start"})}catch(e){}
+}
 function renderGameBox(b){
  const id=b.id,sd=gameSides(b);
  if(!GSIDE)GSIDE=b.home?"home":"away";
  const want=GSIDE==="both"?[sd.away,sd.home]:[sd[GSIDE]];
  $("gSide").style.display="";
  $("gSide").innerHTML=["away","home","both"].map(k=>`<button type="button" data-side="${k}" class="${GSIDE===k?"on":""}" aria-pressed="${GSIDE===k}">${k==="both"?"Both":(k==="away"?"Away ":"Home ")+teamLogoHtml(sd[k],16)+eh(sd[k])}</button>`).join("");
- $("gBox").innerHTML=want.map(t=>gTable(t,(GBOX[id]||{})[t])).join("");
+ $("gBox").innerHTML=want.map(t=>gTable(t,(GBOX[id]||{})[t],id)).join("");
 }
 async function setGameSide(side,b){
  GSIDE=side;renderGameBox(b);
@@ -2106,6 +2115,7 @@ async function setGameSide(side,b){
  if(GAME_LOCK===b.id&&GSIDE===side)renderGameBox(b);
 }
 
+$("gBox").addEventListener("click",e=>{const b=e.target.closest("button[data-shots]");if(b)showPlayerShots(b.dataset.shots)});
 $("gSide").addEventListener("click",e=>{const b=e.target.closest("button[data-side]");if(!b||!GAME_LOCK)return;const base=GBOX[GAME_LOCK]&&Object.values(GBOX[GAME_LOCK])[0];if(base)setGameSide(b.dataset.side,base)});
 // Hash routes: #home, #shots, #shots-view-passes, #shots-player-3, #shots-team
 function route(){
