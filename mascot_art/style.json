@@ -1,0 +1,18 @@
+{
+  "provider": "openai",
+  "model": "gpt-image-1",
+  "size": "1024x1024",
+  "quality": "medium",
+  "background_mode": "scene",
+  "retries": 5,
+  "backoff_base_seconds": 4,
+  "backoff_max_seconds": 90,
+  "delay_between_images_seconds": 3,
+  "request_timeout_seconds": 240,
+  "max_images_per_run": 30,
+
+  "style_block": "Hand-inked sports-editorial character illustration in the style of a graphic novel crossed with an NBA broadcast poster: bold, clean, dark ink outlines of varying weight; rich cel shading with a few hard-edged shadow shapes, light cross-hatching in the deepest shadows, and strong bright rim highlights; crisp, detailed jersey stitching, seams and fabric folds; saturated colors; dynamic, high-energy sports composition.",
+  "template": "{style_block}\n\nSUBJECT: An original mascot character, a {character}: {look}. The character wears {uniform}. Props: {props}.\n\nPOSE AND ACTION: {pose}. Full figure or three-quarter figure, centered, expressive confident face, slightly low camera angle for a heroic feel, basketball clearly visible.\n\nCOLOR PALETTE (use these exactly, as the dominant colors of the uniform and accents): primary {primary}, secondary {secondary}, accent {accent}. Keep ink outlines near-black.\n\nBACKGROUND: {background_text}\n\nRULES: Square 1:1 composition with the character filling about 80% of the frame. No text, no letters, no numbers other than those stated, no watermarks, no signatures, no logos, no real team or league marks, no real people. This is an original character, not a copy of any existing mascot.",
+  "background_scene": "{background}, rendered as a dynamic graphic backdrop: radiating burst rays and a bright spotlight glow behind the character in the team palette, a hint of arena court floor beneath the feet, subtle halftone texture.",
+  "background_transparent": "Plain transparent background (cut-out sticker style, no backdrop, no floor, no shadow outside the figure), with a thick dark ink contour around the whole figure."
+}

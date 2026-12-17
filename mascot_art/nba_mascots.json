@@ -1,0 +1,756 @@
+{
+ "version": 1,
+ "note": "Original characters based on each team's nickname, city and colors. Not the official mascots; no team logos or wordmarks.",
+ "teams": [
+  {
+   "abbr": "ATL",
+   "team": "Hawks",
+   "city": "Atlanta",
+   "colors": {
+    "primary": {
+     "hex": "#E03A3E",
+     "name": "torch red"
+    },
+    "secondary": {
+     "hex": "#C1D32F",
+     "name": "volt yellow-green"
+    },
+    "accent": {
+     "hex": "#26282A",
+     "name": "charcoal"
+    }
+   },
+   "character": "Hawk",
+   "look": "a fierce anthropomorphic red-tailed hawk with a broad athletic build, sharp amber eyes, a curved beak and swept-back head feathers",
+   "uniform": "a red jersey with volt-green side panels and charcoal piping, feathered wing-arms poking through the armholes",
+   "props": "a basketball gripped in one talon",
+   "pose": "a mid-air swoop toward the rim, wings flared wide, talon holding the ball overhead",
+   "background": "a southern city skyline at dusk with peach trees silhouetted, volt-green and red rays"
+  },
+  {
+   "abbr": "BOS",
+   "team": "Celtics",
+   "city": "Boston",
+   "colors": {
+    "primary": {
+     "hex": "#007A33",
+     "name": "kelly green"
+    },
+    "secondary": {
+     "hex": "#BA9653",
+     "name": "antique gold"
+    },
+    "accent": {
+     "hex": "#FFFFFF",
+     "name": "white"
+    }
+   },
+   "character": "Celtic warrior-athlete",
+   "look": "a broad-shouldered, grinning Celtic warrior with long braided red-gold hair and beard, a heavy golden torc necklace and knotwork tattoos wrapped around the forearms",
+   "uniform": "a kelly-green jersey with white and gold trim and a knotwork-pattern shoulder panel",
+   "props": "a basketball tucked under one arm, a small four-leaf clover charm on a leather wrist band",
+   "pose": "a confident wide stance mid-dribble, chest out, free hand beckoning the defender",
+   "background": "a brick-and-harbor city skyline with a banner-draped rafters feel, gold and green rays"
+  },
+  {
+   "abbr": "BKN",
+   "team": "Nets",
+   "city": "Brooklyn",
+   "colors": {
+    "primary": {
+     "hex": "#000000",
+     "name": "jet black"
+    },
+    "secondary": {
+     "hex": "#FFFFFF",
+     "name": "white"
+    },
+    "accent": {
+     "hex": "#777D84",
+     "name": "steel gray"
+    }
+   },
+   "character": "Net-weaver spider",
+   "look": "a sleek, street-style anthropomorphic spider with eight slender limbs, a shaved-stripe pattern on the head, mirrored shades and a streetwear swagger",
+   "uniform": "a black jersey with crisp white trim and a steel-gray geometric web pattern across the torso",
+   "props": "a basketball wrapped in glowing web strands, two arms spinning it on a fingertip",
+   "pose": "a low crossover dribble with four arms in motion, silk strands trailing",
+   "background": "a brownstone-and-bridge skyline with graffiti-style geometry, stark black and white rays"
+  },
+  {
+   "abbr": "CHA",
+   "team": "Hornets",
+   "city": "Charlotte",
+   "colors": {
+    "primary": {
+     "hex": "#1D1160",
+     "name": "royal purple"
+    },
+    "secondary": {
+     "hex": "#00788C",
+     "name": "teal"
+    },
+    "accent": {
+     "hex": "#A1A1A4",
+     "name": "silver"
+    }
+   },
+   "character": "Hornet",
+   "look": "a hyper-energetic anthropomorphic hornet with big expressive compound eyes, striped abdomen, translucent buzzing wings and a mischievous grin",
+   "uniform": "a purple jersey with teal side stripes and a silver honeycomb pattern on the shoulders",
+   "props": "a basketball balanced on one fingertip",
+   "pose": "a hovering mid-air dunk attempt, wings blurred, stinger tail curled behind",
+   "background": "a glowing city skyline at night with honeycomb hex-grid light patterns, teal and purple rays"
+  },
+  {
+   "abbr": "CHI",
+   "team": "Bulls",
+   "city": "Chicago",
+   "colors": {
+    "primary": {
+     "hex": "#CE1141",
+     "name": "bold red"
+    },
+    "secondary": {
+     "hex": "#000000",
+     "name": "black"
+    },
+    "accent": {
+     "hex": "#FFFFFF",
+     "name": "white"
+    }
+   },
+   "character": "Bull",
+   "look": "a powerhouse anthropomorphic bull with massive shoulders, a gleaming nose ring, wide curved horns and a snorting scowl",
+   "uniform": "a red jersey with black and white side stripes and a heavy-lettered number panel (no team wordmark)",
+   "props": "a basketball clamped in one huge hand",
+   "pose": "a charging drive to the rim, head down, horns forward, other fist cocked back",
+   "background": "a windy-city skyline with elevated train tracks, red and black rays and sparks"
+  },
+  {
+   "abbr": "CLE",
+   "team": "Cavaliers",
+   "city": "Cleveland",
+   "colors": {
+    "primary": {
+     "hex": "#860038",
+     "name": "wine"
+    },
+    "secondary": {
+     "hex": "#FDBB30",
+     "name": "gold"
+    },
+    "accent": {
+     "hex": "#041E42",
+     "name": "navy"
+    }
+   },
+   "character": "Cavalier swashbuckler",
+   "look": "a dashing swashbuckling cavalier athlete with a plumed feathered hat, pencil mustache, flowing hair and a confident smirk",
+   "uniform": "a wine-colored jersey with gold piping, a navy sash across the chest and a lace-collar flourish",
+   "props": "a rapier-style gold wrist guard and a basketball balanced on the blade of one hand",
+   "pose": "a fencing-style lunge with the ball extended like a sword thrust toward the rim",
+   "background": "a lakefront skyline with sailing masts and a rock-and-roll stage glow, wine and gold rays"
+  },
+  {
+   "abbr": "DAL",
+   "team": "Mavericks",
+   "city": "Dallas",
+   "colors": {
+    "primary": {
+     "hex": "#00538C",
+     "name": "royal blue"
+    },
+    "secondary": {
+     "hex": "#002B5E",
+     "name": "navy"
+    },
+    "accent": {
+     "hex": "#B8C4CA",
+     "name": "silver"
+    }
+   },
+   "character": "Rebel cowhand",
+   "look": "a rugged rebel cowhand athlete with a wide-brim hat, bandana, stubble and a lasso coiled at the hip",
+   "uniform": "a royal-blue jersey with navy and silver piping and a star-stitched yoke across the shoulders",
+   "props": "a lasso rope looped around a basketball",
+   "pose": "a step-back jumper with the lasso swinging in an arc behind",
+   "background": "a big-sky Texas skyline with a glowing sphere tower, long shadows, blue and silver rays"
+  },
+  {
+   "abbr": "DEN",
+   "team": "Nuggets",
+   "city": "Denver",
+   "colors": {
+    "primary": {
+     "hex": "#0E2240",
+     "name": "midnight blue"
+    },
+    "secondary": {
+     "hex": "#FEC524",
+     "name": "gold"
+    },
+    "accent": {
+     "hex": "#8B2131",
+     "name": "sunset maroon"
+    }
+   },
+   "character": "Gold prospector",
+   "look": "a stocky, cheerful gold prospector athlete with a bushy beard, a mining helmet with a lamp, dust-covered forearms and nuggets glinting in the pockets",
+   "uniform": "a midnight-blue jersey with gold and maroon trim and a mountain-ridge pattern along the hem",
+   "props": "a pickaxe slung over the shoulder and a glowing golden basketball",
+   "pose": "a mountaintop-high jump with the pickaxe swinging, nuggets flying off",
+   "background": "a snow-capped mountain range at sunset above a mile-high city, gold and maroon rays"
+  },
+  {
+   "abbr": "DET",
+   "team": "Pistons",
+   "city": "Detroit",
+   "colors": {
+    "primary": {
+     "hex": "#C8102E",
+     "name": "racing red"
+    },
+    "secondary": {
+     "hex": "#1D42BA",
+     "name": "royal blue"
+    },
+    "accent": {
+     "hex": "#BEC0C2",
+     "name": "chrome silver"
+    }
+   },
+   "character": "Piston-armed mechanic robot",
+   "look": "a muscular mechanic robot with chrome piston forearms, rivets, a welding-visor head and exposed gears at the shoulders",
+   "uniform": "a red jersey with blue pinstripes and chrome metallic trim",
+   "props": "a basketball gripped in a hydraulic claw hand",
+   "pose": "a power dunk with the piston forearm extended and steam venting from the joints",
+   "background": "an industrial factory skyline with assembly-line sparks, red and chrome rays"
+  },
+  {
+   "abbr": "GSW",
+   "team": "Warriors",
+   "city": "Golden State",
+   "colors": {
+    "primary": {
+     "hex": "#1D428A",
+     "name": "bridge blue"
+    },
+    "secondary": {
+     "hex": "#FFC72C",
+     "name": "golden yellow"
+    },
+    "accent": {
+     "hex": "#FFFFFF",
+     "name": "white"
+    }
+   },
+   "character": "Bay-bridge warrior",
+   "look": "a lean armored warrior athlete with a golden crested helmet shaped like bridge cables, a calm focused stare and a short cape",
+   "uniform": "a bridge-blue jersey with golden yellow trim and a cable-line pattern across the chest",
+   "props": "a round bronze shield and a basketball",
+   "pose": "a deep-range jump-shot release with the shield arm tucked, cape flaring",
+   "background": "a misty bay with a suspension bridge silhouette at sunrise, golden and blue rays"
+  },
+  {
+   "abbr": "HOU",
+   "team": "Rockets",
+   "city": "Houston",
+   "colors": {
+    "primary": {
+     "hex": "#CE1141",
+     "name": "launch red"
+    },
+    "secondary": {
+     "hex": "#000000",
+     "name": "black"
+    },
+    "accent": {
+     "hex": "#C4CED4",
+     "name": "silver"
+    }
+   },
+   "character": "Rocket astronaut",
+   "look": "an astronaut athlete in a sleek space suit with a mirrored visor, a small rocket-pack on the back and glowing thruster boots",
+   "uniform": "a launch-red jersey over the suit with black and silver trim and a streak-of-flame pattern",
+   "props": "a basketball glowing like a small planet",
+   "pose": "a rocket-boosted dunk, flames trailing from the boots, visor reflecting the rim",
+   "background": "a space-city skyline with a launch-tower, starfield and exhaust plumes, red and silver rays"
+  },
+  {
+   "abbr": "IND",
+   "team": "Pacers",
+   "city": "Indiana",
+   "colors": {
+    "primary": {
+     "hex": "#002D62",
+     "name": "racing navy"
+    },
+    "secondary": {
+     "hex": "#FDBB30",
+     "name": "gold"
+    },
+    "accent": {
+     "hex": "#BEC0C2",
+     "name": "silver"
+    }
+   },
+   "character": "Racing pacer",
+   "look": "a racing-driver athlete with a helmet and tinted visor pushed up, a checkered-flag scarf, driving gloves and a fearless grin",
+   "uniform": "a navy jersey with gold racing stripes and checkered-pattern side panels",
+   "props": "a waving checkered flag in one hand and a basketball in the other",
+   "pose": "a full-speed fast-break sprint, scarf streaming, leaning into the stride",
+   "background": "a banked racetrack and grandstand under floodlights, navy and gold rays"
+  },
+  {
+   "abbr": "LAC",
+   "team": "Clippers",
+   "city": "Los Angeles",
+   "colors": {
+    "primary": {
+     "hex": "#C8102E",
+     "name": "red"
+    },
+    "secondary": {
+     "hex": "#1D428A",
+     "name": "blue"
+    },
+    "accent": {
+     "hex": "#BEC0C2",
+     "name": "silver"
+    }
+   },
+   "character": "Clipper-ship captain",
+   "look": "a swashbuckling clipper-ship captain athlete with a sea-captain hat, weathered face, a ship's-wheel belt buckle and a spyglass",
+   "uniform": "a red jersey with blue and silver trim and a sail-shaped panel on the chest",
+   "props": "a brass spyglass and a basketball",
+   "pose": "a fast-break pointing toward the rim like pointing at the horizon, coat tails whipping",
+   "background": "a Pacific harbor at golden hour with tall-sail ships, red and blue rays"
+  },
+  {
+   "abbr": "LAL",
+   "team": "Lakers",
+   "city": "Los Angeles",
+   "colors": {
+    "primary": {
+     "hex": "#552583",
+     "name": "royal purple"
+    },
+    "secondary": {
+     "hex": "#FDB927",
+     "name": "gold"
+    },
+    "accent": {
+     "hex": "#000000",
+     "name": "black"
+    }
+   },
+   "character": "Loon",
+   "look": "a regal anthropomorphic loon with a sleek black head, white-speckled back, a striking red eye and long confident wingspan",
+   "uniform": "a purple jersey with gold trim and a white-speckle pattern across the shoulders",
+   "props": "a basketball cradled in one wing",
+   "pose": "a graceful gliding take-off for a one-handed alley-oop, wings spread to the sides",
+   "background": "a lake at dusk with palm trees and a bright-lit skyline reflected on the water, purple and gold rays"
+  },
+  {
+   "abbr": "MEM",
+   "team": "Grizzlies",
+   "city": "Memphis",
+   "colors": {
+    "primary": {
+     "hex": "#5D76A9",
+     "name": "delta blue"
+    },
+    "secondary": {
+     "hex": "#12173F",
+     "name": "midnight navy"
+    },
+    "accent": {
+     "hex": "#F5B112",
+     "name": "yellow-gold"
+    }
+   },
+   "character": "Grizzly",
+   "look": "a huge anthropomorphic grizzly bear with thick brown fur, powerful claws and a stern but friendly face",
+   "uniform": "a delta-blue jersey with midnight navy and yellow-gold trim and a riverboat-wave pattern at the hem",
+   "props": "a basketball pinned under one massive paw",
+   "pose": "a bruising post-up with shoulders low, one paw raised in a roar",
+   "background": "a river-and-bridge skyline with neon blues-music signs, blue and gold rays"
+  },
+  {
+   "abbr": "MIA",
+   "team": "Heat",
+   "city": "Miami",
+   "colors": {
+    "primary": {
+     "hex": "#98002E",
+     "name": "deep red"
+    },
+    "secondary": {
+     "hex": "#F9A01B",
+     "name": "orange"
+    },
+    "accent": {
+     "hex": "#000000",
+     "name": "black"
+    }
+   },
+   "character": "Flame spirit",
+   "look": "a living flame spirit with a humanoid athletic silhouette, a mane of swirling fire and glowing ember eyes",
+   "uniform": "a deep-red jersey with orange and black flame-lick trim",
+   "props": "a basketball wreathed in fire",
+   "pose": "a blazing fast-break dunk with flame trails streaming behind",
+   "background": "a neon beachfront skyline with palm trees and sunset glow, red and orange rays"
+  },
+  {
+   "abbr": "MIL",
+   "team": "Bucks",
+   "city": "Milwaukee",
+   "colors": {
+    "primary": {
+     "hex": "#00471B",
+     "name": "forest green"
+    },
+    "secondary": {
+     "hex": "#EEE1C6",
+     "name": "cream"
+    },
+    "accent": {
+     "hex": "#0077C0",
+     "name": "lake blue"
+    }
+   },
+   "character": "Buck",
+   "look": "a majestic anthropomorphic whitetail buck with a wide antler rack, strong neck and calm intense eyes",
+   "uniform": "a forest-green jersey with cream and lake-blue trim and an antler-branch pattern along the sides",
+   "props": "a basketball wedged on the tips of the antlers",
+   "pose": "a lowered-head power drive with the antlers cutting forward",
+   "background": "a lakeside skyline with pine forest and a shimmering lake, green and cream rays"
+  },
+  {
+   "abbr": "MIN",
+   "team": "Timberwolves",
+   "city": "Minnesota",
+   "colors": {
+    "primary": {
+     "hex": "#0C2340",
+     "name": "night navy"
+    },
+    "secondary": {
+     "hex": "#236192",
+     "name": "lake blue"
+    },
+    "accent": {
+     "hex": "#78BE20",
+     "name": "aurora green"
+    }
+   },
+   "character": "Timber wolf",
+   "look": "a lean, gray anthropomorphic timber wolf with piercing icy eyes, bared teeth and a thick ruff of fur",
+   "uniform": "a night-navy jersey with lake-blue and aurora-green trim and a pine-tree pattern on the hem",
+   "props": "a basketball tucked under one arm",
+   "pose": "a howling stance with head thrown back, ball raised overhead",
+   "background": "a frozen-lake pine forest under northern lights, navy and aurora-green rays"
+  },
+  {
+   "abbr": "NOP",
+   "team": "Pelicans",
+   "city": "New Orleans",
+   "colors": {
+    "primary": {
+     "hex": "#0C2340",
+     "name": "navy"
+    },
+    "secondary": {
+     "hex": "#C8102E",
+     "name": "red"
+    },
+    "accent": {
+     "hex": "#85714D",
+     "name": "gold-brown"
+    }
+   },
+   "character": "Pelican",
+   "look": "a big-billed anthropomorphic pelican with a huge expressive beak pouch, a tall crest and long legs, mid-swagger",
+   "uniform": "a navy jersey with red and gold-brown trim and a wrought-iron-lace pattern on the shoulders",
+   "props": "a basketball scooped in the beak pouch",
+   "pose": "a high-stepping dunk with the beak open wide, wings flung back",
+   "background": "a French-quarter balcony street with parade lights and a riverboat, navy and red rays"
+  },
+  {
+   "abbr": "NYK",
+   "team": "Knicks",
+   "city": "New York",
+   "colors": {
+    "primary": {
+     "hex": "#006BB6",
+     "name": "royal blue"
+    },
+    "secondary": {
+     "hex": "#F58426",
+     "name": "orange"
+    },
+    "accent": {
+     "hex": "#BEC0C2",
+     "name": "silver"
+    }
+   },
+   "character": "Knickerbocker",
+   "look": "a spirited colonial-era New Amsterdam gentleman athlete with a tricorn hat, high collar and knee-breeches (knickerbockers) tucked into tall socks",
+   "uniform": "a royal-blue jersey with orange and silver trim and a ruffled-collar flourish",
+   "props": "a walking cane and a basketball",
+   "pose": "a crossover dribble with a flourish, cane tucked under the arm",
+   "background": "a dense city skyline with bright billboard lights and a steaming street grate, blue and orange rays"
+  },
+  {
+   "abbr": "OKC",
+   "team": "Thunder",
+   "city": "Oklahoma City",
+   "colors": {
+    "primary": {
+     "hex": "#007AC1",
+     "name": "sky blue"
+    },
+    "secondary": {
+     "hex": "#EF3B24",
+     "name": "sunset orange"
+    },
+    "accent": {
+     "hex": "#FDBB30",
+     "name": "yellow"
+    }
+   },
+   "character": "Storm spirit",
+   "look": "a stormcloud-haired athletic spirit with a lightning-bolt mohawk, crackling blue eyes and electric veins glowing along the arms",
+   "uniform": "a sky-blue jersey with orange and yellow lightning trim",
+   "props": "a basketball crackling with electricity",
+   "pose": "a thunderclap dunk with lightning arcing between the hand and rim",
+   "background": "a prairie horizon with an approaching thunderstorm and sunset, blue and orange rays"
+  },
+  {
+   "abbr": "ORL",
+   "team": "Magic",
+   "city": "Orlando",
+   "colors": {
+    "primary": {
+     "hex": "#0077C0",
+     "name": "magic blue"
+    },
+    "secondary": {
+     "hex": "#000000",
+     "name": "black"
+    },
+    "accent": {
+     "hex": "#C4CED4",
+     "name": "silver"
+    }
+   },
+   "character": "Stage magician",
+   "look": "a showman magician athlete with a top hat, a star-spangled cape and a sly wink, sparkles trailing from the fingers",
+   "uniform": "a magic-blue jersey with black and silver trim and a starburst pattern",
+   "props": "a glowing wand and a basketball that hovers above the palm",
+   "pose": "a mid-air flourish tossing the ball into the hoop with a wave of the wand, sparkles and smoke",
+   "background": "a theme-park skyline with fireworks and a spotlight stage, blue and silver rays"
+  },
+  {
+   "abbr": "PHI",
+   "team": "76ers",
+   "city": "Philadelphia",
+   "colors": {
+    "primary": {
+     "hex": "#006BB6",
+     "name": "royal blue"
+    },
+    "secondary": {
+     "hex": "#ED174C",
+     "name": "red"
+    },
+    "accent": {
+     "hex": "#002B5C",
+     "name": "navy"
+    }
+   },
+   "character": "Colonial patriot",
+   "look": "a colonial-era patriot athlete with a powdered-wig ponytail, a tricorn hat, a bold grin and rolled shirtsleeves",
+   "uniform": "a royal-blue jersey with red and navy trim and a star-and-stripe sash, number 76 on the chest",
+   "props": "a rolled parchment scroll and a basketball",
+   "pose": "a rallying fast-break with the scroll raised like a proclamation",
+   "background": "a historic-hall and bell-tower skyline at dawn with fluttering banners, blue and red rays"
+  },
+  {
+   "abbr": "PHX",
+   "team": "Suns",
+   "city": "Phoenix",
+   "colors": {
+    "primary": {
+     "hex": "#1D1160",
+     "name": "dusk purple"
+    },
+    "secondary": {
+     "hex": "#E56020",
+     "name": "orange"
+    },
+    "accent": {
+     "hex": "#F9AD1B",
+     "name": "sun yellow"
+    }
+   },
+   "character": "Blazing sun",
+   "look": "a living sun with a humanoid athletic body, a radiant corona of flame-rays around the head and a fiery grin",
+   "uniform": "a dusk-purple jersey with orange and yellow sunburst trim",
+   "props": "a basketball glowing like a small star",
+   "pose": "a rising two-handed dunk with the corona flaring, heat shimmer",
+   "background": "a desert mesa and saguaro cacti at sunset, purple and orange rays"
+  },
+  {
+   "abbr": "POR",
+   "team": "Trail Blazers",
+   "city": "Portland",
+   "colors": {
+    "primary": {
+     "hex": "#E03A3E",
+     "name": "blaze red"
+    },
+    "secondary": {
+     "hex": "#000000",
+     "name": "black"
+    },
+    "accent": {
+     "hex": "#FFFFFF",
+     "name": "white"
+    }
+   },
+   "character": "Pioneer trailblazer",
+   "look": "a rugged pioneer trailblazer athlete with a wide-brim hat, flannel sleeves, an axe at the belt and a torch-bearing hand",
+   "uniform": "a blaze-red jersey with black and white trim and a pine-tree pattern on the hem",
+   "props": "a lit torch and a basketball",
+   "pose": "a pathfinding drive through the lane, torch held high lighting the way",
+   "background": "a misty evergreen mountain pass with a river and a bridge, red and black rays"
+  },
+  {
+   "abbr": "SAC",
+   "team": "Kings",
+   "city": "Sacramento",
+   "colors": {
+    "primary": {
+     "hex": "#5A2D81",
+     "name": "royal purple"
+    },
+    "secondary": {
+     "hex": "#63727A",
+     "name": "slate"
+    },
+    "accent": {
+     "hex": "#000000",
+     "name": "black"
+    }
+   },
+   "character": "Medieval king",
+   "look": "a proud medieval king athlete with an ornate crown, a fur-trimmed cape, a braided beard and a regal glare",
+   "uniform": "a royal-purple jersey with slate-gray and black trim and a heraldic-shield pattern on the chest",
+   "props": "a scepter and a basketball",
+   "pose": "a commanding pose at the top of the key with the scepter pointed at the rim",
+   "background": "a river-city skyline with castle towers and gold-rush banners, purple and slate rays"
+  },
+  {
+   "abbr": "SAS",
+   "team": "Spurs",
+   "city": "San Antonio",
+   "colors": {
+    "primary": {
+     "hex": "#C4CED4",
+     "name": "silver"
+    },
+    "secondary": {
+     "hex": "#000000",
+     "name": "black"
+    },
+    "accent": {
+     "hex": "#FFFFFF",
+     "name": "white"
+    }
+   },
+   "character": "Silver-spur rider",
+   "look": "a lean desert rider athlete with a wide hat, a bandana, polished boots with oversized silver star-shaped spurs and a steady stare",
+   "uniform": "a silver jersey with black and white trim and a stitched-star pattern on the shoulders",
+   "props": "a coiled lasso and a basketball",
+   "pose": "a stylish bounce-pass with a boot kicked back, spurs flashing",
+   "background": "a sunset desert plaza with adobe arches and a river walk, silver and black rays"
+  },
+  {
+   "abbr": "TOR",
+   "team": "Raptors",
+   "city": "Toronto",
+   "colors": {
+    "primary": {
+     "hex": "#CE1141",
+     "name": "red"
+    },
+    "secondary": {
+     "hex": "#000000",
+     "name": "black"
+    },
+    "accent": {
+     "hex": "#A1A1A4",
+     "name": "silver"
+    }
+   },
+   "character": "Raptor",
+   "look": "a sleek velociraptor-style dinosaur athlete with a sharp snout, sickle claws, a feathered crest and a long counterbalance tail",
+   "uniform": "a red jersey with black and silver claw-slash trim",
+   "props": "a basketball clutched in a clawed hand",
+   "pose": "a pouncing leap toward the rim, tail swung for balance, claws extended",
+   "background": "a snowy lakeside skyline with a needle tower and night lights, red and silver rays"
+  },
+  {
+   "abbr": "UTA",
+   "team": "Jazz",
+   "city": "Utah",
+   "colors": {
+    "primary": {
+     "hex": "#002B5C",
+     "name": "midnight blue"
+    },
+    "secondary": {
+     "hex": "#F9A01B",
+     "name": "gold"
+    },
+    "accent": {
+     "hex": "#00471B",
+     "name": "pine green"
+    }
+   },
+   "character": "Jazz cat",
+   "look": "a cool anthropomorphic cat in sunglasses, a beret and a loose scarf, with a cool half-smile",
+   "uniform": "a midnight-blue jersey with gold and pine-green trim and a musical-staff pattern across the chest",
+   "props": "a saxophone slung over the back and a basketball in one hand",
+   "pose": "a cool no-look pass with a swinging saxophone behind",
+   "background": "a red-rock mountain skyline with a jazz-club neon glow, blue and gold rays"
+  },
+  {
+   "abbr": "WAS",
+   "team": "Wizards",
+   "city": "Washington",
+   "colors": {
+    "primary": {
+     "hex": "#002B5C",
+     "name": "navy"
+    },
+    "secondary": {
+     "hex": "#E31837",
+     "name": "red"
+    },
+    "accent": {
+     "hex": "#C4CED4",
+     "name": "silver"
+    }
+   },
+   "character": "Wizard",
+   "look": "a wise but athletic wizard with a long beard, a star-covered pointed hat and robes cinched like a jersey, with eyes that glow faintly",
+   "uniform": "a navy jersey with red and silver trim and a constellation pattern on the shoulders",
+   "props": "a gnarled staff topped with a glowing orb and a basketball",
+   "pose": "a spell-casting follow-through on a jump shot with the orb flaring",
+   "background": "a monument-and-blossom skyline under a starry dusk, navy and red rays"
+  }
+ ]
+}

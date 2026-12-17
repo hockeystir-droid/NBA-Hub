@@ -31,10 +31,10 @@ const fire = (w, el, type) => el.dispatchEvent(new w.Event(type));
   check("MVP banner is shown", ban.style.display !== "none" && /LAST GAME MVP · VS/i.test(ban.textContent), ban.textContent.replace(/\s+/g, " ").slice(0, 90));
   check("banner kicker/name/stats match /home", ban.textContent.includes(`VS ${mvp.opp}`) && ban.textContent.includes(mvp.name) &&
         ban.textContent.includes(`${mvp.pts} PTS`) && ban.textContent.includes(`${mvp.reb} REB`) && ban.textContent.includes(`${mvp.ast} AST`));
-  const masc = ban.querySelector(".tmasc img"), av = ban.querySelector(".av2 img");
-  check("banner points at mascot and avatar URLs", masc.src === `${BASE}/static/mascots/BOS.png` && av.src === `${BASE}/static/avatars/${mvp.person_id}.png`);
-  fire(w, masc, "error");
-  check("missing mascot falls back to the team logo", !ban.querySelector(".tmasc") && ban.querySelector(".tlogo") && ban.querySelector(".tlogo").title === "BOS");
+  const logo = ban.querySelector(".tlogo img"), av = ban.querySelector(".av2 img");
+  check("banner shows the team logo and points at the avatar URL", logo && logo.src === `${BASE}/static/logos/BOS.svg` && ban.querySelector(".tlogo").title === "BOS" && !ban.querySelector(".tmasc") && av.src === `${BASE}/static/avatars/${mvp.person_id}.png`);
+  fire(w, logo, "error");
+  check("missing logo falls back to the team abbreviation", !ban.querySelector(".tlogo img") && ban.querySelector(".tlogo b").textContent === "BOS");
   const ini = ban.querySelector(".av2 span"); fire(w, av, "load");
   check("loaded avatar hides the initials", ini.style.visibility === "hidden");
   const av2 = d.querySelector("#leaders .av2 img"), card = av2.parentNode; fire(w, av2, "error");

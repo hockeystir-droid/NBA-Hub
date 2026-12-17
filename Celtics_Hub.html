@@ -66,6 +66,7 @@ table.st{border-collapse:collapse;width:100%;min-width:660px;font-size:13px}
 .st th.on{color:var(--green)}
 .st .pl{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
 /* team logos, mascot medallion, player avatars, MVP banner */
+.mvp .tlogo{border:2px solid var(--gold)}
 .tlogo{position:relative;display:inline-grid;place-items:center;width:var(--s,24px);height:var(--s,24px);border-radius:50%;background:var(--tile);border:1px solid var(--line);padding:3px;overflow:hidden;flex-shrink:0;vertical-align:middle;box-sizing:border-box;opacity:1}
 span.tlogo>b{display:block;font-size:calc(var(--s,24px)*.3);font-weight:800;color:var(--mute);letter-spacing:-.02em;line-height:1}
 .tlogo img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
@@ -2742,7 +2743,7 @@ function mvpBanner(){
  if(!m){el.style.display="none";el.innerHTML="";return}
  el.style.display="";
  const pm=m.pm>0?"+"+m.pm:String(m.pm||0);
- el.innerHTML=`${teamMascotHtml("BOS",72)}<div class="mid"><div class="kick">\u2605 LAST GAME MVP \u00b7 VS ${esc(m.opp)}</div><b class="nm">${esc(m.name)}</b><div class="sl">${m.pts} PTS \u00b7 ${m.reb} REB \u00b7 ${m.ast} AST \u00b7 ${pm}</div></div>${avatarHtml(m.pid,m.name,72)}`;
+ el.innerHTML=`${teamLogoHtml("BOS",72)}<div class="mid"><div class="kick">\u2605 LAST GAME MVP \u00b7 VS ${esc(m.opp)}</div><b class="nm">${esc(m.name)}</b><div class="sl">${m.pts} PTS \u00b7 ${m.reb} REB \u00b7 ${m.ast} AST \u00b7 ${pm}</div></div>${avatarHtml(m.pid,m.name,72)}`;
 }
 function render(){hero();recap();mvpBanner();lists();posts()}
 
