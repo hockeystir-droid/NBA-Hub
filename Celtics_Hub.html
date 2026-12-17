@@ -427,7 +427,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="split">
 <div class="card" id="statsCard"><div class="stats" id="stats"></div></div>
 <div class="card" id="courtCard"><div class="vtools"><span class="vttl" id="courtTitle"></span><span class="vtb"><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="shots" title="Download as PNG">⤓ PNG</button></span></div><svg id="court" viewBox="0 0 500 490" role="img" aria-label="Shot chart"></svg>
-<div id="rpBoard" class="rpboard"></div><div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPrev" class="rpstep" aria-label="Previous shot" title="Previous shot (left arrow)">‹</button><button id="rpPlay">Play</button><button id="rpNext" class="rpstep" aria-label="Next shot" title="Next shot (right arrow)">›</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="0.8">Watch</option><option value="10">Slow</option><option value="40" selected>Normal</option><option value="120">Fast</option><option value="400">Turbo</option></select></div><div id="rpInfo" class="rpinfo" aria-live="off"></div><div id="rpStrip" class="rpstrip"></div><p class="rpkeys" id="rpKeys">← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots</p>
+<div id="rpBoard" class="rpboard"></div><div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPrev" class="rpstep" aria-label="Previous shot" title="Previous shot (left arrow)">‹</button><button id="rpPlay">Play</button><button id="rpNext" class="rpstep" aria-label="Next shot" title="Next shot (right arrow)">›</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="0.8">Watch</option><option value="3">Slow</option><option value="10" selected>Normal</option><option value="30">Fast</option><option value="100">Turbo</option></select></div><div id="rpInfo" class="rpinfo" aria-live="off"></div><div id="rpStrip" class="rpstrip"></div><p class="rpkeys" id="rpKeys">← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots</p>
 <p class="note" id="legNote">Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).</p></div>
 <div class="ext" id="ext"></div>
 </div>
@@ -805,7 +805,7 @@ function radial(d){
 // ---- REPLAY ----------------------------------------------------------
 // Plays the filtered shots back in order (game, quarter, game clock; falls back to array order).
 let RPG=null,RPPIDS=new Set(),RPFLOWTRIED=new Set(),RPSTRIP_SIG="",RPT={};
-let RP=[],rn=0,rplay=false,rlast=0,rshown=-1,rspd=40,RPSIG="",RPSUM="",ASEL=null,RPSTEP=false;
+let RP=[],rn=0,rplay=false,rlast=0,rshown=-1,rspd=10,RPSIG="",RPSUM="",ASEL=null,RPSTEP=false;
 const RPFIG={n:-1,x:0,y:0,s:1,tx:0,ty:0};   // where the player figure stood last frame, so it can glide to the next shot
 const RPF={game:"",qs:new Set(),area:true,pid:"",fig:true};   // replay-only narrowing on top of the chart filters (game, quarters, clicked area)
 const clk=s=>{const m=/PT(\d+)M([\d.]+)S/.exec(s.clock||"");return m?+m[1]*60+ +m[2]:0};
