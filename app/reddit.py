@@ -1,6 +1,11 @@
 import asyncio, time
 import httpx
-from .config import LEAGUE_SUBREDDIT, TEAM_SUBREDDITS, TRACKED_TEAMS, REDDIT_UA, HIDDEN_FLAIRS, REDDIT_REFRESH_SECONDS, REDDIT_LISTING, REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
+import os
+from . import config as _cfg
+from .config import LEAGUE_SUBREDDIT, TEAM_SUBREDDITS, TRACKED_TEAMS, REDDIT_UA, HIDDEN_FLAIRS, REDDIT_REFRESH_SECONDS, REDDIT_LISTING
+# Older copies of config.py have no Reddit sign-in settings; fall back to the environment (.env) instead of failing to start.
+REDDIT_CLIENT_ID = (getattr(_cfg, "REDDIT_CLIENT_ID", None) or os.getenv("REDDIT_CLIENT_ID", "")).strip()
+REDDIT_CLIENT_SECRET = (getattr(_cfg, "REDDIT_CLIENT_SECRET", None) or os.getenv("REDDIT_CLIENT_SECRET", "")).strip()
 
 _tok = {"v": None, "exp": 0.0}
 
