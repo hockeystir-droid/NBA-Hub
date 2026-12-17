@@ -83,3 +83,43 @@ def build(team, season, season_type, game_id=None, with_stints=False):
         out["lineups"] += [{"lineup": k, "game": gid, **mk(v)} for k, v in L.items()]
     _cache[key] = (time.time(), out)
     return out
+
+
+def wowy(team, season, season_type, pids, game_ids=None):
+    """On/off combinations for 1-4 players: one row per on/off pattern (2^k of them) that actually happened.
+    Each stint is filed under the pattern of which chosen players were on the floor; minutes and points are exact
+    (play-by-play), possessions are the same per-game estimate as /onoff. Deltas compare each row with the team's whole
+    sample (same games). ortg/drtg/net are points per 100 possessions."""
+    sc, sa = game_scope(season, season_type)
+    where, args = f"team=? AND {sc}", [team, *sa]
+    if game_ids:
+        where += f" AND game_id IN ({','.join('?' * len(game_ids))})"; args += list(game_ids)
+    st = _rows(f"SELECT game_id, secs, pf, pa, lineup FROM stints WHERE {where} ORDER BY game_id, seq", args)
+    poss = _game_poss(team, where, args)
+    game_secs = defaultdict(int)
+    for r in st:
+        game_secs[r["game_id"]] += r["secs"]
+    pat = defaultdict(lambda: [0, 0, 0, 0.0])        # pattern -> secs, pf, pa, poss
+    tot = [0, 0, 0, 0.0]
+    for r in st:
+        q = poss.get(r["game_id"])
+        if not q or not game_secs[r["game_id"]]:
+            continue
+        w = q / game_secs[r["game_id"]]
+        ids = {int(i) for i in r["lineup"].split("-") if i}
+        key = tuple(1 if p in ids else 0 for p in pids)
+        for v in (pat[key], tot):
+            v[0] += r["secs"]; v[1] += r["pf"]; v[2] += r["pa"]; v[3] += r["secs"] * w
+    rate = lambda pts, q: round(100 * pts / q, 1) if q else None
+    T_o, T_d = rate(tot[1], tot[3]), rate(tot[2], tot[3])
+    rows = []
+    for key, (secs, pf, pa, q) in pat.items():
+        o, d = rate(pf, q), rate(pa, q)
+        rows.append({"on": [p for p, k in zip(pids, key) if k], "off": [p for p, k in zip(pids, key) if not k],
+                     "secs": secs, "poss": round(q, 1), "pf": pf, "pa": pa, "ortg": o, "drtg": d,
+                     "net": None if o is None else round(o - d, 1),
+                     "d_ortg": None if o is None or T_o is None else round(o - T_o, 1),
+                     "d_drtg": None if d is None or T_d is None else round(d - T_d, 1)})
+    rows.sort(key=lambda r: (-len(r["on"]), -r["secs"]))
+    return {"players": pids, "team": {"secs": tot[0], "poss": round(tot[3], 1), "ortg": T_o, "drtg": T_d,
+                                      "net": None if T_o is None else round(T_o - T_d, 1)}, "rows": rows}

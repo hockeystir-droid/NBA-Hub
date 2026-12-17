@@ -21,3 +21,5 @@ Replay narrowing, best-fit line, table sorting/highlight/links: `node smoke_tabl
 Replay player figure, Watch speed, step buttons, keyboard, click-a-shot detail card, Follow a player: `node smoke_replay.js` (34 checks, same server as smoke.js).
 Box-score "Shots" button (opens one player's shots from that game): `node smoke_boxshots.js` (10 checks, same server as smoke.js).
 Game-view replay (Watch this game, running scoreboard, Game Flow playhead and click-to-jump, five-player strip, jersey numbers from box scores): `node smoke_gamereplay.js` (24 checks, same server as smoke.js).
+
+- `smoke_wowy.js` (13 checks): the On/off combinations card in the Lineups tab (face tray, OFF badges, deltas, NET pills, 4-player cap, Games filter sent to `/wowy`). Server on :8765. Backend: `python -m tests.test_wowy`.

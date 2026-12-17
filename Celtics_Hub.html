@@ -299,6 +299,11 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .st tbody tr.rsel>td:first-child::after{border-left:2px solid var(--green)}.st tbody tr.rsel>td:last-child::after{border-right:2px solid var(--green)}
 .shc{width:1%;white-space:nowrap;padding-left:0;padding-right:4px}.shbtn{font:inherit;font-size:11px;font-weight:700;color:var(--green);background:var(--tile);border:1px solid var(--line);border-radius:999px;padding:2px 9px;cursor:pointer}.shbtn:hover{background:var(--green);color:#fff}
 .st tr[data-pid]>td.pl:hover,.st tr[data-gid]>td.pl:hover,.st tr[data-k]>td.pl:hover{text-decoration:underline}
+.wwTray{display:flex;flex-wrap:wrap;gap:8px}.wwTray button{background:none;border:0;padding:3px;border-radius:50%;cursor:pointer;opacity:.55;outline:2px solid transparent}.wwTray button.on{opacity:1;outline-color:var(--gold)}
+.wwF{display:flex;gap:6px;align-items:center}.wwF .wo{position:relative;opacity:.38;filter:grayscale(1)}.wwF .wo b{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font-size:8px;letter-spacing:.05em;background:var(--ink);color:var(--card);border-radius:4px;padding:0 3px;opacity:1}
+.wwV{display:block;font-weight:700;font-size:15px}.wwD{display:block;font-size:11px;font-weight:600}.wwD.g{color:var(--win)}.wwD.b{color:var(--loss)}
+.wwNet{display:inline-block;min-width:54px;text-align:center;border-radius:8px;padding:5px 8px;font-weight:800;background:var(--tile,var(--court));border:1px solid var(--line)}.wwNet.g{color:var(--win);border-color:var(--win)}.wwNet.b{color:var(--loss);border-color:var(--loss)}
+.st tr.wwLow{opacity:.5}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span></div>
@@ -399,6 +404,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </section>
 <section id="lineupView" style="display:none">
 <div class="card"><div class="lbl">Lineups · shots taken while the five were on the floor</div><div class="twrap" id="lnTbl"></div><p class="note">MIN, NET, ORtg and DRtg come from play-by-play (points per 100 possessions, estimated). FGA through Ast% are shots taken by the lineup. Tap a lineup to open its shot chart. The Games selector above applies.</p></div>
+<div class="card" id="wwCard"><div class="lbl">On/off combinations · pick up to 4 players</div><div class="wwTray" id="wwTray"></div><div class="twrap" id="wwTbl" style="margin-top:10px"></div><p class="note">Each row is one combination of your picks: a dimmed face with OFF means that player was sitting. Big numbers are points per 100 possessions; the small number under it is the change from the team's average over the same games (green = better, red = worse; for DRtg lower is better). NET is highlighted. Faint rows are under 10 minutes, so treat them lightly. The Games selector above applies.</p></div>
 <div class="card"><div class="lbl">With / without a teammate</div><select id="wowyPick" aria-label="Player"></select><div class="twrap" id="wowyTbl" style="margin-top:10px"></div><p class="note">NET = points per 100 possessions (scored minus allowed) while both players are on the floor, and while one plays without the other. eFG% is the team on shots taken together. Small samples swing a lot, so check the minutes.</p></div>
 </section>
 <section id="compareView" style="display:none">
@@ -2038,6 +2044,7 @@ function ooCells(k){
  return o.secs?`<td>${Math.round(o.secs/60)}</td><td><b>${ooSg(ooNet(o))}</b></td><td>${fx(ooOrt(o))}</td><td>${fx(ooDrt(o))}</td>`:`<td>–</td><td>–</td><td>–</td><td>–</td>`;
 }
 function renderLineups(){
+ renderWowy();
  const sh=SHOTS.filter(gameOk),by={};
  sh.forEach(s=>{(by[s.lineup]=by[s.lineup]||[]).push(s)});
  const rows=Object.entries(by).map(([k,a])=>({k,a,st:lnStats(a)})).sort((x,y)=>y.st.n-x.st.n).slice(0,20);
@@ -2062,6 +2069,43 @@ function renderLineups(){
    return `<tr><td class="pl">${eh(pInfo(r.T).n||"#"+r.T)}</td><td>${mins(both)}</td><td><b>${ooSg(ooNet(both))}</b></td><td>${fx(r.b.efg)}</td><td>${mins(pOnly)}</td><td>${ooSg(pOnly.secs>60?ooNet(pOnly):null)}</td><td>${mins(tOnly)}</td><td>${ooSg(tOnly.secs>60?ooNet(tOnly):null)}</td></tr>`}).join("")+`</tbody></table>`
   :`<div class="note" style="padding:12px">No shots with this player on the floor.</div>`;
 }
+
+// ---- ON/OFF COMBINATIONS (faces) -------------------------------------
+const WW={sel:null,tok:0};
+function wwDefault(){
+ const m={};ONOFF.players.filter(inG).forEach(r=>m[r.pid]=(m[r.pid]||0)+r.secs);
+ const ids=PLAYERS.map(p=>p.id).sort((a,b)=>(m[b]||0)-(m[a]||0));
+ return ids.slice(0,2);
+}
+function wwTray(){
+ const m={};ONOFF.players.filter(inG).forEach(r=>m[r.pid]=(m[r.pid]||0)+r.secs);
+ const ps=PLAYERS.slice().sort((a,b)=>(m[b.id]||0)-(m[a.id]||0)).slice(0,15);
+ $("wwTray").innerHTML=ps.map(p=>`<button type="button" data-p="${eh(p.id)}" class="${WW.sel.includes(+p.id)?"on":""}" title="${eh(p.n)}" aria-pressed="${WW.sel.includes(+p.id)}">${avatarHtml(p.id,p.n,44)}</button>`).join("");
+}
+async function renderWowy(){
+ if(!$("wwCard"))return;
+ if(!WW.sel||WW.sel.some(i=>!PLAYERS.find(p=>+p.id===i)))WW.sel=wwDefault();
+ wwTray();
+ const box=$("wwTbl");
+ if(!API||!WW.sel.length){box.innerHTML=`<div class="note" style="padding:12px">${WW.sel.length?"Combinations need the live server (not available in sample mode).":"Pick at least one player."}</div>`;return}
+ const tok=++WW.tok;let q="/wowy?players="+WW.sel.join(",");
+ if(GAMES.length&&AID.size&&AID.size<GAMES.length)q+="&games="+[...AID].join(",");
+ let d;try{d=await fetch(API+q).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){if(tok===WW.tok)box.innerHTML=`<div class="note" style="padding:12px">Could not load combinations.</div>`;return}
+ if(tok!==WW.tok)return;
+ const T=d.team,dl=(v,flip)=>{if(v==null)return"";const good=flip?v<0:v>0;return `<span class="wwD ${Math.abs(v)<.05?"":good?"g":"b"}">${v>0?"+":""}${v.toFixed(1)}</span>`};
+ const cell=(v,x,flip)=>`<td><span class="wwV">${fx(v)}</span>${dl(x,flip)}</td>`;
+ const faces=r=>`<div class="wwF">${d.players.map(pid=>{const on=r.on.includes(pid),n=pInfo(pid).n||"#"+pid;return on?avatarHtml(pid,n,40):`<div class="wo">${avatarHtml(pid,n,40)}<b>OFF</b></div>`}).join("")}</div>`;
+ box.innerHTML=d.rows.length?`<table class="st" style="min-width:560px"><thead><tr><th class="pl">On the floor</th><th>MIN</th><th>ORtg</th><th>DRtg</th><th>NET</th></tr></thead><tbody>`
+  +`<tr><td class="pl" style="cursor:default;color:var(--mute)">Team average</td><td>${Math.round(T.secs/60)}</td><td>${fx(T.ortg)}</td><td>${fx(T.drtg)}</td><td>${ooSg(T.net)}</td></tr>`
+  +d.rows.map(r=>{const nt=r.net==null?"":(Math.abs(r.net-T.net)<.05?"":r.net>T.net?"g":"b");
+   return `<tr class="${r.secs<600?"wwLow":""}"><td class="pl" style="cursor:default">${faces(r)}</td><td>${Math.round(r.secs/60)}</td>${cell(r.ortg,r.d_ortg,false)}${cell(r.drtg,r.d_drtg,true)}<td><span class="wwNet ${nt}">${ooSg(r.net)}</span></td></tr>`}).join("")+`</tbody></table>`
+  :`<div class="note" style="padding:12px">No minutes for these players in the selected games.</div>`;
+}
+$("wwTray").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-p]");if(!b)return;const id=+b.dataset.p,i=WW.sel.indexOf(id);
+ if(i>=0)WW.sel.splice(i,1);else if(WW.sel.length<4)WW.sel.push(id);else WW.sel.shift(),WW.sel.push(id);
+ renderWowy();
+});
 $("wowyPick").addEventListener("change",()=>renderLineups());
 $("lineupView").addEventListener("click",e=>{
  const tr=e.target.closest("#lnTbl tbody tr");

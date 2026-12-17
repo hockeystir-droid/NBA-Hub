@@ -269,6 +269,19 @@ def onoff(team: str | None = None, season: str | None = SeasonQ, season_type: st
     left out of the rows, not guessed."""
     return onoffmod.build(_team(team), season or current_season(), season_type, game_id, stints or bool(game_id))
 
+@app.get("/wowy")
+def wowy(players: str, team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ, games: str | None = None):
+    """On/off combinations of 1-4 players (comma-separated person_ids): minutes, points per 100 and the change from the
+    team's whole sample for every combination that happened. games = optional comma-separated game ids to limit to."""
+    try:
+        pids = [int(x) for x in players.split(",") if x.strip()]
+    except ValueError:
+        raise HTTPException(status_code=400, detail="players must be person_ids separated by commas")
+    if not 1 <= len(pids) <= 4 or len(set(pids)) != len(pids):
+        raise HTTPException(status_code=400, detail="choose 1 to 4 different players")
+    gids = [g for g in (games or "").split(",") if g.strip()][:400]
+    return onoffmod.wowy(_team(team), season or current_season(), season_type, pids, gids or None)
+
 # ---- Immaculate Grid leaderboard (one score per name per daily board; see app/gridboard.py) --------
 @app.post("/grid/score")
 def grid_score(p: gridboard.GridScore):
