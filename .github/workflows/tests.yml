@@ -15,6 +15,6 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Backend tests (offline, use a simulated feed)
         run: |
-          for t in test_stats test_stints test_contracts test_assets test_serve test_league test_grid; do
+          for t in test_stats test_stints test_contracts test_assets test_serve test_league test_grid test_gridboard; do
             echo "== $t"; python -m tests.$t
           done

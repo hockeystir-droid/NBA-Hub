@@ -120,7 +120,7 @@ const shown = (w, id) => w.document.getElementById(id).style.display !== "none";
   g.ev(`GR.open=0`); g.ev("renderGrid()");
   const r0 = g.ev("gridGuess(0,GR.byId.get(" + pick.id + "))"); g.ev("renderGrid()");
   const expR = valid0.length <= 1 ? 0 : Math.round(100 * valid0.filter(v => v.w < pick.w).length / (valid0.length - 1));
-  check("I8 a correct guess fills the square, uses one guess and scores rarity = share of fitting players who are more famous", r0 === "ok" && g.ev("GR.cells[0].rarity") === expR && g.ev("GR.guesses") === 1 && g.qa(".grc.ok").length === 1 && /8/.test(g.q(".grleft").textContent), `rarity ${g.ev("GR.cells[0].rarity")} vs ${expR}`);
+  check("I8 a correct guess fills the square, uses one guess and scores rarity = share of fitting players who are more famous", r0 === "ok" && g.ev("GR.cells[0].rarity") === expR && g.ev("GR.guesses") === 1 && g.qa(".grc.ok").length === 1 && g.q(".grleft b").textContent === "10", `rarity ${g.ev("GR.cells[0].rarity")} vs ${expR}`);
   g.ev("GR.open=5"); const dupRes = g.ev(`gridGuess(5,GR.byId.get(${pick.id}))`);
   check("I9 the same player cannot be used twice (in any square), and the refusal costs no guess", dupRes === "dup" && g.ev("GR.guesses") === 1 && g.ev("GR.cells[5]") === null && /already on the board/.test(g.ev("GR.msg")));
   const wrong = idx.find(p => !JSON.parse(g.ev("JSON.stringify(GR.puzzle.valid[1].map(j=>GR.idx[j].id))")).includes(p.id) && p.id !== pick.id);
@@ -134,15 +134,23 @@ const shown = (w, id) => w.document.getElementById(id).style.display !== "none";
   // accent folding
   g.ev("GR.open=2;renderGrid()"); const q2 = g.q("#grQ"); q2.value = "omer diac"; q2.dispatchEvent(new g.Event("input", {bubbles: true})); await sleep(150);
   check("I13 search ignores accents and case (omer finds Ömer)", g.qa("#grRes .grr").some(b => /Ömer Diacritic/.test(b.textContent)));
-  // game over after nine guesses
+  // eleven guesses: the first nine are free, the 10th and 11th cost 50 points each
   g.ev("GR.open=-1");
-  let burn = idx.filter(p => !p.teams.includes("ZZZ")).slice(0, 40), used = 0;
-  for (const p of burn) { if (g.ev("gridOver()")) break; const cell = g.ev("GR.cells.findIndex(c=>!c)"); if (g.ev(`GR.used.has(${p.id})`)) continue; g.ev(`gridGuess(${cell},GR.byId.get(${p.id}))`); used++ }
+  const burn = idx.filter(p => !p.teams.includes("ZZZ")).slice(0, 60), spend = () => { for (const p of burn) { const cell = g.ev("GR.cells.findIndex(c=>!c)"); if (cell < 0 || g.ev(`GR.used.has(${p.id})`)) continue; g.ev(`gridGuess(${cell},GR.byId.get(${p.id}))`); return true } return false };
+  while (g.ev("GR.guesses") < 9 && spend());
   g.ev("renderGrid()");
-  check("I14 the board locks after 9 guesses, then shows the score and a Copy button", g.ev("GR.guesses") === 9 && g.ev("gridOver()") && g.qa(".grc:not([disabled])").length === 0 && !!g.q("#grCopy") && /Rarity score/.test(g.q(".grdone").textContent));
+  check("I14a after nine guesses the board is still open and says the next guess is a bonus guess (-50)", g.ev("GR.guesses") === 9 && !g.ev("gridOver()") && g.qa(".grc:not([disabled])").length > 0 && /bonus guess: .50 points/.test(g.q(".grleft small.bonus").textContent) && g.q(".grleft b").textContent === "2");
+  const r9 = g.ev("gridRarity()"), s9 = g.ev("gridScore()");
+  check("I14b nine guesses cost nothing: score equals rarity", s9 === r9 && g.ev("gridExtra()") === 0, `${s9} vs ${r9}`);
+  spend(); g.ev("renderGrid()");
+  check("I14c the 10th guess docks 50", g.ev("GR.guesses") === 10 && g.ev("gridExtra()") === 1 && g.ev("gridScore()") === Math.max(0, g.ev("gridRarity()") - 50), `${g.ev("gridScore()")} / rarity ${g.ev("gridRarity()")}`);
+  while (!g.ev("gridOver()") && spend());
+  g.ev("renderGrid()");
+  const rr = g.ev("gridRarity()");
+  check("I14d the board locks after 11 guesses; the score is rarity minus 100 (never below 0) and the panel shows how", g.ev("GR.guesses") === 11 && g.ev("gridOver()") && g.qa(".grc:not([disabled])").length === 0 && g.ev("gridScore()") === Math.max(0, rr - 100) && !!g.q("#grCopy") && /Score/.test(g.q(".grdone").textContent) && /2 bonus guesses/.test(g.q(".grdone").textContent) && /− 100/.test(g.q(".grdone").textContent), g.q(".grdone").textContent.slice(0, 160));
   const filled = g.ev("GR.cells.filter(Boolean).length"), txt = g.ev("gridResultText()"), lines = txt.split("\n");
-  check("I15 the share text is the emoji grid plus correct count and total rarity", lines.length === 5 && /^Celtics Hub Immaculate Grid \d{4}-\d{2}-\d{2}$/.test(lines[0]) && lines.slice(1, 4).every(l => [...l].length === 3 && /^[🟩⬛]+$/u.test(l))
-    && [...lines.slice(1, 4).join("")].filter(c => c === "🟩").length === filled && lines[4] === `${filled}/9 correct · Rarity ${g.ev("GR.cells.reduce((s,c)=>s+(c?c.rarity:0),0)")}`, txt.replace(/\n/g, " / "));
+  check("I15 the share text is the emoji grid plus correct count, guesses and final score", lines.length === 5 && /^Celtics Hub Immaculate Grid \d{4}-\d{2}-\d{2}$/.test(lines[0]) && lines.slice(1, 4).every(l => [...l].length === 3 && /^[🟩⬛]+$/u.test(l))
+    && [...lines.slice(1, 4).join("")].filter(c => c === "🟩").length === filled && lines[4] === `${filled}/9 correct · 11 guesses · Score ${g.ev("gridScore()")}`, txt.replace(/\n/g, " / "));
   let copied = null; Object.defineProperty(g.navigator, "clipboard", {value: {writeText: async t => { copied = t }}, configurable: true});
   await g.click(g.q("#grCopy"), 300);
   check("I16 Copy result puts exactly that text on the clipboard", copied === txt && /Copied/.test(g.q("#grCopy").textContent));
@@ -152,7 +160,41 @@ const shown = (w, id) => w.document.getElementById(id).style.display !== "none";
   const pk1 = g.ev("GR.key"); await g.click(g.q("#grNew"), 300);
   check("I18 …each press gives a different board", g.ev("GR.key") !== pk1);
   await g.click(g.q("#grToday"), 300);
-  check("I19 Today's grid brings the daily board (with its progress) back", g.ev("GR.mode") === "daily" && g.ev("GR.guesses") === 9);
+  check("I19 Today's grid brings the daily board (with its progress) back", g.ev("GR.mode") === "daily" && g.ev("GR.guesses") === 11);
+
+  // ======================= Leaderboard (the real backend at BASE) =======================
+  const nm = "Tester" + String(Date.now()).slice(-6), dayKey = g.ev("GR.key");
+  check("LB1 the Grid shows a Leaderboard card with Today and All-time tabs and the scoring rule", /Leaderboard/.test(g.q("#grLb").textContent) && g.qa("#grLb [data-lb]").length === 2 && g.q("#grLb [data-lb].on").dataset.lb === "today" && /50 for each guess after the 9th/.test(g.q("#grLb").textContent), g.q("#grLb").textContent.slice(0, 120));
+  check("LB2 a finished daily board offers a name box and a Post button (no saved name yet)", !!g.q("#grName") && !!g.q("#grPost") && g.q("#grName").value === "" && !g.ev("GR.posted"));
+  g.q("#grName").value = "<b>x</b>"; await g.click(g.q("#grPost"), 300);
+  check("LB3 an invalid name is refused with a message, nothing is posted", /1 to 20 letters/.test(g.q("#grPostMsg").textContent) && !g.ev("GR.posted"));
+  g.q("#grName").value = nm; await g.click(g.q("#grPost"), 900);
+  const myScore = g.ev("gridScore()");
+  check("LB4 posting stores the score on the server and shows the rank", g.ev("GR.posted") && g.ev("GR.posted.name") === nm && g.ev("GR.posted.score") === myScore && g.ev("GR.posted.dup") === false && new RegExp(`Posted to today.s leaderboard as ${nm}: ${myScore} points, rank #\\d+`).test(g.q(".grpost").textContent), g.q(".grpost").textContent);
+  check("LB5 the name is remembered and the posted state is saved with the board", g.localStorage.getItem("celticsHub.grid.name") === nm && JSON.parse(g.localStorage.getItem("celticsHub.grid.v1." + dayKey)).posted.score === myScore);
+  const lbRow = () => g.qa("#grLb .lbr").find(r => r.querySelector(".nm").textContent === nm);
+  check("LB6 the Today list now has that row, highlighted as yours, with score and the bonus-guess note", !!lbRow() && lbRow().classList.contains("me") && lbRow().querySelector(".sc").textContent === String(myScore) && /11 guesses/.test(lbRow().textContent) && /−100 for bonus guesses/.test(lbRow().textContent), lbRow() && lbRow().textContent);
+  await g.click(g.q('#grLb [data-lb="alltime"]'), 200);
+  check("LB7 the All-time tab sums scores per name (days, best, average, perfect boards)", g.q("#grLb [data-lb].on").dataset.lb === "alltime" && !!lbRow() && lbRow().querySelector(".sc").textContent === String(myScore) && /1 day · best \d+ · avg \d+ · \d+ perfect/.test(lbRow().textContent), lbRow() && lbRow().textContent);
+  const lbSrv = await (await fetch(BASE + "/grid/leaderboard?day=" + dayKey)).json();
+  check("LB8 the server's own board agrees (one row for this name)", lbSrv.today.filter(r => r.name === nm).length === 1 && lbSrv.today.find(r => r.name === nm).score === myScore && lbSrv.rules.max_guesses === 11);
+  // reload: finished + posted -> no form, no second post
+  const savedBoard = g.localStorage.getItem("celticsHub.grid.v1." + dayKey);
+  const g5 = await boot(BASE + "/#grid", ww => { ww.localStorage.setItem("celticsHub.grid.v1." + dayKey, savedBoard); ww.localStorage.setItem("celticsHub.grid.name", nm); }, 2400);
+  check("LB9 on return the finished board shows 'Posted' and no post form", g5.ev("gridOver()") && !g5.q("#grName") && /Posted to today.s leaderboard/.test(g5.q(".grpost").textContent));
+  // auto-post: saved name, finished board that was never posted -> posts by itself; the server reports it as a repeat
+  const unposted = JSON.stringify({...JSON.parse(savedBoard), posted: null});
+  const g6 = await boot(BASE + "/#grid", ww => { ww.localStorage.setItem("celticsHub.grid.v1." + dayKey, unposted); ww.localStorage.setItem("celticsHub.grid.name", nm); }, 2800);
+  check("LB10 with a saved name a finished board posts itself; a name that already has today's score is told so and keeps the first score", g6.ev("GR.posted") && g6.ev("GR.posted.dup") === true && g6.ev("GR.posted.score") === myScore && /already have a score/.test(g6.q(".grpost").textContent), g6.q(".grpost") && g6.q(".grpost").textContent);
+  // practice boards are never posted
+  await g.click(g.q("#grNew"), 400);
+  check("LB11 practice boards are not posted (and say so only once finished); the leaderboard stays visible", g.ev("GR.mode") === "practice" && /Leaderboard/.test(g.q("#grLb").textContent) && g.ev("typeof gridPost") === "function");
+  g.ev("GR.cells=GR.cells.map((c,i)=>({pid:1000+i,name:'P'+i,rarity:50}));GR.guesses=9;renderGrid()");
+  check("LB12 a finished practice board says it is not posted and has no form", /not posted/.test(g.q(".grpost").textContent) && !g.q("#grName"));
+  await g.click(g.q("#grToday"), 300);
+  // the fallback when there is no hub server (the page served as a plain file)
+  const g7 = await boot(STATIC + "/#grid", null, 1800);
+  check("LB13 without the hub server the leaderboard says so and the page still works", /needs the hub server/.test(g7.q("#grLb").textContent) && g7.qa("#grLb [data-lb]").length === 2);
 
   // index missing → friendly message
   const g4 = await boot(BASE + "/#grid", ww => { const f = ww.fetch; ww.fetch = (u, o) => /grid_index/.test(String(u)) ? Promise.resolve(new Response("nope", {status: 404})) : f(u, o); }, 1800);

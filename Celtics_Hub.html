@@ -252,6 +252,10 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .grshare{background:var(--tile,var(--court));border-radius:10px;padding:10px;margin:0;font:13px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap}
 .grcode{background:var(--tile,var(--court));border-radius:10px;padding:10px;font-size:13px;overflow-x:auto}
 .grbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fbtn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.grleft{text-align:right}.grleft small{display:block;font-size:11px;color:var(--mute);margin-top:2px;font-weight:400}.grleft small.bonus{color:var(--gold);font-weight:700}
+.grpost{width:100%;border-top:1px dashed var(--line);padding-top:8px}.grpost .row{display:flex;gap:8px;align-items:center;margin-top:4px}.grpost input{flex:1;min-width:0;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.grpost .ok{font-size:13px}
+.grlb{margin-top:12px}.grlbtabs{display:flex;gap:6px;margin:6px 0 8px}.grlbtabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.grlbtabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.lbr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}.lbr .lbk{font-weight:800;color:var(--mute);text-align:center}.lbr.top .lbk{color:var(--gold)}.lbr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr .sc{font-weight:800;font-size:16px}.lbr small{grid-column:2/4;color:var(--mute);font-size:11px}.lbr.me{background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:8px}
 @media (pointer:coarse){.lgc,.lgl,.grc,.grr{min-height:44px}}
 @media (max-width:420px){.grh{font-size:11px}.lggrid{grid-template-columns:1fr 1fr}}
 .sttabs{margin:10px 0 0}.stctl{padding:8px 12px}.stctl .frow{margin:6px 0}
@@ -358,9 +362,9 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card lgtrivia" id="leagueTriviaCard" style="display:none"></div>
 <h2>From r/nba</h2>
 <div class="card"><div id="leaguePosts"></div><p class="note">Hot posts, refreshed every ten minutes. Stickied threads and memes are hidden.</p></div>
-<div class="card lgplay"><div><b>Daily Immaculate Grid</b><div class="note" style="margin:2px 0 0">Nine squares, nine guesses, no repeats.</div></div><button type="button" class="fbtn" data-go="grid">Play</button></div>
+<div class="card lgplay"><div><b>Daily Immaculate Grid</b><div class="note" style="margin:2px 0 0">Nine squares, eleven guesses, no repeats.</div></div><button type="button" class="fbtn" data-go="grid">Play</button></div>
 </section>
-<section id="immaculateGrid" style="display:none"><div id="grBody"></div></section>
+<section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
 <div class="tabs sttabs" id="stTabs" role="tablist" aria-label="Stats view"></div>
 <div class="card stctl" id="stCtlCard"><div id="stCtl"></div></div>
@@ -2747,8 +2751,11 @@ $("leagueHomeView").addEventListener("click",e=>{
 $("leagueHomeView").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target.closest(".lgc,.lgl,.lgtv");if(t){e.preventDefault();t.click()}});
 
 // ---- Daily Immaculate Grid ------------------------------------------------------------------
-const GR={idx:null,byId:null,state:"idle",mode:"daily",key:"",puzzle:null,cells:[],used:new Set(),guesses:0,msg:"",open:-1,masks:{}};
-const GR_MAX=9;
+const GR={idx:null,byId:null,state:"idle",mode:"daily",key:"",puzzle:null,cells:[],used:new Set(),guesses:0,msg:"",open:-1,masks:{},posted:null,postMsg:"",posting:false};
+// 11 guesses. The first 9 are free; the 10th and 11th each cost 50 points. (Same numbers as app/gridboard.py.)
+const GR_MAX=11,GR_FREE=9,GR_PEN=50;
+const GRLB={tab:"today",data:null,err:""};
+const GR_NAME_KEY="celticsHub.grid.name";
 const GR_STATS=[["s20ppg","20+ PPG season",p=>p.seasons_20ppg>0],["s10rpg","10+ RPG season",p=>p.seasons_10rpg>0],["s10apg","10+ APG season",p=>p.seasons_10apg>0],
  ["s200","200+ 3PM season",p=>p.seasons_200_3pm>0],["c5040","50/40/90 season",p=>!!p.club_50_40_90],["c20k","20,000+ career PTS",p=>!!p.career_20k_pts],["c10k","10,000+ career REB",p=>!!p.career_10k_reb]];
 const GR_AWARDS=["MVP","DPOY","All-NBA","All-Star"];
@@ -2794,20 +2801,20 @@ function gridCellRarity(valid,pl){
 const gridSaveKey=()=>"celticsHub.grid.v1."+GR.key;
 function gridSave(){
  if(GR.mode!=="daily")return;
- try{localStorage.setItem(gridSaveKey(),JSON.stringify({cells:GR.cells.map(c=>c&&c.pid),guesses:GR.guesses}))}catch(e){}
+ try{localStorage.setItem(gridSaveKey(),JSON.stringify({cells:GR.cells.map(c=>c&&c.pid),guesses:GR.guesses,posted:GR.posted||null}))}catch(e){}
 }
 function gridRestore(){
  try{
   const s=JSON.parse(localStorage.getItem(gridSaveKey())||"null");if(!s||!Array.isArray(s.cells)||s.cells.length!==9)return;
   s.cells.forEach((pid,i)=>{const pl=pid!=null&&GR.byId.get(+pid);if(pl&&GR.puzzle.valid[i].some(j=>GR.idx[j]===pl)&&!GR.used.has(pl.id)){GR.cells[i]={pid:pl.id,name:pl.name,rarity:gridCellRarity(GR.puzzle.valid[i],pl)};GR.used.add(pl.id)}});
-  GR.guesses=Math.max(+s.guesses||0,GR.cells.filter(Boolean).length);
+  GR.guesses=Math.min(GR_MAX,Math.max(+s.guesses||0,GR.cells.filter(Boolean).length));if(s.posted&&typeof s.posted==='object')GR.posted=s.posted;
  }catch(e){}
 }
 function gridStart(mode,seed){
  GR.mode=mode;GR.key=mode==="daily"?gridDayKey():String(seed||Math.random().toString(36).slice(2,8));
- GR.puzzle=gridPuzzle((mode==="daily"?"daily:":"practice:")+GR.key);GR.cells=Array(9).fill(null);GR.used=new Set();GR.guesses=0;GR.open=-1;GR.msg="";
+ GR.puzzle=gridPuzzle((mode==="daily"?"daily:":"practice:")+GR.key);GR.cells=Array(9).fill(null);GR.used=new Set();GR.guesses=0;GR.open=-1;GR.msg="";GR.posted=null;GR.postMsg="";
  if(GR.puzzle&&mode==="daily")gridRestore();
- renderGrid();
+ renderGrid();gridAuto();
 }
 async function gridEnter(){
  if(GR.state==="idle"){
@@ -2820,15 +2827,18 @@ async function gridEnter(){
   }catch(e){GR.state="missing"}
  }
  if(GR.state==="ready"&&!GR.puzzle)gridStart("daily");else renderGrid();
+ gridLbLoad();
 }
 function gridCatHtml(c){
  return c.type==="team"?`<div class="grh">${teamLogoHtml(c.id,30)}<span>${eh(c.id)}</span></div>`:`<div class="grh"><span class="grl">${eh(c.label)}</span></div>`;
 }
 const gridOver=()=>GR.guesses>=GR_MAX||GR.cells.every(Boolean);
-const gridScore=()=>GR.cells.reduce((s,c)=>s+(c?c.rarity:0),0);
+const gridRarity=()=>GR.cells.reduce((s,c)=>s+(c?c.rarity:0),0);
+const gridExtra=()=>Math.max(0,GR.guesses-GR_FREE);
+const gridScore=()=>Math.max(0,gridRarity()-GR_PEN*gridExtra());
 function gridResultText(){
  const lines=[0,1,2].map(r=>[0,1,2].map(c=>GR.cells[r*3+c]?"🟩":"⬛").join(""));
- return `Celtics Hub Immaculate Grid ${GR.mode==="daily"?GR.key:"(practice)"}\n${lines.join("\n")}\n${GR.cells.filter(Boolean).length}/9 correct · Rarity ${gridScore()}`;
+ return `Celtics Hub Immaculate Grid ${GR.mode==="daily"?GR.key:"(practice)"}\n${lines.join("\n")}\n${GR.cells.filter(Boolean).length}/9 correct · ${GR.guesses} guesses · Score ${gridScore()}`;
 }
 function gridSearch(q){
  const t=GRN(q).split(" ").filter(Boolean);if(!t.length)return[];
@@ -2857,7 +2867,7 @@ function renderGrid(){
  const cell=i=>{const c=GR.cells[i];
   return c?`<button type="button" class="grc ok" data-i="${i}" disabled>${avatarHtml(c.pid,c.name,38)}<span class="nm">${eh(c.name)}</span><span class="rr">${c.rarity}</span></button>`
    :`<button type="button" class="grc${GR.open===i?" sel":""}" data-i="${i}" ${over?"disabled":""} aria-label="Pick a player for ${eh(cats[P.rows[Math.floor(i/3)]].label)} and ${eh(cats[P.cols[i%3]].label)}"><span class="plus">+</span></button>`};
- let h=`<div class="card"><div class="grtop"><div><b>${GR.mode==="daily"?"Daily Immaculate Grid":"Practice board"}</b><small>${GR.mode==="daily"?eh(GR.key)+" · new board at 6:00 AM ET":"unlimited, not saved"}</small></div><div class="grleft">Guesses left <b>${left}</b></div></div>`
+ let h=`<div class="card"><div class="grtop"><div><b>${GR.mode==="daily"?"Daily Immaculate Grid":"Practice board"}</b><small>${GR.mode==="daily"?eh(GR.key)+" · new board at 6:00 AM ET":"unlimited, not saved"}</small></div><div class="grleft">Guesses left <b>${left}</b>${gridLeftNote()}</div></div>`
   +`<div class="grid3"><div></div>${P.cols.map(c=>gridCatHtml(cats[c])).join("")}`
   +[0,1,2].map(r=>gridCatHtml(cats[P.rows[r]])+[0,1,2].map(c=>cell(r*3+c)).join("")).join("")+`</div>`
   +`<div class="grmsg" id="grMsg" role="status" aria-live="polite">${eh(GR.msg)}</div>`;
@@ -2865,12 +2875,62 @@ function renderGrid(){
   h+=`<div class="grpick"><div class="lbl">${eh(cats[P.rows[Math.floor(GR.open/3)]].label)} × ${eh(cats[P.cols[GR.open%3]].label)}</div><input id="grQ" type="search" placeholder="Search a player" autocomplete="off" aria-label="Search a player"><div id="grRes" class="grres"></div><button type="button" class="lnk" id="grCancel">Cancel</button></div>`;
  }
  if(over){
-  h+=`<div class="grdone"><b>${GR.cells.filter(Boolean).length}/9 correct</b><span>Rarity score <b>${gridScore()}</b> <small>(each square 0–100: higher means a less obvious pick)</small></span><pre class="grshare" id="grShare">${eh(gridResultText())}</pre><button type="button" class="fbtn" id="grCopy">Copy result</button></div>`;
+  h+=`<div class="grdone"><b>${GR.cells.filter(Boolean).length}/9 correct</b><span>Score <b>${gridScore()}</b> <small>(rarity ${gridRarity()}${gridExtra()?` − ${GR_PEN*gridExtra()} for ${gridExtra()} bonus guess${gridExtra()>1?"es":""}`:""}; each square is 0–100, higher means a less obvious pick)</small></span><pre class="grshare" id="grShare">${eh(gridResultText())}</pre><button type="button" class="fbtn" id="grCopy">Copy result</button>${gridPostHtml()}</div>`;
  }
  h+=`<div class="grbtns">${GR.mode==="daily"?`<button type="button" class="fbtn alt" id="grNew">New random grid</button>`:`<button type="button" class="fbtn alt" id="grNew">Another random grid</button><button type="button" class="fbtn alt" id="grToday">Today’s grid</button>`}</div>`
-  +`<p class="note">Name a player who fits both labels. ${GR_MAX} guesses, no repeats. Checked against an offline index of ${GR.idx.length.toLocaleString()} players.</p></div>`;
+  +`<p class="note">Name a player who fits both labels. ${GR_MAX} guesses (the last ${GR_MAX-GR_FREE} cost ${GR_PEN} points each), no repeats. Checked against an offline index of ${GR.idx.length.toLocaleString()} players.</p></div>`;
  el.innerHTML=h;
  const q=$("grQ");if(q){q.focus();q.addEventListener("input",()=>gridResults(q.value))}
+}
+function gridLeftNote(){
+ if(gridOver())return"";
+ if(GR.guesses>=GR_FREE)return`<small class="bonus">bonus guess: −${GR_PEN} points</small>`;
+ return`<small>${GR_FREE-GR.guesses} free, then ${GR_MAX-GR_FREE} bonus (−${GR_PEN} each)</small>`;
+}
+// ---- Leaderboard (daily boards, one score per name per day; the server keeps it in SQLite) ----
+const gridApi=()=>typeof API==="string"?API:"";
+const gridName=()=>{try{return localStorage.getItem(GR_NAME_KEY)||""}catch(e){return""}};
+const GR_NAME_OK=/^[\p{L}\p{N}_ .'\-]{1,20}$/u;
+function gridPostHtml(){
+ if(GR.mode!=="daily")return`<div class="grpost note">Practice boards are not posted to the leaderboard.</div>`;
+ if(GR.posted){const p=GR.posted;return`<div class="grpost"><div class="ok">${p.dup?"You already have a score on today’s board":"Posted to today’s leaderboard"} as <b>${eh(p.name||gridName())}</b>: ${p.score} points, rank #${p.rank} so far.</div></div>`}
+ return`<div class="grpost"><div class="lbl">Post to the leaderboard</div><div class="row"><input id="grName" maxlength="20" value="${eh(gridName())}" placeholder="Your name" autocomplete="nickname" aria-label="Name for the leaderboard"><button type="button" class="fbtn" id="grPost"${GR.posting?" disabled":""}>Post score</button></div><div class="note" id="grPostMsg" role="status">${eh(GR.postMsg)}</div></div>`;
+}
+async function gridPost(name){
+ if(GR.mode!=="daily"||!gridOver()||GR.posting||GR.posted)return;
+ name=String(name||"").replace(/\s+/g," ").trim();
+ if(!GR_NAME_OK.test(name)){GR.postMsg="Use 1 to 20 letters, numbers or spaces.";renderGrid();return}
+ GR.posting=true;GR.postMsg="Posting…";renderGrid();
+ try{
+  const r=await fetch(gridApi()+"/grid/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({day:GR.key,name,correct:GR.cells.filter(Boolean).length,guesses:GR.guesses,rarity:gridRarity(),score:gridScore()})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"the server refused that score");
+  try{localStorage.setItem(GR_NAME_KEY,name)}catch(e){}
+  GR.posted={name,rank:j.entry.rank,score:j.entry.score,dup:!!j.duplicate};GR.postMsg="";gridSave();
+ }catch(e){GR.postMsg="Could not post: "+(e&&e.message&&e.message!=="Failed to fetch"?e.message:"the hub server is not reachable")}
+ GR.posting=false;renderGrid();gridLbLoad();
+}
+function gridAuto(){const n=gridName();if(GR.mode==="daily"&&gridOver()&&!GR.posted&&!GR.posting&&n)gridPost(n)}
+function gridLbRender(){
+ const el=$("grLb");if(!el)return;
+ const d=GRLB.data,me=String(GR.posted&&GR.posted.name||gridName()).toLowerCase();
+ const row=(r,sc,sub)=>`<div class="lbr${me&&String(r.name).toLowerCase()===me?" me":""}${r.rank<=3?" top":""}"><span class="lbk">${r.rank}</span><span class="nm">${eh(r.name)}</span><span class="sc">${sc}</span><small>${sub}</small></div>`;
+ let h=`<div class="card"><div class="grtop"><div><b>Leaderboard</b><small>${d?eh(d.day)+" board · "+d.players+" player"+(d.players===1?"":"s"):"daily boards, one score per name"}</small></div></div>`
+  +`<div class="grlbtabs" role="tablist"><button type="button" role="tab" data-lb="today" class="${GRLB.tab==="today"?"on":""}" aria-selected="${GRLB.tab==="today"}">Today</button><button type="button" role="tab" data-lb="alltime" class="${GRLB.tab==="alltime"?"on":""}" aria-selected="${GRLB.tab==="alltime"}">All-time</button></div>`;
+ if(GRLB.err)h+=`<div class="note">${eh(GRLB.err)}</div>`;
+ else if(!d)h+=`<div class="note">Loading…</div>`;
+ else if(GRLB.tab==="today")h+=d.today.length?d.today.map(r=>row(r,r.score,`${r.correct}/9 correct · ${r.guesses} guesses${r.guesses>GR_FREE?` · −${GR_PEN*(r.guesses-GR_FREE)} for bonus guesses`:""}`)).join(""):`<div class="note">No scores on today’s board yet. Finish the board to post the first one.</div>`;
+ else h+=d.alltime.length?d.alltime.map(r=>row(r,r.total,`${r.days} day${r.days===1?"":"s"} · best ${r.best} · avg ${r.avg} · ${r.perfect} perfect`)).join(""):`<div class="note">No scores yet.</div>`;
+ h+=`<p class="note">Score = rarity (0–100 per square) minus ${GR_PEN} for each guess after the ${GR_FREE}th. One score per name per day, on the honor system. All-time adds up every day’s score.</p></div>`;
+ el.innerHTML=h;
+}
+async function gridLbLoad(){
+ gridLbRender();
+ try{
+  const r=await fetch(gridApi()+"/grid/leaderboard?day="+gridDayKey()+"&limit=25");if(!r.ok)throw new Error("HTTP "+r.status);
+  GRLB.data=await r.json();GRLB.err="";
+ }catch(e){GRLB.data=null;GRLB.err="The leaderboard needs the hub server, so it is not available on this page."}
+ gridLbRender();
 }
 function gridResults(v){
  const r=$("grRes");if(!r)return;
@@ -2888,15 +2948,18 @@ async function gridCopy(){
 $("immaculateGrid").addEventListener("click",e=>{
  const c=e.target.closest(".grc[data-i]");if(c&&!c.disabled){GR.open=GR.open===+c.dataset.i?-1:+c.dataset.i;GR.msg="";renderGrid();return}
  const r=e.target.closest(".grr[data-pid]");
- if(r){const pl=GR.byId.get(+r.dataset.pid),i=GR.open;if(pl&&i>=0){gridGuess(i,pl);renderGrid()}return}
+ if(r){const pl=GR.byId.get(+r.dataset.pid),i=GR.open;if(pl&&i>=0){gridGuess(i,pl);renderGrid();gridAuto()}return}
  if(e.target.closest("#grCancel")){GR.open=-1;renderGrid();return}
  if(e.target.closest("#grCopy")){gridCopy();return}
+ const lt=e.target.closest("[data-lb]");if(lt){GRLB.tab=lt.dataset.lb==="alltime"?"alltime":"today";gridLbRender();return}
+ if(e.target.closest("#grPost")){gridPost($("grName")&&$("grName").value);return}
  if(e.target.closest("#grNew")){gridStart("practice");return}
  if(e.target.closest("#grToday")){gridStart("daily");return}
 });
 
 window.NICK=NICK;window.LG=LG;window.renderLeague=renderLeague;window.renderLeaguePosts=renderLeaguePosts;window.leagueEnter=leagueEnter;window.lgStop=lgStop;window.lgApply=lgApply;window.leagueDemo=leagueDemo;window.gridEnter=gridEnter;
-window.GR=GR;window.renderGrid=renderGrid;window.gridOver=gridOver;window.gridStart=gridStart;window.gridDayKey=gridDayKey;window.gridPuzzle=gridPuzzle;window.gridResultText=gridResultText;window.gridGuess=gridGuess;
+$("immaculateGrid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="grName"){e.preventDefault();gridPost(e.target.value)}});
+window.GR=GR;window.GRLB=GRLB;window.gridPost=gridPost;window.gridLbLoad=gridLbLoad;window.gridScore=gridScore;window.gridRarity=gridRarity;window.gridExtra=gridExtra;window.renderGrid=renderGrid;window.gridOver=gridOver;window.gridStart=gridStart;window.gridDayKey=gridDayKey;window.gridPuzzle=gridPuzzle;window.gridResultText=gridResultText;window.gridGuess=gridGuess;
 if(CUR==="league")leagueEnter();if(CUR==="grid")gridEnter();
 
 document.getElementById("homeView").addEventListener("click",e=>{

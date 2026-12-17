@@ -11,7 +11,7 @@ from .db import init_db, conn
 from . import poller, reddit
 from .boxscore import build_boxscore
 from .meta import games_meta
-from . import stats as statsmod, onoff as onoffmod, mvp as mvpmod, league as leaguemod
+from . import stats as statsmod, onoff as onoffmod, mvp as mvpmod, league as leaguemod, gridboard
 from .schemas import (LeagueHomeResponse, HomeResponse, Shot, RosterPlayer, LineupRow, StatsRow, LeagueRow, OnOffResponse)
 
 @asynccontextmanager
@@ -23,7 +23,7 @@ async def lifespan(app):
     for t in tasks: t.cancel()
 
 app = FastAPI(title="Celtics Hub API", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET"])
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"])
 
 # Team logos, mascots and avatars: /static/logos/{ABBR}.svg, /static/mascots/{ABBR}.png, /static/avatars/{person_id}.png.
 # A missing file is a plain 404; the front end falls back to initials / the team abbreviation.
@@ -268,6 +268,18 @@ def onoff(team: str | None = None, season: str | None = SeasonQ, season_type: st
     pass game_id) for the stint segments behind the lineup barcode. Games without a complete box score are
     left out of the rows, not guessed."""
     return onoffmod.build(_team(team), season or current_season(), season_type, game_id, stints or bool(game_id))
+
+# ---- Immaculate Grid leaderboard (one score per name per daily board; see app/gridboard.py) --------
+@app.post("/grid/score")
+def grid_score(p: gridboard.GridScore):
+    try:
+        return gridboard.submit(p)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/grid/leaderboard")
+def grid_leaderboard(day: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"), limit: int = Query(50, ge=1, le=100)):
+    return gridboard.board(day, limit)
 
 @app.get("/health")
 def health():

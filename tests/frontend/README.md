@@ -13,5 +13,8 @@ jsdom has no canvas, so smoke_viz.js mocks Image / canvas / download for the exp
     # Step 4 uses its own seeded database and server (the league slate and an invented grid index)
     SEED_LEAGUE=1 python seed.py
     (cd ../.. && DB_PATH=/tmp/fe_league.db STATIC_DIR=/tmp/fe_league_static TRACKED_TEAMS=BOS,MIA,NYK,CHI python -m uvicorn app.main:app --port 8767 &)
-    node smoke_league.js    # league tab, Away|Home|Both, Immaculate Grid                    (49 checks)
-Backend: `python -m tests.test_league` and `python -m tests.test_grid`.
+    node smoke_league.js    # league tab, Away|Home|Both, Immaculate Grid (11 guesses, bonus penalty), leaderboard   (65 checks)
+Backend: `python -m tests.test_league`, `python -m tests.test_grid` and `python -m tests.test_gridboard`.
+
+Layout (Stats tabs, inline options, filter chips, grouped chart types, left rail): `node smoke_layout.js` (24 checks, same server as smoke.js).
+Replay narrowing, best-fit line, table sorting/highlight/links: `node smoke_tables.js` (41 checks, same server as smoke.js).

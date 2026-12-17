@@ -117,21 +117,26 @@ def main(argv=None):
     people.sort(key=lambda p: int(p["PERSON_ID"]))
     if a.limit: people = people[:a.limit]
     print(f"{len(people)} players; {sum(str(p['PERSON_ID']) in cache for p in people)} already cached")
-    seen_awards, done = set(), 0
+    seen_awards, done, streak = set(), 0, 0
     for i, p in enumerate(people, 1):
         key = str(p["PERSON_ID"])
         if key not in cache:
             try:
-                seasons = _sets(_call(lambda: playercareerstats.PlayerCareerStats(person_id=p["PERSON_ID"], timeout=30))).get("SeasonTotalsRegularSeason", [])
+                seasons = _sets(_call(lambda: playercareerstats.PlayerCareerStats(player_id=p["PERSON_ID"], timeout=30))).get("SeasonTotalsRegularSeason", [])
                 time.sleep(a.sleep)
                 awards = []
                 if sum((r.get("PTS") or 0) for r in seasons if r["TEAM_ABBREVIATION"] != "TOT") >= a.awards_min_pts:
-                    awards = next(iter(_sets(_call(lambda: playerawards.PlayerAwards(person_id=p["PERSON_ID"], timeout=30))).values()), [])
+                    awards = next(iter(_sets(_call(lambda: playerawards.PlayerAwards(player_id=p["PERSON_ID"], timeout=30))).values()), [])
                     time.sleep(a.sleep)
                 cache[key] = {"name": p["DISPLAY_FIRST_LAST"], "seasons": seasons, "awards": awards}
             except Exception as e:
                 print(f"  skip {p['DISPLAY_FIRST_LAST']} ({key}): {e!r}")
+                streak += 1
+                if streak >= 8:
+                    cache_p.write_text(json.dumps(cache))
+                    sys.exit(f"\nStopping: {streak} calls in a row failed, so something is wrong (blocked address, or a bad request). Progress is saved; run the same command again to resume. Last error: {e!r}")
                 continue
+            streak = 0
             done += 1
             if done % 25 == 0:
                 cache_p.write_text(json.dumps(cache)); print(f"  {i}/{len(people)}")

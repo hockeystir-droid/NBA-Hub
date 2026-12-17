@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS stints(
   game_id TEXT, team TEXT, seq INTEGER, period INTEGER, start_s INTEGER, end_s INTEGER, secs INTEGER,
   pf INTEGER, pa INTEGER, lineup TEXT, opp_lineup TEXT, PRIMARY KEY(game_id, team, seq));
 CREATE INDEX IF NOT EXISTS idx_stints_team ON stints(team, game_id);
+CREATE TABLE IF NOT EXISTS grid_scores(
+  day TEXT, name TEXT COLLATE NOCASE, correct INTEGER, guesses INTEGER, rarity INTEGER, score INTEGER, created TEXT,
+  PRIMARY KEY(day, name));
+CREATE INDEX IF NOT EXISTS idx_grid_day ON grid_scores(day, score DESC);
 CREATE INDEX IF NOT EXISTS idx_shots_player ON shots(person_id);
 CREATE INDEX IF NOT EXISTS idx_shots_lineup ON shots(lineup);
 """
