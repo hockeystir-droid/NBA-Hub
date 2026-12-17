@@ -66,7 +66,7 @@ def home(team: str | None = None, season: str | None = SeasonQ, season_type: str
     sc, sa = _scope(season, season_type)
     tg, ta = _team_games(team)
     leaders = {}
-    for key, col in (("PTS", "pts"), ("REB", "reb"), ("AST", "ast")):
+    for key, col in (("PTS", "pts"), ("REB", "reb"), ("AST", "ast"), ("3PM", "fg3m")):
         leaders[key] = rows(f"""SELECT person_id AS id, player, ROUND(AVG({col}),1) AS value, COUNT(*) AS gp
             FROM player_games WHERE team=? AND {sc} GROUP BY person_id
             HAVING gp>=3 ORDER BY value DESC LIMIT 3""", (team, *sa))
@@ -296,7 +296,7 @@ def grid_leaderboard(day: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"), limi
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "team": TEAM, "tracked_teams": TRACKED_TEAMS, "season": current_season()}
+    return {"status": "ok", "team": TEAM, "tracked_teams": TRACKED_TEAMS, "season": current_season(), "reddit": dict(reddit.status), "reddit_oauth": reddit.using_oauth()}
 
 ROOT = Path(__file__).resolve().parent.parent
 

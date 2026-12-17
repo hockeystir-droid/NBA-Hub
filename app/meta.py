@@ -12,6 +12,17 @@ def games_meta(team: str, season: str, season_type: str):
                WHERE status=3 AND (home=? OR away=?) AND home_score IS NOT NULL AND {sc}
                ORDER BY start_utc""", (team, team, *sa))]
         coaches = {r["team"]: r["name"] for r in c.execute("SELECT team,name FROM coaches")}
+    # the same game can reach the table under two ids (schedule feed vs scoreboard, preseason or cup copies). Keep one per
+    # date and pair of teams: the one with the most points recorded, then the later id. Games without a date are kept.
+    best = {}
+    for g in gs:
+        k = (et_date(g["start_utc"]), frozenset((g["home"], g["away"])))
+        if k[0] is None:
+            continue
+        w = ((g["home_score"] or 0) + (g["away_score"] or 0), g["game_id"])
+        if k not in best or w > best[k][0]:
+            best[k] = (w, g["game_id"])
+    gs = [g for g in gs if (lambda k: k[0] is None or best[k][1] == g["game_id"])((et_date(g["start_utc"]), frozenset((g["home"], g["away"]))))]
     out, prev = [], None
     for g in gs:
         home = g["home"] == team

@@ -44,7 +44,7 @@ h1{font-size:20px;margin:0}h2{font-size:13px;letter-spacing:.08em;text-transform
 .htabs button,.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}
 .hero .htabs button{background:rgba(255,255,255,.15);color:#fff;border-color:transparent}
 .htabs button.on,.chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
-.leaders{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.leaders{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media (max-width:520px){.leaders{grid-template-columns:repeat(2,1fr)}}
 .leader{text-align:center}.leader small{color:var(--mute);font-size:11px}.leader b{display:block;font-size:24px;color:var(--green)}
 .leader div{font-size:12px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -316,6 +316,13 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .psbox th.r{text-align:left;padding-right:8px;white-space:nowrap;cursor:pointer}.psbox th.r .who,.psbox th.cc .who{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px}.psbox th.cc{cursor:pointer;vertical-align:bottom;padding-bottom:4px}.psbox th.cc .who{flex-direction:column;gap:3px;font-size:11px}
 .psbox .tot{color:var(--mute);font-size:12px;font-weight:600;min-width:40px}.psbox tr.dim{opacity:.3}
 .pzt{width:100%;border-collapse:collapse}.pzt th{font-size:11px;color:var(--mute);letter-spacing:.04em;text-align:right;padding:6px 8px;font-weight:600}.pzt th:first-child,.pzt td:first-child{text-align:left}.pzt td{padding:9px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.pzt td.pzb{width:40%;min-width:150px;text-align:left}.pzt .bw{height:10px;background:var(--tile);border-radius:6px;overflow:hidden;display:inline-block;width:68%;vertical-align:middle;margin-right:8px}.pzt .pzb small{display:inline-block;min-width:34px;color:var(--mute)}.pzt .bw i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.stripw{position:relative}.stripw .strip{scrollbar-width:none}.stripw .strip::-webkit-scrollbar{display:none}
+.stripw::before,.stripw::after{content:"";position:absolute;top:0;bottom:4px;width:34px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
+.stripw::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}.stripw::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+.stripw.canL::before,.stripw.canR::after{opacity:1}
+.stripbtn{position:absolute;top:50%;transform:translateY(-62%);z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.stripbtn.l{left:-4px}.stripbtn.r{right:-4px}.stripw.canL .stripbtn.l,.stripw.canR .stripbtn.r{display:block}
+@media (pointer:coarse){.stripbtn{display:none!important}}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span></div>
@@ -377,15 +384,15 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <h2>Shot charts</h2>
 <div class="card"><div class="htabs" style="margin-top:0;flex-wrap:wrap">
 <button data-go="shots-view-heatmap">Heat map</button><button data-go="shots-view-topographic">Topographic</button><button data-go="shots-view-radial">Radial</button><button data-go="shots-view-replay">Replay</button><button data-go="shots-view-passes">Passes</button><button data-go="stats">Stats table</button>
-</div><p class="note">Tap a stat leader above to open their player page (game log, splits, shot charts).</p></div>
+</div><p class="note">Tap a chart type to open it for the whole team. To see one player's shots, tap a stat leader above for their player page.</p></div>
 <h2>Recent games</h2>
-<div class="strip" id="recent"></div>
+<div class="stripw" id="recentW"><button type="button" class="stripbtn l" aria-label="Scroll recent games left" data-sd="-1">‹</button><div class="strip" id="recent"></div><button type="button" class="stripbtn r" aria-label="Scroll recent games right" data-sd="1">›</button></div>
 
 <h2>Upcoming games</h2>
 <div class="card" id="next"></div>
 
-<h2>From r/bostonceltics</h2>
-<div class="card"><div class="chips" id="chips"></div><div id="posts"></div>
+<h2 id="redditH">From r/bostonceltics</h2>
+<div class="card" id="redditCard"><div class="chips" id="chips"></div><div id="posts"></div>
 <p class="note">Sorted by score. Memes and low-signal flairs are hidden.</p></div>
 </section>
 <section id="leagueHomeView" style="display:none">
@@ -446,7 +453,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </div>
 <div class="split">
 <div class="card" id="statsCard"><div class="stats" id="stats"></div></div>
-<div class="card" id="courtCard"><div class="vtools"><span class="vttl" id="courtTitle"></span><span class="vtb"><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="shots" title="Download as PNG">⤓ PNG</button></span></div><div id="psMode" class="psmode" style="display:none"></div><svg id="court" viewBox="0 0 500 490" role="img" aria-label="Shot chart"></svg><div id="psBox" class="psbox" style="display:none"></div>
+<div class="card" id="courtCard"><div class="vtools"><span class="vttl" id="courtTitle"></span><span class="vtb"><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-copylink title="Copy a link to this exact chart" aria-label="Copy link to this chart">🔗 Link</button><button type="button" class="vtbtn" data-vz-export="shots" title="Download as PNG">⤓ PNG</button></span></div><div id="psMode" class="psmode" style="display:none"></div><svg id="court" viewBox="0 0 500 490" role="img" aria-label="Shot chart"></svg><div id="psBox" class="psbox" style="display:none"></div>
 <div id="rpBoard" class="rpboard"></div><div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPrev" class="rpstep" aria-label="Previous shot" title="Previous shot (left arrow)">‹</button><button id="rpPlay">Play</button><button id="rpNext" class="rpstep" aria-label="Next shot" title="Next shot (right arrow)">›</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="0.8">Watch</option><option value="3">Slow</option><option value="10" selected>Normal</option><option value="30">Fast</option><option value="100">Turbo</option></select></div><div id="rpInfo" class="rpinfo" aria-live="off"></div><div id="rpStrip" class="rpstrip"></div><p class="rpkeys" id="rpKeys">← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots</p>
 <p class="note" id="legNote">Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).</p></div>
 <div class="ext" id="ext"></div>
@@ -539,7 +546,7 @@ function draw(){
  const _sg=[S.scope,S.pick,S.q,[...AID].sort().join(","),GF.oppPlayer].join("|");
  if(_sg!==SEL_SIG){SEL_SIG=_sg;rsel=null;psel=null;zsel=null;dsel=null;ASEL=null}   // scope, pick, quarter or games changed: old wedge/node/zone selections no longer apply
  const d=filtered(),topo=S.view==="Topographic",hm=S.view==="Heat map"||topo||S.view==="Radial"||S.view==="Zones"||S.view==="Distance",svg=$("court");
- $("legNote").textContent=topo?(S.terrain==="3D"?"Drag the chart to rotate and tilt. ":"")+"Terrain: color and contour lines show shot potency across the floor, smoothed from nearby shots. Faded areas have few shots. Peak and valley markers only use areas with plenty of shots.":S.view==="Passes"?"Assist web: players sit on a ring and each line is a pass that led to a made basket, pointing at the scorer. Thicker and redder = more assisted baskets. Tap a player to isolate their connections. Full pass tracking can replace this later.":S.view==="Replay"?"Shots appear in the order they were taken. Arcs trail to the rim: green made, red missed. Use the slider to scrub.":S.view==="Distance"?"Each band is 3 ft from the basket. Color = potency (blue below average, red above), label = value for that band. Tap a band for FG%, eFG% and shots.":S.view==="Zones"?"The court is split into shot zones. Color = potency (blue below average, red above), label = value and shots. Tap a zone for details.":S.view==="Radial"?"Each wedge is one distance ring and angle from the basket (rings are 4 ft apart, 3-point line dashed). Color = potency. Outer bars = shots taken from that angle. Tap a wedge for details.":"Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).";
+ $("legNote").textContent=topo?(S.terrain==="3D"?"Drag the chart to rotate and tilt. ":"")+"Terrain: color and contour lines show shot potency across the floor, smoothed from nearby shots. Faded areas have few shots. Peak and valley markers only use areas with plenty of shots.":S.view==="Passes"?"Assist web: players sit on a ring and each line is a pass that led to a made basket, pointing at the scorer. Wider line = more assisted baskets, and the number on a line is that count. Dot color = shooting (eFG%). Tap a player to isolate their connections. ":S.view==="Replay"?"Shots appear in the order they were taken. Arcs trail to the rim: green made, red missed. Use the slider to scrub.":S.view==="Distance"?"Each band is 3 ft from the basket. Color = potency (blue below average, red above), label = value for that band. Tap a band for FG%, eFG% and shots.":S.view==="Zones"?"The court is split into shot zones. Color = potency (blue below average, red above), label = value and shots. Tap a zone for details.":S.view==="Radial"?"Each wedge is one distance ring and angle from the basket (rings are 4 ft apart, 3-point line dashed). Color = potency. Outer bars = shots taken from that angle. Tap a wedge for details.":"Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).";
  if(hm&&VIZ_CFG.scale!=="By metric")$("legNote").textContent+=" Color scale: "+colorBy()+" (set in Chart style).";
  $("courtTitle").textContent=title()+" · "+S.view;
  $("ext").style.display=hm?"":"none";$("metricR").style.display=hm?"":"none";
@@ -553,7 +560,21 @@ function draw(){
  hm?(topo?(S.terrain==="3D"?topo3D(d):topoMap(d)):S.view==="Radial"?radial(d):S.view==="Zones"?zones(d):S.view==="Distance"?distance(d):dotMap(d)):S.view==="Replay"?replay(d):S.view==="Passes"?passesView(d):chartView(d);
  syncUrl();
 }
+function passStatsRow(){
+ const q=SHOTS.filter(s=>gameOk(s)&&(S.q===0||s.period===S.q)),pk=String(S.pick),pl=S.scope==="Player";
+ const base=S.scope==="Lineup"?q.filter(s=>String(s.lineup)===pk):q,mk=base.filter(s=>s.made);
+ const A=pl?mk.filter(s=>String(s.ast)===pk):mk.filter(s=>s.ast);
+ const gset=new Set(base.map(s=>s.game));
+ const gp=pl?(STAT_ROWS.filter(r=>String(r.pid)===pk&&r.min>0&&(!GAMES.length||AID.has(r.game))).length||gset.size):gset.size;
+ const f=(v,dp=1)=>isFinite(v)?v.toFixed(dp):"\u2013",teamMk=mk.length;
+ const own=pl?mk.filter(s=>String(s.pid)===pk):[],ownA=own.filter(s=>s.ast);
+ const pts=A.reduce((t,s)=>t+(s.three?3:2),0);
+ const cells=[["AST",A.length],["AST / G",f(A.length/(gp||1))],["AST %",f(100*A.length/(teamMk||1))+"%"],["PTS CREATED",pts],
+  pl?["OWN MAKES ASSISTED",own.length?Math.round(100*ownA.length/own.length)+"%":"\u2013"]:["UNASSISTED",teamMk-A.length]];
+ $("stats").innerHTML=cells.map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("");
+}
 function statsRow(d){
+ if(S.view==="Passes")return passStatsRow();
  const n=d.length,m=d.reduce((a,s)=>a+s.made,0),t3=d.filter(s=>s.three),m3=t3.reduce((a,s)=>a+s.made,0),pts=d.reduce((a,s)=>a+s.made*(s.three?3:2),0);
  const f=(v,dp=1)=>isFinite(v)?v.toFixed(dp):"–";
  $("stats").innerHTML=[["FGA",n],["FG%",f(100*m/n)],["3P%",f(100*m3/t3.length)],["eFG%",f(100*(m+.5*m3)/n)],["PPS",f(pts/n,2)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("");
@@ -1003,41 +1024,49 @@ function rpFrame(force){
 // Line width + color = assisted baskets; dot size = assists given + received; dot color = eFG%. Tap a player to isolate.
 let psel=null;
 function passes(d){
- const svg=$("court");svg.setAttribute("viewBox","0 0 500 530");
+ const svg=$("court");svg.setAttribute("viewBox","0 0 500 560");
  const qShots=SHOTS.filter(s=>gameOk(s)&&(S.q===0||s.period===S.q));
  const src=S.scope==="Player"?qShots.filter(s=>String(s.pid)===String(S.pick)||String(s.ast)===String(S.pick)):S.scope==="Lineup"?qShots.filter(s=>String(s.lineup)===String(S.pick)):qShots;
  const nm=id=>(PLAYERS.find(p=>p.id===+id)||{}).n||"#"+id;
  const E={};
  src.forEach(s=>{if(!s.made||!s.ast)return;const k=s.ast+">"+s.pid;E[k]=(E[k]||0)+1});
- const edges=Object.entries(E).map(([k,c])=>{const q=k.split(">");return{a:+q[0],b:+q[1],c}}).filter(e=>e.c>=VIZ_CFG.minFGA).sort((x,y)=>y.c-x.c).slice(0,20);
- const pal=t=>PAL[Math.round(Math.max(0,Math.min(1,t))*19)],f1=v=>v.toFixed(1);
- const mxC=edges.length?edges[0].c:1,totE={};edges.forEach(e=>{totE[e.a]=(totE[e.a]||0)+e.c;totE[e.b]=(totE[e.b]||0)+e.c});const mxT=Math.max(1,...Object.values(totE));
- let hdr=T(30,24,"ASSIST WEB")+T(30,44,"Line width + color = assisted baskets \u00b7 arrow points to the scorer","start",11,400,"#8a949c",0)
-  +T(30,62,"Dot size = assists given + received (largest "+mxT+") \u00b7 dot color = eFG%","start",11,400,"#8a949c",0);
- VIZ_CFG.showKey&&PAL.forEach((c,i)=>hdr+=`<circle cx="${36+i*13}" cy="84" r="4" fill="${c}"/>`);
- if(VIZ_CFG.showKey)hdr+=T(30,106,"ribbons: 1 basket","start",11,400,"#8a949c",0)+T(286,106,"ribbons: "+mxC+" baskets","end",11,400,"#8a949c",0)+T(30,121,"dots: 40% eFG","start",11,400,"#8a949c",0)+T(286,121,"dots: 70% eFG","end",11,400,"#8a949c",0);
- if(!edges.length){svg.innerHTML=hdr+T(250,330,"No assist data for this selection","middle",14,600,"#8a949c",0);$("ext").innerHTML="";return}
- // per-player stats from the full (quarter-filtered) shot set
+ // totals per player over the whole selection (not just the drawn lines), so the dot scale and the legend agree
  const ST={},mk=id=>ST[id]=ST[id]||{fga:0,m:0,m3:0,gv:0,gt:0};
  qShots.forEach(s=>{const a=mk(s.pid);a.fga++;a.m+=s.made;if(s.made&&s.three)a.m3++;if(s.made&&s.ast){a.gt++;mk(s.ast).gv++}});
  const ef=id=>ST[id]&&ST[id].fga?100*(ST[id].m+.5*ST[id].m3)/ST[id].fga:0;
+ // strongest links, plus the opposite direction of every pair that is drawn (so A>B and B>A both show)
+ let edges=Object.entries(E).map(([k,c])=>{const q=k.split(">");return{a:+q[0],b:+q[1],c}}).filter(e=>e.c>=VIZ_CFG.minFGA).sort((x,y)=>y.c-x.c).slice(0,28);
+ const have=new Set(edges.map(e=>e.a+">"+e.b));
+ edges.slice().forEach(e=>{const k=e.b+">"+e.a,r=E[k];if(r&&!have.has(k)&&r>=VIZ_CFG.minFGA){edges.push({a:e.b,b:e.a,c:r});have.add(k)}});
+ edges.sort((x,y)=>y.c-x.c);
+ const pal=t=>PAL[Math.round(Math.max(0,Math.min(1,t))*19)],f1=v=>v.toFixed(1);
+ const tot=id=>ST[id]?ST[id].gv+ST[id].gt:0;
  const ids=[...new Set(edges.flatMap(e=>[e.a,e.b]))].sort((a,b)=>(ST[b]?ST[b].gv:0)-(ST[a]?ST[a].gv:0));
- const tot={};edges.forEach(e=>{tot[e.a]=(tot[e.a]||0)+e.c;tot[e.b]=(tot[e.b]||0)+e.c});
- const maxC=edges[0].c,maxT=Math.max(...Object.values(tot)),cx=250,cy=350,R=130;
- const pos={};
- ids.forEach((id,i)=>{const a=(-90+i*360/ids.length)*Math.PI/180;pos[id]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),ca:Math.cos(a),sa:Math.sin(a),r:(9+9*Math.sqrt(tot[id]/maxT))*VIZ_CFG.markerScale}});
- const halo="fill:#fff;font:700 11px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px";
- let o=hdr+T(250,150,title().toUpperCase(),"middle",14)
+ const mxT=Math.max(1,...ids.map(tot)),mxC=edges.length?edges[0].c:1;
+ const lineCol=VIZ_CFG.primary,key=VIZ_CFG.showKey;
+ let hdr=T(30,24,"ASSIST WEB")+T(30,44,"Line width = assisted baskets \u00b7 arrow points to the scorer \u00b7 widest line = "+mxC,"start",11,400,"#8a949c",0)
+  +T(30,62,"Dot size = assists given + received (largest "+mxT+")","start",11,400,"#8a949c",0);
+ if(key){hdr+=T(30,84,"Dot color = eFG%","start",11,400,"#8a949c",0)+T(138,84,"40%","start",11,400,"#8a949c",0);PAL.forEach((c,i)=>hdr+=`<circle cx="${172+i*9}" cy="81" r="3.6" fill="${c}"/>`);hdr+=T(172+19*9+10,84,"70%","start",11,400,"#8a949c",0)}
+ if(!edges.length){svg.innerHTML=hdr+T(250,330,"No assist data for this selection","middle",14,600,"#8a949c",0);$("ext").innerHTML="";return}
+ const cx=250,cy=350,R=130,pos={};
+ ids.forEach((id,i)=>{const a=(-90+i*360/ids.length)*Math.PI/180;pos[id]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),ca:Math.cos(a),sa:Math.sin(a),r:(9+9*Math.sqrt(tot(id)/mxT))*VIZ_CFG.markerScale}});
+ const halo="fill:#fff;font:700 11px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none";
+ let o=hdr+T(250,122,title().toUpperCase(),"middle",14)
   +`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#e8ecef" stroke-opacity=".12" stroke-dasharray="3 5"/>`,lab="";
+ const cut=Math.max(2,Math.ceil(.12*mxC));
  edges.slice().sort((x,y)=>x.c-y.c).forEach(e=>{
   const A=pos[e.a],B=pos[e.b],vx=B.x-A.x,vy=B.y-A.y,len=Math.hypot(vx,vy)||1,sg=e.a<e.b?1:-1;
-  const c=[cx+((A.x+B.x)/2-cx)*.35-vy/len*sg*16,cy+((A.y+B.y)/2-cy)*.35+vx/len*sg*16];
+  const c=[cx+((A.x+B.x)/2-cx)*.35-vy/len*sg*20,cy+((A.y+B.y)/2-cy)*.35+vx/len*sg*20];
   let ux=B.x-c[0],uy=B.y-c[1];const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
-  const w=(1.5+7*e.c/maxC)*VIZ_CFG.strokeScale,sz=6+w*.5,tip=[B.x-ux*(B.r+1),B.y-uy*(B.r+1)],bc=[tip[0]-ux*sz,tip[1]-uy*sz];
-  const on=!psel||e.a===psel||e.b===psel,col=pal(e.c/maxC),op=on?.85:.08;
-  o+=`<path d="M${f1(A.x)} ${f1(A.y)}Q${f1(c[0])} ${f1(c[1])} ${f1(bc[0])} ${f1(bc[1])}" fill="none" stroke="${col}" stroke-width="${f1(w)}" stroke-linecap="round" opacity="${op}"/>`
-   +`<path d="M${f1(tip[0])} ${f1(tip[1])}L${f1(bc[0]-uy*sz*.55)} ${f1(bc[1]+ux*sz*.55)}L${f1(bc[0]+uy*sz*.55)} ${f1(bc[1]-ux*sz*.55)}Z" fill="${col}" opacity="${op}"/>`;
-  if(on&&(e.c>=.4*maxC||psel))lab+=`<text x="${f1(.25*A.x+.5*c[0]+.25*B.x)}" y="${f1(.25*A.y+.5*c[1]+.25*B.y+4)}" text-anchor="middle" style="${halo}">${e.c}</text>`;
+  const w=(1.5+7*e.c/mxC)*VIZ_CFG.strokeScale,sz=6+w*.5,tip=[B.x-ux*(B.r+1),B.y-uy*(B.r+1)],bc=[tip[0]-ux*sz,tip[1]-uy*sz];
+  const on=!psel||e.a===psel||e.b===psel,op=on?.8:.08;
+  o+=`<g><title>${eh(nm(e.a))} \u2192 ${eh(nm(e.b))}: ${e.c}</title><path d="M${f1(A.x)} ${f1(A.y)}Q${f1(c[0])} ${f1(c[1])} ${f1(bc[0])} ${f1(bc[1])}" fill="none" stroke="${lineCol}" stroke-width="${f1(w)}" stroke-linecap="round" opacity="${op}"/>`
+   +`<path d="M${f1(tip[0])} ${f1(tip[1])}L${f1(bc[0]-uy*sz*.55)} ${f1(bc[1]+ux*sz*.55)}L${f1(bc[0]+uy*sz*.55)} ${f1(bc[1]-ux*sz*.55)}Z" fill="${lineCol}" opacity="${op}"/></g>`;
+  // label: every line at or above the cutoff (all of a selected player's lines), set beside the line, away from the ring centre
+  if(on&&(e.c>=cut||psel)){
+   const mx=.25*A.x+.5*c[0]+.25*bc[0],my=.25*A.y+.5*c[1]+.25*bc[1],dx=mx-cx,dy=my-cy,dl=Math.hypot(dx,dy)||1,off=w/2+8;
+   lab+=`<text x="${f1(mx+dx/dl*off)}" y="${f1(my+dy/dl*off+4)}" text-anchor="middle" style="${halo}">${e.c}</text>`;
+  }
  });
  if(VIZ_CFG.showLabels)o+=lab;
  ids.forEach(id=>{
@@ -1050,11 +1079,13 @@ function passes(d){
  let ext="";
  if(psel&&pos[psel]){
   const st=ST[psel],list=(k,o2)=>edges.filter(e=>e[k]===psel).sort((x,y)=>y.c-x.c).slice(0,3).map(e=>nm(e[o2])+" "+e.c).join(", ")||"none";
-  ext+=`<div style="grid-column:1/-1"><small>SELECTED</small><b>${nm(psel)}</b><span>${st.gv} assists \u00b7 ${st.gt} assisted baskets (${st.m?Math.round(100*st.gt/st.m):0}% of makes) \u00b7 ${st.fga} FGA \u00b7 ${ef(psel).toFixed(1)}% eFG</span></div>`
+  const sc=S.scope==="Player"&&String(S.pick)!==String(psel)?+S.pick:null;
+  ext+=`<div style="grid-column:1/-1"><small>${eh(nm(psel)).toUpperCase()} \u00b7 ALL TEAMMATES, SELECTED GAMES</small><b>${nm(psel)}</b><span>${st.gv} assists \u00b7 ${st.gt} assisted baskets (${st.m?Math.round(100*st.gt/st.m):0}% of makes) \u00b7 ${st.fga} FGA \u00b7 ${ef(psel).toFixed(1)}% eFG</span></div>`
+   +(sc?`<div style="grid-column:1/-1"><small>WITH ${eh(nm(sc)).toUpperCase()} ONLY</small><b>${eh(nm(psel))} \u2192 ${eh(nm(sc))} ${E[psel+">"+sc]||0}</b><span>${eh(nm(sc))} \u2192 ${eh(nm(psel))} ${E[sc+">"+psel]||0}</span></div>`:"")
    +`<div><small>PASSES TO</small><b>${list("a","b")}</b></div><div><small>PASSES FROM</small><b>${list("b","a")}</b></div>`;
  }else{
   const e0=edges[0],rev=E[e0.b+">"+e0.a]||0,duo={};
-  Object.entries(E).forEach(([k,c])=>{const q=k.split(">").map(Number),key=Math.min(...q)+"-"+Math.max(...q);duo[key]=(duo[key]||0)+c});
+  Object.entries(E).forEach(([k,c])=>{const q=k.split(">").map(Number),kk=Math.min(...q)+"-"+Math.max(...q);duo[kk]=(duo[kk]||0)+c});
   const bd=Object.entries(duo).sort((x,y)=>y[1]-x[1])[0],bp=bd[0].split("-"),
    cr=[...ids].sort((a,b)=>ST[b].gv-ST[a].gv)[0],sc=[...ids].sort((a,b)=>ST[b].gt-ST[a].gt)[0];
   ext=`<div><small>TOP CONNECTION</small><b>${nm(e0.a)} \u2192 ${nm(e0.b)}</b><span>${e0.c} baskets${rev?` (${rev} back)`:""}</span></div>`
@@ -1066,7 +1097,6 @@ function passes(d){
  svg.innerHTML=o;
  svg.querySelectorAll("g[data-id]").forEach(g=>g.onclick=()=>{const id=+g.dataset.id;psel=psel===id?null:id;passes(d)});
 }
-
 // ---- PASSING VIEWS ---------------------------------------------------
 // The feed records WHO assisted each made basket, not where the passer stood, so there is no pass length. What we have
 // is the link (passer -> scorer) and where the scorer finished, so the views below are built on those.
@@ -1099,7 +1129,7 @@ function psBar(){
  bar.innerHTML=h+`<div class="pschips" id="psChips"></div>`;
 }
 function psNote(){
- const n={Web:"Assist web: players sit on a ring and each line is a pass that led to a made basket, pointing at the scorer. Thicker and redder = more assisted baskets. Tap a player to isolate their connections.",
+ const n={Web:"Assist web: players sit on a ring and each line is a pass that led to a made basket, pointing at the scorer. Wider line = more assisted baskets, and the number on a line is that count (lines under a small cutoff are left unlabeled). Dot color = shooting (eFG%). Tap a player to isolate their connections. The tiles above count assists; potential assists need player tracking, which the free feed does not include.",
   Matrix:"Who passes to whom: each row is a passer, each column a scorer, the number is assisted baskets and the shading is how many compared with the busiest pair. Tap a face to focus that player.",
   Where:"Each dot is one made basket, placed where the scorer finished. Color = who threw the pass. The tracking feed does not record where the passer stood, so pass length is not available; finishing spot is.",
   Zones:"Where assisted baskets come from, zone by zone. The feed only names an assister on made shots, so we can show how much of a zone's scoring was assisted, not an assisted shooting percentage."};
@@ -1143,7 +1173,7 @@ function psMatrix(){
  const src=S.scope==="Player"?D.filter(s=>String(s.pid)===String(S.pick)||String(s.ast)===String(S.pick)):S.scope==="Lineup"?D.filter(s=>String(s.lineup)===String(S.pick)):D;
  const E={},G={},R={};
  src.forEach(s=>{if(!s.made||!s.ast)return;const k=s.ast+">"+s.pid;E[k]=(E[k]||0)+1;G[s.ast]=(G[s.ast]||0)+1;R[s.pid]=(R[s.pid]||0)+1});
- const rows=Object.keys(G).sort((a,b)=>G[b]-G[a]).slice(0,9),cols=Object.keys(R).sort((a,b)=>R[b]-R[a]).slice(0,9);
+ const lim=innerWidth<520?6:9,rows=Object.keys(G).sort((a,b)=>G[b]-G[a]).slice(0,lim),cols=Object.keys(R).sort((a,b)=>R[b]-R[a]).slice(0,lim);
  psChips([]);const box=$("psBox");$("psChips")&&($("psChips").style.display="none");
  if(!rows.length){box.innerHTML=`<div class="note" style="padding:12px">No assist data for this selection.</div>`;$("ext").innerHTML="";return}
  const mx=Math.max(1,...Object.values(E));
@@ -2389,8 +2419,11 @@ $("gSide").addEventListener("click",e=>{const b=e.target.closest("button[data-si
 // Hash routes: #home, #shots, #shots-view-passes, #shots-player-3, #shots-team
 function route(){
  const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?"),h=qi<0?raw:raw.slice(0,qi),seg=h.split("-"),s0=seg[0];
- if(qi>=0)applyQuery(raw.slice(qi+1));
- const r=s0==="shots"?"shots":s0==="league"?"league":s0==="grid"?"grid":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":"home";CUR=r;
+ const nq=qi>=0?applyQuery(raw.slice(qi+1)):0;
+ let r=s0==="shots"?"shots":s0==="league"?"league":s0==="grid"?"grid":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":"home";
+ // a link like #home?view=passes&... carries chart settings: send it to the chart page they belong to
+ if(r==="home"&&nq>0&&(s0===""||s0==="home")){r="shots";history.replaceState(null,"",location.pathname+location.search+"#shots?"+raw.slice(qi+1))}
+ CUR=r;
  const gid=r==="game"?decodeURIComponent(h.slice(5)):null,pid=r==="player"?decodeURIComponent(h.slice(7)):null;
  GAME_LOCK=gid;recompute();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");
  const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView"};
@@ -2878,6 +2911,8 @@ const DL={
  sx:{get:()=>ST2.x!=="ts"?ST2.x:null,set:v=>{if(!COLS.some(c=>c.k===v))return false;ST2.x=v;return true}},
  sy:{get:()=>ST2.y!=="pts"?ST2.y:null,set:v=>{if(!COLS.some(c=>c.k===v))return false;ST2.y=v;return true}},
  slg:{get:()=>ST2.lg!=="On"?ST2.lg:null,set:v=>{if(!["On","Off"].includes(v))return false;ST2.lg=v;return true}},
+ pmode:{get:()=>PS.mode!=="Web"?PS.mode.toLowerCase():null,set:v=>{const m={web:"Web",matrix:"Matrix",where:"Where",zones:"Zones"}[String(v).toLowerCase()];if(!m)return false;PS.mode=m;return true}},
+ pper:{get:()=>PS.persp!=="Created"?"received":null,set:v=>{if(!["created","received"].includes(String(v).toLowerCase()))return false;PS.persp=String(v).toLowerCase()==="created"?"Created":"Received";return true}},
  cmap:{get:()=>CMP.map!==CMP_MAPS[0]?(CMP.map===CMP_MAPS[1]?"freq":"eff"):null,set:v=>{const m={side:CMP_MAPS[0],freq:CMP_MAPS[1],eff:CMP_MAPS[2]}[String(v).toLowerCase()];if(!m)return false;CMP.map=m;return true}},
  cshow:{get:()=>CMP.show!=="Values"?CMP.show:null,set:v=>{if(!["Values","Percentiles"].includes(v))return false;CMP.show=v;return true}}
 };
@@ -2896,7 +2931,7 @@ function syncUrl(){
  try{
   const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?");let base=qi<0?raw:raw.slice(0,qi);
   if(/^shots(-|$)/.test(base))base="shots";            // the view / player / lineup now travel in the query
-  const qs=stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
+  const qs=/^(|home|league|grid)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
   if(nh!==location.hash)history.replaceState(null,"",location.pathname+location.search+nh);
  }catch(e){}
 }
@@ -2910,6 +2945,19 @@ function applyQuery(qs){
 }
 vizLoad();applyViz();
 
+
+// copy a link to the chart exactly as it is now (view, player, filters all travel in the address)
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-copylink]");if(!b)return;
+ try{syncUrl()}catch(_){}
+ const url=location.href,old=b.textContent;
+ let ok=false;
+ try{await navigator.clipboard.writeText(url);ok=true}catch(_){
+  try{const t=document.createElement("textarea");t.value=url;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();ok=document.execCommand("copy");t.remove()}catch(__){}
+ }
+ b.textContent=ok?"✓ Copied":"Copy failed";window.__lastCopied=url;
+ setTimeout(()=>{b.textContent=old},1600);
+});
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.r});
 window.addEventListener("hashchange",route);
 $("topLogo").innerHTML=teamLogoHtml("BOS",30,"☘");
@@ -2941,16 +2989,21 @@ function hero(){
  const q=L.quarters,tabs=q?["Score","Quarters"]:["Score"];
  if(!q)tab="Score";
  let body;
- if(tab==="Score")body=`<div class="score"><div>${teamLogoHtml("BOS",34)}<span>BOS</span><b>${L.us??"–"}</b></div><div>${esc(L.status)}</div><div>${teamLogoHtml(L.opp,34)}<span>${esc(L.opp)}</span><b>${L.them??"–"}</b></div></div>`;
+ if(tab==="Score")body=`<div class="score"><div>${teamLogoHtml("BOS",34)}<span>BOS</span><b>${L.us??"–"}</b></div><div class="vs">${L.home?"vs":"@"}</div><div>${teamLogoHtml(L.opp,34)}<span>${esc(L.opp)}</span><b>${L.them??"–"}</b></div></div>`;
  else body=`<div style="margin-top:10px;font-size:13px">Quarter scores (BOS / ${esc(L.opp)})<div style="display:flex;gap:8px;margin-top:6px">`+
   [0,1,2,3].map(i=>`<div style="flex:1;background:rgba(255,255,255,.15);border-radius:8px;padding:6px;text-align:center">Q${i+1}<br><b>${q[i]??"–"}</b> / ${q[i+4]??"–"}</div>`).join("")+`</div></div>`;
- $("hero").innerHTML=`<div class="glbl"><span>${L.home?"vs":"@"} ${esc(L.opp)}</span><span>${L.live?"\u25cf LIVE \u00b7 ":""}${esc(L.status)}</span></div>${body}<div class="cta">Tap for box score &amp; shot charts ↗</div>`+
+ $("hero").innerHTML=`<div class="glbl"><span>Latest game</span><span>${L.live?"\u25cf LIVE \u00b7 ":""}${esc(L.status)}</span></div>${body}<div class="cta">Tap for box score &amp; shot charts ↗</div>`+
   (tabs.length>1?`<div class="htabs">${tabs.map(t=>`<button class="${t===tab?"on":""}" data-t="${t}">${t}</button>`).join("")}</div>`:"");
  $("hero").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;hero()});
 }
+
+function stripUpd(){const w=$("recentW"),el=$("recent");if(!w||!el)return;const max=el.scrollWidth-el.clientWidth;w.classList.toggle("canL",el.scrollLeft>4);w.classList.toggle("canR",el.scrollLeft<max-4)}
+$("recent").addEventListener("scroll",stripUpd,{passive:true});window.addEventListener("resize",stripUpd);
+$("recentW").addEventListener("click",e=>{const b=e.target.closest("[data-sd]");if(b){const el=$("recent");el.scrollBy({left:+b.dataset.sd*el.clientWidth*.7,behavior:"smooth"})}});
 function lists(){
  $("leaders").innerHTML=DATA.leaders.length?DATA.leaders.map(l=>`<div class="leader" data-id="${l.id}">${avatarHtml(l.id,l.p,64)}<b>${l.v}</b><small>${l.k} · ${esc(l.p)}</small></div>`).join(""):`<div class="note">Leaders appear after a few games are loaded.</div>`;
  $("recent").innerHTML=DATA.recent.length?DATA.recent.map(g=>`<div class="chip" data-gid="${esc(g[4]||"")}">${g[1]==="W"?"<em>W</em>":"<i>L</i>"}${teamLogoHtml(abbrOf(g[0]),18)}${esc(g[0])} ${g[2]}–${g[3]}</div>`).join(""):`<div class="note">No completed games yet.</div>`;
+ setTimeout(stripUpd,0);
  $("next").innerHTML=DATA.next.length?DATA.next.map(g=>`<div class="row"><span><b>${esc(g[0])}</b> · ${teamLogoHtml(abbrOf(g[1]),20)}${esc(g[1])}</span><span style="color:var(--mute)">${esc(g[2])}</span></div>`).join(""):`<div class="note">No upcoming games found.</div>`;
 }
 function posts(){
@@ -2959,6 +3012,7 @@ function posts(){
  if(!flairs.includes(flair))flair="All";
  $("chips").innerHTML=flairs.map(f=>`<button class="${f===flair?"on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{flair=b.dataset.f;posts()});
+ const hasPosts=ok.length>0;$("redditH").style.display=$("redditCard").style.display=hasPosts?"":"none";   // nothing to show: hide the whole box
  $("posts").innerHTML=ok.filter(p=>flair==="All"||p.f===flair).sort((a,b)=>b.s-a.s).map(p=>
   `<div class="post"><span class="flair">${esc(p.f)}</span>${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a>`:esc(p.t)}<br><small>\u25b2 ${p.s} \u00b7 ${p.c} comments</small></div>`).join("")||`<div class="note">No posts to show.</div>`;
 }
@@ -3027,7 +3081,7 @@ function fromApi(j){
   try{const p=typeof g0.periods==="string"?JSON.parse(g0.periods||"{}"):(g0.periods||{}),us=g.home?p.home:p.away,th=g.home?p.away:p.home;if(us&&th&&us.length>=4)q=[...us.slice(0,4),...th.slice(0,4)]}catch(e){}
   out.latest={...g,id:g0.game_id,live:g0.status===2,status:g0.status===2?(`Q${g0.period||""} ${clockText(g0.clock)}`).trim():"Final",quarters:q};
  }
- out.leaders=["PTS","REB","AST"].map(k=>{const t=first((j.leaders&&typeof j.leaders==="object"?j.leaders:{})[k]);return t&&{id:t.id,k,p:t.player,v:t.value}}).filter(Boolean);
+ out.leaders=["PTS","REB","AST","3PM"].map(k=>{const t=first((j.leaders&&typeof j.leaders==="object"?j.leaders:{})[k]);return t&&{id:t.id,k,p:t.player,v:t.value}}).filter(Boolean);
  out.recent=asList(j.recent).map(g=>{const x=gm(g);return[(x.home?"vs ":"@ ")+x.opp,x.us>x.them?"W":"L",x.us,x.them,g.game_id]});
  out.next=asList(j.upcoming).map(g=>{const x=gm(g),d=g.start_utc?new Date(g.start_utc):null;
   return[d?dayLabel(d,false):"TBD",(x.home?"vs ":"@ ")+x.opp,d?d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):""]});
@@ -3063,9 +3117,9 @@ window.homeRefresh=()=>{
  if(API||!GAMES.length)return;
  const g=GAMES[GAMES.length-1],lab=x=>(x.home?"vs ":"@ ")+x.opp;
  const t=STAT_ROWS.filter(r=>r.game===g.id&&r.min>0).sort((a,b)=>b.pts-a.pts)[0],base0=new Date(g.date+"T12:00:00Z"),gap=[3,5,7,9,11];
- const by={};STAT_ROWS.forEach(r=>{if(!(r.min>0))return;const a=by[r.pid]=by[r.pid]||{gp:0,pts:0,reb:0,ast:0};a.gp++;a.pts+=r.pts;a.reb+=r.reb;a.ast+=r.ast});
+ const by={};STAT_ROWS.forEach(r=>{if(!(r.min>0))return;const a=by[r.pid]=by[r.pid]||{gp:0,pts:0,reb:0,ast:0,fg3m:0};a.gp++;a.pts+=r.pts;a.reb+=r.reb;a.ast+=r.ast;a.fg3m+=r.fg3m||0});
  const top3=(k,lab)=>{const e=Object.entries(by).filter(x=>x[1].gp>=3).sort((x,y)=>y[1][k]/y[1].gp-x[1][k]/x[1].gp)[0];return e&&{id:+e[0],k:lab,p:(PLAYERS.find(q=>String(q.id)===e[0])||{}).n||"#"+e[0],v:(e[1][k]/e[1].gp).toFixed(1)}};
- DATA={...SAMPLE,mvp:mvpDemo(g),leaders:[top3("pts","PTS"),top3("reb","REB"),top3("ast","AST")].filter(Boolean),latest:{id:g.id,opp:g.opp,home:g.home,us:g.us,them:g.them,status:"Final",live:false,quarters:g.quarters,
+ DATA={...SAMPLE,mvp:mvpDemo(g),leaders:[top3("pts","PTS"),top3("reb","REB"),top3("ast","AST"),top3("fg3m","3PM")].filter(Boolean),latest:{id:g.id,opp:g.opp,home:g.home,us:g.us,them:g.them,status:"Final",live:false,quarters:g.quarters,
    top:t?{name:(PLAYERS.find(p=>String(p.id)===String(t.pid))||{}).n||"#"+t.pid,pts:t.pts,reb:t.reb,ast:t.ast}:null},
   recent:GAMES.slice(-8).reverse().map(x=>[lab(x),x.win?"W":"L",x.us,x.them,x.id]),
   next:[["ORL",0],["DET",1],["BKN",0],["ATL",1],["CHI",1]].map(([o,h],i)=>[dayLabel(new Date(base0.getTime()+gap[i]*864e5),true),(h?"vs ":"@ ")+o,i%2?"7:30 PM":"7:00 PM"])};

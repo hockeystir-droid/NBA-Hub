@@ -276,11 +276,10 @@ const exportMocks = (w, calls) => {
   check("G6 zones key is honest: each zone's color is the palette color for its pts/shot vs avg on a +-0.30 scale", colOK);
   // G7: assist web
   await setView("Passes");
-  const E = {}; API_SHOTS.filter(s => s.made && s.assist_id).forEach(s => { const k = s.assist_id + ">" + s.person_id; E[k] = (E[k] || 0) + 1; });
-  const edges = Object.entries(E).map(([k, c]) => ({a: +k.split(">")[0], b: +k.split(">")[1], c})).sort((x, y) => y.c - x.c).slice(0, 20), tot = {};
-  edges.forEach(e => { tot[e.a] = (tot[e.a] || 0) + e.c; tot[e.b] = (tot[e.b] || 0) + e.c; });
+  const E = {}, tot = {}; API_SHOTS.filter(s => s.made && s.assist_id).forEach(s => { const k = s.assist_id + ">" + s.person_id; E[k] = (E[k] || 0) + 1; tot[s.assist_id] = (tot[s.assist_id] || 0) + 1; tot[s.person_id] = (tot[s.person_id] || 0) + 1; });
+  const widest = Math.max(...Object.values(E));
   const pt = texts().join(" | ");
-  check("G7 assist-web key: ribbon range, dot range and largest dot", pt.includes(`ribbons: ${edges[0].c} baskets`) && pt.includes("ribbons: 1 basket") && pt.includes("dots: 40% eFG") && pt.includes("dots: 70% eFG") && pt.includes(`largest ${Math.max(...Object.values(tot))}`), `${edges[0].c} baskets, largest dot ${Math.max(...Object.values(tot))}`);
+  check("G7 assist-web key: separate legends for line width and dot color, and the largest dot is the full total", pt.includes(`widest line = ${widest}`) && pt.includes("Line width = assisted baskets") && pt.includes("Dot color = eFG%") && pt.includes("40%") && pt.includes("70%") && pt.includes(`largest ${Math.max(...Object.values(tot))}`), `widest ${widest}, largest dot ${Math.max(...Object.values(tot))}`);
   // G8: replay counts
   await setView("Replay"); gw.ev("rn=60;rpFrame()"); const rt = texts().join(" | "), mk = gw.ev("RP.slice(0,60).reduce((a,s)=>a+s.made,0)");
   check("G8 replay key shows live made / missed counts", rt.includes(`made ${mk}`) && rt.includes(`missed ${60 - mk}`) && rt.includes(`${mk}/60 FG`), `made ${mk} missed ${60 - mk}`);

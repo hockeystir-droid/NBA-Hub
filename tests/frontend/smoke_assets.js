@@ -42,7 +42,7 @@ const fire = (w, el, type) => el.dispatchEvent(new w.Event(type));
   const logoImg = d.querySelector("#hero .tlogo img"); fire(w, logoImg, "error");
   check("missing logo is removed, abbreviation stays", !logoImg.isConnected && d.querySelector("#hero .tlogo b").textContent === "BOS");
   check("hero shows two team logos", d.querySelectorAll("#hero .tlogo").length === 2);
-  check("3 leaders have avatars", d.querySelectorAll("#leaders .leader .av2").length === 3);
+  check("4 leaders have avatars", d.querySelectorAll("#leaders .leader .av2").length === 4);
   check("recent games show opponent logos", d.querySelectorAll("#recent .chip .tlogo").length >= 5 && /^[A-Z]{3}$/.test(d.querySelector("#recent .chip .tlogo").title));
   check("upcoming games show opponent logos", d.querySelectorAll("#next .row .tlogo").length === 2, [...d.querySelectorAll("#next .row .tlogo")].map(x => x.title).join(","));
   // the asset URLs the page builds really resolve on the backend

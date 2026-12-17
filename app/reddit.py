@@ -1,11 +1,37 @@
 import asyncio, time
 import httpx
-from .config import LEAGUE_SUBREDDIT, TEAM_SUBREDDITS, TRACKED_TEAMS, REDDIT_UA, HIDDEN_FLAIRS, REDDIT_REFRESH_SECONDS, REDDIT_LISTING
+from .config import LEAGUE_SUBREDDIT, TEAM_SUBREDDITS, TRACKED_TEAMS, REDDIT_UA, HIDDEN_FLAIRS, REDDIT_REFRESH_SECONDS, REDDIT_LISTING, REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
+
+_tok = {"v": None, "exp": 0.0}
+
+def using_oauth() -> bool:
+    return bool(REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET)
+
+async def _token(c: httpx.AsyncClient) -> str:
+    """App-only OAuth token (client_credentials), cached until a minute before it expires."""
+    if _tok["v"] and time.time() < _tok["exp"] - 60:
+        return _tok["v"]
+    r = await c.post("https://www.reddit.com/api/v1/access_token", data={"grant_type": "client_credentials"},
+                     auth=(REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET))
+    r.raise_for_status()
+    j = r.json()
+    if "access_token" not in j:
+        raise RuntimeError(f"Reddit sign-in failed: {j.get('error') or j}")
+    _tok["v"], _tok["exp"] = j["access_token"], time.time() + float(j.get("expires_in", 3600))
+    return _tok["v"]
+
+async def _get(c: httpx.AsyncClient, path: str, query: str = "", **kw):
+    """GET a Reddit listing: the official API when credentials are set, else the anonymous .json feed."""
+    q = f"?{query}" if query else ""
+    if using_oauth():
+        tok = await _token(c)
+        return await c.get(f"https://oauth.reddit.com{path}{q}{'&' if q else '?'}raw_json=1", headers={"Authorization": f"bearer {tok}"}, **kw)
+    return await c.get(f"https://www.reddit.com{path}.json{q}", **kw)
 
 async def check_subreddit(client: httpx.AsyncClient, sub: str):
     """Ask Reddit whether r/<sub> exists and is readable.
     Returns (ok, detail). ok is None when the check itself could not run (e.g. rate limited)."""
-    r = await client.get(f"https://www.reddit.com/r/{sub}/about.json", follow_redirects=False)
+    r = await _get(client, f"/r/{sub}/about", follow_redirects=False)
     if r.status_code == 404:
         return False, "not found"
     if r.status_code in (301, 302, 307, 308):  # Reddit sends misspelled/unknown names to a search page
@@ -27,6 +53,7 @@ async def check_subreddit(client: httpx.AsyncClient, sub: str):
     return True, f"{d.get('subscribers', '?'):,} subscribers - {desc}" if isinstance(d.get("subscribers"), int) else desc
 
 _cache: dict[str, dict] = {}   # team -> {"at": ts, "posts": [...]}
+status: dict[str, str] = {}   # team -> "ok (N posts)" or the last error, shown by /health
 
 LEAGUE_KEY = "ALL"   # cache key of the league-wide feed (r/nba)
 
@@ -34,9 +61,8 @@ async def refresh(team: str):
     sub = LEAGUE_SUBREDDIT if team == LEAGUE_KEY else TEAM_SUBREDDITS.get(team)
     if not sub:
         return
-    url = f"https://www.reddit.com/r/{sub}/{REDDIT_LISTING}.json?limit=50" + ("&t=day" if REDDIT_LISTING == "top" else "")
     async with httpx.AsyncClient(headers={"User-Agent": REDDIT_UA}, timeout=20) as c:
-        r = await c.get(url); r.raise_for_status()
+        r = await _get(c, f"/r/{sub}/{REDDIT_LISTING}", "limit=50" + ("&t=day" if REDDIT_LISTING == "top" else "")); r.raise_for_status()
     posts = []
     for ch in r.json()["data"]["children"]:
         d = ch["data"]
@@ -48,6 +74,7 @@ async def refresh(team: str):
                       "created": d["created_utc"]})
     posts.sort(key=lambda p: p["score"], reverse=True)
     _cache[team] = {"at": time.time(), "posts": posts[:15]}
+    status[team] = f"ok ({len(posts[:15])} posts)"
 
 def get_league_posts() -> list[dict]:
     """r/nba hot posts (stickied threads and hidden flairs already filtered out)."""
@@ -73,12 +100,14 @@ async def verify_tracked():
             await asyncio.sleep(2)
 
 async def reddit_loop():
+    print("reddit: using the official API (app sign-in)" if using_oauth() else "reddit: anonymous feed (Reddit often blocks this with 403; set REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET)")
     await verify_tracked()
     while True:
         for team in [LEAGUE_KEY, *TRACKED_TEAMS]:
             try:
                 await refresh(team)
             except Exception as e:
+                status[team] = "error: " + repr(e)[:160]
                 print("reddit error", team, repr(e))
             await asyncio.sleep(2)  # be polite between subreddits
         await asyncio.sleep(REDDIT_REFRESH_SECONDS)
