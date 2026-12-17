@@ -54,7 +54,7 @@ const fire = (w, el, type) => el.dispatchEvent(new w.Event(type));
   check("tapping the banner opens the MVP's player page", w.location.hash === `#player-${mvp.person_id}`, w.location.hash);
   await sleep(300);
   const ph = d.getElementById("pHead");
-  check("player header has avatar and MVP badge", ph.querySelector(".av2") && ph.querySelector(".mvpb") && ph.querySelector(".av2").style.getPropertyValue("--s") === "56px");
+  check("player header has avatar and MVP badge", ph.querySelector(".av2") && ph.querySelector(".mvpb") && ph.querySelector(".av2").style.getPropertyValue("--s") === "72px");
   const other = [...Array(10).keys()].map(i => i + 1).find(i => i !== mvp.person_id); w.location.hash = `#player-${other}`; await sleep(300);
   check("other players get an avatar but no MVP badge", d.getElementById("pHead").querySelector(".av2") && !d.getElementById("pHead").querySelector(".mvpb"));
 
@@ -62,7 +62,7 @@ const fire = (w, el, type) => el.dispatchEvent(new w.Event(type));
   w.location.hash = "#stats"; await sleep(400);
   const badges = d.querySelectorAll("#stTbl .mvpb");
   check("stats table marks exactly the MVP", badges.length === 1 && badges[0].closest("tr").dataset.pid === String(mvp.person_id));
-  check("stats rows carry 24px avatar thumbnails", d.querySelectorAll("#stTbl td.pl .thumb .av2").length === 10 && d.querySelector("#stTbl .thumb .av2").style.getPropertyValue("--s") === "24px");
+  check("stats rows carry 32px avatar thumbnails", d.querySelectorAll("#stTbl td.pl .thumb .av2").length === 10 && d.querySelector("#stTbl .thumb .av2").style.getPropertyValue("--s") === "32px");
 
   // compare
   w.location.hash = `#compare-${mvp.person_id}-${other}`; await sleep(400);

@@ -72,7 +72,7 @@ span.tlogo>b{display:block;font-size:calc(var(--s,24px)*.3);font-weight:800;colo
 .tmasc{position:relative;display:inline-block;width:var(--s,54px);height:var(--s,54px);border-radius:50%;border:2px solid var(--gold);background:var(--tile);flex-shrink:0;box-sizing:border-box}
 .tmasc img{position:absolute;left:0;bottom:0;width:100%;height:128%;object-fit:contain;object-position:center bottom;clip-path:inset(-40% 0 0 0 round 0 0 50% 50%)}
 .av2{position:relative;width:var(--s,42px);height:var(--s,42px);border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#007a33,#00471b);border:2px solid var(--gold);color:#fff;display:grid;place-items:center;font-weight:800;font-size:calc(var(--s,42px)*.34);flex-shrink:0;box-sizing:border-box}
-.av2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.av2 img{position:absolute;top:0;left:-16%;width:132%;height:132%;object-fit:cover;object-position:top center}
 .leader .av2{margin:0 auto 6px}
 .score .tlogo,.gscore .tlogo{display:grid;margin:0 auto 4px;opacity:1}
 .strip .chip .tlogo,.fchip .tlogo,.tabs button .tlogo{margin-right:5px}
@@ -231,7 +231,7 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .lgstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .lgcat{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:62px;padding:0 6px;border-left:3px solid var(--gold);scroll-snap-align:start}.lgcat b{font-size:15px}.lgcat small{font-size:10px;color:var(--mute)}
 .lgl{flex:0 0 auto;width:84px;text-align:center;cursor:pointer;scroll-snap-align:start}.lgl b{display:block;font-size:20px;color:var(--green);line-height:1.1;margin-top:4px}.lgl .nm{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgl small{font-size:10px;color:var(--mute)}
-.lgav{position:relative;width:50px;margin:0 auto}.lgav .lgtm{position:absolute;right:-9px;bottom:-4px}
+.lgav{position:relative;width:62px;margin:0 auto}.lgav .lgtm{position:absolute;right:-9px;bottom:-4px}
 .lgtrivia .lgtv{display:flex;gap:12px;align-items:center;cursor:pointer}.lgtv p{margin:3px 0 0;font-size:13px;color:var(--mute)}
 .lgtrivia .kick{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .lgtrivia .more{font-size:12px;color:var(--green);font-weight:700;margin-top:8px}
@@ -922,7 +922,7 @@ function rpStrip(n,force){
  if(!force&&rpSkip("strip"))return;
  RPSTRIP_SIG=sig;
  const chip=(id,def)=>{const nm=rpName(id),num=rpNum(id),can=!def&&RPPIDS.has(String(id)),shot=!def&&n&&String(id)===String(s.pid),fol=!def&&RPF.pid&&String(id)===RPF.pid;
-  return `<div class="rpchip${def?" def":""}${shot?" shooter":""}${fol?" fol":""}${can?" clk":""}"${can?` data-follow="${eh(id)}" role="button" tabindex="0" title="${fol?"Stop following":"Follow"} ${eh(nm)}"`:""}>${avatarHtml(id,nm,34)}<span class="nm">${eh(String(nm).split(" ").pop())}</span><small>${num?"#"+eh(num):""}</small></div>`};
+  return `<div class="rpchip${def?" def":""}${shot?" shooter":""}${fol?" fol":""}${can?" clk":""}"${can?` data-follow="${eh(id)}" role="button" tabindex="0" title="${fol?"Stop following":"Follow"} ${eh(nm)}"`:""}>${avatarHtml(id,nm,44)}<span class="nm">${eh(String(nm).split(" ").pop())}</span><small>${num?"#"+eh(num):""}</small></div>`};
  el.style.display="block";
  el.innerHTML=(on.length?`<div class="rowl">${n?"On the floor":"On the floor at the first shot"}</div><div class="five">${on.map(i=>chip(i,false)).join("")}</div>`:"")
   +(defOk?`<div class="rowl">Defending</div><div class="five">${opp.map(i=>chip(i,true)).join("")}</div>`:"");
@@ -1425,7 +1425,7 @@ function renderStats(){
  const head=`<th class="pl${ST2.sort==="name"?" on":""}" data-k="name">Player${ST2.sort==="name"?(ST2.dir<0?" \u25BE":" \u25B4"):""}</th>`+visCols().map(c=>`<th data-k="${c.k}" class="${ST2.sort===c.k?"on":""}">${c.l}${ST2.sort===c.k?(ST2.dir<0?" ▾":" ▴"):""}</th>`).join("");
  const body=rows.map((r,i)=>{
   const inf=pInfo(r.a.pid);
-  return `<tr data-pid="${eh(r.a.pid)}"><td class="pl"><span class="rk">${i+1}</span><span class="thumb">${avatarHtml(r.a.pid,inf.n,24)}</span>${eh(inf.n||"#"+r.a.pid)}${mvpTag(r.a.pid)}<small>${eh(inf.pos||"")}</small></td>`+visCols().map(c=>{
+  return `<tr data-pid="${eh(r.a.pid)}"><td class="pl"><span class="rk">${i+1}</span><span class="thumb">${avatarHtml(r.a.pid,inf.n,32)}</span>${eh(inf.n||"#"+r.a.pid)}${mvpTag(r.a.pid)}<small>${eh(inf.pos||"")}</small></td>`+visCols().map(c=>{
    const x=r.v[c.k],lg=ST2.pctl==="League"&&r.pl[c.k]!=null,pc=ST2.pctl==="Off"?null:(ST2.pctl==="League"&&r.pl[c.k]!=null?r.pl[c.k]:r.p[c.k]);
    const on=pc!=null&&c.k!=="gp",bg=on?` style="background:${TPAL[Math.round(pc*19)].replace("rgb(","rgba(").replace(")",",.5)")}" title="${ordn(Math.min(99,Math.round(pc*100)))} percentile vs ${lg?"NBA players":"Celtics"}"`:"";
    const txt=x==null?"–":ST2.show==="Percentiles"&&on?String(Math.min(99,Math.round(pc*100))):(c.sign&&x>0?"+":"")+x.toFixed(c.d);
@@ -1612,7 +1612,7 @@ function renderCompare(){
  const ag=aggFor(A),bg=aggFor(B),ra=pRec(A),rb=pRec(B),ca=ra.celtic,cb=rb.celtic,na=ra.name,nb=rb.name;
  renderCBlurb(A,B,ag,bg,ra,rb);
  const ini=n=>n.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
- const head=(n,inf,a,col,id)=>`<div>${avatarHtml(id,n,44,col)}<div><b>${eh(n)}${mvpTag(id)}</b><small>${eh(inf.celtic?(inf.pos?inf.pos+" · ":""):(inf.team?inf.team+" · ":""))}${a.gp} GP · ${fx(a.gp?a.min/a.gp:null)} MPG</small></div></div>`;
+ const head=(n,inf,a,col,id)=>`<div>${avatarHtml(id,n,54,col)}<div><b>${eh(n)}${mvpTag(id)}</b><small>${eh(inf.celtic?(inf.pos?inf.pos+" · ":""):(inf.team?inf.team+" · ":""))}${a.gp} GP · ${fx(a.gp?a.min/a.gp:null)} MPG</small></div></div>`;
  $("cmpHead").innerHTML=`<div class="cmph">${head(na,ra,ag,"var(--green)",A)}${head(nb,rb,bg,"var(--gold)",B)}</div>`;
  const fac=a=>modeF(a,ST2.mode);
  const list=["pts","reb","ast","stl","blk","tov","fg","tp","ts","efg","pm","net","oo"].map(k=>COLS.find(c=>c.k===k));
@@ -1993,7 +1993,7 @@ function renderPlayer(pid){
  const ini=name.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
  const L=lineOf(aggRows(items.map(x=>x.r)));
  const views=[["Heat map","heatmap"],["Zones","zones"],["Topographic","topographic"],["Replay","replay"],["Passes","passes"]];
- $("pHead").innerHTML=`<div style="display:flex;gap:12px;align-items:center">${avatarHtml(pid,name,56)}<div><div style="font-size:18px;font-weight:800">${eh(name)}${mvpTag(pid)}</div><div class="note" style="margin:0">${eh(inf.pos||"")}${inf.pos?" · ":""}${L.gp} games</div></div></div>`
+ $("pHead").innerHTML=`<div style="display:flex;gap:12px;align-items:center">${avatarHtml(pid,name,72)}<div><div style="font-size:18px;font-weight:800">${eh(name)}${mvpTag(pid)}</div><div class="note" style="margin:0">${eh(inf.pos||"")}${inf.pos?" · ":""}${L.gp} games</div></div></div>`
   +(items.length?`<div class="stats" style="margin-top:12px">${[["PTS",fx(L.pts)],["REB",fx(L.reb)],["AST",fx(L.ast)],["FG%",fx(L.fg)],["TS%",fx(L.ts)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("")}</div><div class="note">MIN ${fx(L.min)} · 3P% ${fx(L.tp)} · +/- ${fx(L.pm)} per game</div>${ooTiles(pid)}`:`<div class="note">No games played yet.</div>`)
   +`<div class="lbl">Shot charts</div><div class="tabs">${views.map(v=>`<button type="button" data-go="shots-view-${v[1]}-player-${eh(pid)}">${v[0]}</button>`).join("")}</div>`;
  $("pHead").insertAdjacentHTML("beforeend",cmpSelect(pid));renderDiet(pid);
@@ -2670,7 +2670,7 @@ function hero(){
  $("hero").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;hero()});
 }
 function lists(){
- $("leaders").innerHTML=DATA.leaders.length?DATA.leaders.map(l=>`<div class="leader" data-id="${l.id}">${avatarHtml(l.id,l.p,46)}<b>${l.v}</b><small>${l.k} · ${esc(l.p)}</small></div>`).join(""):`<div class="note">Leaders appear after a few games are loaded.</div>`;
+ $("leaders").innerHTML=DATA.leaders.length?DATA.leaders.map(l=>`<div class="leader" data-id="${l.id}">${avatarHtml(l.id,l.p,64)}<b>${l.v}</b><small>${l.k} · ${esc(l.p)}</small></div>`).join(""):`<div class="note">Leaders appear after a few games are loaded.</div>`;
  $("recent").innerHTML=DATA.recent.length?DATA.recent.map(g=>`<div class="chip" data-gid="${esc(g[4]||"")}">${g[1]==="W"?"<em>W</em>":"<i>L</i>"}${teamLogoHtml(abbrOf(g[0]),18)}${esc(g[0])} ${g[2]}–${g[3]}</div>`).join(""):`<div class="note">No completed games yet.</div>`;
  $("next").innerHTML=DATA.next.length?DATA.next.map(g=>`<div class="row"><span><b>${esc(g[0])}</b> · ${teamLogoHtml(abbrOf(g[1]),20)}${esc(g[1])}</span><span style="color:var(--mute)">${esc(g[2])}</span></div>`).join(""):`<div class="note">No upcoming games found.</div>`;
 }
@@ -2732,7 +2732,7 @@ function mvpBanner(){
  if(!m){el.style.display="none";el.innerHTML="";return}
  el.style.display="";
  const pm=m.pm>0?"+"+m.pm:String(m.pm||0);
- el.innerHTML=`${teamMascotHtml("BOS",54)}<div class="mid"><div class="kick">\u2605 LAST GAME MVP \u00b7 VS ${esc(m.opp)}</div><b class="nm">${esc(m.name)}</b><div class="sl">${m.pts} PTS \u00b7 ${m.reb} REB \u00b7 ${m.ast} AST \u00b7 ${pm}</div></div>${avatarHtml(m.pid,m.name,54)}`;
+ el.innerHTML=`${teamMascotHtml("BOS",72)}<div class="mid"><div class="kick">\u2605 LAST GAME MVP \u00b7 VS ${esc(m.opp)}</div><b class="nm">${esc(m.name)}</b><div class="sl">${m.pts} PTS \u00b7 ${m.reb} REB \u00b7 ${m.ast} AST \u00b7 ${pm}</div></div>${avatarHtml(m.pid,m.name,72)}`;
 }
 function render(){hero();recap();mvpBanner();lists();posts()}
 
@@ -2821,7 +2821,7 @@ function renderLeagueGames(d){
 function renderLeagueLeaders(L){
  const keys=["PTS","REB","AST","3PM","STOCKS"],el=$("leagueLeaders");
  const parts=keys.filter(k=>L&&L[k]&&L[k].length).map(k=>`<div class="lgcat"><b>${k}</b><small>per game</small></div>`+L[k].map(x=>
-  `<div class="lgl" data-pid="${lgEsc(x.id)}" role="link" tabindex="0"><div class="lgav">${avatarHtml(x.id,x.player,50)}<span class="lgtm">${teamLogoHtml(x.team,20)}</span></div><b>${lgEsc(x.value)}</b><span class="nm">${lgEsc(String(x.player).split(" ").slice(-1)[0])}</span><small>${k} · ${lgEsc(x.team)}</small></div>`).join(""));
+  `<div class="lgl" data-pid="${lgEsc(x.id)}" role="link" tabindex="0"><div class="lgav">${avatarHtml(x.id,x.player,62)}<span class="lgtm">${teamLogoHtml(x.team,20)}</span></div><b>${lgEsc(x.value)}</b><span class="nm">${lgEsc(String(x.player).split(" ").slice(-1)[0])}</span><small>${k} · ${lgEsc(x.team)}</small></div>`).join(""));
  el.innerHTML=parts.length?parts.join(""):`<div class="note">League leaders appear after players have three stored games.</div>`;
 }
 function renderTrivia(t){
@@ -3007,7 +3007,7 @@ function renderGrid(){
  if(!P){el.innerHTML=`<div class="card"><div class="note">The index is too small to make a board. Rebuild it with more players.</div></div>`;return}
  const cats=P.cats,over=gridOver(),left=GR_MAX-GR.guesses;
  const cell=i=>{const c=GR.cells[i];
-  return c?`<button type="button" class="grc ok" data-i="${i}" disabled>${avatarHtml(c.pid,c.name,38)}<span class="nm">${eh(c.name)}</span><span class="rr">${c.rarity}</span></button>`
+  return c?`<button type="button" class="grc ok" data-i="${i}" disabled>${avatarHtml(c.pid,c.name,48)}<span class="nm">${eh(c.name)}</span><span class="rr">${c.rarity}</span></button>`
    :`<button type="button" class="grc${GR.open===i?" sel":""}" data-i="${i}" ${over?"disabled":""} aria-label="Pick a player for ${eh(cats[P.rows[Math.floor(i/3)]].label)} and ${eh(cats[P.cols[i%3]].label)}"><span class="plus">+</span></button>`};
  let h=`<div class="card"><div class="grtop"><div><b>${GR.mode==="daily"?"Daily Immaculate Grid":"Practice board"}</b><small>${GR.mode==="daily"?eh(GR.key)+" · new board at 6:00 AM ET":"unlimited, not saved"}</small></div><div class="grleft">Guesses left <b>${left}</b>${gridLeftNote()}</div></div>`
   +`<div class="grid3"><div></div>${P.cols.map(c=>gridCatHtml(cats[c])).join("")}`
