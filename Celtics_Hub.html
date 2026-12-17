@@ -274,6 +274,17 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
  body:not(.game) #opts .frow{grid-template-columns:1fr;gap:4px}
 }
 .rpscope{display:none;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}.rpf{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute)}.rpf select{width:auto;margin:0;max-width:220px}
+#rp button.rpstep{min-width:36px;padding:6px 10px;background:transparent;color:var(--green);font-size:18px;line-height:1}#rp button.rpstep:disabled{opacity:.35}
+.rpinfo{display:none;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--tile,var(--court));font-size:13px;line-height:1.4}.rpinfo b{font-size:14px}.rpinfo .rpl{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+@media (max-width:560px){#rp{flex-wrap:wrap}#rp input#rpBar{order:10;flex:1 1 100%;min-width:0}#rpTxt{margin-left:auto}}
+.rpkeys{display:none;font-size:11px;color:var(--mute);margin:6px 2px 0}.rph{cursor:pointer}
+/* the player figure: dribbles with one hand and rocks side to side; .still = no looping (fast playback, so it does not flicker) */
+.rpfig .rpsw{animation:rpsway 1.9s ease-in-out infinite}.rpfig .rparm{transform-origin:11px -52px;animation:rparm .62s ease-in-out infinite}
+.rpfig .rpball{transform:translateY(-13px);animation:rpbounce .62s cubic-bezier(.45,0,.55,1) infinite}.rpfig.still *{animation:none!important}
+@keyframes rpsway{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}@keyframes rparm{0%,100%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}}
+@keyframes rpbounce{0%,100%{transform:translateY(-25px)}45%{transform:translateY(0)}}
+@keyframes rpglide{from{transform:translate(var(--fx),var(--fy)) scale(var(--fs))}to{transform:translate(var(--tx),var(--ty)) scale(var(--ts))}}
+@keyframes rpglide2{from{transform:translate(var(--fx),var(--fy))}to{transform:translate(var(--tx),var(--ty))}}@keyframes rpfade{from{opacity:0}}
 .fitnote{font-size:12px;color:var(--ink);margin:8px 0 0;line-height:1.45}.fitnote i{display:inline-block;width:18px;height:0;border-top:2.5px solid var(--gold);vertical-align:middle;margin-right:6px}
 .st th.tsort{user-select:none}.st th.tsort:hover{color:var(--ink)}.st th[aria-sort]{color:var(--green)}
 .st th[aria-sort=descending]::after{content:" \25BE"}.st th[aria-sort=ascending]::after{content:" \25B4"}
@@ -410,7 +421,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="split">
 <div class="card" id="statsCard"><div class="stats" id="stats"></div></div>
 <div class="card" id="courtCard"><div class="vtools"><span class="vttl" id="courtTitle"></span><span class="vtb"><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="shots" title="Download as PNG">⤓ PNG</button></span></div><svg id="court" viewBox="0 0 500 490" role="img" aria-label="Shot chart"></svg>
-<div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPlay">Play</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="10">Slow</option><option value="40" selected>Normal</option><option value="120">Fast</option><option value="400">Turbo</option></select></div>
+<div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPrev" class="rpstep" aria-label="Previous shot" title="Previous shot (left arrow)">‹</button><button id="rpPlay">Play</button><button id="rpNext" class="rpstep" aria-label="Next shot" title="Next shot (right arrow)">›</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="0.8">Watch</option><option value="10">Slow</option><option value="40" selected>Normal</option><option value="120">Fast</option><option value="400">Turbo</option></select></div><div id="rpInfo" class="rpinfo" aria-live="off"></div><p class="rpkeys" id="rpKeys">← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots</p>
 <p class="note" id="legNote">Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).</p></div>
 <div class="ext" id="ext"></div>
 </div>
@@ -511,7 +522,7 @@ function draw(){
  svg.style.touchAction=t3?"none":"";
  svg.style.background=(hm||S.view==="Replay"||S.view==="Passes")?surfaceBg():"";
  $("ext").style.display=(hm||S.view==="Passes")?"":"none";
- $("rp").style.display=S.view==="Replay"?"flex":"none";$("rpScope").style.display=S.view==="Replay"?"flex":"none";
+ $("rp").style.display=S.view==="Replay"?"flex":"none";$("rpScope").style.display=S.view==="Replay"?"flex":"none";$("rpInfo").style.display=S.view==="Replay"?"block":"none";$("rpKeys").style.display=S.view==="Replay"?"block":"none";
  statsRow(d);
  hm?(topo?(S.terrain==="3D"?topo3D(d):topoMap(d)):S.view==="Radial"?radial(d):S.view==="Zones"?zones(d):S.view==="Distance"?distance(d):dotMap(d)):S.view==="Replay"?replay(d):S.view==="Passes"?passes(d):chartView(d);
  syncUrl();
@@ -787,8 +798,9 @@ function radial(d){
 }
 // ---- REPLAY ----------------------------------------------------------
 // Plays the filtered shots back in order (game, quarter, game clock; falls back to array order).
-let RP=[],rn=0,rplay=false,rlast=0,rshown=-1,rspd=40,RPSIG="",RPSUM="",ASEL=null;
-const RPF={game:"",qs:new Set(),area:true};   // replay-only narrowing on top of the chart filters (game, quarters, clicked area)
+let RP=[],rn=0,rplay=false,rlast=0,rshown=-1,rspd=40,RPSIG="",RPSUM="",ASEL=null,RPSTEP=false;
+const RPFIG={n:-1,x:0,y:0,s:1,tx:0,ty:0};   // where the player figure stood last frame, so it can glide to the next shot
+const RPF={game:"",qs:new Set(),area:true,pid:"",fig:true};   // replay-only narrowing on top of the chart filters (game, quarters, clicked area)
 const clk=s=>{const m=/PT(\d+)M([\d.]+)S/.exec(s.clock||"");return m?+m[1]*60+ +m[2]:0};
 const RQN=["Q1","Q2","Q3","Q4","OT"],rqOf=s=>s.period>4?5:s.period;
 function rpArea(){
@@ -801,6 +813,9 @@ function rpScopeUI(d0,games,A){
  const present=new Set(d0.map(rqOf));let h="";
  if(!GAME_LOCK&&games.length>1)h+=`<label class="rpf">Game <select data-rpf="game"><option value="">All ${games.length} selected games</option>${games.map(id=>{const g=GAMES.find(x=>x.id===id);return `<option value="${eh(id)}"${RPF.game===id?" selected":""}>${eh(g?gLabel(g):id)}</option>`}).join("")}</select></label>`;
  h+=`<span class="rpf">Quarters <span class="seg"><button type="button" class="${RPF.qs.size?"":"on"}" data-rpq="0">All</button>${RQN.map((t,i)=>present.has(i+1)?`<button type="button" class="${RPF.qs.has(i+1)?"on":""}" data-rpq="${i+1}">${t}</button>`:"").join("")}</span></span>`;
+ const pc=new Map();d0.forEach(x=>{const k=String(x.pid);pc.set(k,(pc.get(k)||0)+1)});
+ if(pc.size>1)h+=`<label class="rpf">Follow <select data-rpf="pid"><option value="">All ${pc.size} players</option>${[...pc].sort((a,b)=>b[1]-a[1]).map(([id,c])=>`<option value="${eh(id)}"${RPF.pid===id?" selected":""}>${eh(rpName(id))} (${c})</option>`).join("")}</select></label>`;
+ h+=`<button type="button" class="fchip${RPF.fig?" act":""}" data-rpfig>Player figure: ${RPF.fig?"On":"Off"}</button>`;
  if(A)h+=`<button type="button" class="fchip${RPF.area?" act":""}" data-rparea>${RPF.area?"Only":"Include only"}: ${eh(A.label)}${RPF.area?'<span class="x">\u2715</span>':""}</button>`;
  $("rpScope").innerHTML=h;
 }
@@ -808,23 +823,67 @@ function replay(d0){
  const games=[...new Set(d0.map(s=>s.game))];
  if(RPF.game&&!games.includes(RPF.game))RPF.game="";
  const A=rpArea();let d=d0;
+ if(RPF.pid&&!d0.some(s=>String(s.pid)===RPF.pid))RPF.pid="";
  if(RPF.game)d=d.filter(s=>s.game===RPF.game);
+ if(RPF.pid)d=d.filter(s=>String(s.pid)===RPF.pid);
  if(RPF.qs.size)d=d.filter(s=>RPF.qs.has(rqOf(s)));
  if(A&&RPF.area)d=d.filter(A.test);
  const go=new Map(GAMES.map((g,i)=>[g.id,i])),gi=id=>go.has(id)?go.get(id):1e6;
  RP=[...d].sort((a,b)=>gi(a.game)-gi(b.game)||String(a.game||"").localeCompare(String(b.game||""))||a.period-b.period||clk(b)-clk(a)||(a.seq||0)-(b.seq||0));
  const gtxt=GAME_LOCK?"this game":RPF.game?(()=>{const g=GAMES.find(x=>x.id===RPF.game);return g?`${g.date.slice(5).replace("-","/")} ${g.home?"vs":"@"} ${g.opp}`:"1 game"})():(RP.length?new Set(RP.map(s=>s.game)).size:games.length)+" game"+((RP.length?new Set(RP.map(s=>s.game)).size:games.length)===1?"":"s");
  const qtxt=RPF.qs.size?[...RPF.qs].sort().map(i=>RQN[i-1]).join("+"):(S.q?QS[S.q]:"all quarters");
- RPSUM=[gtxt,qtxt].concat(A&&RPF.area?[A.label]:[]).join(" \u00b7 ");
+ RPSUM=[gtxt,qtxt].concat(A&&RPF.area?[A.label]:[],RPF.pid?[rpName(RPF.pid)]:[]).join(" \u00b7 ");
  rpScopeUI(d0,games,A);
  const sg=RP.length+"|"+(RP.length?RP[0].game+":"+RP[0].seq+"|"+RP[RP.length-1].game+":"+RP[RP.length-1].seq:"")+"|"+RPSUM;
- if(sg!==RPSIG){RPSIG=sg;rn=0;rplay=false}   // same shots: keep position (style changes must not restart it)
+ if(sg!==RPSIG){RPSIG=sg;rn=0;rplay=false;RPFIG.n=-1}   // same shots: keep position (style changes must not restart it)
  rn=Math.min(rn,RP.length);rpFrame(true);
 }
+// ---- the player on the court ----------------------------------------------------------------------------
+// The hub has no tracking data: it knows where each SHOT happened, not where players stand between shots. So the figure is an
+// original mannequin (jersey in the palette's secondary color, number on the front) that stands at the current shot's spot and
+// glides to the next one. Between shots it rocks and dribbles. The glide is only animation, not a recorded path.
+const rpName=id=>pInfo(id).n||((OPP_PLAYERS.find(o=>String(o.id)===String(id))||{}).n)||"#"+id;
+function rpClock(c){const m=/^PT(\d+)M([\d.]+)S$/.exec(String(c||""));return m?`${+m[1]}:${String(Math.floor(+m[2])).padStart(2,"0")}`:String(c||"")}
+function rpFigure(n,animate,glide){
+ const s=n?RP[n-1]:RP[0];if(!s)return"";
+ const p=n?P(s.x,s.y):P(0,230),sc=+Math.min(1.1,p[2]*1.5).toFixed(3),pi=pInfo(s.pid),opp=!pi.n&&OPP_PLAYERS.some(o=>String(o.id)===String(s.pid));
+ const name=rpName(s.pid),parts=String(name).trim().split(/\s+/),last=parts[parts.length-1]||name,num=pi.num!=null&&String(pi.num)!==""?String(pi.num):"";
+ const ini=((parts[0]||"")[0]||"")+(parts.length>1?(last[0]||""):""),lab=num||ini.toUpperCase();
+ const col=opp?"#51606b":(VIZ_CFG.secondary||"#007a33"),trim=opp?"#aab4bc":(VIZ_CFG.primary||"#ba9653");
+ const limb="#cfd5da",skin="#d9dee2",edge="#9aa3aa",ink=num?10.5:8.5;
+ const body=`<ellipse cx="0" cy="0" rx="15" ry="4.6" fill="#000" opacity=".3"/><ellipse cx="19" cy="0.4" rx="5" ry="1.7" fill="#000" opacity=".25"/>`
+  +`<g class="rpsw"><path d="M-5.5 -30L-7 -5M5.5 -30L7 -5" stroke="${limb}" stroke-width="6.4" stroke-linecap="round" fill="none"/>`
+  +`<ellipse cx="-8" cy="-2" rx="6" ry="3" fill="#f4f6f7" stroke="${edge}" stroke-width=".8"/><ellipse cx="8" cy="-2" rx="6" ry="3" fill="#f4f6f7" stroke="${edge}" stroke-width=".8"/>`
+  +`<path d="M-11 -35H11L12.5 -21H-12.5Z" fill="${col}"/><path d="M-11 -35H11L12.5 -21H-12.5Z" fill="#000" opacity=".25"/><path d="M-12.5 -21H12.5" stroke="${trim}" stroke-width="1.6"/>`
+  +`<path d="M-11 -52L-15.5 -33" stroke="${limb}" stroke-width="5.2" stroke-linecap="round"/>`
+  +`<path d="M-11.5 -55Q0 -59.5 11.5 -55L10.5 -34H-10.5Z" fill="${col}" stroke="${trim}" stroke-width="1"/>`
+  +`<text x="0" y="${num?-41:-42}" text-anchor="middle" style="font:800 ${ink}px system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:${trim};stroke-width:.5px">${eh(lab)}</text>`
+  +`<circle cx="0" cy="-64" r="6.6" fill="${skin}" stroke="${edge}" stroke-width=".8"/>`
+  +`<g class="rparm"><path d="M11 -52L18 -32" stroke="${limb}" stroke-width="5.2" stroke-linecap="round"/><circle cx="18.4" cy="-30.6" r="3.2" fill="${skin}"/></g></g>`
+  +`<g class="rpball"><circle cx="19" cy="-5" r="5.3" fill="#e8742c" stroke="#6b3410" stroke-width=".9"/><path d="M13.7 -5H24.3M19 -10.3V.3" stroke="#6b3410" stroke-width=".7" fill="none"/></g>`;
+ const text=num?`#${num} ${last}`:last,tw=Math.max(36,text.length*6.1+16);
+ const tx2=Math.max(tw/2+4,Math.min(496-tw/2,p[0])),ty2=(c=>c<172?p[1]+18:c)(p[1]-70*sc-10),f=RPFIG,go=glide&&f.n===n-1&&f.n>=0;
+ const gA=go?`style="--fx:${f.x.toFixed(1)}px;--fy:${f.y.toFixed(1)}px;--fs:${f.s};--tx:${p[0].toFixed(1)}px;--ty:${p[1].toFixed(1)}px;--ts:${sc};animation:rpglide .55s cubic-bezier(.25,.7,.3,1) both"`:`transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${sc})"`;
+ const gT=go?`style="--fx:${f.tx.toFixed(1)}px;--fy:${f.ty.toFixed(1)}px;--tx:${tx2.toFixed(1)}px;--ty:${ty2.toFixed(1)}px;animation:rpglide2 .55s cubic-bezier(.25,.7,.3,1) both"`:`transform="translate(${tx2.toFixed(1)} ${ty2.toFixed(1)})"`;
+ RPFIG.n=n;RPFIG.x=p[0];RPFIG.y=p[1];RPFIG.s=sc;RPFIG.tx=tx2;RPFIG.ty=ty2;
+ const edgeC=n?(s.made?"#22c55e":"#ef4444"):trim;
+ return `<g class="rpfig${animate?"":" still"}" pointer-events="none" data-fig="${eh(s.pid)}" ${gA}>${body}</g>`
+  +`<g class="rptag" pointer-events="none" ${gT}><rect x="${(-tw/2).toFixed(1)}" y="-11" width="${tw.toFixed(1)}" height="18" rx="9" fill="#0e1511" fill-opacity=".88" stroke="${edgeC}" stroke-width="1.4"/><text x="0" y="1.6" text-anchor="middle" style="font:700 10.5px system-ui,sans-serif;fill:#eef3ef">${eh(text)}</text></g>`;
+}
+function rpInfo(n){
+ const el=$("rpInfo");if(!el)return;
+ if(!RP.length){el.innerHTML="No shots match these filters.";return}
+ if(!n){el.innerHTML=`<b>${RP.length} shots ready.</b> Press Play, step with the arrows, or click any dot to jump to that shot.`;return}
+ const s=RP[n-1],d=Math.hypot(s.x,s.y)/10,g=GAMES.find(x=>x.id===s.game),on=lineupIds(s).map(i=>rpName(i).split(" ").pop());
+ el.innerHTML=`<b>${eh(rpName(s.pid))}</b> ${s.made?"made":"missed"} a ${s.three?"3-pointer":"2-pointer"} from ${d.toFixed(1)} ft · ${s.period?"Q"+(s.period>4?"OT":s.period)+" ":""}${eh(rpClock(s.clock))}${s.made?(s.ast?" · assisted by "+eh(rpName(s.ast)):" · unassisted"):""}`
+  +`<span class="rpl">${g?eh(gLabel(g)):""}${on.length?(g?" · ":"")+"On court: "+eh(on.join(", ")):""}</span>`;
+}
+function rpStep(d){if(!RP.length)return;rplay=false;RPSTEP=d===1;rn=Math.max(0,Math.min(RP.length,Math.floor(rn)+d));rpFrame(true);RPSTEP=false}
 function rpUI(){
  const n=Math.floor(rn),b=$("rpBar");b.max=RP.length;b.value=n;
  $("rpPlay").textContent=rplay?"Pause":"Play";
  $("rpTxt").textContent=`${n}/${RP.length}${n>0&&RP[n-1]&&RP[n-1].period?" \u00b7 Q"+RP[n-1].period:""}`;
+ $("rpPrev").disabled=n<=0;$("rpNext").disabled=n>=RP.length;
 }
 function rpPlay(){if(rn>=RP.length)rn=0;rplay=true;rlast=performance.now();requestAnimationFrame(rpTick);rpUI()}
 function rpTick(ts){
@@ -843,19 +902,22 @@ function rpFrame(force){
   +`<path d="M130 41l10 10M140 41l-10 10" stroke="#ef4444" stroke-width="2"/>`+T(148,50,"missed "+(n-mk),"start",12,400,"#8a949c",0)
   +T(30,92,`${mk}/${n} FG`,"start",22,700,"#e8ecef",0)+T(30,116,n?(100*mk/n).toFixed(1)+"% shooting":"","start",12,400,"#8a949c",0)+T(30,136,RPSUM,"start",11,400,"#8a949c",0)
   +T(250,150,title().toUpperCase(),"middle",14)+courtLines();
- let marks="",arcs="";
+ let marks="",arcs="",hits="";
+ const slow=rspd<=2.5,glide=RPSTEP||(rplay&&slow),animate=!rplay||slow,delay=glide&&rplay&&slow?.55:0;
  for(let i=Math.max(0,n-300);i<n;i++){
   const s=RP[i],p=P(s.x,s.y),age=n-1-i,op=age<8?.95:.45,r=3.4*p[2]*VIZ_CFG.markerScale;
-  marks+=s.made?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" fill="#22c55e" opacity="${op}"/>`
-   :`<path d="M${(p[0]-r).toFixed(1)} ${(p[1]-r).toFixed(1)}l${(2*r).toFixed(1)} ${(2*r).toFixed(1)}M${(p[0]+r).toFixed(1)} ${(p[1]-r).toFixed(1)}l${(-2*r).toFixed(1)} ${(2*r).toFixed(1)}" stroke="#ef4444" stroke-width="1.6" opacity="${op}"/>`;
+  const fd=delay&&age===0?` style="animation:rpfade .2s ${delay}s both"`:"";
+  hits+=`<circle class="rph" data-ri="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${Math.max(8,r+4).toFixed(1)}" fill="transparent"/>`;
+  marks+=s.made?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" fill="#22c55e" opacity="${op}"${fd}/>`
+   :`<path d="M${(p[0]-r).toFixed(1)} ${(p[1]-r).toFixed(1)}l${(2*r).toFixed(1)} ${(2*r).toFixed(1)}M${(p[0]+r).toFixed(1)} ${(p[1]-r).toFixed(1)}l${(-2*r).toFixed(1)} ${(2*r).toFixed(1)}" stroke="#ef4444" stroke-width="1.6" opacity="${op}"${fd}/>`;
   if(age<8){
    const lift=(40+Math.hypot(s.x,s.y)*.45)*p[2],c=[(p[0]+hp[0])/2,(p[1]+hp[1])/2-lift];
-   arcs+=`<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${hp[0].toFixed(1)} ${hp[1].toFixed(1)}" fill="none" stroke="${s.made?"#22c55e":"#ef4444"}" stroke-width="${age?1.4:2.4}" opacity="${(.9-age*.1).toFixed(2)}" ${age===0&&rplay?'pathLength="1" style="stroke-dasharray:1;animation:rpdraw .4s ease-out"':""}/>`;
+   arcs+=`<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${hp[0].toFixed(1)} ${hp[1].toFixed(1)}" fill="none" stroke="${s.made?"#22c55e":"#ef4444"}" stroke-width="${age?1.4:2.4}" opacity="${(.9-age*.1).toFixed(2)}" ${age===0&&rplay?`pathLength="1" style="stroke-dasharray:1;animation:rpdraw .4s ease-out ${delay}s both"`:""}/>`;
   }
  }
  const last=n?RP[n-1]:null,hit=last&&last.made;
- o+=marks+arcs+`<circle cx="${hp[0].toFixed(1)}" cy="${hp[1].toFixed(1)}" r="${hit?11:7}" fill="none" stroke="${hit?"#22c55e":"#e8ecef"}" stroke-width="2"/>`;
- svg.innerHTML=o;statsRow(RP.slice(0,n));rpUI();
+ o+=marks+arcs+`<circle cx="${hp[0].toFixed(1)}" cy="${hp[1].toFixed(1)}" r="${hit?11:7}" fill="none" stroke="${hit?"#22c55e":"#e8ecef"}" stroke-width="2"/>`+hits+(RPF.fig?rpFigure(n,animate,glide):"");
+ svg.innerHTML=o;statsRow(RP.slice(0,n));rpUI();rpInfo(n);
 }
 // ---- ASSIST WEB ------------------------------------------------------
 // Players sit on a ring (top creator first). Each line is a pass that led to a made basket, pointing at the scorer.
@@ -967,12 +1029,24 @@ function chartView(d){
 $("rpScope").addEventListener("click",e=>{
  const q=e.target.closest("[data-rpq]");
  if(q){const i=+q.dataset.rpq;if(!i)RPF.qs.clear();else RPF.qs.has(i)?RPF.qs.delete(i):RPF.qs.add(i);draw();return}
- if(e.target.closest("[data-rparea]")){RPF.area=!RPF.area;draw()}
+ if(e.target.closest("[data-rparea]")){RPF.area=!RPF.area;draw();return}
+ if(e.target.closest("[data-rpfig]")){RPF.fig=!RPF.fig;draw()}
 });
-$("rpScope").addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.rpf==="game"){RPF.game=e.target.value;draw()}});
+$("rpScope").addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.rpf;if(k==="game"){RPF.game=e.target.value;draw()}else if(k==="pid"){RPF.pid=e.target.value;draw()}});
 $("rpPlay").onclick=()=>{if(rplay){rplay=false;rpUI()}else rpPlay()};
 $("rpBar").oninput=e=>{rplay=false;rn=+e.target.value;rpFrame();rpUI()};
 $("rpSpd").onchange=e=>{rspd=+e.target.value};
+$("rpPrev").onclick=()=>rpStep(-1);$("rpNext").onclick=()=>rpStep(1);
+$("court").addEventListener("click",e=>{const h=S.view==="Replay"&&e.target.closest&&e.target.closest("[data-ri]");if(!h)return;rplay=false;RPSTEP=false;rn=+h.dataset.ri+1;rpFrame(true)});
+document.addEventListener("keydown",e=>{
+ if(S.view!=="Replay"||$("rp").style.display!=="flex"||$("chartView").style.display==="none"||e.altKey||e.ctrlKey||e.metaKey)return;
+ const t=e.target,tag=t&&t.tagName;if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA"||(t&&t.isContentEditable))return;
+ const k=e.key;
+ if(k==="ArrowRight"||k==="ArrowLeft"){e.preventDefault();rpStep((k==="ArrowRight"?1:-1)*(e.shiftKey?10:1))}
+ else if(k==="Home"){e.preventDefault();rplay=false;rn=0;rpFrame(true)}
+ else if(k==="End"){e.preventDefault();rplay=false;rn=RP.length;rpFrame(true)}
+ else if(k===" "&&tag!=="BUTTON"&&tag!=="A"){e.preventDefault();if(rplay){rplay=false;rpUI()}else rpPlay()}
+});
 // ---- GAME FILTERS (shared by Shot Chart + Stats) ---------------------
 let GAMES=[],OPP_PLAYERS=[],STAT_ROWS=[],AID=new Set(),CUR="home",GAME_LOCK=null,GTAG="",GD_OPEN=false,GD_Q="";
 const GF={last:0,venue:"All",res:"All",rest:"All",margin:"All",opp:new Set(),coach:"All",oppPlayer:0,off:new Set()};
@@ -1927,7 +2001,7 @@ $("lineupView").addEventListener("click",e=>{
 async function loadRoster(){
  if(!API)return;
  try{const[r,l]=await Promise.all([fetch(API+"/roster").then(x=>x.json()),fetch(API+"/lineups").then(x=>x.json())]);
-  if(r.length){PLAYERS.length=0;r.forEach(p=>PLAYERS.push({id:p.id,n:p.name,pos:p.position||p.pos||""}))}
+  if(r.length){PLAYERS.length=0;r.forEach(p=>PLAYERS.push({id:p.id,n:p.name,pos:p.position||p.pos||"",num:p.jersey||p.number||""}))}
   if(l.length){LINEUPS.length=0;l.forEach(x=>LINEUPS.push({id:x.id,n:x.name,p:x.ids}))}}catch(e){}
 }
 // ======================================================================
