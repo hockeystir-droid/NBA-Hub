@@ -304,6 +304,18 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .wwV{display:block;font-weight:700;font-size:15px}.wwD{display:block;font-size:11px;font-weight:600}.wwD.g{color:var(--win)}.wwD.b{color:var(--loss)}
 .wwNet{display:inline-block;min-width:54px;text-align:center;border-radius:8px;padding:5px 8px;font-weight:800;background:var(--tile,var(--court));border:1px solid var(--line)}.wwNet.g{color:var(--win);border-color:var(--win)}.wwNet.b{color:var(--loss);border-color:var(--loss)}
 .st tr.wwLow{opacity:.5}
+.waTray{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.waTray button{background:none;border:0;padding:3px;border-radius:50%;cursor:pointer;opacity:.55;outline:2px solid transparent}.waTray button.on{opacity:1;outline-color:var(--gold)}
+.waHd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0 4px;text-align:center}.waHd .wc{display:flex;gap:6px;justify-content:center;align-items:center}.waHd small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.waHd .wo{position:relative;opacity:.4;filter:grayscale(1)}.waHd .wo b{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font-size:8px;letter-spacing:.05em;background:var(--ink);color:var(--card);border-radius:4px;padding:0 3px}
+.waRow{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);text-align:center}.waRow .k{font-size:11px;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
+.waRow .v{font-size:17px;font-weight:700}.waPill{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--mute)}.waPill.g{color:var(--win);border-color:var(--win)}.waPill.b{color:var(--loss);border-color:var(--loss)}
+.waRow .r{display:flex;justify-content:center;align-items:center;flex-wrap:wrap}
+.psmode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}.psmode .seg{margin:0}
+.pschips{display:flex;flex-wrap:wrap;gap:6px;width:100%}.pschip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px 3px 6px;font-size:12px;cursor:pointer}.pschip i{width:12px;height:12px;border-radius:50%;display:inline-block}.pschip.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.pschip.off{opacity:.4}
+.psbox{overflow-x:auto}.psbox table{border-collapse:separate;border-spacing:3px;margin:0 auto}.psbox th,.psbox td{text-align:center;padding:0}.psbox td.c{min-width:44px;height:40px;border-radius:8px;font-weight:700;font-size:14px}.psbox td.z{color:var(--mute);font-weight:400}
+.psbox th.r{text-align:left;padding-right:8px;white-space:nowrap;cursor:pointer}.psbox th.r .who,.psbox th.cc .who{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px}.psbox th.cc{cursor:pointer;vertical-align:bottom;padding-bottom:4px}.psbox th.cc .who{flex-direction:column;gap:3px;font-size:11px}
+.psbox .tot{color:var(--mute);font-size:12px;font-weight:600;min-width:40px}.psbox tr.dim{opacity:.3}
+.pzt{width:100%;border-collapse:collapse}.pzt th{font-size:11px;color:var(--mute);letter-spacing:.04em;text-align:right;padding:6px 8px;font-weight:600}.pzt th:first-child,.pzt td:first-child{text-align:left}.pzt td{padding:9px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.pzt td.pzb{width:40%;min-width:150px;text-align:left}.pzt .bw{height:10px;background:var(--tile);border-radius:6px;overflow:hidden;display:inline-block;width:68%;vertical-align:middle;margin-right:8px}.pzt .pzb small{display:inline-block;min-width:34px;color:var(--mute)}.pzt .bw i{display:block;height:100%;background:var(--gold);border-radius:6px}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span></div>
@@ -399,6 +411,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card blurb" id="pBlurb"></div>
 <div class="card" id="pHead"></div>
 <div class="card" id="pDiet" style="display:none"></div>
+<div class="card" id="pWA"></div>
 <div class="card"><div class="lbl">Game log</div><div id="pLog"></div></div>
 <div class="card"><div class="lbl">Splits</div><div class="twrap" id="pSplits"></div><p class="note">Splits use every game this season, so compare each row with the Season line.</p></div>
 </section>
@@ -433,7 +446,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </div>
 <div class="split">
 <div class="card" id="statsCard"><div class="stats" id="stats"></div></div>
-<div class="card" id="courtCard"><div class="vtools"><span class="vttl" id="courtTitle"></span><span class="vtb"><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="shots" title="Download as PNG">⤓ PNG</button></span></div><svg id="court" viewBox="0 0 500 490" role="img" aria-label="Shot chart"></svg>
+<div class="card" id="courtCard"><div class="vtools"><span class="vttl" id="courtTitle"></span><span class="vtb"><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="shots" title="Download as PNG">⤓ PNG</button></span></div><div id="psMode" class="psmode" style="display:none"></div><svg id="court" viewBox="0 0 500 490" role="img" aria-label="Shot chart"></svg><div id="psBox" class="psbox" style="display:none"></div>
 <div id="rpBoard" class="rpboard"></div><div id="rpScope" class="rpscope"></div><div id="rp"><button id="rpPrev" class="rpstep" aria-label="Previous shot" title="Previous shot (left arrow)">‹</button><button id="rpPlay">Play</button><button id="rpNext" class="rpstep" aria-label="Next shot" title="Next shot (right arrow)">›</button><input type="range" id="rpBar" min="0" max="0" value="0" aria-label="Scrub replay"><span id="rpTxt"></span><select id="rpSpd" aria-label="Speed" style="width:auto;margin:0"><option value="0.8">Watch</option><option value="3">Slow</option><option value="10" selected>Normal</option><option value="30">Fast</option><option value="100">Turbo</option></select></div><div id="rpInfo" class="rpinfo" aria-live="off"></div><div id="rpStrip" class="rpstrip"></div><p class="rpkeys" id="rpKeys">← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots</p>
 <p class="note" id="legNote">Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).</p></div>
 <div class="ext" id="ext"></div>
@@ -536,8 +549,8 @@ function draw(){
  svg.style.background=(hm||S.view==="Replay"||S.view==="Passes")?surfaceBg():"";
  $("ext").style.display=(hm||S.view==="Passes")?"":"none";
  $("rp").style.display=S.view==="Replay"?"flex":"none";$("rpScope").style.display=S.view==="Replay"?"flex":"none";$("rpInfo").style.display=S.view==="Replay"?"block":"none";$("rpKeys").style.display=S.view==="Replay"?"block":"none";$("rpKeys").textContent=RPKEYS+(GAME_LOCK?" · click the Game Flow chart to jump to that moment":"");document.body.classList.toggle("rpOn",S.view==="Replay");if(S.view!=="Replay"){$("rpBoard").style.display="none";$("rpStrip").style.display="none";rpHead(0)}
- statsRow(d);
- hm?(topo?(S.terrain==="3D"?topo3D(d):topoMap(d)):S.view==="Radial"?radial(d):S.view==="Zones"?zones(d):S.view==="Distance"?distance(d):dotMap(d)):S.view==="Replay"?replay(d):S.view==="Passes"?passes(d):chartView(d);
+ statsRow(d);psBar();
+ hm?(topo?(S.terrain==="3D"?topo3D(d):topoMap(d)):S.view==="Radial"?radial(d):S.view==="Zones"?zones(d):S.view==="Distance"?distance(d):dotMap(d)):S.view==="Replay"?replay(d):S.view==="Passes"?passesView(d):chartView(d);
  syncUrl();
 }
 function statsRow(d){
@@ -1053,6 +1066,136 @@ function passes(d){
  svg.innerHTML=o;
  svg.querySelectorAll("g[data-id]").forEach(g=>g.onclick=()=>{const id=+g.dataset.id;psel=psel===id?null:id;passes(d)});
 }
+
+// ---- PASSING VIEWS ---------------------------------------------------
+// The feed records WHO assisted each made basket, not where the passer stood, so there is no pass length. What we have
+// is the link (passer -> scorer) and where the scorer finished, so the views below are built on those.
+const PS={mode:"Web",persp:"Created",show:"Assisted"};
+const PS_COL=["#ffd43b","#6ecbff","#ff8a5c","#7ee08a","#c792ea","#ff6b9d","#4dd0c8","#b0b8c0"];
+const psNm=id=>(PLAYERS.find(p=>String(p.id)===String(id))||{}).n||"#"+id,psSh=id=>psNm(id).split(" ").pop();
+function psData(){
+ const q=SHOTS.filter(s=>gameOk(s)&&(S.q===0||s.period===S.q));
+ const pk=String(S.pick),made=q.filter(s=>s.made);
+ let base=q,persp="all";
+ if(S.scope==="Lineup")base=q.filter(s=>String(s.lineup)===pk);
+ let M,A;
+ if(S.scope==="Player"){
+  persp=PS.persp;
+  if(persp==="Created"){A=made.filter(s=>s.ast&&String(s.ast)===pk);M=A}
+  else{M=made.filter(s=>String(s.pid)===pk);A=M.filter(s=>s.ast)}
+ }else{M=base.filter(s=>s.made);A=M.filter(s=>s.ast)}
+ return{q,M,A,persp,base};
+}
+function psBar(){
+ const bar=$("psMode");if(!bar)return;
+ const on=S.view==="Passes";bar.style.display=on?"flex":"none";
+ const svgOn=!(on&&(PS.mode==="Matrix"||PS.mode==="Zones"));
+ $("court").style.display=svgOn?"":"none";$("psBox").style.display=svgOn?"none":"block";
+ if(!on)return;
+ const seg=(attr,list,cur)=>`<div class="seg">${list.map(t=>`<button type="button" class="${t===cur?"on":""}" data-${attr}="${t}">${t}</button>`).join("")}</div>`;
+ let h=seg("psm",["Web","Matrix","Where","Zones"],PS.mode);
+ if(S.scope==="Player"&&(PS.mode==="Where"||PS.mode==="Zones"))h+=seg("psp",["Created","Received"],PS.persp);
+ if(PS.mode==="Where")h+=seg("psu",["Assisted","+ Unassisted"],PS.show==="Assisted"?"Assisted":"+ Unassisted");
+ bar.innerHTML=h+`<div class="pschips" id="psChips"></div>`;
+}
+function psNote(){
+ const n={Web:"Assist web: players sit on a ring and each line is a pass that led to a made basket, pointing at the scorer. Thicker and redder = more assisted baskets. Tap a player to isolate their connections.",
+  Matrix:"Who passes to whom: each row is a passer, each column a scorer, the number is assisted baskets and the shading is how many compared with the busiest pair. Tap a face to focus that player.",
+  Where:"Each dot is one made basket, placed where the scorer finished. Color = who threw the pass. The tracking feed does not record where the passer stood, so pass length is not available; finishing spot is.",
+  Zones:"Where assisted baskets come from, zone by zone. The feed only names an assister on made shots, so we can show how much of a zone's scoring was assisted, not an assisted shooting percentage."};
+ $("legNote").textContent=n[PS.mode];
+}
+// chips of passers (Where), clicking one isolates them
+function psChips(list){
+ const el=$("psChips");if(!el)return;
+ el.innerHTML=list.map(([id,c,col])=>`<button type="button" class="pschip ${psel&&String(psel)===String(id)?"on":psel?"off":""}" data-pspass="${id}"><i style="background:${col}"></i>${eh(psSh(id))} ${c}</button>`).join("");
+}
+function psWhere(){
+ const svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
+ const D=psData(),A=D.A,byP={};A.forEach(s=>byP[s.ast]=(byP[s.ast]||0)+1);
+ const order=Object.entries(byP).sort((a,b)=>b[1]-a[1]).map(x=>+x[0]),colOf={};order.forEach((id,i)=>colOf[id]=PS_COL[Math.min(i,PS_COL.length-1)]);
+ psChips(order.map(id=>[id,byP[id],colOf[id]]));
+ let o=T(30,24,"WHERE ASSISTED BASKETS ARE SCORED")+T(30,44,"Each dot = one made basket \u00b7 color = who passed","start",11,400,"#8a949c",0)+T(250,150,title().toUpperCase()+(S.scope==="Player"?" \u00b7 "+PS.persp.toUpperCase():""),"middle",14);
+ if(!A.length){svg.innerHTML=o+T(250,330,"No assist data for this selection","middle",14,600,"#8a949c",0);$("ext").innerHTML="";return}
+ const ptsAll=[];
+ if(PS.show!=="Assisted")D.M.filter(s=>!s.ast).forEach(s=>ptsAll.push({s,col:"#6b747c",r:2.6,op:.45}));
+ A.forEach(s=>{const on=!psel||String(s.ast)===String(psel);ptsAll.push({s,col:colOf[s.ast],r:4.4,op:on?.9:.08})});
+ ptsAll.sort((a,b)=>b.op-a.op<0?-1:1);
+ let dots="";
+ ptsAll.forEach(({s,col,r,op})=>{
+  if(s.y>YMAX||s.y<-52.5)return;
+  const j=((s.seq*9301+49297)%233280)/233280-.5,k=((s.seq*7919+104729)%233280)/233280-.5,[px,py,sc]=P(s.x+j*6,s.y+k*6);
+  dots+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(r*sc*VIZ_CFG.markerScale).toFixed(2)}" fill="${col}" fill-opacity="${op}" stroke="#05070a" stroke-opacity="${op>.5?.5:0}" stroke-width=".6"/>`;
+ });
+ svg.innerHTML=o+courtLines()+dots;
+ // tiles
+ const dist=a=>a.length?a.reduce((t,s)=>t+Math.hypot(s.x,s.y)/10,0)/a.length:null,un=D.M.filter(s=>!s.ast);
+ const share=f=>A.length?Math.round(100*A.filter(f).length/A.length):0;
+ const zc={};A.forEach(s=>{const z=region(s);zc[z]=(zc[z]||0)+1});const tz=Object.entries(zc).sort((a,b)=>b[1]-a[1])[0];
+ const pct=D.M.length?Math.round(100*A.length/D.M.length):0;
+ $("ext").innerHTML=`<div><small>${D.persp==="Created"?"ASSISTS CREATED":"ASSISTED BASKETS"}</small><b>${A.length}</b><span>${D.persp==="Created"?"":pct+"% of "+D.M.length+" makes"}</span></div>`
+  +`<div><small>AVG FINISH DISTANCE</small><b>${fx(dist(A))} ft</b><span>${un.length&&D.persp!=="Created"?"unassisted makes: "+fx(dist(un))+" ft":"from the basket"}</span></div>`
+  +`<div><small>FINISH SPOT</small><b>${share(s=>Math.hypot(s.x,s.y)<40)}% at the rim</b><span>${share(s=>s.three)}% threes \u00b7 ${share(s=>!s.three&&Math.hypot(s.x,s.y)>=40&&Math.abs(s.x)>=80||!s.three&&s.y>=138)}% mid-range</span></div>`
+  +`<div><small>BUSIEST ZONE</small><b>${tz?eh(tz[0]):"\u2013"}</b><span>${tz?tz[1]+" assisted baskets":""}</span></div>`;
+}
+function psMatrix(){
+ const D=SHOTS.filter(s=>gameOk(s)&&(S.q===0||s.period===S.q));
+ const src=S.scope==="Player"?D.filter(s=>String(s.pid)===String(S.pick)||String(s.ast)===String(S.pick)):S.scope==="Lineup"?D.filter(s=>String(s.lineup)===String(S.pick)):D;
+ const E={},G={},R={};
+ src.forEach(s=>{if(!s.made||!s.ast)return;const k=s.ast+">"+s.pid;E[k]=(E[k]||0)+1;G[s.ast]=(G[s.ast]||0)+1;R[s.pid]=(R[s.pid]||0)+1});
+ const rows=Object.keys(G).sort((a,b)=>G[b]-G[a]).slice(0,9),cols=Object.keys(R).sort((a,b)=>R[b]-R[a]).slice(0,9);
+ psChips([]);const box=$("psBox");$("psChips")&&($("psChips").style.display="none");
+ if(!rows.length){box.innerHTML=`<div class="note" style="padding:12px">No assist data for this selection.</div>`;$("ext").innerHTML="";return}
+ const mx=Math.max(1,...Object.values(E));
+ let h=`<table><thead><tr><th></th>${cols.map(c=>`<th class="cc" data-psid="${c}"><div class="who">${avatarHtml(c,psNm(c),34)}<span>${eh(psSh(c))}</span></div></th>`).join("")}<th class="tot">AST</th></tr></thead><tbody>`;
+ rows.forEach(r=>{
+  h+=`<tr class="${psel&&String(psel)!==r&&!cols.includes(String(psel))?"dim":psel&&String(psel)!==r?"dim":""}"><th class="r" data-psid="${r}"><div class="who">${avatarHtml(r,psNm(r),34)}<span>${eh(psSh(r))}</span></div></th>`;
+  cols.forEach(c=>{const n=E[r+">"+c]||0;h+=r===c?`<td class="c z">\u2013</td>`:n?`<td class="c" style="background:rgba(186,150,83,${(.14+.78*n/mx).toFixed(2)});color:${n/mx>.55?"#111":"var(--ink)"}">${n}</td>`:`<td class="c z">\u00b7</td>`});
+  h+=`<td class="tot">${G[r]}</td></tr>`;
+ });
+ h+=`<tr><th class="r" style="cursor:default;color:var(--mute);font-size:11px">RECEIVED</th>${cols.map(c=>`<td class="tot">${R[c]}</td>`).join("")}<td></td></tr></tbody></table>`;
+ box.innerHTML=h;
+ const top=Object.entries(E).sort((a,b)=>b[1]-a[1])[0],tp=top[0].split(">");
+ $("ext").innerHTML=`<div><small>TOP CONNECTION</small><b>${eh(psSh(tp[0]))} \u2192 ${eh(psSh(tp[1]))}</b><span>${top[1]} baskets</span></div>`
+  +`<div><small>TOP CREATOR</small><b>${eh(psSh(rows[0]))}</b><span>${G[rows[0]]} assists</span></div>`
+  +`<div><small>MOST ASSISTED</small><b>${eh(psSh(cols[0]))}</b><span>${R[cols[0]]} assisted baskets</span></div>`
+  +`<div><small>TEAM SHARE</small><b>${Math.round(100*Object.values(G).reduce((a,b)=>a+b,0)/Math.max(1,src.filter(s=>s.made).length))}%</b><span>of makes were assisted</span></div>`;
+}
+function psZones(){
+ const D=psData(),created=D.persp==="Created",tab={};
+ ZONE_ORDER.forEach(z=>tab[z]={m:0,a:0,by:{}});
+ D.M.forEach(s=>{const t=tab[region(s)];if(!t)return;t.m++;if(s.ast){t.a++;const k=created?s.pid:s.ast;t.by[k]=(t.by[k]||0)+1}});
+ psChips([]);$("psChips")&&($("psChips").style.display="none");
+ const rows=ZONE_ORDER.filter(z=>tab[z].m),mxA=Math.max(1,...rows.map(z=>tab[z].a)),totA=rows.reduce((t,z)=>t+tab[z].a,0),totM=rows.reduce((t,z)=>t+tab[z].m,0);
+ if(!rows.length){$("psBox").innerHTML=`<div class="note" style="padding:12px">No made shots for this selection.</div>`;$("ext").innerHTML="";return}
+ const who=z=>{const e=Object.entries(tab[z].by).sort((a,b)=>b[1]-a[1])[0];return e?`${eh(psSh(e[0]))} ${e[1]}`:"\u2013"};
+ $("psBox").innerHTML=`<table class="pzt"><thead><tr><th>Zone</th>${created?"":"<th>Makes</th>"}<th>Assisted</th><th>${created?"Share of their assists":"Assisted %"}</th><th>${created?"Top scorer":"Top passer"}</th></tr></thead><tbody>`
+  +rows.map(z=>{const t=tab[z],w=created?100*t.a/mxA:100*t.a/Math.max(1,t.m),lab=created?Math.round(100*t.a/Math.max(1,totA))+"%":Math.round(100*t.a/Math.max(1,t.m))+"%";
+   return `<tr><td>${z}</td>${created?"":`<td>${t.m}</td>`}<td><b>${t.a}</b></td><td class="pzb"><span class="bw"><i style="width:${w.toFixed(0)}%"></i></span> <small>${lab}</small></td><td>${who(z)}</td></tr>`}).join("")
+  +`</tbody></table>`;
+ const top=rows.slice().sort((a,b)=>tab[b].a-tab[a].a)[0],hi=rows.filter(z=>tab[z].m>=8).sort((a,b)=>tab[b].a/tab[b].m-tab[a].a/tab[a].m),lo=hi.slice().reverse()[0];
+ $("ext").innerHTML=`<div><small>${created?"ASSISTS CREATED":"ASSISTED BASKETS"}</small><b>${totA}</b><span>${created?"":Math.round(100*totA/Math.max(1,totM))+"% of "+totM+" makes"}</span></div>`
+  +`<div><small>MOST ASSISTS FROM</small><b>${top?top:"\u2013"}</b><span>${tab[top].a} baskets</span></div>`
+  +(!created&&hi.length>1?`<div><small>MOST ASSISTED ZONE</small><b>${hi[0]}</b><span>${Math.round(100*tab[hi[0]].a/tab[hi[0]].m)}% of makes</span></div><div><small>LEAST ASSISTED ZONE</small><b>${lo}</b><span>${Math.round(100*tab[lo].a/tab[lo].m)}% of makes (shot creators)</span></div>`:"");
+}
+function passesView(d){
+ psBar();psNote();
+ if(PS.mode==="Web")passes(d);
+ else if(PS.mode==="Where")psWhere();
+ else if(PS.mode==="Matrix")psMatrix();
+ else psZones();
+}
+$("courtCard").addEventListener("click",e=>{
+ const g=k=>e.target.closest("["+k+"]");
+ let m;
+ if(m=g("data-psm"))PS.mode=m.dataset.psm;
+ else if(m=g("data-psp"))PS.persp=m.dataset.psp;
+ else if(m=g("data-psu"))PS.show=m.dataset.psu==="Assisted"?"Assisted":"All";
+ else if(m=g("data-pspass")){const id=+m.dataset.pspass;psel=psel===id?null:id}
+ else if(S.view==="Passes"&&PS.mode==="Matrix"&&(m=g("data-psid"))){const id=+m.dataset.psid;psel=psel===id?null:id}
+ else return;
+ draw();
+});
 // ---- OTHER CHART TYPES ------------------------------------------------
 function zone(s){const d=Math.hypot(s.x,s.y);if(s.three)return Math.abs(s.x)>=220&&s.y<90?"Corner 3":"Above-break 3";return d<60?"Rim":d<160?"Paint / short":"Long mid"}
 function chartView(d){
@@ -1993,6 +2136,85 @@ function ooTiles(pid){
  const o=ooPlayerAll(pid,false);if(!o.on.secs)return"";
  return `<div class="lbl">On/off (points per 100 possessions)</div><div class="stats">${[["ORTG",fx(ooOrt(o.on))],["DRTG",fx(ooDrt(o.on))],["NET",ooSg(o.net)],["OFF NET",ooSg(o.offNet)],["ON-OFF",ooSg(o.diff)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("")}</div><div class="note">${Math.round(o.on.secs/60)} min on court, ${Math.round(o.off.secs/60)} min off. Net rating while he plays vs. while he sits.</div>`;
 }
+
+// ---- WITH / ALONE (player page) --------------------------------------
+const WA={mate:null,pid:null,tab:"Overview",mode:"Per game"};
+const WA_TABS={
+ Overview:["gp","min","pts","reb","ast","stl","blk","tov","fg","ts","pm"],
+ Scoring:["pts","fgm","fga","fg","fg3m","fg3a","tp","ftm","fta","ft","efg","ts"],
+ Playmaking:["ast","tov","atr","stl","pm"],
+ Shooting:["fg","tp","ft","efg","ts","r3","ftr"],
+ Team:["tpts","opts","tmar","twin"]
+};
+const WA_DEF={gp:["GP","n"],min:["MIN","c","min"],pts:["PTS","c","pts"],reb:["REB","c","reb"],ast:["AST","c","ast"],stl:["STL","c","stl"],blk:["BLK","c","blk"],tov:["TOV","c","tov",1],
+ fgm:["FGM","c","fgm"],fga:["FGA","c","fga"],fg3m:["3PM","c","fg3m"],fg3a:["3PA","c","fg3a"],ftm:["FTM","c","ftm"],fta:["FTA","c","fta"],
+ fg:["FG%","p",a=>a.fga?100*a.fgm/a.fga:null],tp:["3P%","p",a=>a.fg3a?100*a.fg3m/a.fg3a:null],ft:["FT%","p",a=>a.fta?100*a.ftm/a.fta:null],
+ efg:["eFG%","p",a=>a.fga?100*(a.fgm+.5*a.fg3m)/a.fga:null],ts:["TS%","p",a=>a.fga+a.fta?100*a.pts/(2*(a.fga+.44*a.fta)):null],
+ r3:["3PA / FGA","p",a=>a.fga?100*a.fg3a/a.fga:null],ftr:["FTA / FGA","p",a=>a.fga?100*a.fta/a.fga:null],
+ atr:["AST / TOV","r",a=>a.tov?a.ast/a.tov:null],pm:["+/-","pm"],
+ tpts:["Team PTS","t","us"],opts:["Opp PTS","t","them",1],tmar:["Margin","t","margin"],twin:["Win %","w"]};
+function waGroup(items,pid){
+ const a=aggRows(items.map(x=>x.r));a.n=items.length;
+ const gs=new Set(items.map(x=>x.g.id));
+ a.q=ooSum(ONOFF.players.filter(r=>String(r.pid)===String(pid)&&gs.has(r.game))).qf;
+ a.items=items;return a;
+}
+function waVal(key,a){
+ const d=WA_DEF[key],m=WA.mode,g=a.n||0;if(!g)return null;
+ if(d[1]==="n")return g;
+ if(d[1]==="p"||d[1]==="r")return d[2](a);
+ if(d[1]==="t"){return a.items.reduce((s,x)=>s+x.g[d[2]],0)/g}
+ if(d[1]==="w")return 100*a.items.filter(x=>x.g.win).length/g;
+ const t=d[1]==="pm"?a.pm:a[d[2]];
+ if(key==="min")return m==="Totals"?a.min:a.min/g;
+ if(m==="Totals")return t;
+ if(m==="Per 36")return a.min?t*36/a.min:null;
+ if(m==="Per 100")return a.q>0?t*100/a.q:null;
+ return t/g;
+}
+function renderWA(pid){
+ const box=$("pWA");if(!box)return;
+ const gm={};GAMES.forEach(g=>gm[g.id]=g);
+ const mine=STAT_ROWS.filter(r=>String(r.pid)===String(pid)&&r.min>0&&gm[r.game]).map(r=>({r,g:gm[r.game]}));
+ if(mine.length<2){box.innerHTML=`<div class="lbl">With / alone</div><div class="note">Needs a few games played first.</div>`;return}
+ const played={};STAT_ROWS.forEach(r=>{if(r.min>0)(played[r.pid]=played[r.pid]||new Set()).add(r.game)});
+ const mg=new Set(mine.map(x=>x.g.id));
+ const stat=id=>{const P=played[id]||new Set();let w=0;mg.forEach(g=>{if(P.has(g))w++});return{w,a:mg.size-w}};
+ const mates=PLAYERS.filter(p=>String(p.id)!==String(pid)&&(played[p.id]||new Set()).size).map(p=>({p,...stat(p.id)})).filter(x=>x.w>0);
+ if(!mates.length){box.innerHTML=`<div class="lbl">With / alone</div><div class="note">No teammates yet.</div>`;return}
+ if(WA.pid!==pid){WA.pid=pid;WA.mate=null}
+ if(!WA.mate||!mates.some(x=>String(x.p.id)===String(WA.mate)))WA.mate=(mates.slice().sort((x,y)=>Math.min(y.w,y.a)-Math.min(x.w,x.a)||y.w-x.w)[0]).p.id;
+ const M=WA.mate,mn=pInfo(M).n||"#"+M,pn=pInfo(pid).n||"#"+pid,P=played[M]||new Set();
+ const w=waGroup(mine.filter(x=>P.has(x.g.id)),pid),al=waGroup(mine.filter(x=>!P.has(x.g.id)),pid);
+ const sh=n=>String(n).split(" ").pop();
+ const tray=mates.sort((x,y)=>y.w-x.w).slice(0,15).map(x=>`<button type="button" data-wam="${eh(x.p.id)}" class="${String(x.p.id)===String(M)?"on":""}" title="${eh(x.p.n)} · ${x.w} together, ${x.a} apart" aria-pressed="${String(x.p.id)===String(M)}">${avatarHtml(x.p.id,x.p.n,40)}</button>`).join("");
+ const seg=(key,list,cur)=>`<div class="seg" style="margin-top:6px">${list.map(t=>`<button type="button" class="${t===cur?"on":""}" data-wa${key}="${t}">${t}</button>`).join("")}</div>`;
+ const rows=WA_TABS[WA.tab].map(k=>{
+  const d=WA_DEF[k],a=waVal(k,w),b=waVal(k,al),dec=d[1]==="n"?0:(d[1]==="p"?1:(WA.mode==="Totals"&&d[1]==="c"?0:1));
+  const f=v=>v==null?"–":(d[1]==="r"?v.toFixed(2):v.toFixed(dec));
+  let pill="";
+  if(a!=null&&b!=null&&d[1]!=="n"&&k!=="min"){
+   const df=a-b,good=d[3]?df<0:df>0,tiny=Math.abs(df)<(d[1]==="p"?.05:.005);
+   pill=`<span class="waPill ${tiny||(w.n<3||al.n<3)?"":good?"g":"b"}">${df>0?"+":""}${df.toFixed(d[1]==="r"?2:dec)}</span>`;
+  }
+  return `<div class="waRow"><div class="r"><span class="v">${f(a)}</span>${pill}</div><div class="k">${d[0]}</div><div class="r"><span class="v">${f(b)}</span></div></div>`;
+ }).join("");
+ const noAl=!al.n;
+ box.innerHTML=`<div class="lbl">With / alone · how ${eh(sh(pn))} plays with a teammate</div>
+  <div class="waTray">${tray}</div>
+  <div class="waHd"><div><div class="wc">${avatarHtml(pid,pn,44)}${avatarHtml(M,mn,44)}</div><small>With ${eh(sh(mn))} · ${w.n} game${w.n===1?"":"s"}</small></div><div></div>
+   <div><div class="wc">${avatarHtml(pid,pn,44)}<div class="wo">${avatarHtml(M,mn,44)}<b>OUT</b></div></div><small>Without ${eh(sh(mn))} · ${al.n} game${al.n===1?"":"s"}</small></div></div>
+  <div class="tabs" style="margin-top:8px">${Object.keys(WA_TABS).map(t=>`<button type="button" class="${t===WA.tab?"on":""}" data-watab="${t}">${t}</button>`).join("")}</div>
+  ${seg("mode",["Per game","Per 36","Per 100","Totals"],WA.mode)}
+  ${noAl?`<div class="note" style="margin-top:10px">${eh(sh(pn))} has not played a game without ${eh(sh(mn))} yet, so there is nothing to compare. Pick another teammate.</div>`:""}
+  <div style="margin-top:6px">${rows}</div>
+  <p class="note">The pill beside each "with" number is how much it differs from the "without" number (green = better for ${eh(sh(pn))}, red = worse; for turnovers and points allowed, lower is better). "Per 100" counts the possessions ${eh(sh(pn))} was on the floor. Pills stay grey until both sides have 3+ games, so treat small samples lightly.</p>`;
+}
+$("pWA").addEventListener("click",e=>{
+ const m=e.target.closest("[data-wam]"),t=e.target.closest("[data-watab]"),o=e.target.closest("[data-wamode]");
+ if(m)WA.mate=m.dataset.wam;else if(t)WA.tab=t.dataset.watab;else if(o)WA.mode=o.dataset.wamode;else return;
+ e.stopPropagation();renderWA(PL_ID);
+});
 function renderPlayer(pid){
  PL_ID=pid;renderPBlurb(pid);
  const inf=pInfo(pid),name=inf.n||"#"+pid;
@@ -2022,6 +2244,8 @@ function renderPlayer(pid){
   ["Recent",[["Last 5",x=>x.i<5],["Last 10",x=>x.i<10]]]
  ];
  const row=(label,rows)=>{const l=lineOf(aggRows(rows));return `<tr><td class="pl">${eh(label)}</td><td>${l.gp}</td><td>${fx(l.min)}</td><td>${fx(l.pts)}</td><td>${fx(l.reb)}</td><td>${fx(l.ast)}</td><td>${fx(l.fg)}</td><td>${fx(l.tp)}</td><td>${fx(l.ts)}</td><td>${fx(l.pm)}</td></tr>`};
+
+ renderWA(pid);
  $("pSplits").innerHTML=items.length?`<table class="st" style="min-width:560px"><thead><tr><th class="pl">Split</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>3P%</th><th>TS%</th><th>+/-</th></tr></thead><tbody>`
   +row("Season",items.map(x=>x.r))
   +groups.map(([gl,list])=>{const rows=list.map(([l,f])=>[l,items.filter(f).map(x=>x.r)]).filter(x=>x[1].length);return rows.length?`<tr class="sh"><td colspan="10">${gl}</td></tr>`+rows.map(([l,r])=>row(l,r)).join(""):""}).join("")
