@@ -10,7 +10,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   const top = () => p.evaluate(() => [...document.querySelectorAll("#nav button")].map(b => b.dataset.r || "teams"));
   const lit = () => p.evaluate(() => [...document.querySelectorAll("#nav button.on")].map(b => b.dataset.r || "teams"));
   const sub = () => p.evaluate(() => ({ vis: $("subNav").style.display !== "none", on: [...document.querySelectorAll("#subNav button.on")].map(b => b.dataset.r) }));
-  check("N1 top bar is Home, League, Stats, Grid, Teams", (await top()).join() === "home,league,stats,grid,teams");
+  check("N1 top bar is Home, League, Stats, Grid, Starred, Teams", (await top()).join() === "home,league,stats,grid,starred,teams");
   check("N2 home: Home lit, no sub bar", (await lit()).join() === "home" && !(await sub()).vis);
   for (const [r, s] of [["stats", "stats"], ["shots", "shots"], ["lineups", "lineups"], ["compare", "compare"]]) {
     await p.goto(BASE + "/?n=" + r + "#" + r); await p.waitForTimeout(1200);

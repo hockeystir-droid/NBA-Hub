@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -338,6 +338,15 @@ def grid_score(p: gridboard.GridScore):
 @app.get("/grid/leaderboard")
 def grid_leaderboard(day: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"), limit: int = Query(50, ge=1, le=100)):
     return gridboard.board(day, limit)
+
+# ---- starred players, shared by every device (see app/stars.py) --------
+@app.get("/stars")
+def stars_get():
+    return starsmod.state()
+
+@app.post("/stars/sync")
+def stars_sync(p: starsmod.StarSync):
+    return starsmod.sync(p)
 
 @app.get("/health")
 def health():

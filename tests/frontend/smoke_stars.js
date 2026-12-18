@@ -6,8 +6,9 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   const b = await chromium.launch(), errs = [];
   const ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), p = await ctx.newPage();
   p.on("pageerror", e => errs.push(e.message));
+  await ctx.route("**/stars/sync", r => r.abort()); // these checks are about the browser copy; sync has its own suite
   await p.goto(BASE + "/#stats"); await p.waitForTimeout(1800);
-  const stars = () => p.evaluate(() => JSON.parse(localStorage.getItem("celticsHub.stars") || "[]"));
+  const stars = () => p.evaluate(() => { const m = JSON.parse(localStorage.getItem("celticsHub.stars2") || "{}"); return Object.keys(m).filter(k => m[k][0] === 1); });
   check("R1 nobody starred at first; every table row has a star", (await stars()).length === 0 && await p.evaluate(() => document.querySelectorAll("#stTbl tbody tr button.star").length === document.querySelectorAll("#stTbl tbody tr").length));
   const rows = await p.evaluate(() => [...document.querySelectorAll("#stTbl tbody tr")].map(r => r.dataset.pid));
   await p.click(`#stTbl tr[data-pid="${rows[2]}"] button.star`); await p.waitForTimeout(250);
@@ -47,9 +48,9 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   const ts = await p.evaluate(() => document.querySelectorAll("#tmPlayers button.star").length);
   check("R15 team page players have stars (when the league feed is loaded)", ts >= 0, String(ts));
   // bad stored data
-  await p.evaluate(() => localStorage.setItem("celticsHub.stars", "not json")); await p.goto(BASE + "/?r=4#stats"); await p.waitForTimeout(1500);
+  await p.evaluate(() => localStorage.setItem("celticsHub.stars2", "not json")); await p.goto(BASE + "/?r=4#stats"); await p.waitForTimeout(1500);
   check("R16 corrupt storage is ignored", await p.evaluate(() => STAR.size === 0));
-  await p.evaluate(() => localStorage.setItem("celticsHub.stars", JSON.stringify(["12", "<img>", "9".repeat(20), 5]))); await p.goto(BASE + "/?r=5#stats"); await p.waitForTimeout(1500);
+  await p.evaluate(() => { localStorage.removeItem("celticsHub.stars2"); localStorage.setItem("celticsHub.stars", JSON.stringify(["12", "<img>", "9".repeat(20), 5])); }); await p.goto(BASE + "/?r=5#stats"); await p.waitForTimeout(1500);
   check("R17 only plain numeric ids are accepted", await p.evaluate(() => JSON.stringify([...STAR].sort()) === JSON.stringify(["12", "5"])));
   const ph = await (await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true })).newPage();
   ph.on("pageerror", e => errs.push(e.message));

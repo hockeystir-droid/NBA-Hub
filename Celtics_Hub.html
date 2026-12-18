@@ -235,6 +235,10 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .pitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:700}
 button.star{border:0;background:transparent;color:var(--mute);font-size:17px;line-height:1;padding:2px 5px;margin-left:6px;cursor:pointer;vertical-align:middle;border-radius:6px;font-family:inherit}button.star.on{color:#e0a526}button.star:hover,button.star:focus-visible{background:var(--tile);outline:none}
 @media (pointer:coarse){button.star{min-width:36px;min-height:36px;font-size:20px}}
+.starcount{font-size:11px;font-weight:800;background:#e0a526;color:#111;border-radius:99px;padding:1px 7px;margin-left:3px}.starcount:empty{display:none}
+.stcards{margin-top:10px!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 10px}.stcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;position:relative}.stcard:hover{border-color:var(--green)}
+.stcard .nm{font-weight:800;line-height:1.2;font-size:14px}.stcard small{color:var(--mute);display:block}.stcard .ln{font-variant-numeric:tabular-nums;font-size:13px;margin-top:5px;font-weight:700}.stcard .star{position:absolute;top:4px;right:4px}
+.stcard .tl{display:flex;align-items:center;gap:5px}
 .pwho{display:flex;align-items:center;gap:10px;min-width:0}.pitem .star{margin-left:2px}.pitem small{color:var(--mute);font-weight:500;white-space:nowrap}.pitem em{font-style:normal;font-size:10px;font-weight:800;color:var(--green);letter-spacing:.06em;margin-left:7px}
 .blurb{font-size:14px;line-height:1.5}
 .blurb .kick{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
@@ -407,7 +411,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
-<div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="grid">Grid</button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button></div>
+<div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="grid">Grid</button><button data-r="starred" id="navStar"><span aria-hidden="true">&#9733;</span> Starred <b id="starCount" class="starcount"></b></button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button></div>
 <div class="tmenu" id="teamMenu" role="menu" aria-label="Teams" hidden></div>
 <div class="tabs subnav" id="subNav" role="tablist" aria-label="Stats sections" style="display:none"><button data-r="stats">Stats</button><button data-r="shots">Shot charts</button><button data-r="lineups">Lineups</button><button data-r="compare">Compare</button></div></div>
 <div class="fbar" id="fbar" style="display:none"><button type="button" class="fbtn" id="fOpen">Filters <b id="fCount">0</b></button><div class="fchips" id="fChips"></div></div>
@@ -504,6 +508,11 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <p class="note">Shading = percentile (red high, blue low; turnovers reversed). Change what it compares against in More options above. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
 <div class="card" id="stScatter"></div>
 <div class="card" id="stViz" style="display:none"></div>
+</section>
+<section id="starredView" style="display:none">
+<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b style="font-size:18px">&#9733; Starred players</b><div class="note" style="margin:2px 0 0" id="stSyncNote"></div></div><div class="seg" id="stSort" role="group" aria-label="Sort starred players"></div></div></div>
+<div id="stCards"></div>
+<div class="card" id="stTblWrap" style="display:none"><div class="twrap" id="stFavTbl"></div><p class="note">Per-game season averages for every NBA player in your feed. Tap a name to open the player (Compare for players outside your tracked teams). Tap the star to remove.</p></div>
 </section>
 <section id="playerView" style="display:none">
 <div class="card blurb" id="pBlurb"></div>
@@ -1426,18 +1435,31 @@ function avatarHtml(pid,name,size=42,border){
  const ini=String(name||"").split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
  return `<div class="av2" style="--s:${size}px${border?";border-color:"+border:""}"><span>${eh(ini)}</span>${pid==null||pid===""?"":`<img src="${ASSET("avatars/"+encodeURIComponent(pid)+".png")}" alt="" loading="lazy" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()">`}</div>`;
 }
-// ---- starred players: kept in this browser (localStorage), shown first in Compare, filterable in Stats ----
-const STAR=new Set((()=>{try{const v=JSON.parse(localStorage.getItem("celticsHub.stars")||"[]");return Array.isArray(v)?v.map(String).filter(x=>/^\d{1,10}$/.test(x)).slice(0,500):[]}catch(e){return[]}})());
-const starSave=()=>{try{localStorage.setItem("celticsHub.stars",JSON.stringify([...STAR]))}catch(e){}};
+// ---- starred players: saved in this browser and synced to the server, so every device shows the same favorites ----
+// STAR_MAP: player id -> [on, changedAtMs]. Un-starring keeps a small record (on=0) so other devices learn about it; the newest change wins.
+let STAR_MAP={};
+const STAR=new Set();
+const starRebuild=()=>{STAR.clear();Object.keys(STAR_MAP).forEach(k=>{if(STAR_MAP[k][0]===1)STAR.add(k)})};
+(function(){try{
+ const v=JSON.parse(localStorage.getItem("celticsHub.stars2")||"null");
+ if(v&&typeof v==="object"&&!Array.isArray(v)){Object.keys(v).slice(0,1000).forEach(k=>{const x=v[k];if(/^\d{1,10}$/.test(k)&&Array.isArray(x)&&(x[0]===0||x[0]===1)&&x[1]>0)STAR_MAP[k]=[x[0],Math.floor(x[1])]})}
+ else{const old=JSON.parse(localStorage.getItem("celticsHub.stars")||"[]");if(Array.isArray(old)){const t=Date.now();old.map(String).filter(x=>/^\d{1,10}$/.test(x)).slice(0,500).forEach(k=>STAR_MAP[k]=[1,t])}}
+}catch(e){}starRebuild()})();
+const starSave=()=>{try{localStorage.setItem("celticsHub.stars2",JSON.stringify(STAR_MAP))}catch(e){}};
 const starBtn=(pid,name)=>{const on=STAR.has(String(pid));return `<button type="button" class="star${on?" on":""}" data-star="${eh(pid)}" aria-pressed="${on}" aria-label="${on?"Unstar":"Star"} ${eh(name||"player")}" title="${on?"Starred (tap to remove)":"Star this player"}">${on?"\u2605":"\u2606"}</button>`};
+// repaint every star button (and whatever depends on the list) after the list changes
+function starPaint(){
+ document.querySelectorAll("button.star[data-star]").forEach(x=>{const on=STAR.has(String(x.dataset.star));x.classList.toggle("on",on);x.textContent=on?"\u2605":"\u2606";x.setAttribute("aria-pressed",on);x.title=on?"Starred (tap to remove)":"Star this player"});
+ if(window.starBadge)starBadge();
+}
 // capture phase: a star tap never opens the row it sits in
 document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest("button.star[data-star]");if(!b)return;
  e.stopPropagation();e.preventDefault();
- const id=String(b.dataset.star);if(STAR.has(id))STAR.delete(id);else STAR.add(id);starSave();
- const on=STAR.has(id);
- document.querySelectorAll(`button.star[data-star="${CSS.escape(id)}"]`).forEach(x=>{x.classList.toggle("on",on);x.textContent=on?"\u2605":"\u2606";x.setAttribute("aria-pressed",on);x.title=on?"Starred (tap to remove)":"Star this player"});
+ const id=String(b.dataset.star);STAR_MAP[id]=[STAR.has(id)?0:1,Date.now()];starRebuild();starSave();starPaint();
  if(CUR==="stats"&&ST2.star==="Starred")renderStats();
+ if(CUR==="starred"&&window.renderStarred)renderStarred();
+ if(window.starSyncSoon)starSyncSoon();
 },true);
 const gLabel=g=>`${g.date.slice(5).replace("-","/")} · ${g.home?"vs":"@"} ${g.opp} · ${g.win?"W":"L"} ${g.us}–${g.them}`;
 const minNum=m=>{const x=/PT(\d+)M([\d.]+)S/.exec(m||"");return x?+x[1]+ +x[2]/60:(+m||0)};
@@ -2723,13 +2745,13 @@ $("gSide").addEventListener("click",e=>{const b=e.target.closest("button[data-si
 function route(){
  const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?"),h=qi<0?raw:raw.slice(0,qi),seg=h.split("-"),s0=seg[0];
  const nq=qi>=0?applyQuery(raw.slice(qi+1)):0;
- let r=s0==="shots"?"shots":s0==="league"?"league":s0==="grid"?"grid":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
+ let r=s0==="shots"?"shots":s0==="starred"?"starred":s0==="league"?"league":s0==="grid"?"grid":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
  // a link like #home?view=passes&... carries chart settings: send it to the chart page they belong to
  if(r==="home"&&nq>0&&(s0===""||s0==="home")){r="shots";history.replaceState(null,"",location.pathname+location.search+"#shots?"+raw.slice(qi+1))}
  CUR=r;
  const gid=r==="game"?decodeURIComponent(h.slice(5)):null,pid=r==="player"?decodeURIComponent(h.slice(7)):null;
- GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
- const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView"};
+ GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid"||r==="starred");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
+ const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView",starred:"starredView"};
  Object.keys(V).forEach(k=>$(V[k]).style.display=r===k?"":"none");
  $("chartView").style.display=(r==="shots"||r==="game")?"":"none";
  fClose();$("fbar").style.display=(r==="shots"||r==="stats"||r==="lineups"||r==="compare"||r==="game")?"":"none";
@@ -2737,6 +2759,7 @@ function route(){
  if(r!=="league"&&window.lgStop)lgStop();
  if(r==="league"&&window.leagueEnter)leagueEnter();
  if(r==="grid"&&window.gridEnter)gridEnter();
+ if(r==="starred"&&window.renderStarred)renderStarred();
  if(r!=="shots"&&r!=="game")rplay=false;
  if(r==="shots"){
   const VW={heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes"};
@@ -3252,7 +3275,7 @@ function syncUrl(){
  try{
   const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?");let base=qi<0?raw:raw.slice(0,qi);
   if(/^shots(-|$)/.test(base))base="shots";            // the view / player / lineup now travel in the query
-  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|grid)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
+  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|grid|starred)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
   if(nh!==location.hash)history.replaceState(null,"",location.pathname+location.search+nh);
  }catch(e){}
 }
@@ -4241,6 +4264,60 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();b[(i+d+b.length)%b.length].focus();
  }
 });
+
+// ---- STARRED PAGE and cross-device sync ---------------------------------------------
+const ST_SORT=[["pts","PTS"],["reb","REB"],["ast","AST"],["name","A\u2013Z"]];
+let ST_SORT_K="pts",ST_SYNC={state:"idle",at:0};
+function starBadge(){const el=$("starCount");if(el)el.textContent=STAR.size?String(STAR.size):"";const b=$("navStar");if(b)b.setAttribute("aria-label","Starred players"+(STAR.size?", "+STAR.size:""))}
+function starInfo(id){
+ const l=LEAGUE.find(a=>String(a.pid)===String(id)),p=PLAYERS.find(x=>String(x.id)===String(id));
+ if(l)return{id,name:l.name||(p&&p.n)||"Player #"+id,team:l.team||(p?"BOS":""),gp:l.gp,min:l.min/l.gp,pts:l.pts/l.gp,reb:l.reb/l.gp,ast:l.ast/l.gp,stl:l.stl/l.gp,blk:l.blk/l.gp,fg:l.fga?100*l.fgm/l.fga:null,tp:l.fg3a?100*l.fg3m/l.fg3a:null,ts:l.fga+l.fta?100*l.pts/(2*(l.fga+.44*l.fta)):null,own:!!p};
+ if(p)return{id,name:p.n,team:"BOS",own:true,pos:p.pos};
+ return{id,name:"Player #"+id,team:"",own:false,missing:true};
+}
+function renderStarred(){
+ starBadge();
+ const ids=[...STAR],list=ids.map(starInfo);
+ const key=ST_SORT_K,val=x=>x[key]==null?-1:x[key];
+ list.sort((a,b)=>key==="name"?String(a.name).split(" ").slice(-1)[0].localeCompare(String(b.name).split(" ").slice(-1)[0]):val(b)-val(a));
+ $("stSort").innerHTML=ST_SORT.map(([k,l])=>`<button type="button" class="${k===key?"on":""}" data-stsort="${k}">${l}</button>`).join("");
+ const note=ST_SYNC.state==="ok"?"Synced to your server, so other devices show the same list.":ST_SYNC.state==="off"?"Saved on this device only (the server could not be reached).":ST_SYNC.state==="busy"?"Syncing\u2026":"";
+ $("stSyncNote").textContent=(list.length?list.length+" player"+(list.length===1?"":"s")+" \u00b7 ":"")+note;
+ if(!list.length){$("stCards").innerHTML=`<div class="card"><div style="text-align:center;padding:26px 10px"><div style="font-size:34px">\u2606</div><b>No starred players yet</b><div class="note" style="margin-top:6px">Tap the \u2606 next to any player, in Stats, Compare, a team page or a player page, and they will show up here on every device.</div><div style="margin-top:12px"><button type="button" class="fbtn" data-go="stats">Go to Stats</button></div></div></div>`;$("stTblWrap").style.display="none";return}
+ const href=x=>"#"+(x.own?"player-"+x.id:"compare-"+x.id+"-"+((PLAYERS[0]&&PLAYERS[0].id)||""));
+ $("stCards").innerHTML=`<div class="stcards">`+list.map(x=>`<div class="stcard" data-href="${eh(href(x))}">${avatarHtml(x.id,x.name,56)}<div style="min-width:0"><div class="nm">${eh(x.name)}</div><small class="tl">${x.team?teamLogoHtml(x.team,16)+" "+eh(x.team):""}${x.pos?" \u00b7 "+eh(x.pos):""}</small>${x.gp?`<div class="ln">${x.pts.toFixed(1)} <small style="display:inline">PTS</small> \u00b7 ${x.reb.toFixed(1)} <small style="display:inline">REB</small> \u00b7 ${x.ast.toFixed(1)} <small style="display:inline">AST</small></div>`:`<small>${x.missing?"Not in your player feed yet":"No season stats yet"}</small>`}</div>${starBtn(x.id,x.name)}</div>`).join("")+`</div>`;
+ const f=(v,d)=>v==null||!isFinite(v)?"\u2013":v.toFixed(d==null?1:d);
+ const withStats=list.filter(x=>x.gp);
+ $("stTblWrap").style.display=withStats.length?"":"none";
+ $("stFavTbl").innerHTML=withStats.length?`<table class="st tmst" id="stFavT" style="min-width:560px"><thead><tr><th class="pl">Player</th><th>Team</th><th>GP</th><th>MPG</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG%</th><th>3P%</th><th>TS%</th></tr></thead><tbody>`
+  +withStats.map(x=>`<tr><td class="pl"><span class="thumb">${avatarHtml(x.id,x.name,28)}</span> <a href="${eh(href(x))}" style="color:var(--ink);text-decoration:none;font-weight:700">${eh(x.name)}</a>${starBtn(x.id,x.name)}</td><td>${eh(x.team)}</td><td>${x.gp}</td><td>${f(x.min)}</td><td>${f(x.pts)}</td><td>${f(x.reb)}</td><td>${f(x.ast)}</td><td>${f(x.stl)}</td><td>${f(x.blk)}</td><td>${f(x.fg)}</td><td>${f(x.tp)}</td><td>${f(x.ts)}</td></tr>`).join("")+`</tbody></table>`:"";
+}
+document.addEventListener("click",e=>{
+ const so=e.target.closest("button[data-stsort]");if(so){ST_SORT_K=so.dataset.stsort;renderStarred();return}
+ const c=e.target.closest("#stCards .stcard[data-href]");if(c&&!e.target.closest("button")){location.hash=c.dataset.href.slice(1)}
+});
+// sync: send this device's list, take back the merged one (the newest change per player wins)
+let _ssT=0,_ssBusy=false,_ssAgain=false;
+function starSyncSoon(){clearTimeout(_ssT);_ssT=setTimeout(starSync,600)}
+async function starSync(){
+ const base=typeof API==="string"?API:"";if(!base){ST_SYNC.state="off";if(CUR==="starred")renderStarred();return}
+ if(_ssBusy){_ssAgain=true;return}
+ _ssBusy=true;ST_SYNC.state="busy";if(CUR==="starred")$("stSyncNote").textContent="Syncing\u2026";
+ try{
+  const r=await fetch(base+"/stars/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({changes:STAR_MAP})});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const m=await r.json(),next={};
+  Object.keys(m).forEach(k=>{const v=m[k];if(/^\d{1,10}$/.test(k)&&Array.isArray(v)&&(v[0]===0||v[0]===1)&&v[1]>0)next[k]=[v[0],Math.floor(v[1])]});
+  // anything changed here while the request was in flight stays (it is newer than what came back)
+  Object.keys(STAR_MAP).forEach(k=>{if(!next[k]||STAR_MAP[k][1]>next[k][1])next[k]=STAR_MAP[k]});
+  STAR_MAP=next;starRebuild();starSave();ST_SYNC={state:"ok",at:Date.now()};
+ }catch(e){ST_SYNC={state:"off",at:Date.now()}}
+ _ssBusy=false;starPaint();
+ if(CUR==="starred")renderStarred();else if(CUR==="stats"&&ST2.star==="Starred")renderStats();
+ if(_ssAgain){_ssAgain=false;starSyncSoon()}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-ST_SYNC.at>20e3)starSync()});
+starBadge();starSync();
 navSync(CUR);
 </script>
 </body></html>
