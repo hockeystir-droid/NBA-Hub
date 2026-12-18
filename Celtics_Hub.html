@@ -586,10 +586,11 @@ function statsRow(d){
 const OY=140,K=.9,YMAX=320;
 function P(x,y){const z=1+K*(1-(y+52.5)/470);return[250+x*.96/z,OY+(-496+980/z),.96/z]}
 function arc(cx,cy,r,a0,a1,n=48){const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o}
-function L(pts,dash,proj=P){return`<path d="${pts.map((p,i)=>(i?"L":"M")+proj(p[0],p[1]).slice(0,2).map(v=>v.toFixed(1)).join(" ")).join("")}" fill="none" stroke="#e8ecef" stroke-opacity="${VIZ_CFG.lineOpacity}" stroke-width="${SW(1.4)}" pointer-events="none" ${dash?'stroke-dasharray="4 4"':""}/>`}
+function L(pts,dash,proj=P){const cl=VIZ_CFG.court==="Clean";return`<path d="${pts.map((p,i)=>(i?"L":"M")+proj(p[0],p[1]).slice(0,2).map(v=>v.toFixed(1)).join(" ")).join("")}" fill="none" stroke="${cl?"#b9c6d2":"#e8ecef"}" stroke-opacity="${cl?+(VIZ_CFG.lineOpacity*.75).toFixed(3):VIZ_CFG.lineOpacity}" stroke-width="${SW(cl?.9:1.4)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" ${dash?'stroke-dasharray="4 4"':""}/>`}
 function courtLines(proj=P){
- const l=(pts,dash)=>L(pts,dash,proj);
- return l([[-250,-52.5],[-250,YMAX]])+l([[250,-52.5],[250,YMAX]])+l([[-250,-52.5],[250,-52.5]])+l([[-250,YMAX],[250,YMAX]],1)
+ const l=(pts,dash)=>L(pts,dash,proj),cl=VIZ_CFG.court==="Clean";
+ const tint=cl?`<path d="${[[-80,-52.5],[-80,137.5],[80,137.5],[80,-52.5]].map((p,i)=>(i?"L":"M")+proj(p[0],p[1]).slice(0,2).map(v=>v.toFixed(1)).join(" ")).join("")}Z" fill="#fff" fill-opacity=".035" stroke="none" pointer-events="none"/>`:"";
+ return tint+l([[-250,-52.5],[-250,YMAX]])+l([[250,-52.5],[250,YMAX]])+l([[-250,-52.5],[250,-52.5]])+(cl?"":l([[-250,YMAX],[250,YMAX]],1))
  +l([[-80,-52.5],[-80,137.5],[80,137.5],[80,-52.5]])+l(arc(0,137.5,60,0,180))+l(arc(0,137.5,60,180,360),1)
  +l(arc(0,0,40,0,180))+l([[-30,-7.5],[30,-7.5]])+l(arc(0,0,7.5,0,360,20))
  +l([[-220,-52.5],[-220,89.5],...arc(0,0,237.5,157.9,22.1,60),[220,89.5],[220,-52.5]])
@@ -644,7 +645,7 @@ function dotMap(d){
  const list=[...bins.values()].map(b=>({...b,c:hexCenter(b.k[0],b.k[1])})).sort((a,b)=>a.c[1]-b.c[1]);
  const maxN=Math.max(1,...list.map(b=>b.n));
  const minF=VIZ_CFG.minFGA,rel=relScale(list.filter(b=>b.n>=minF).map(efgOfCell));
- let o=legend(title(),null,{div:1.2,freq:{maxN,total:d.length||1}}),dots="";
+ let o=legend(title(),null,{div:1.2,freq:{maxN,total:d.length||1}}),dots=VIZ_CFG.zoneShade?zoneShadeSvg(d):"";
  list.forEach(b=>{
   if(b.c[1]>YMAX||b.n<minF)return;
   let t;
@@ -2056,46 +2057,70 @@ $("gameView").addEventListener("click",e=>{
 // ---- ZONES: the court colored by zone -------------------------------
 const ZONE_ORDER=["At the rim","In the paint","Left mid-range","Right mid-range","Free-throw area","Left corner 3","Right corner 3","Left wing 3","Right wing 3","Top of key 3"];
 const ZANCH={"At the rim":[0,18],"In the paint":[0,92],"Left mid-range":[-150,95],"Right mid-range":[150,95],"Free-throw area":[0,190],"Left corner 3":[-236,20],"Right corner 3":[236,20],"Left wing 3":[-180,205],"Right wing 3":[180,205],"Top of key 3":[0,290]};
+// merged view: the ten zones fold into five (rim, paint, mid-range, corner 3, above-break 3)
+const ZMERGE={"Left mid-range":"Mid-range","Right mid-range":"Mid-range","Free-throw area":"Mid-range","Left corner 3":"Corner 3","Right corner 3":"Corner 3","Left wing 3":"Above-break 3","Right wing 3":"Above-break 3","Top of key 3":"Above-break 3"};
+const ZMERGED_ORDER=["At the rim","In the paint","Mid-range","Corner 3","Above-break 3"];
+const ZMANCH={"At the rim":[[0,18]],"In the paint":[[0,92]],"Mid-range":[[-150,95],[150,95],[0,190]],"Corner 3":[[-236,20],[236,20]],"Above-break 3":[[-180,205],[180,205],[0,290]]};
+const zOrder=()=>VIZ_CFG.mergeZones?ZMERGED_ORDER:ZONE_ORDER;
+const zName=s=>{const z=region(s);return VIZ_CFG.mergeZones&&ZMERGE[z]?ZMERGE[z]:z};
+const zAnch=z=>VIZ_CFG.mergeZones?ZMANCH[z]:[ZANCH[z]];
+const _zp={};
+function zonePaths(){
+ const key=VIZ_CFG.mergeZones?"m":"f";if(_zp[key])return _zp[key];
+ const f1=p=>p[0].toFixed(1)+" "+p[1].toFixed(1),CS=4,paths={};
+ zOrder().forEach(z=>paths[z]="");
+ const nameAt=(x,y)=>{const z=zoneAt(x,y,isThree(x,y));return VIZ_CFG.mergeZones&&ZMERGE[z]?ZMERGE[z]:z};
+ const flush=(run,y0,y1)=>{if(!run)return;const q=[P(run.x0,y0),P(run.x1,y0),P(run.x1,y1+.9),P(run.x0,y1+.9)];paths[run.z]+=`M${f1(q[0])}L${f1(q[1])}L${f1(q[2])}L${f1(q[3])}Z`};
+ for(let y=-52.5;y<YMAX;y+=CS){
+  const y1=Math.min(y+CS,YMAX),yc=y+CS/2;let run=null;
+  for(let x=-250;x<250;x+=CS){const z=nameAt(x+CS/2,yc);if(run&&run.z===z)run.x1=x+CS;else{flush(run,y,y1);run={z,x0:x,x1:x+CS}}}
+  flush(run,y,y1);
+ }
+ return _zp[key]=paths;
+}
+// how good a zone looks on the 0..1 colour scale, for the current metric
+const zoneT=(Z,m)=>Math.max(0,Math.min(1,m==="FG%"?(Z.m/Z.n-.2)/.5:m==="Points vs avg"?.5+((Z.pts-Z.exp)/Z.n)/.6:(Z.pts/Z.n)/1.6));
+// faint zone tint drawn under the dots of the Heat map
+function zoneShadeSvg(d){
+ const Zs={};zOrder().forEach(z=>Zs[z]={n:0,m:0,pts:0,exp:0});
+ d.forEach(s=>{const z=Zs[zName(s)];if(!z)return;z.n++;z.m+=s.made;z.pts+=s.made*(s.three?3:2);z.exp+=base(s.x,s.y,s.three)});
+ const paths=zonePaths();let o="";
+ zOrder().forEach(z=>{const Z=Zs[z];if(Z.n<VIZ_CFG.minFGA)return;o+=`<path d="${paths[z]}" fill="${PAL[Math.round(zoneT(Z,S.metric)*19)]}" opacity=".2" stroke="none" pointer-events="none"/>`});
+ return o;
+}
 let zsel=null;
 function zones(d){
  const svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
- const m=S.metric,Zs={};
- ZONE_ORDER.forEach(z=>Zs[z]={n:0,m:0,m3:0,pts:0,exp:0});
- d.forEach(s=>{const z=Zs[region(s)];if(!z)return;z.n++;z.m+=s.made;if(s.three)z.m3+=s.made;z.pts+=s.made*(s.three?3:2);z.exp+=base(s.x,s.y,s.three)});
+ const m=S.metric,Zs={},ZO=zOrder();
+ ZO.forEach(z=>Zs[z]={n:0,m:0,m3:0,pts:0,exp:0,ma:0});
+ d.forEach(s=>{const z=Zs[zName(s)];if(!z)return;z.n++;z.m+=s.made;if(s.made&&s.ast)z.ma++;if(s.three)z.m3+=s.made;z.pts+=s.made*(s.three?3:2);z.exp+=base(s.x,s.y,s.three)});
  const val=z=>m==="FG%"?z.m/z.n:m==="Points vs avg"?(z.pts-z.exp)/z.n:z.pts/z.n;
  const tt=v=>Math.max(0,Math.min(1,m==="FG%"?(v-.2)/.5:m==="Points vs avg"?.5+v/.6:v/1.6));
  const lab=z=>m==="FG%"?(100*val(z)).toFixed(0)+"%":m==="Points vs avg"?(val(z)>=0?"+":"")+val(z).toFixed(2):val(z).toFixed(2);
  const fmt=z=>m==="FG%"?(100*val(z)).toFixed(0)+"% FG":m==="Points vs avg"?(val(z)>=0?"+":"")+val(z).toFixed(2)+" pts/shot vs avg":val(z).toFixed(2)+" pts/shot";
- const f1=p=>p[0].toFixed(1)+" "+p[1].toFixed(1),CS=4,paths={};
- ZONE_ORDER.forEach(z=>paths[z]="");
- const flush=(run,y0,y1)=>{if(!run)return;const q=[P(run.x0,y0),P(run.x1,y0),P(run.x1,y1+.9),P(run.x0,y1+.9)];paths[run.z]+=`M${f1(q[0])}L${f1(q[1])}L${f1(q[2])}L${f1(q[3])}Z`};
- for(let y=-52.5;y<YMAX;y+=CS){
-  const y1=Math.min(y+CS,YMAX),yc=y+CS/2;let run=null;
-  for(let x=-250;x<250;x+=CS){
-   const xc=x+CS/2,z=zoneAt(xc,yc,isThree(xc,yc));
-   if(run&&run.z===z)run.x1=x+CS;else{flush(run,y,y1);run={z,x0:x,x1:x+CS}}
-  }
-  flush(run,y,y1);
- }
+ const f1=p=>p[0].toFixed(1)+" "+p[1].toFixed(1),paths=zonePaths();
  const total=d.length||1,halo="fill:#fff;font:700 12px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none";
- const minF=VIZ_CFG.minFGA,rel=relScale(ZONE_ORDER.filter(z=>Zs[z].n>=minF).map(z=>efgOfCell(Zs[z])));
+ const minF=VIZ_CFG.minFGA,rel=relScale(ZO.filter(z=>Zs[z].n>=minF).map(z=>efgOfCell(Zs[z])));
  let o=legend(title(),T(30,24,"ZONES · COLOR = "+colorBy()),{div:.6}),labs="";
- ZONE_ORDER.forEach(z=>{
+ ZO.forEach(z=>{
   const Z=Zs[z],col=Z.n>=minF?PAL[Math.round(vizT(Z,tt(val(Z)),rel)*19)]:"#12171c";
-  o+=`<path data-z="${z}" d="${paths[z]}" fill="${col}" stroke="${col}" stroke-width=".7" fill-opacity="${Z.n?.92:1}" style="cursor:pointer"/>`;
+  o+=`<path data-z="${z}" d="${paths[z]}" fill="${col}" stroke="none" opacity="${Z.n?.92:1}" style="cursor:pointer"/>`;
  });
  const dv=(a,b)=>`<path d="M${f1(P(a[0],a[1]))}L${f1(P(b[0],b[1]))}" stroke="#e8ecef" stroke-opacity=".45" stroke-dasharray="3 4" fill="none" pointer-events="none"/>`;
- o+=dv([-80,137.5],[-80,223.6])+dv([80,137.5],[80,223.6])+dv([-90,219.8],[-90,YMAX])+dv([90,219.8],[90,YMAX])+dv([-220,89.5],[-250,89.5])+dv([220,89.5],[250,89.5])+courtLines(P);
+ o+=(VIZ_CFG.mergeZones?"":dv([-80,137.5],[-80,223.6])+dv([80,137.5],[80,223.6])+dv([-90,219.8],[-90,YMAX])+dv([90,219.8],[90,YMAX])+dv([-220,89.5],[-250,89.5])+dv([220,89.5],[250,89.5]))+courtLines(P);
  if(zsel&&Zs[zsel]&&Zs[zsel].n)o+=`<path d="${paths[zsel]}" fill="#fff" fill-opacity=".3" stroke="none" pointer-events="none"/>`;
- ZONE_ORDER.forEach(z=>{
-  const Z=Zs[z];if(!Z.n||Z.n<minF)return;const a=ZANCH[z],q=P(a[0],a[1]);
-  labs+=`<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" text-anchor="middle" style="${halo}">${lab(Z)}</text>`;
-  if(!/corner|rim/.test(z))labs+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+13).toFixed(1)}" text-anchor="middle" style="fill:#e8ecef;font:11px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none">${Z.n} FGA</text>`;
+ ZO.forEach(z=>{
+  const Z=Zs[z];if(!Z.n||Z.n<minF)return;
+  zAnch(z).forEach((a,ai)=>{const q=P(a[0],a[1]),big=!/corner|rim/.test(z);
+   labs+=`<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" text-anchor="middle" style="${halo}">${lab(Z)}</text>`;
+   if(big&&(ai===0||!VIZ_CFG.mergeZones))labs+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+13).toFixed(1)}" text-anchor="middle" style="fill:#e8ecef;font:11px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none">${Z.n} FGA</text>`;
+   if(VIZ_CFG.showAst&&Z.m&&(ai===0||!VIZ_CFG.mergeZones))labs+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+(big?25:13)).toFixed(1)}" text-anchor="middle" style="fill:${VIZ_CFG.primary};font:600 11px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none">${Math.round(100*Z.ma/Z.m)}% ast'd</text>`;
+  });
  });
  if(VIZ_CFG.showLabels)o+=labs;
- const efg=z=>100*(z.m+.5*z.m3)/z.n,ok=ZONE_ORDER.filter(z=>Zs[z].n>=15).sort((a,b)=>efg(Zs[b])-efg(Zs[a]));
+ const efg=z=>100*(z.m+.5*z.m3)/z.n,ok=ZO.filter(z=>Zs[z].n>=15).sort((a,b)=>efg(Zs[b])-efg(Zs[a]));
  let ext="";
- if(zsel&&Zs[zsel]&&Zs[zsel].n){const Z=Zs[zsel];ext+=`<div style="grid-column:1/-1"><small>SELECTED</small><b>${zsel}</b><span>${fmt(Z)} · ${(100*Z.m/Z.n).toFixed(0)}% FG · ${efg(Z).toFixed(1)}% eFG · ${Z.n} FGA (${Math.round(100*Z.n/total)}% of shots)</span></div>`}
+ if(zsel&&Zs[zsel]&&Zs[zsel].n){const Z=Zs[zsel];ext+=`<div style="grid-column:1/-1"><small>SELECTED</small><b>${zsel}</b><span>${fmt(Z)} · ${(100*Z.m/Z.n).toFixed(0)}% FG · ${efg(Z).toFixed(1)}% eFG · ${Z.n} FGA (${Math.round(100*Z.n/total)}% of shots)${Z.m?` · ${Math.round(100*Z.ma/Z.m)}% of makes assisted`:""}</span></div>`}
  if(ok.length>1)[[ok[0],"HIGHEST eFG%"],[ok[ok.length-1],"LOWEST eFG%"]].forEach(([z,h])=>ext+=`<div><small>${h}</small><b>${z}</b><span>${efg(Zs[z]).toFixed(1)}% eFG · ${Zs[z].n} FGA</span></div>`);
  $("ext").innerHTML=ext;
  svg.innerHTML=o;
@@ -2457,7 +2482,7 @@ function route(){
 // STEP 3: chart style settings, Shot Diet (Marimekko), Delta Court, PNG export, deep links
 // ======================================================================
 // ---- CHART STYLE SETTINGS (VIZ_CFG) -------------------------------------
-const VIZ_DEF={palette:"Potency",primary:"#ba9653",secondary:"#007a33",surface:"Dark Slate",showKey:true,showLabels:true,showLeagueAvg:true,lineOpacity:.9,strokeScale:1,markerScale:1,bins:"Standard",scale:"By metric",axes:"Auto-fit",minFGA:1};
+const VIZ_DEF={palette:"Potency",primary:"#ba9653",secondary:"#007a33",surface:"Dark Slate",showKey:true,showLabels:true,showLeagueAvg:true,lineOpacity:.9,strokeScale:1,markerScale:1,bins:"Standard",scale:"By metric",axes:"Auto-fit",minFGA:1,court:"Clean",zoneShade:false,mergeZones:false,showAst:false};
 const VIZ_CFG={...VIZ_DEF};
 const VIZ_PALS={
  "Potency":[[59,91,200],[60,170,225],[250,220,60],[245,140,40],[225,45,35]],
@@ -2465,14 +2490,15 @@ const VIZ_PALS={
  "City Edition":[[40,22,90],[104,48,160],[196,70,152],[245,150,70],[255,226,120]],
  "Broadcast Colorblind-Safe":[[0,114,178],[86,180,233],[238,238,238],[230,159,0],[213,94,0]],
  "Viridis Heat":[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]],
- "Monochrome OLED":[[18,18,18],[70,70,70],[130,130,130],[200,200,200],[255,255,255]]
+ "Monochrome OLED":[[18,18,18],[70,70,70],[130,130,130],[200,200,200],[255,255,255]],
+ "Single accent":[[26,38,54],[74,84,100],[156,108,72],[240,122,44],[255,178,102]]
 };
-const VIZ_OPTS={palette:[...Object.keys(VIZ_PALS),"Custom"],surface:["Dark Slate","Hardwood Parquet","Pure Black"],bins:["Fine","Standard","Coarse"],
+const VIZ_OPTS={palette:[...Object.keys(VIZ_PALS),"Custom"],surface:["Dark Slate","Court Navy","Hardwood Parquet","Pure Black"],court:["Clean","Classic"],bins:["Fine","Standard","Coarse"],
  scale:["By metric","Relative","vs League","Fixed domain"],axes:["Auto-fit","Zero baseline"]};
 const VIZ_NUM={lineOpacity:[.2,1],strokeScale:[.5,2],markerScale:[.6,1.6],minFGA:[1,25]};
-const VIZ_BOOL=["showKey","showLabels","showLeagueAvg"],VIZ_COLOR=["primary","secondary"];
+const VIZ_BOOL=["showKey","showLabels","showLeagueAvg","zoneShade","mergeZones","showAst"],VIZ_COLOR=["primary","secondary"];
 const VIZ_BIN={Fine:{HS:9.5,G:7},Standard:{HS:13,G:10},Coarse:{HS:18,G:14}};
-const VIZ_SURF={"Dark Slate":{solid:"#05070a",css:"#05070a"},"Hardwood Parquet":{solid:"#74492a",css:"repeating-linear-gradient(90deg,#7a4e2a 0 34px,#734825 34px 68px)"},"Pure Black":{solid:"#000000",css:"#000"}};
+const VIZ_SURF={"Dark Slate":{solid:"#05070a",css:"#05070a"},"Court Navy":{solid:"#0c1520",css:"#0c1520"},"Hardwood Parquet":{solid:"#74492a",css:"repeating-linear-gradient(90deg,#7a4e2a 0 34px,#734825 34px 68px)"},"Pure Black":{solid:"#000000",css:"#000"}};
 const surfaceBg=()=>VIZ_SURF[VIZ_CFG.surface].css,surfaceColor=()=>VIZ_SURF[VIZ_CFG.surface].solid;
 const hexRgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(h||""));return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):null};
 const mixRgb=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
@@ -2836,7 +2862,9 @@ function renderViz(){
   +`<div class="frow"><span>Primary (high)</span><input type="color" data-vz="primary" value="${c.primary}"></div><div class="frow"><span>Secondary (low)</span><input type="color" data-vz="secondary" value="${c.secondary}"></div>`
   +`<div class="frow"><span>Save these colors</span><span style="display:flex;gap:6px"><input type="text" id="vzMyName" maxlength="24" placeholder="Palette name" aria-label="Palette name" style="width:130px;margin:0"><button type="button" class="vtbtn" id="vzMySave">Save</button></span></div>`
   +(MY_PALS.length?`<div class="fsec">My palettes</div><div class="vzpals">${MY_PALS.map((q,i)=>`<div class="vzmy"><button type="button" class="vzsw" data-my="${i}"><i style="background:linear-gradient(90deg,${myStops(q).map(x=>`rgb(${x})`).join(",")})"></i><span>${eh(q.name)}</span></button><button type="button" class="vzdel" data-my-del="${i}" aria-label="Delete ${eh(q.name)}">\u2715</button></div>`).join("")}</div>`:"")
-  +`<div class="frow"><span>Court surface</span>${seg("surface",VIZ_OPTS.surface)}</div>`
+  +`<button type="button" class="vtbtn" id="vzMinimal" style="margin:4px 0 8px">Minimal look: navy court, one accent</button>`
+  +`<div class="frow"><span>Court surface</span>${seg("surface",VIZ_OPTS.surface)}</div><div class="frow"><span>Court lines</span>${seg("court",VIZ_OPTS.court)}</div>`
+  +`<div class="fsec">Zones</div>`+tg("zoneShade","Shade zones under the heat map dots")+tg("mergeZones","Merge zones (rim, paint, mid-range, corner 3, above-break 3)")+tg("showAst","Show how much of each zone was assisted (Zones view)")
   +`<div class="fsec">Key and labels</div>`+tg("showKey","Show legend")+tg("showLabels","Show data labels")+tg("showLeagueAvg","Show league-average lines")
   +sl("lineOpacity","Court line opacity",.2,1,.05,v=>Math.round(v*100)+"%")
   +`<div class="fsec">Sizes</div>`+sl("strokeScale","Line and ribbon width",.5,2,.05,v=>(+v).toFixed(2)+"x")+sl("markerScale","Marker size",.6,1.6,.05,v=>(+v).toFixed(2)+"x")
@@ -2860,6 +2888,7 @@ function vizChanged(){applyViz();vizSave();vizSyncUi();syncUrl();if(vzRaf)cancel
  const dr=$("vizCustomDrawer");
  dr.addEventListener("click",e=>{
   const b=e.target.closest("button[data-vz]");if(b){vizSet(b.dataset.vz,b.dataset.v);vizChanged();return}
+  if(e.target.id==="vzMinimal"){Object.assign(VIZ_CFG,{court:"Clean",surface:"Court Navy",palette:"Single accent",zoneShade:true});vizChanged();renderViz();return}
   if(e.target.id==="vzReset"){Object.assign(VIZ_CFG,VIZ_DEF);vizChanged();return}
   if(e.target.id==="vzMySave"){const nm=document.getElementById("vzMyName").value;if(myPalSave(nm,VIZ_CFG.primary,VIZ_CFG.secondary)){vzToast("Saved \u201c"+nm.trim()+"\u201d to your palettes");renderViz()}else vzToast("Type a name first");return}
   const my=e.target.closest("button[data-my]");if(my){const q=MY_PALS[+my.dataset.my];if(q){VIZ_CFG.primary=q.primary;VIZ_CFG.secondary=q.secondary;VIZ_CFG.palette="Custom";vizChanged();renderViz()}return}
@@ -2916,7 +2945,7 @@ const DL={
  cmap:{get:()=>CMP.map!==CMP_MAPS[0]?(CMP.map===CMP_MAPS[1]?"freq":"eff"):null,set:v=>{const m={side:CMP_MAPS[0],freq:CMP_MAPS[1],eff:CMP_MAPS[2]}[String(v).toLowerCase()];if(!m)return false;CMP.map=m;return true}},
  cshow:{get:()=>CMP.show!=="Values"?CMP.show:null,set:v=>{if(!["Values","Percentiles"].includes(v))return false;CMP.show=v;return true}}
 };
-const VZ_KEYS={palette:"vp",primary:"vpri",secondary:"vsec",surface:"vsf",showKey:"vkey",showLabels:"vlab",showLeagueAvg:"vavg",lineOpacity:"vlo",strokeScale:"vsk",markerScale:"vmk",bins:"vbin",scale:"vsc",axes:"vax",minFGA:"vmin"};
+const VZ_KEYS={palette:"vp",primary:"vpri",secondary:"vsec",surface:"vsf",showKey:"vkey",showLabels:"vlab",showLeagueAvg:"vavg",court:"vcrt",zoneShade:"vzs",mergeZones:"vmz",showAst:"vast",lineOpacity:"vlo",strokeScale:"vsk",markerScale:"vmk",bins:"vbin",scale:"vsc",axes:"vax",minFGA:"vmin"};
 Object.entries(VZ_KEYS).forEach(([k,p])=>{
  DL[p]={get:()=>VIZ_CFG[k]===VIZ_DEF[k]?null:VIZ_BOOL.includes(k)?(VIZ_CFG[k]?"1":"0"):VIZ_COLOR.includes(k)?VIZ_CFG[k].slice(1):String(VIZ_CFG[k]),
   set:v=>vizSet(k,VIZ_COLOR.includes(k)?"#"+String(v).replace(/^#/,""):v)};

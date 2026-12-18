@@ -42,7 +42,7 @@ const exportMocks = (w, calls) => {
   // =========================== A. chart style settings ===========================
   check("A1 defaults: Potency palette, Dark Slate surface, legend/labels/league line on", w.ev("JSON.stringify(VIZ_CFG)===JSON.stringify(VIZ_DEF)") && w.ev("PAL[0]") === "rgb(59,91,200)");
   click(w, "#courtCard [data-vz-open]");
-  check("A2 the Style button opens the chart-style drawer with its controls", D.getElementById("vizCustomDrawer").classList.contains("open") && D.querySelectorAll("#vzBody input").length >= 8 && D.querySelectorAll("#vzBody .vzsw").length === 7);
+  check("A2 the Style button opens the chart-style drawer with its controls", D.getElementById("vizCustomDrawer").classList.contains("open") && D.querySelectorAll("#vzBody input").length >= 8 && D.querySelectorAll("#vzBody .vzsw").length === 8);
   const before = new Set(fills(w));
   click(w, '#vzBody button[data-vz="palette"][data-v="Viridis Heat"]'); await sleep(120);
   const after = new Set(fills(w));
@@ -75,8 +75,8 @@ const exportMocks = (w, calls) => {
   const lp = D.querySelector("#court path[stroke-opacity]");
   const range = (k, v) => { const i = D.querySelector(`#vzBody input[data-vz="${k}"]`); i.value = v; i.dispatchEvent(new w.Event("input", {bubbles: true})); };
   range("lineOpacity", .5); range("strokeScale", 1.5); await sleep(150);
-  const cl = D.querySelector('#court path[stroke="#e8ecef"][stroke-width][pointer-events]');
-  check("A9 line opacity and width sliders change the court lines", cl && cl.getAttribute("stroke-opacity") === "0.5" && near(+cl.getAttribute("stroke-width"), 2.1), cl && cl.getAttribute("stroke-opacity") + " / " + cl.getAttribute("stroke-width"));
+  const cl = D.querySelector('#court path[stroke-linejoin="round"][stroke-width][pointer-events]');
+  check("A9 line opacity and width sliders change the court lines", cl && near(+cl.getAttribute("stroke-opacity"), 0.375) && near(+cl.getAttribute("stroke-width"), 1.35), cl && cl.getAttribute("stroke-opacity") + " / " + cl.getAttribute("stroke-width"));
   w.ev('S.view="Heat map";ui()'); await sleep(100);
   const radii = () => [...D.querySelectorAll("#court circle")].map(c => +c.getAttribute("r")).filter(r => r > 0 && r < 30);
   range("markerScale", 1); await sleep(100); const r1 = radii(); range("markerScale", 1.6); await sleep(150); const r2 = radii();
