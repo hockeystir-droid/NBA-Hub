@@ -27,7 +27,7 @@ const shown = (w, id) => w.document.getElementById(id).style.display !== "none";
   // ======================= league homepage =======================
   const streams = [];
   const w = await boot(BASE + "/", ww => { ww.EventSource = function (u) { this.url = u; this.closed = false; this.close = () => { this.closed = true }; streams.push(this) } });
-  check("L1 the nav has League and Grid tabs", w.qa("#nav button").map(b => b.dataset.r).join() === "home,league,stats,lineups,compare,shots,grid", w.qa("#nav button").map(b => b.dataset.r).join());
+  check("L1 the nav has League and Grid tabs", w.qa("#nav button").map(b => b.dataset.r).join() === "home,league,stats,grid,", w.qa("#nav button").map(b => b.dataset.r).join());
   await w.go("league", 1200);
   check("L2 #league shows the league view and highlights its tab", shown(w, "leagueHomeView") && !shown(w, "homeView") && w.q("#nav button.on").dataset.r === "league");
   const days = w.qa("#leagueGames .lgday"), labs = days.map(d => d.querySelector(".lgdh b").textContent);

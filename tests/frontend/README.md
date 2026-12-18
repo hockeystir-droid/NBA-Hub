@@ -30,6 +30,7 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_radar.js` (11 checks): player profile radar + percentile bars (8 axes, 11 bars, Per game / 36 / 100, compare with a teammate, reversed turnovers, fallback to the Celtics rotation, phone width). Server on :8765.
 - `smoke_theme.js` (port 8765): Auto/Light/Dark button cycle, saved choice, contrast scan of every page in both themes.
 - `smoke_sizes.js` (port 8765): shot chart S/M/L/XL size control, bigger default, saved choice, link key, phone layout.
+- `smoke_nav.js` (port 8765): top banner (Home / League / Stats / Grid / Teams menu), Stats sub tabs (Stats, Shot charts, Lineups, Compare), keyboard and phone.
 - `smoke_statsviz.js` (port 8765): the ten extra Stats views (Compare, Roster, Trends, Impact tabs): picks, filters, deep links, phone width.
 - `smoke_stgraph.js` (port 8765): Stats graph beside the table: follows sort/filters/mode, checkboxes, league average line, pin, links.
 - Backend: `PYTHONPATH=. python -m tests.test_leagueavg` (league-wide averages source).

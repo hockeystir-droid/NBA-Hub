@@ -308,7 +308,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
  body.shots main{max-width:min(100%,calc(var(--cw) + 270px + 300px + 44px))}body.shots[data-csz="S"] main{max-width:1120px}
  body.shots .split{grid-template-columns:minmax(0,1fr) minmax(250px,300px);grid-template-areas:"court stats" "court ext";column-gap:14px}
  body.shots #courtCard{max-width:var(--cw);width:100%}
- body.shots:not([data-csz="XL"]) #court,body.game:not([data-csz="XL"]) #court{max-width:max(480px,calc(100vh - 210px));margin-left:auto;margin-right:auto}
+ body.shots:not([data-csz="XL"]) #court{max-width:max(480px,calc(100vh - 250px));margin-left:auto;margin-right:auto}body.game:not([data-csz="XL"]) #court{max-width:max(480px,calc(100vh - 210px));margin-left:auto;margin-right:auto}
  /* game page: the size control widens the chart column (XL stacks the chart under the box score) */
  body.game main{max-width:1120px}body.game[data-csz="M"] main{max-width:1280px}body.game[data-csz="L"] main,body.game:not([data-csz]) main{max-width:1440px}body.game[data-csz="XL"] main{max-width:min(100%,1240px)}
  body.game[data-csz="M"] main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
@@ -379,11 +379,18 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .rdBar{height:12px;border-radius:6px;background:var(--tile);overflow:hidden;position:relative}.rdBar i{display:block;height:100%;border-radius:6px}.rdBar b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line)}
 .rdRow .v{text-align:right;font-weight:700}.rdRow .p{text-align:right;color:var(--mute);font-size:12px}
 .rdHd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.rdHd select{max-width:170px}
+.navwrap{position:relative}.subnav{margin:0 0 6px}.subnav button{font-size:12px;padding:5px 12px}.subnav button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#nav button.navdd{display:inline-flex;align-items:center;gap:5px}#nav button.navdd.open{border-color:var(--green)}
+.tmenu{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;max-height:min(70vh,520px);overflow-y:auto}.tmenu[hidden]{display:none}
+.tmenu button{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 8px;border-radius:9px;font:13px system-ui,sans-serif;cursor:pointer;min-height:36px}.tmenu button:hover,.tmenu button:focus-visible{background:var(--tile);outline:none}.tmenu button.cur{background:var(--tile);font-weight:700}.tmenu .tlogo{flex:none}
+@media (max-width:560px){.tmenu{grid-template-columns:1fr 1fr}}
 .top h1{margin-right:auto}#themeBtn{margin-left:8px;white-space:nowrap}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
-<div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="lineups">Lineups</button><button data-r="compare">Compare</button><button data-r="shots">Shot Chart</button><button data-r="grid">Grid</button></div>
+<div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="grid">Grid</button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button></div>
+<div class="tmenu" id="teamMenu" role="menu" aria-label="Teams" hidden></div>
+<div class="tabs subnav" id="subNav" role="tablist" aria-label="Stats sections" style="display:none"><button data-r="stats">Stats</button><button data-r="shots">Shot charts</button><button data-r="lineups">Lineups</button><button data-r="compare">Compare</button></div></div>
 <div class="fbar" id="fbar" style="display:none"><button type="button" class="fbtn" id="fOpen">Filters <b id="fCount">0</b></button><div class="fchips" id="fChips"></div></div>
 <div class="fsheet" id="psheet"><div class="fpanel" role="dialog" aria-modal="true" aria-label="Choose a player">
  <div class="fhead"><h3 id="pTitle">Choose a player</h3><button type="button" class="lnk" id="pClose">Close</button></div>
@@ -2636,7 +2643,7 @@ let GAME_FROM=null,GBACK="home",GSIDE=null,GSIDE_FOR=null,GBOX={};
 const teamName=t=>t==="BOS"?"Celtics":((window.NICK||{})[t]||t);
 const gameSides=b=>({home:b.home?b.team:b.opp,away:b.home?b.opp:b.team});
 const gBackLabel=b=>{if(GAME_FROM==="team"&&TM.cur){GBACK="team-"+TM.cur;return"\u2190 "+(TM.cur)}GBACK=(GAME_FROM==="league"||(b&&b.team&&b.team!=="BOS"&&b.opp!=="BOS"))?"league":"home";return GBACK==="league"?"← League":"← Home"};
-function markNav(r){document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.r===r))}
+function markNav(r){document.querySelectorAll("#nav button[data-r]").forEach(x=>x.classList.toggle("on",x.dataset.r===r))}
 function gTable(t,x,gid){
  const withShots=new Set(SHOTS.filter(z=>z.game===gid).map(z=>String(z.pid)));
  const head=`<div class="lbl">${eh(teamName(t))} box score · tap \u201cShots\u201d to see a player\u2019s shots in this game</div>`;
@@ -2687,7 +2694,7 @@ function route(){
  Object.keys(V).forEach(k=>$(V[k]).style.display=r===k?"":"none");
  $("chartView").style.display=(r==="shots"||r==="game")?"":"none";
  fClose();$("fbar").style.display=(r==="shots"||r==="stats"||r==="lineups"||r==="compare"||r==="game")?"":"none";
- document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.r===(r==="game"?(GAME_FROM==="league"?"league":"home"):r==="player"?"stats":r)));
+ if(typeof navSync==="function")navSync(r);
  if(r!=="league"&&window.lgStop)lgStop();
  if(r==="league"&&window.leagueEnter)leagueEnter();
  if(r==="grid"&&window.gridEnter)gridEnter();
@@ -3251,7 +3258,7 @@ function themeApply(){
   themeApply();try{refresh()}catch(e){}   // charts that draw their own colors repaint
  });
 })();
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.r});
+document.querySelectorAll("#nav button[data-r],#subNav button[data-r]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.r});
 window.addEventListener("hashchange",route);
 $("topLogo").innerHTML=teamLogoHtml("BOS",30,"☘");
 Promise.all([loadRoster(),loadShots(),loadMeta()]).then(r=>{SHOTS=r[1];if(!API){buildSampleMeta(SHOTS);if(window.homeRefresh)window.homeRefresh()}recompute();renderGames();route()});
@@ -4052,5 +4059,42 @@ $("statsView").addEventListener("change",e=>{
  const s=e.target.closest("select[data-vsel]");if(!s)return;
  ST2[s.dataset.vsel]=s.value;renderStats();
 });
+</script>
+<script>
+// ---- TOP NAV: Home / League / Stats / Grid / Teams menu; shot charts, lineups and compare live under Stats --------
+const STATS_FAMILY=["stats","shots","lineups","compare","player"];
+function navSync(r){
+ const top=r==="game"?(GAME_FROM==="league"?"league":"home"):STATS_FAMILY.includes(r)?"stats":r;
+ document.querySelectorAll("#nav button[data-r]").forEach(b=>b.classList.toggle("on",b.dataset.r===top));
+ const sub=$("subNav"),show=STATS_FAMILY.includes(r);
+ if(sub){sub.style.display=show?"":"none";sub.querySelectorAll("button").forEach(b=>{const on=b.dataset.r===r;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)})}
+ const tb=$("navTeams");if(tb)tb.classList.toggle("on",r==="team");
+ tmClose();
+}
+function tmClose(){const m=$("teamMenu"),b=$("navTeams");if(!m||m.hidden)return;m.hidden=true;if(b){b.setAttribute("aria-expanded","false");b.classList.remove("open")}}
+function tmOpen(){
+ const m=$("teamMenu"),b=$("navTeams");if(!m||!b)return;
+ const cur=CUR==="team"?teamCode(location.hash.replace(/^#/,"").split("?")[0].split("-")[1]):"";
+ const names=Object.keys(TEAM_NAMES).filter(t=>TEAMS.has(t)).sort((a,c)=>(a==="BOS"?-1:c==="BOS"?1:TEAM_NAMES[a].localeCompare(TEAM_NAMES[c])));
+ m.innerHTML=names.map(t=>`<button type="button" role="menuitem" data-tgo="${t}" class="${t===cur?"cur":""}">${teamLogoHtml(t,22)}<span>${eh(TEAM_NAMES[t])}</span></button>`).join("");
+ m.hidden=false;b.setAttribute("aria-expanded","true");b.classList.add("open");
+ const f=m.querySelector("button.cur")||m.querySelector("button");if(f){f.focus({preventScroll:true});f.scrollIntoView&&f.scrollIntoView({block:"nearest"})}
+}
+document.addEventListener("click",e=>{
+ const tb=e.target.closest("#navTeams");
+ if(tb){const m=$("teamMenu");if(m.hidden)tmOpen();else tmClose();return}
+ const g=e.target.closest("#teamMenu [data-tgo]");
+ if(g){location.hash="team-"+g.dataset.tgo;tmClose();return}
+ if(!e.target.closest("#teamMenu"))tmClose();
+});
+document.addEventListener("keydown",e=>{
+ const m=$("teamMenu");if(!m||m.hidden)return;
+ if(e.key==="Escape"){tmClose();$("navTeams").focus();return}
+ if(["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key)){
+  const b=[...m.querySelectorAll("button")],i=b.indexOf(document.activeElement),d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:-1;
+  e.preventDefault();b[(i+d+b.length)%b.length].focus();
+ }
+});
+navSync(CUR);
 </script>
 </body></html>
