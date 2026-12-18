@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from . import leagueavg
+from . import leagueavg, news as newsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -256,6 +256,12 @@ def league_stats(response: Response, season: str | None = SeasonQ, season_type: 
     """Same as /stats?team=ALL, for league-wide scatter charts."""
     return _stats(response, "ALL", season, season_type, min_gp, min_mpg, pool)
 
+@app.get("/news")
+async def news(team: str | None = None):
+    """Headlines: the team's own stories (left column on the home page) and general NBA stories (right column).
+    Feeds are public RSS; both lists are empty when the network is blocked and the page then hides the box."""
+    return await newsmod.get_news(_team(team))
+
 @app.get("/league/nba")
 def league_nba(season: str | None = SeasonQ, season_type: str = TypeQ):
     """Every NBA player's per-game season averages (all 30 teams, from stats.nba.com, cached six hours). Feeds the Stats tab's
@@ -303,7 +309,7 @@ def grid_leaderboard(day: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"), limi
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "team": TEAM, "tracked_teams": TRACKED_TEAMS, "season": current_season(), "reddit": dict(reddit.status), "reddit_oauth": reddit.using_oauth()}
+    return {"status": "ok", "team": TEAM, "tracked_teams": TRACKED_TEAMS, "season": current_season(), "reddit": dict(reddit.status), "news": dict(newsmod.status), "reddit_oauth": reddit.using_oauth()}
 
 ROOT = Path(__file__).resolve().parent.parent
 

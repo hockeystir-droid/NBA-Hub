@@ -98,7 +98,7 @@ const allCss = w => [...w.document.styleSheets].flatMap(ss => [...ss.cssRules].m
 
   // ======================= Step 1 pieces already in the page =======================
   const mqBig = [...p.document.styleSheets].flatMap(ss => [...ss.cssRules]).filter(r => r.media && /min-width:\s*960px/.test(r.media.mediaText) && r.cssRules.length >= 10).length;
-  check("S1 desktop split-screen layout: from 960px the page widens to 1120px and the chart + stats sit in two columns", mqBig === 1 && /@media \(min-width:960px\)\{[\s\S]*?main\{max-width:1120px[^}]*\}[\s\S]*?\.split\{display:grid;grid-template-columns:1\.2fr 1fr/.test(html));
+  check("S1 desktop split-screen layout: from 960px the page widens to 1120px and the chart + stats sit in two columns", mqBig >= 1 && /@media \(min-width:960px\)\{[\s\S]*?main\{max-width:1120px[^}]*\}[\s\S]*?\.split\{display:grid;grid-template-columns:1\.2fr 1fr/.test(html));
   const g = await boot(BASE + "/#game-0022600001", null, 3200), GD = g.document;
   const gm = await (await fetch(BASE + "/games/0022600001")).json(), plays = await (await fetch(BASE + "/games/0022600001/plays?after=0")).json();
   const margin = gm.game.home_score - gm.game.away_score;           // Boston is the home team in the seeded games

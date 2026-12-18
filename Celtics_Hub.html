@@ -52,6 +52,10 @@ h1{font-size:20px;margin:0}h2{font-size:13px;letter-spacing:.08em;text-transform
 .w{color:var(--win);font-weight:700}.l{color:var(--loss);font-weight:700}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.newscols{display:grid;grid-template-columns:1fr;gap:14px}@media (min-width:620px){.newscols{grid-template-columns:1fr 1fr;gap:20px}}
+.ncol.team{border-left:3px solid var(--green);padding-left:12px}.nhd{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}.ncol.team .nhd{color:var(--green)}
+a.nw{display:block;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35;font-weight:600}a.nw:last-child{border:0}a.nw:hover b{text-decoration:underline}a.nw b{font-weight:700}a.nw small{display:block;color:var(--mute);font-weight:600;font-size:12px;margin-top:2px}
+.ncol.team a.nw:first-child b{font-size:16px}
 .post{padding:10px 0;border-bottom:1px solid var(--line)}.post:last-child{border:0}
 .post small{color:var(--mute)}.flair{font-size:11px;border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:0 6px;margin-right:6px}
 
@@ -426,6 +430,9 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <h2>Upcoming games</h2>
 <div class="card" id="next"></div>
 
+<h2 id="newsH" style="display:none">News</h2>
+<div class="card" id="newsCard" style="display:none"><div class="newscols"><div class="ncol team"><div class="nhd" id="newsTeamHd">Celtics</div><div id="newsTeam"></div></div><div class="ncol"><div class="nhd">Around the NBA</div><div id="newsNba"></div></div></div><p class="note">Headlines link to the publisher. Your team's stories come first. Refreshed every 20 minutes.</p></div>
+
 <h2 id="redditH">From r/bostonceltics</h2>
 <div class="card" id="redditCard"><div class="chips" id="chips"></div><div id="posts"></div>
 <p class="note">Sorted by score. Memes and low-signal flairs are hidden.</p></div>
@@ -437,6 +444,8 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <h2>League leaders</h2>
 <div class="card"><div class="lgstrip" id="leagueLeaders"></div><p class="note">Per-game averages from stored box scores (at least three games). Tap a player for their page.</p></div>
 <div class="card lgtrivia" id="leagueTriviaCard" style="display:none"></div>
+<h2 id="lgNewsH" style="display:none">NBA headlines</h2>
+<div class="card" id="lgNewsCard" style="display:none"><div class="newscols"><div class="ncol"><div id="lgNewsA"></div></div><div class="ncol"><div id="lgNewsB"></div></div></div><p class="note">Headlines link to the publisher. Refreshed every 20 minutes.</p></div>
 <h2>From r/nba</h2>
 <div class="card"><div id="leaguePosts"></div><p class="note">Hot posts, refreshed every ten minutes. Stickied threads and memes are hidden.</p></div>
 <div class="card lgplay"><div><b>Daily Immaculate Grid</b><div class="note" style="margin:2px 0 0">Nine squares, eleven guesses, no repeats.</div></div><button type="button" class="fbtn" data-go="grid">Play</button></div>
@@ -2628,7 +2637,7 @@ function route(){
  if(r==="home"&&nq>0&&(s0===""||s0==="home")){r="shots";history.replaceState(null,"",location.pathname+location.search+"#shots?"+raw.slice(qi+1))}
  CUR=r;
  const gid=r==="game"?decodeURIComponent(h.slice(5)):null,pid=r==="player"?decodeURIComponent(h.slice(7)):null;
- GAME_LOCK=gid;recompute();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
+ GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
  const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView"};
  Object.keys(V).forEach(k=>$(V[k]).style.display=r===k?"":"none");
  $("chartView").style.display=(r==="shots"||r==="game")?"":"none";
@@ -3668,6 +3677,29 @@ $("immaculateGrid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&
 window.GR=GR;window.GRLB=GRLB;window.gridPost=gridPost;window.gridLbLoad=gridLbLoad;window.gridScore=gridScore;window.gridRarity=gridRarity;window.gridExtra=gridExtra;window.renderGrid=renderGrid;window.gridOver=gridOver;window.gridStart=gridStart;window.gridDayKey=gridDayKey;window.gridPuzzle=gridPuzzle;window.gridResultText=gridResultText;window.gridGuess=gridGuess;
 if(CUR==="league")leagueEnter();if(CUR==="grid")gridEnter();
 
+// ---- News: the team's own stories (left, highlighted) and general NBA headlines (right) ----
+const NEWS={team:"BOS",data:null,at:0,busy:false};
+const newsAgo=ts=>{if(!ts)return"";const m=Math.max(0,Math.round((Date.now()/1000-ts)/60));return m<2?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+const newsItem=i=>/^https?:\/\//.test(i.url||"")?`<a class="nw" href="${eh(i.url)}" target="_blank" rel="noopener noreferrer"><b>${eh(i.title)}</b><small>${eh(i.source||"")}${i.ts?" \u00b7 "+newsAgo(i.ts):""}</small></a>`:"";
+function renderNews(){
+ const d=NEWS.data,okU=i=>/^https?:\/\//.test((i&&i.url)||""),t=(d&&d.team_items||[]).filter(okU),n=(d&&d.nba_items||[]).filter(okU);
+ const hasH=t.length+n.length>0;
+ $("newsH").style.display=$("newsCard").style.display=hasH?"":"none";
+ if(hasH){$("newsTeamHd").textContent=(d.team_name||"Team")+" news";
+  $("newsTeam").innerHTML=t.slice(0,6).map(newsItem).join("")||`<div class="note">No team stories right now.</div>`;
+  $("newsNba").innerHTML=n.slice(0,6).map(newsItem).join("")||`<div class="note">No league stories right now.</div>`}
+ const all=n.concat(t).sort((a,b)=>b.ts-a.ts),lg=all.slice(0,12);
+ $("lgNewsH").style.display=$("lgNewsCard").style.display=lg.length?"":"none";
+ if(lg.length){$("lgNewsA").innerHTML=lg.filter((_,i)=>i%2===0).map(newsItem).join("");$("lgNewsB").innerHTML=lg.filter((_,i)=>i%2===1).map(newsItem).join("")}
+}
+async function newsLoad(force){
+ if(!API||NEWS.busy||(!force&&NEWS.data&&Date.now()-NEWS.at<5*60e3))return;
+ NEWS.busy=true;
+ try{const r=await fetch(API+"/news?team="+NEWS.team);if(r.ok){NEWS.data=await r.json();NEWS.at=Date.now();renderNews()}}catch(e){}
+ NEWS.busy=false;
+}
+window.NEWS=NEWS;window.renderNews=renderNews;window.newsLoad=newsLoad;
+newsLoad();setInterval(()=>newsLoad(),20*60e3);
 document.getElementById("homeView").addEventListener("click",e=>{
  const l=e.target.closest(".leader");if(l)location.hash="player-"+l.dataset.id;
  const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go;

@@ -33,3 +33,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_stgraph.js` (port 8765): Stats graph beside the table: follows sort/filters/mode, checkboxes, league average line, pin, links.
 - Backend: `PYTHONPATH=. python -m tests.test_leagueavg` (league-wide averages source).
 - `smoke_pctl.js` (port 8765): percentile shading, radar and compare rank against all NBA players when /league/nba has data; clean fallback when empty.
+- `smoke_news.js` (port 8765): News box on Home (team left, NBA right) and League page; escaping, safe links, hidden when empty. Backend: `PYTHONPATH=. python -m tests.test_news`.
