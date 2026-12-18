@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, HTMLResponse
+from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from . import leagueavg, news as newsmod, teams as teamsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
@@ -30,6 +30,20 @@ app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=
 # A missing file is a plain 404; the front end falls back to initials / the team abbreviation.
 for _sub in ("logos", "mascots", "avatars/raw"):
     (STATIC_DIR / _sub).mkdir(parents=True, exist_ok=True)
+@app.get("/static/avatars/{name}")
+def avatar_file(name: str):
+    """Existing portrait files are served as-is; for an NBA person id with no file yet, the portrait is made on first request."""
+    import re as _re
+    from . import avatars
+    if not _re.fullmatch(r"[\w-]{1,40}\.png", name):
+        raise HTTPException(status_code=404, detail="not found")
+    p = STATIC_DIR / "avatars" / name
+    if not p.is_file():
+        p = avatars.ensure(name[:-4])
+    if not p:
+        raise HTTPException(status_code=404, detail="no portrait")
+    return FileResponse(p, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 def rows(sql, args=()):

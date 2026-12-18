@@ -3,6 +3,7 @@
     python -m scripts.build_avatars                    # players on TRACKED_TEAMS (from the database)
     python -m scripts.build_avatars --team BOS,MIA     # players of these teams
     python -m scripts.build_avatars --all              # every player in the database
+    python -m scripts.build_avatars --league           # every NBA player this season (needs the NBA site; the Mac server does this on demand anyway)
     python -m scripts.build_avatars --ids 1628369,1627759
     python -m scripts.build_avatars --skip-filter      # crop + resize only (for portraits you illustrated yourself)
     python -m scripts.build_avatars --force            # rebuild avatars that already exist
@@ -104,6 +105,10 @@ def download_headshot(client: httpx.Client, person_id: int, raw_path: Path) -> s
 def player_ids(args) -> list[int]:
     if args.ids:
         return [int(x) for x in args.ids.split(",") if x.strip()]
+    if args.league:
+        from app import leagueavg
+        from app.config import current_season
+        return sorted({int(r["id"]) for r in leagueavg.rows(current_season()) if r.get("id")})
     with conn() as c:
         if args.all:
             rows = c.execute("SELECT person_id FROM players").fetchall()
@@ -114,7 +119,7 @@ def player_ids(args) -> list[int]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ids"); ap.add_argument("--team"); ap.add_argument("--all", action="store_true")
+    ap.add_argument("--ids"); ap.add_argument("--team"); ap.add_argument("--all", action="store_true"); ap.add_argument("--league", action="store_true")
     ap.add_argument("--skip-filter", action="store_true", help="crop and resize only, no stylizing")
     ap.add_argument("--force", action="store_true"); ap.add_argument("--delay", type=float, default=0.4)
     args = ap.parse_args(argv)

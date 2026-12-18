@@ -217,7 +217,7 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 #pq{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit}
 .phd{position:sticky;top:0;background:var(--card);z-index:1;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);padding:10px 0 4px;border-bottom:1px solid var(--line)}.pitem.cur{opacity:.55}
 .pitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:700}
-.pitem small{color:var(--mute);font-weight:500;white-space:nowrap}.pitem em{font-style:normal;font-size:10px;font-weight:800;color:var(--green);letter-spacing:.06em;margin-left:7px}
+.pwho{display:flex;align-items:center;gap:10px;min-width:0}.pitem small{color:var(--mute);font-weight:500;white-space:nowrap}.pitem em{font-style:normal;font-size:10px;font-weight:800;color:var(--green);letter-spacing:.06em;margin-left:7px}
 .blurb{font-size:14px;line-height:1.5}
 .blurb .kick{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
 .runs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -2015,7 +2015,7 @@ function renderPicker(){
  const rest=LEAGUE.filter(a=>a.name&&!inRoster.has(String(a.pid))&&!(aTeam!=="BOS"&&isCel(a.pid)&&false)).map(a=>({id:a.pid,name:a.name,sub:`${a.team||"NBA"} \u00b7 ${a.gp?fx(a.pts/a.gp):"–"} PPG`,team:a.team}))
   .concat(aTeam==="BOS"?[]:PLAYERS.filter(p=>!inRoster.has(String(p.id))&&!LEAGUE.some(a=>String(a.pid)===String(p.id))).map(p=>({id:p.id,name:p.n,sub:"Celtics"+(p.pos?" \u00b7 "+p.pos:""),team:"BOS"})))
   .sort((x,y)=>last(x.name)<last(y.name)?-1:1);
- const row=r=>`<div class="pitem${String(r.id)===anchor?" cur":""}" data-id="${eh(r.id)}"><span>${eh(r.name)}${isCel(r.id)?"<em>CELTICS</em>":""}</span><small>${eh(r.sub)}</small></div>`;
+ const row=r=>`<div class="pitem${String(r.id)===anchor?" cur":""}" data-id="${eh(r.id)}"><span class="pwho">${avatarHtml(r.id,r.name,32)}<span>${eh(r.name)}${isCel(r.id)?"<em>CELTICS</em>":""}</span></span><small>${eh(r.sub)}</small></div>`;
  const A=roster.filter(r=>hit(r.name,r.team)),B=rest.filter(r=>hit(r.name,r.team));
  const hd=t=>`<div class="phd">${eh(t)}</div>`;
  $("pList").innerHTML=(A.length||B.length?(A.length?hd(aTeam?`${aName} roster`:"Roster")+A.map(row).join(""):"")+(B.length?hd(roster.length?"All other NBA players, A to Z":"NBA players, A to Z")+B.map(row).join(""):""):`<div class="note" style="padding:12px 0">No players match.</div>`)

@@ -8,3 +8,5 @@ Files here are served by the backend at /static/...
 
 Anything missing is a plain 404 and the front end falls back (initials, team abbreviation, logo).
 You can drop your own portraits straight into avatars/ (named {person_id}.png); the scripts never overwrite an existing file without --force.
+
+On-demand portraits: any NBA person id requested as /static/avatars/{id}.png that has no file yet is downloaded and stylized once by the server (app/avatars.py), then kept as a normal file. `--league` on build_avatars pre-builds everyone in one go.
