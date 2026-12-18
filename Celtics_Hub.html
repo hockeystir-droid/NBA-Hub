@@ -1551,7 +1551,7 @@ async function loadMeta(){
  if(!API)return;
  try{
   const[g,o,sg,oo,lg,nba]=await Promise.all(["/games","/opponents","/stats/games","/onoff","/league","/league/nba"].map((u,i)=>fetch(API+u).then(x=>x.json()).catch(e=>i>=3?null:Promise.reject(e))));
-  LEAGUE=(lg||[]).map(toAgg);NBA_ALL=(Array.isArray(nba)?nba:[]).map(toAgg);GAMES=g;ONOFF=Object.assign({players:[],pairs:[],lineups:[],teams:[]},oo||{});OPP_PLAYERS=o.map(p=>({id:p.id,n:p.name,team:p.team}));
+  NBA_ALL=(Array.isArray(nba)?nba:[]).map(toAgg);LEAGUE=mergeLeague((lg||[]).map(toAgg),NBA_ALL);GAMES=g;ONOFF=Object.assign({players:[],pairs:[],lineups:[],teams:[]},oo||{});OPP_PLAYERS=o.map(p=>({id:p.id,n:p.name,team:p.team}));
   STAT_ROWS=sg.map(r=>({game:r.game_id,pid:r.person_id,min:minNum(r.minutes),pts:r.pts||0,reb:r.reb||0,ast:r.ast||0,stl:r.stl||0,blk:r.blk||0,tov:r.tov||0,
    fgm:r.fgm||0,fga:r.fga||0,fg3m:r.fg3m||0,fg3a:r.fg3a||0,ftm:r.ftm||0,fta:r.fta||0,pm:r.pm||0}));
   sg.forEach(r=>{if(!PLAYERS.some(p=>String(p.id)===String(r.person_id)))PLAYERS.push({id:r.person_id,n:r.player,pos:""})});
@@ -1561,6 +1561,8 @@ async function loadMeta(){
 // ---- STATS TAB: sortable table with percentile shading ----------------
 // League-wide players as aggregate objects (totals = per-game x GP) so the same column functions apply.
 let LEAGUE=[],NBA_ALL=[];
+// Every NBA player (from /league/nba) plus the tracked teams' own rows. Tracked rows win because they carry on/off and real possessions.
+function mergeLeague(tracked,all){if(!all||all.length<=20)return tracked;const seen=new Set(tracked.map(a=>String(a.pid)));return tracked.concat(all.filter(a=>!seen.has(String(a.pid))))}
 const toAgg=r=>({pid:r.id,name:r.name||"",team:r.team||"",gp:r.gp,min:r.min*r.gp,pts:r.pts*r.gp,reb:r.reb*r.gp,ast:r.ast*r.gp,stl:r.stl*r.gp,blk:r.blk*r.gp,tov:r.tov*r.gp,
  fgm:r.fgm*r.gp,fga:r.fga*r.gp,fg3m:r.fg3m*r.gp,fg3a:r.fg3a*r.gp,ftm:r.ftm*r.gp,fta:r.fta*r.gp,pm:r.pm*r.gp,net:r.net,diff:null,q:(r.poss||0)*r.gp});
 function buildSampleLeague(){

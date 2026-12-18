@@ -32,3 +32,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_sizes.js` (port 8765): shot chart S/M/L/XL size control, bigger default, saved choice, link key, phone layout.
 - `smoke_stgraph.js` (port 8765): Stats graph beside the table: follows sort/filters/mode, checkboxes, league average line, pin, links.
 - Backend: `PYTHONPATH=. python -m tests.test_leagueavg` (league-wide averages source).
+- `smoke_pctl.js` (port 8765): percentile shading, radar and compare rank against all NBA players when /league/nba has data; clean fallback when empty.
