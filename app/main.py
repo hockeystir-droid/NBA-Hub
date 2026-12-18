@@ -277,6 +277,12 @@ def team_page(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ)
     t = _team(abbr)
     return teamsmod.team_page(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
 
+@app.get("/team/{abbr}/schedule")
+def team_schedule(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """The team's whole season: played games (score, running record) and the games still to come."""
+    t = _team(abbr)
+    return teamsmod.schedule(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
+
 @app.get("/news")
 async def news(team: str | None = None):
     """Headlines: the team's own stories (left column on the home page) and general NBA stories (right column).

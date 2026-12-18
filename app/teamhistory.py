@@ -9,6 +9,122 @@ CONF = {"East": "ATL BOS BKN CHA CHI CLE DET IND MIA MIL NYK ORL PHI TOR WAS".sp
 DIV = {"Atlantic": "BOS BKN NYK PHI TOR", "Central": "CHI CLE DET IND MIL", "Southeast": "ATL CHA MIA ORL WAS",
        "Northwest": "DEN MIN OKC POR UTA", "Pacific": "GSW LAC LAL PHX SAC", "Southwest": "DAL HOU MEM NOP SAS"}
 
+# NBA Finals (BAA in 1947-48), year | champion | runner-up | series, from the Wikipedia "List of NBA champions" table.
+# Names are as they were at the time; NAME2ABBR maps them to today's franchise (a few early clubs no longer exist).
+FINALS_TXT = """1947|Philadelphia Warriors|Chicago Stags|4-1
+1948|Baltimore Bullets|Philadelphia Warriors|4-2
+1949|Minneapolis Lakers|Washington Capitols|4-2
+1950|Minneapolis Lakers|Syracuse Nationals|4-2
+1951|Rochester Royals|New York Knicks|4-3
+1952|Minneapolis Lakers|New York Knicks|4-3
+1953|Minneapolis Lakers|New York Knicks|4-1
+1954|Minneapolis Lakers|Syracuse Nationals|4-3
+1955|Syracuse Nationals|Fort Wayne Pistons|4-3
+1956|Philadelphia Warriors|Fort Wayne Pistons|4-1
+1957|Boston Celtics|St. Louis Hawks|4-3
+1958|St. Louis Hawks|Boston Celtics|4-2
+1959|Boston Celtics|Minneapolis Lakers|4-0
+1960|Boston Celtics|St. Louis Hawks|4-3
+1961|Boston Celtics|St. Louis Hawks|4-1
+1962|Boston Celtics|Los Angeles Lakers|4-3
+1963|Boston Celtics|Los Angeles Lakers|4-2
+1964|Boston Celtics|San Francisco Warriors|4-1
+1965|Boston Celtics|Los Angeles Lakers|4-1
+1966|Boston Celtics|Los Angeles Lakers|4-3
+1967|Philadelphia 76ers|San Francisco Warriors|4-2
+1968|Boston Celtics|Los Angeles Lakers|4-2
+1969|Boston Celtics|Los Angeles Lakers|4-3
+1970|New York Knicks|Los Angeles Lakers|4-3
+1971|Milwaukee Bucks|Baltimore Bullets|4-0
+1972|Los Angeles Lakers|New York Knicks|4-1
+1973|New York Knicks|Los Angeles Lakers|4-1
+1974|Boston Celtics|Milwaukee Bucks|4-3
+1975|Golden State Warriors|Washington Bullets|4-0
+1976|Boston Celtics|Phoenix Suns|4-2
+1977|Portland Trail Blazers|Philadelphia 76ers|4-2
+1978|Washington Bullets|Seattle SuperSonics|4-3
+1979|Seattle SuperSonics|Washington Bullets|4-1
+1980|Los Angeles Lakers|Philadelphia 76ers|4-2
+1981|Boston Celtics|Houston Rockets|4-2
+1982|Los Angeles Lakers|Philadelphia 76ers|4-2
+1983|Philadelphia 76ers|Los Angeles Lakers|4-0
+1984|Boston Celtics|Los Angeles Lakers|4-3
+1985|Los Angeles Lakers|Boston Celtics|4-2
+1986|Boston Celtics|Houston Rockets|4-2
+1987|Los Angeles Lakers|Boston Celtics|4-2
+1988|Los Angeles Lakers|Detroit Pistons|4-3
+1989|Detroit Pistons|Los Angeles Lakers|4-0
+1990|Detroit Pistons|Portland Trail Blazers|4-1
+1991|Chicago Bulls|Los Angeles Lakers|4-1
+1992|Chicago Bulls|Portland Trail Blazers|4-2
+1993|Chicago Bulls|Phoenix Suns|4-2
+1994|Houston Rockets|New York Knicks|4-3
+1995|Houston Rockets|Orlando Magic|4-0
+1996|Chicago Bulls|Seattle SuperSonics|4-2
+1997|Chicago Bulls|Utah Jazz|4-2
+1998|Chicago Bulls|Utah Jazz|4-2
+1999|San Antonio Spurs|New York Knicks|4-1
+2000|Los Angeles Lakers|Indiana Pacers|4-2
+2001|Los Angeles Lakers|Philadelphia 76ers|4-1
+2002|Los Angeles Lakers|New Jersey Nets|4-0
+2003|San Antonio Spurs|New Jersey Nets|4-2
+2004|Detroit Pistons|Los Angeles Lakers|4-1
+2005|San Antonio Spurs|Detroit Pistons|4-3
+2006|Miami Heat|Dallas Mavericks|4-2
+2007|San Antonio Spurs|Cleveland Cavaliers|4-0
+2008|Boston Celtics|Los Angeles Lakers|4-2
+2009|Los Angeles Lakers|Orlando Magic|4-1
+2010|Los Angeles Lakers|Boston Celtics|4-3
+2011|Dallas Mavericks|Miami Heat|4-2
+2012|Miami Heat|Oklahoma City Thunder|4-1
+2013|Miami Heat|San Antonio Spurs|4-3
+2014|San Antonio Spurs|Miami Heat|4-1
+2015|Golden State Warriors|Cleveland Cavaliers|4-2
+2016|Cleveland Cavaliers|Golden State Warriors|4-3
+2017|Golden State Warriors|Cleveland Cavaliers|4-1
+2018|Golden State Warriors|Cleveland Cavaliers|4-0
+2019|Toronto Raptors|Golden State Warriors|4-2
+2020|Los Angeles Lakers|Miami Heat|4-2
+2021|Milwaukee Bucks|Phoenix Suns|4-2
+2022|Golden State Warriors|Boston Celtics|4-2
+2023|Denver Nuggets|Miami Heat|4-1
+2024|Boston Celtics|Dallas Mavericks|4-1
+2025|Oklahoma City Thunder|Indiana Pacers|4-3
+2026|New York Knicks|San Antonio Spurs|4-1"""
+NAME2ABBR = {"Philadelphia Warriors": "GSW", "San Francisco Warriors": "GSW", "Golden State Warriors": "GSW",
+    "Minneapolis Lakers": "LAL", "Los Angeles Lakers": "LAL", "Syracuse Nationals": "PHI", "Philadelphia 76ers": "PHI",
+    "Rochester Royals": "SAC", "New York Knicks": "NYK", "Fort Wayne Pistons": "DET", "Detroit Pistons": "DET",
+    "St. Louis Hawks": "ATL", "Boston Celtics": "BOS", "Milwaukee Bucks": "MIL", "Washington Bullets": "WAS",
+    "Seattle SuperSonics": "OKC", "Oklahoma City Thunder": "OKC", "Portland Trail Blazers": "POR", "Phoenix Suns": "PHX",
+    "Houston Rockets": "HOU", "Chicago Bulls": "CHI", "Orlando Magic": "ORL", "Utah Jazz": "UTA", "San Antonio Spurs": "SAS",
+    "Indiana Pacers": "IND", "New Jersey Nets": "BKN", "Dallas Mavericks": "DAL", "Miami Heat": "MIA", "Cleveland Cavaliers": "CLE",
+    "Toronto Raptors": "TOR", "Denver Nuggets": "DEN"}
+# Clubs with no franchise in the league today: Chicago Stags, Washington Capitols and the original Baltimore Bullets (1948).
+
+def _abbr(name, year):
+    if name == "Baltimore Bullets":
+        return "WAS" if year >= 1963 else None      # the 1971 Bullets are today's Wizards; the 1948 champions folded in 1954
+    return NAME2ABBR.get(name)
+
+def _parse():
+    out = []
+    for ln in FINALS_TXT.splitlines():
+        y, champ, run, sc = ln.split("|")
+        y = int(y)
+        out.append({"year": y, "champ": champ, "champ_abbr": _abbr(champ, y), "runner": run, "runner_abbr": _abbr(run, y), "score": sc})
+    return out
+FINALS = _parse()
+
+def finals(t):
+    """Every NBA Finals this franchise played, oldest first: W or L, the opponent (name then, and franchise if it still exists), series score."""
+    out = []
+    for f in FINALS:
+        if f["champ_abbr"] == t:
+            out.append({"year": f["year"], "result": "W", "opp": f["runner"], "opp_abbr": f["runner_abbr"], "score": f["score"], "as": f["champ"]})
+        elif f["runner_abbr"] == t:
+            out.append({"year": f["year"], "result": "L", "opp": f["champ"], "opp_abbr": f["champ_abbr"], "score": f["score"][::-1], "as": f["runner"]})
+    return out
+
 def conference(t):
     return "East" if t in CONF["East"] else "West"
 
@@ -52,4 +168,4 @@ H = {
 def history(t):
     name, since, titles, story = H[t]
     return {"name": name, "since": since, "titles": titles, "titles_through": TITLES_THROUGH, "story": story,
-            "conference": conference(t), "division": division(t)}
+            "conference": conference(t), "division": division(t), "finals": finals(t)}

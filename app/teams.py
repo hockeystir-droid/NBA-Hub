@@ -71,3 +71,34 @@ def team_page(team, season=None, season_type="regular", today=None):
     rank = next((s["rank"] for s in standings if s["team"] == team), None)
     return {"team": team, "season": season, "season_type": season_type, "record": _rec(mine), "conf_rank": rank,
             "standings": standings, "results": list(reversed(mine["log"][-10:])), "upcoming": sched, "history": TH.history(team)}
+
+
+def schedule(team, season=None, season_type="regular"):
+    """Every game of the season for one team, oldest first: finals with score and running record, then unplayed games."""
+    season = season or current_season()
+    fin = [g for g in _finals(season, season_type) if team in (g["home"], g["away"])]
+    done_ids = {g["game_id"] for g in fin}
+    done_keys = {(g["date"], frozenset((g["home"], g["away"]))) for g in fin}
+    out, w, l = [], 0, 0
+    for g in fin:
+        home = g["home"] == team
+        us, them = (g["home_score"], g["away_score"]) if home else (g["away_score"], g["home_score"])
+        win = us > them
+        w, l = w + win, l + (not win)
+        out.append({"id": g["game_id"], "date": g["date"], "start_utc": g["start_utc"], "opp": g["away"] if home else g["home"], "home": home,
+                    "status": "final", "us": us, "them": them, "win": win, "rec": f"{w}-{l}"})
+    sc, sa = game_scope(season, season_type)
+    with conn() as c:
+        rest = [dict(r) for r in c.execute(
+            f"SELECT game_id,start_utc,status,home,away FROM games WHERE status!=3 AND (home=? OR away=?) AND {sc} ORDER BY start_utc", (team, team, *sa))]
+    seen = set()
+    for g in rest:
+        d = et_date(g["start_utc"])
+        k = (d, frozenset((g["home"], g["away"])))
+        if not d or k in done_keys or k in seen or g["game_id"] in done_ids:
+            continue
+        seen.add(k)
+        out.append({"id": g["game_id"], "date": d, "start_utc": g["start_utc"], "opp": g["away"] if g["home"] == team else g["home"],
+                    "home": g["home"] == team, "status": "live" if g["status"] == 2 else "upcoming"})
+    out.sort(key=lambda x: (x["start_utc"] or "", x["id"]))
+    return {"team": team, "season": season, "season_type": season_type, "games": out, "played": len(fin), "remaining": len(out) - len(fin)}
