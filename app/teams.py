@@ -102,3 +102,4 @@ def schedule(team, season=None, season_type="regular"):
                     "home": g["home"] == team, "status": "live" if g["status"] == 2 else "upcoming"})
     out.sort(key=lambda x: (x["start_utc"] or "", x["id"]))
     return {"team": team, "season": season, "season_type": season_type, "games": out, "played": len(fin), "remaining": len(out) - len(fin)}
+

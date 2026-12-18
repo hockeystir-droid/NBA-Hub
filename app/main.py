@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import leagueavg, news as newsmod, teams as teamsmod
+from . import leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -276,6 +276,11 @@ def team_page(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ)
     next games and franchise history. Works for all 30 teams (it reads the stored league schedule and scores)."""
     t = _team(abbr)
     return teamsmod.team_page(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
+
+@app.get("/team/{abbr}/years")
+def team_years(abbr: str):
+    """Season-by-season history for one franchise (record, seed, playoff record, how far it got); [] when the NBA site is unreachable."""
+    return teamyearsmod.rows(_team(abbr))
 
 @app.get("/team/{abbr}/schedule")
 def team_schedule(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
