@@ -512,7 +512,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <section id="starredView" style="display:none">
 <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b style="font-size:18px">&#9733; Starred players</b><div class="note" style="margin:2px 0 0" id="stSyncNote"></div></div><div class="seg" id="stSort" role="group" aria-label="Sort starred players"></div></div></div>
 <div id="stCards"></div>
-<div class="card" id="stTblWrap" style="display:none"><div class="twrap" id="stFavTbl"></div><p class="note">Per-game season averages for every NBA player in your feed. Tap a name to open the player (Compare for players outside your tracked teams). Tap the star to remove.</p></div>
+<div class="card" id="stTblWrap" style="display:none"><div class="twrap" id="stFavTbl"></div><p class="note">Per-game season averages for every NBA player in your feed. Tap a name to open the player. Tap the star to remove.</p></div>
 </section>
 <section id="playerView" style="display:none">
 <div class="card blurb" id="pBlurb"></div>
@@ -2570,7 +2570,20 @@ function renderRadar(pid){
 }
 $("pRadar").addEventListener("click",e=>{const b=e.target.closest("[data-rdm]");if(!b)return;RD.mode=b.dataset.rdm;renderRadar(PL_ID)});
 $("pRadar").addEventListener("change",e=>{if(e.target.id==="rdCmp"){RD.cmp=e.target.value;renderRadar(PL_ID)}});
+function renderLeaguePlayer(pid,l){
+ const g=Math.max(1,l.gp||1),f=(v,d=1)=>v==null||!isFinite(v)?"\u2013":v.toFixed(d),pg=k=>l[k]/g;
+ const cells=[["GP",l.gp],["MPG",f(pg("min"))],["PTS",f(pg("pts"))],["REB",f(pg("reb"))],["AST",f(pg("ast"))],["STL",f(pg("stl"))],["BLK",f(pg("blk"))],["FG%",l.fga?f(100*l.fgm/l.fga):"\u2013"],["3P%",l.fg3a?f(100*l.fg3m/l.fg3a):"\u2013"],["TS%",l.fga+l.fta?f(100*l.pts/(2*(l.fga+.44*l.fta))):"\u2013"]];
+ const cmpTo=PLAYERS[0]?PLAYERS[0].id:"";
+ $("pHead").innerHTML=`<div style="display:flex;gap:12px;align-items:center">${avatarHtml(pid,l.name,72)}<div><div style="font-size:18px;font-weight:800">${eh(l.name)}${starBtn(pid,l.name)}</div><div class="note" style="margin:0;display:flex;align-items:center;gap:6px">${l.team?teamLogoHtml(l.team,18)+` <a href="#team-${eh(l.team)}" style="color:inherit">${eh(l.team)}</a>`:"NBA"} \u00b7 season averages</div></div></div>`
+  +`<div class="stats" style="margin-top:12px">${cells.map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("")}</div>`
+  +(cmpTo?`<div style="margin-top:12px"><button type="button" class="fbtn" data-go="compare-${eh(pid)}-${eh(cmpTo)}">Compare with a Celtic</button></div>`:"")
+  +`<p class="note">Shot charts, game logs and splits are kept for the teams your server tracks. Everything else here comes from the league-wide season feed.</p>`;
+}
 function renderPlayer(pid){
+ const _l=!PLAYERS.some(p=>String(p.id)===String(pid))?LEAGUE.find(a=>String(a.pid)===String(pid)):null;
+ const _own=["pBlurb","pRadar","pDiet","pWA"].map($).concat([$("pLog").parentNode,$("pSplits").parentNode]);
+ if(_l){PL_ID=pid;_own.forEach(e=>e.style.display="none");renderLeaguePlayer(pid,_l);return}
+ _own.forEach(e=>{if(e.id!=="pDiet")e.style.display=""});
  PL_ID=pid;renderPBlurb(pid);
  const inf=pInfo(pid),name=inf.n||"#"+pid;
  const gm={};GAMES.forEach(g=>gm[g.id]=g);
@@ -3888,7 +3901,7 @@ function renderTeam(t){
  const pg=(a,k)=>a[k]/a.gp,pc=(n,m)=>m?(100*n/m).toFixed(1):"\u2013";
  const lead=[["PTS","pts"],["REB","reb"],["AST","ast"]].map(([l,k])=>{const top=pl.filter(a=>a.gp>=3).sort((x,y)=>y[k]/y.gp-x[k]/x.gp)[0];return top?`<div class="lgl" data-pid="${eh(top.pid)}" style="width:auto;flex:1;min-width:96px"><div style="display:flex;justify-content:center">${avatarHtml(top.pid,top.name,52)}</div><b>${pg(top,k).toFixed(1)}</b><span class="nm">${eh(top.name)}</span><small>${l} per game</small></div>`:""}).join("");
  $("tmLead").style.display=pl.length>=3?"":"none";if(pl.length>=3)$("tmLead").innerHTML=`<div class="lbl" style="margin-top:0">Team leaders</div><div style="display:flex;gap:10px;justify-content:space-around;flex-wrap:wrap">${lead}</div>`;
- const own=t==="BOS",cmpB=PLAYERS[0]&&PLAYERS[0].id,href=a=>"#"+(own&&PLAYERS.some(p=>String(p.id)===String(a.pid))?"player-"+a.pid:"compare-"+a.pid+"-"+(cmpB||""));
+ const own=t==="BOS",cmpB=PLAYERS[0]&&PLAYERS[0].id,href=a=>"#player-"+a.pid;
  $("tmPlayers").innerHTML=pl.length?`<table class="st tmst"><thead><tr><th class="pl">Player</th><th>GP</th><th>MPG</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG%</th><th>3P%</th></tr></thead><tbody>${pl.map(a=>`<tr><td class="pl"><span class="thumb">${avatarHtml(a.pid,a.name,28)}</span> <a href="${eh(href(a))}" style="color:var(--ink);text-decoration:none;font-weight:700">${eh(a.name)}</a>${starBtn(a.pid,a.name)}</td><td>${a.gp}</td><td>${pg(a,"min").toFixed(1)}</td><td>${pg(a,"pts").toFixed(1)}</td><td>${pg(a,"reb").toFixed(1)}</td><td>${pg(a,"ast").toFixed(1)}</td><td>${pg(a,"stl").toFixed(1)}</td><td>${pg(a,"blk").toFixed(1)}</td><td>${pc(a.fgm,a.fga)}</td><td>${pc(a.fg3m,a.fg3a)}</td></tr>`).join("")}</tbody></table>`:`<div class="note" style="padding:12px">${past?"Player stats are only shown for the current season.":"Player stats for this team load from the NBA feed (/league/nba)."}</div>`;
  $("tmPNote").textContent=pl.length?"Per-game season averages. Tap a name to open that player"+(own?"":" in Compare")+".":"";
  $("tmStHd").textContent=H?H.conference+"ern Conference":"Standings";
@@ -3970,7 +3983,7 @@ document.addEventListener("click",e=>{
 $("teamView").addEventListener("click",e=>{
  const tr=e.target.closest("tr[data-team]");if(tr&&!e.target.closest(".tlogo")){location.hash="team-"+tr.dataset.team;return}
  const g=e.target.closest(".tmres[data-gid]");if(g&&!e.target.closest(".tlogo")){GAME_FROM="team";location.hash="game-"+g.dataset.gid;return}
- const l=e.target.closest(".lgl[data-pid]");if(l){const pid=l.dataset.pid;location.hash=(TM.cur==="BOS"&&PLAYERS.some(p=>String(p.id)===String(pid)))?"player-"+pid:"compare-"+pid+"-"+(PLAYERS[0]?PLAYERS[0].id:"")}
+ const l=e.target.closest(".lgl[data-pid]");if(l){const pid=l.dataset.pid;location.hash="player-"+pid}
 });
 window.TM=TM;window.teamEnter=teamEnter;window.renderTeam=renderTeam;
 if(CUR==="team")teamEnter(teamCode((location.hash.replace(/^#/,"").split("?")[0].split("-")[1])||""));
@@ -4284,7 +4297,7 @@ function renderStarred(){
  const note=ST_SYNC.state==="ok"?"Synced to your server, so other devices show the same list.":ST_SYNC.state==="off"?"Saved on this device only (the server could not be reached).":ST_SYNC.state==="busy"?"Syncing\u2026":"";
  $("stSyncNote").textContent=(list.length?list.length+" player"+(list.length===1?"":"s")+" \u00b7 ":"")+note;
  if(!list.length){$("stCards").innerHTML=`<div class="card"><div style="text-align:center;padding:26px 10px"><div style="font-size:34px">\u2606</div><b>No starred players yet</b><div class="note" style="margin-top:6px">Tap the \u2606 next to any player, in Stats, Compare, a team page or a player page, and they will show up here on every device.</div><div style="margin-top:12px"><button type="button" class="fbtn" data-go="stats">Go to Stats</button></div></div></div>`;$("stTblWrap").style.display="none";return}
- const href=x=>"#"+(x.own?"player-"+x.id:"compare-"+x.id+"-"+((PLAYERS[0]&&PLAYERS[0].id)||""));
+ const href=x=>"#player-"+x.id;
  $("stCards").innerHTML=`<div class="stcards">`+list.map(x=>`<div class="stcard" data-href="${eh(href(x))}">${avatarHtml(x.id,x.name,56)}<div style="min-width:0"><div class="nm">${eh(x.name)}</div><small class="tl">${x.team?teamLogoHtml(x.team,16)+" "+eh(x.team):""}${x.pos?" \u00b7 "+eh(x.pos):""}</small>${x.gp?`<div class="ln">${x.pts.toFixed(1)} <small style="display:inline">PTS</small> \u00b7 ${x.reb.toFixed(1)} <small style="display:inline">REB</small> \u00b7 ${x.ast.toFixed(1)} <small style="display:inline">AST</small></div>`:`<small>${x.missing?"Not in your player feed yet":"No season stats yet"}</small>`}</div>${starBtn(x.id,x.name)}</div>`).join("")+`</div>`;
  const f=(v,d)=>v==null||!isFinite(v)?"\u2013":v.toFixed(d==null?1:d);
  const withStats=list.filter(x=>x.gp);
