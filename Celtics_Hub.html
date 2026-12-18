@@ -65,6 +65,12 @@ h1{font-size:20px;margin:0}h2{font-size:13px;letter-spacing:.08em;text-transform
 .tmfin{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.tmfin:last-child{border:0}.tmfin .y{width:44px;font-weight:800;font-variant-numeric:tabular-nums}.tmfin em{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--tile)}.tmfin em.w{background:var(--green);color:var(--ttl,#fff)}:root[data-theme="dark"] .tmfin em.w{color:var(--ttd,#fff)}.tmfin .sc{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.tmfin small{color:var(--mute)}
 .tmh{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.tmh h2{margin:0;font-size:24px;line-height:1.1;color:var(--ink);text-transform:none;letter-spacing:0}.tmh small{display:block;color:var(--mute);font-weight:600;margin-top:3px}
 .tmpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tmpill{padding:5px 11px;border-radius:99px;background:var(--tile);font-size:12px;font-weight:800}.tmpill.w{color:var(--green)}.tmpill.l{color:var(--loss)}
+/* recent results / coming up: rows stay compact (no long gap before the score) and flow into as many columns as the card has room for */
+#tmResults,#tmNext{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,330px));column-gap:28px;justify-content:start}
+#tmResults .tmres,#tmNext .tmres{gap:9px}#tmResults .tmres span:not(.sc):not(.tlogo),#tmNext .tmres>span:not(.sc):not(.tlogo){min-width:44px}
+#tmResults .tmres .sc,#tmNext .tmres .sc{margin-left:0;min-width:60px;text-align:left}#tmResults .tmres small,#tmNext .tmres small{margin-left:auto}
+#tmResults .note,#tmNext .note{grid-column:1/-1}
+#tmSched .tmres{max-width:640px}
 .tmres{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.tmres:last-child{border:0}.tmres em{font-style:normal;font-weight:800;width:18px}.tmres em.w{color:var(--green)}.tmres em.l{color:var(--loss)}.tmres .sc{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.tmres small{color:var(--mute)}.tmres[data-gid]{cursor:pointer}
 .tmst tr.me td{background:color-mix(in srgb,var(--green) 12%,transparent);font-weight:800}.tmst td.pl,.tmst th.pl{text-align:left}.tmst tbody tr[data-team]{cursor:pointer}
 .tmti{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.tmti span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--gold) 22%,var(--card));color:var(--ink)}
