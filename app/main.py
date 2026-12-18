@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from . import leagueavg
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -254,6 +255,12 @@ def league_stats(response: Response, season: str | None = SeasonQ, season_type: 
                  min_gp: int = Query(5, ge=1), min_mpg: float = Query(10.0, ge=0), pool: str = PoolQ):
     """Same as /stats?team=ALL, for league-wide scatter charts."""
     return _stats(response, "ALL", season, season_type, min_gp, min_mpg, pool)
+
+@app.get("/league/nba")
+def league_nba(season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Every NBA player's per-game season averages (all 30 teams, from stats.nba.com, cached six hours). Feeds the Stats tab's
+    league-average line. Empty list when the NBA site cannot be reached; the page then uses the Celtics average instead."""
+    return leagueavg.rows(season or current_season(), season_type)
 
 @app.get("/league", response_model=list[LeagueRow])
 def league(season: str | None = SeasonQ, season_type: str = TypeQ, min_gp: int = Query(1, ge=1), pool: str = PoolQ):
