@@ -656,6 +656,7 @@ function ui(){
  if(S.scope==="Team")sel.style.display="none";
  else{sel.style.display="block";
   const o=S.scope==="Player"?PLAYERS.map(p=>[p.id,p.n]):LINEUPS.map(l=>[l.id,l.n]);
+  if(S.scope==="Player"&&S.pick!=null&&!o.some(x=>String(x[0])===String(S.pick))&&LEAGUE.some(a=>String(a.pid)===String(S.pick)))o.push([S.pick,pRec(S.pick).name]);
   if(S.pick==null||!o.some(x=>String(x[0])===String(S.pick)))S.pick=o[0][0];
   sel.innerHTML=o.map(x=>`<option value="${x[0]}" ${String(x[0])===String(S.pick)?"selected":""}>${x[1]}</option>`).join("");
   sel.onchange=()=>{S.pick=sel.value;draw()}}
@@ -1422,7 +1423,7 @@ document.addEventListener("keydown",e=>{
  else if(k===" "&&tag!=="BUTTON"&&tag!=="A"){e.preventDefault();if(rplay){rplay=false;rpUI()}else rpPlay()}
 });
 // ---- GAME FILTERS (shared by Shot Chart + Stats) ---------------------
-let GAMES=[],OPP_PLAYERS=[],STAT_ROWS=[],AID=new Set(),CUR="home",GAME_LOCK=null,GTAG="",GD_OPEN=false,GD_Q="";
+let XG={},PX={},GAMES=[],OPP_PLAYERS=[],STAT_ROWS=[],AID=new Set(),CUR="home",GAME_LOCK=null,GTAG="",GD_OPEN=false,GD_Q="";
 const GF={last:0,venue:"All",res:"All",rest:"All",margin:"All",opp:new Set(),coach:"All",oppPlayer:0,off:new Set()};
 const eh=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -1488,7 +1489,8 @@ function candidates(){
  return gs;
 }
 function recompute(){AID=new Set(candidates().filter(g=>!GF.off.has(g.id)).map(g=>g.id))}
-const gameOk=s=>GAME_LOCK?s.game===GAME_LOCK:(!GAMES.length||(AID.has(s.game)&&(!GF.oppPlayer||(s.oppOn||[]).includes(GF.oppPlayer))));
+const extOk=s=>CUR==="player"?String(s.pid)===String(PL_ID):(CUR==="shots"&&S.scope==="Player"&&String(S.pick)===String(s.pid));
+const gameOk=s=>GAME_LOCK?(!s.ext&&s.game===GAME_LOCK):s.ext?extOk(s):(!GAMES.length||(AID.has(s.game)&&(!GF.oppPlayer||(s.oppOn||[]).includes(GF.oppPlayer))));
 function gChips(label,items,cur,key){
  return `<div class="lbl">${label}</div><div class="tabs">${items.map(t=>`<button type="button" class="${t===cur?"on":""}" data-g="${key}" data-v="${eh(t)}">${eh(t)}</button>`).join("")}</div>`;
 }
@@ -2588,21 +2590,22 @@ function renderLeaguePlayer(pid,l){
  $("pHead").innerHTML=`<div class="lbl" style="margin-top:0">This season \u00b7 all NBA games</div>`
   +`<div class="stats" style="margin-top:12px">${cells.map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("")}</div>`
   +(cmpTo?`<div style="margin-top:12px"><button type="button" class="fbtn" data-go="compare-${eh(pid)}-${eh(cmpTo)}">Compare with a Celtic</button></div>`:"")
-  +`<p class="note">Shot charts, game logs and splits are kept for the teams your server tracks. Everything else here comes from the league-wide season feed.</p>`;
+  +`<p class="note">${PX[pid]&&PX[pid].state==="loading"?"Loading this season\u2019s game log and shots\u2026":PX[pid]&&PX[pid].state==="fail"?"The game log and shots could not be loaded from the NBA site right now. Season averages above come from the league feed. <button type=\"button\" class=\"lnk\" id=\"pxRetry\">Try again</button>":"Season averages from the league-wide feed."}</p>`;
 }
 function renderPlayer(pid){
  if(typeof pfLoad==="function")pfLoad(pid);
- const _l=!PLAYERS.some(p=>String(p.id)===String(pid))?LEAGUE.find(a=>String(a.pid)===String(pid)):null;
+ const _fx=!PLAYERS.some(p=>String(p.id)===String(pid)),_l=_fx&&!(PX[pid]&&PX[pid].state==="ok")?LEAGUE.find(a=>String(a.pid)===String(pid)):null;
+ if(_fx)pxLoad(pid);
  const _own=["pBlurb","pRadar","pDiet","pWA"].map($).concat([$("pLog").parentNode,$("pSplits").parentNode]);
  if(_l){PL_ID=pid;_own.forEach(e=>e.style.display="none");renderLeaguePlayer(pid,_l);return}
  _own.forEach(e=>{if(e.id!=="pDiet")e.style.display=""});
  PL_ID=pid;renderPBlurb(pid);
- const inf=pInfo(pid),name=inf.n||"#"+pid;
- const gm={};GAMES.forEach(g=>gm[g.id]=g);
+ const inf=pInfo(pid),name=inf.n||pRec(pid).name;
+ const gm={};GAMES.forEach(g=>gm[g.id]=g);if(_fx)Object.assign(gm,XG);
  const items=STAT_ROWS.filter(r=>String(r.pid)===String(pid)&&r.min>0).map(r=>({r,g:gm[r.game]})).filter(x=>x.g).sort((a,b)=>a.g.date<b.g.date?1:-1).map((x,i)=>({...x,i}));
  const ini=name.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
  const L=lineOf(aggRows(items.map(x=>x.r)));
- const views=[["Heat map","heatmap"],["Zones","zones"],["Topographic","topographic"],["Replay","replay"],["Passes","passes"]];
+ const views=[["Heat map","heatmap"],["Zones","zones"],["Topographic","topographic"],["Replay","replay"],["Passes","passes"]].filter(v=>!_fx||!/replay|passes/.test(v[1]));
  $("pHead").innerHTML=`<div style="display:flex;gap:12px;align-items:center">${avatarHtml(pid,name,72)}<div><div style="font-size:18px;font-weight:800">${eh(name)}${mvpTag(pid)}${starBtn(pid,name)}</div><div class="note" style="margin:0">${eh(inf.pos||"")}${inf.pos?" · ":""}${L.gp} games</div></div></div>`
   +(items.length?`<div class="stats" style="margin-top:12px">${[["PTS",fx(L.pts)],["REB",fx(L.reb)],["AST",fx(L.ast)],["FG%",fx(L.fg)],["TS%",fx(L.ts)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("")}</div><div class="note">MIN ${fx(L.min)} · 3P% ${fx(L.tp)} · +/- ${fx(L.pm)} per game</div>${ooTiles(pid)}`:`<div class="note">No games played yet.</div>`)
   +`<div class="lbl">Shot charts</div><div class="tabs">${views.map(v=>`<button type="button" data-go="shots-view-${v[1]}-player-${eh(pid)}">${v[0]}</button>`).join("")}</div>`;
@@ -2610,7 +2613,7 @@ function renderPlayer(pid){
  // game log
  const show=PL_ALL?items:items.slice(0,10);
  $("pLog").innerHTML=items.length?`<div class="twrap"><table class="st" style="min-width:600px"><thead><tr><th class="pl">Game</th><th>Result</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3PT</th><th>+/-</th></tr></thead><tbody>`
-  +show.map(x=>{const r=x.r,g=x.g;return `<tr data-gid="${eh(g.id)}"><td class="pl">${g.date.slice(5).replace("-","/")} ${g.home?"vs":"@"} ${eh(g.opp)}</td><td>${g.win?"W":"L"} ${g.us}–${g.them}</td><td>${Math.round(r.min)}</td><td><b>${r.pts}</b></td><td>${r.reb}</td><td>${r.ast}</td><td>${r.stl}</td><td>${r.blk}</td><td>${r.fgm}-${r.fga}</td><td>${r.fg3m}-${r.fg3a}</td><td>${r.pm>0?"+":""}${r.pm}</td></tr>`}).join("")
+  +show.map(x=>{const r=x.r,g=x.g;return `<tr ${GAMES.some(q=>q.id===g.id)?`data-gid="${eh(g.id)}"`:""}><td class="pl">${g.date.slice(5).replace("-","/")} ${g.home?"vs":"@"} ${eh(g.opp)}</td><td>${g.win?"W":"L"}${g.us!=null?` ${g.us}\u2013${g.them}`:""}</td><td>${Math.round(r.min)}</td><td><b>${r.pts}</b></td><td>${r.reb}</td><td>${r.ast}</td><td>${r.stl}</td><td>${r.blk}</td><td>${r.fgm}-${r.fga}</td><td>${r.fg3m}-${r.fg3a}</td><td>${r.pm>0?"+":""}${r.pm}</td></tr>`}).join("")
   +`</tbody></table></div>`+(items.length>10?`<button type="button" class="lnk" id="pAll" style="margin-top:8px">${PL_ALL?"Show last 10":"Show all "+items.length+" games"}</button>`:"")
   :`<div class="note">No games yet.</div>`;
  // splits
@@ -2625,13 +2628,14 @@ function renderPlayer(pid){
  ];
  const row=(label,rows)=>{const l=lineOf(aggRows(rows));return `<tr><td class="pl">${eh(label)}</td><td>${l.gp}</td><td>${fx(l.min)}</td><td>${fx(l.pts)}</td><td>${fx(l.reb)}</td><td>${fx(l.ast)}</td><td>${fx(l.fg)}</td><td>${fx(l.tp)}</td><td>${fx(l.ts)}</td><td>${fx(l.pm)}</td></tr>`};
 
- renderWA(pid);renderRadar(pid);
+ renderWA(pid);if(_fx)$("pWA").style.display="none";renderRadar(pid);
  $("pSplits").innerHTML=items.length?`<table class="st" style="min-width:560px"><thead><tr><th class="pl">Split</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>3P%</th><th>TS%</th><th>+/-</th></tr></thead><tbody>`
   +row("Season",items.map(x=>x.r))
   +groups.map(([gl,list])=>{const rows=list.map(([l,f])=>[l,items.filter(f).map(x=>x.r)]).filter(x=>x[1].length);return rows.length?`<tr class="sh"><td colspan="10">${gl}</td></tr>`+rows.map(([l,r])=>row(l,r)).join(""):""}).join("")
   +`</tbody></table>`:`<div class="note" style="padding:12px">No data yet.</div>`;
 }
 $("playerView").addEventListener("click",e=>{
+ if(e.target.closest("#pxRetry")){pxLoad(PL_ID,true);return}
  const go=e.target.closest("[data-go]");if(go){location.hash=go.dataset.go;return}
  if(e.target.closest("#pAll")){PL_ALL=!PL_ALL;renderPlayer(PL_ID);return}
  const tr=e.target.closest("#pLog tbody tr");if(tr&&e.target.closest("td.pl"))location.hash="game-"+tr.dataset.gid;
@@ -2766,6 +2770,28 @@ async function setGameSide(side,b){
 
 $("gBox").addEventListener("click",e=>{const b=e.target.closest("button[data-shots]");if(b)showPlayerShots(b.dataset.shots)});
 $("gSide").addEventListener("click",e=>{const b=e.target.closest("button[data-side]");if(!b||!GAME_LOCK)return;const base=GBOX[GAME_LOCK]&&Object.values(GBOX[GAME_LOCK])[0];if(base)setGameSide(b.dataset.side,base)});
+
+// ---- any player's season: game log + shots pulled on demand for players outside the tracked teams ------------
+const PX_KEEP=40;
+function pxLoad(pid,force){
+ pid=String(pid);
+ const st=PX[pid];if(!API||(st&&!force))return;
+ PX[pid]={state:"loading"};
+ fetch(API+"/player/"+encodeURIComponent(pid)+"/season").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  if(!d||!(d.rows&&d.rows.length||d.shots&&d.shots.length))throw 0;
+  (d.games||[]).forEach(g=>{XG[g.id]={...g,margin:g.us!=null&&g.them!=null?g.us-g.them:NaN,rest:undefined}});
+  STAT_ROWS=STAT_ROWS.filter(r=>!(r.ext&&String(r.pid)===pid)).concat((d.rows||[]).map(r=>({...r,pid:+pid,ext:true})));
+  SHOTS=SHOTS.filter(s=>!(s.ext&&String(s.pid)===pid)).concat((d.shots||[]).map((s,i)=>({seq:s.seq||i,clock:s.clock,game:s.game_id,x:s.x,y:s.y,made:s.made,three:s.is_three,pid:+pid,ast:null,period:s.period,lineup:"",oppOn:[],ext:true})));
+  PX[pid]={state:"ok"};
+  if(CUR==="player"&&String(PL_ID)===pid)renderPlayer(pid);
+  else if(CUR==="shots"&&S.scope==="Player"&&String(S.pick)===pid)ui();
+ }).catch(()=>{PX[pid]={state:"fail"};if(CUR==="player"&&String(PL_ID)===pid)renderPlayer(pid)});
+}
+function pxRoute(r){
+ const pid=r==="player"?PL_ID:r==="shots"&&S.scope==="Player"?S.pick:null;
+ if(pid==null||PLAYERS.some(p=>String(p.id)===String(pid)))return;
+ if(LEAGUE.some(a=>String(a.pid)===String(pid)))pxLoad(pid);
+}
 // Hash routes: #home, #shots, #shots-view-passes, #shots-player-3, #shots-team
 function route(){
  const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?"),h=qi<0?raw:raw.slice(0,qi),seg=h.split("-"),s0=seg[0];
@@ -2803,6 +2829,7 @@ function route(){
  if(r==="stats"&&SHOTS.length)renderStats();
  if(r==="lineups"&&SHOTS.length)renderLineups();
  if((r==="shots"||r==="game")&&SHOTS.length)ui();
+ pxRoute(r);
  window.scrollTo(0,0);syncUrl();
 }
 // ======================================================================
@@ -2969,7 +2996,7 @@ function renderDiet(pid){
  const shots=SHOTS.filter(s=>gameOk(s)&&String(s.pid)===String(pid));
  if(!shots.length){el.style.display="none";el.innerHTML="";return}
  el.style.display="";
- const r=marimekko(shots,{title:"Shot diet · "+(pInfo(pid).n||"#"+pid)});
+ const r=marimekko(shots,{title:"Shot diet · "+(pInfo(pid).n||pRec(pid).name)});
  el.innerHTML=`<div class="lbl vtlbl"><span>Shot diet</span><span>${vtools("diet")}</span></div>${r.svg}<p class="note">Wide bars are where he shoots most, tall bars are where he scores most efficiently. Tap or hover a bar for the numbers.</p>`;
 }
 

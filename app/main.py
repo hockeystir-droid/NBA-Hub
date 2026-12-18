@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -288,6 +288,15 @@ def player_profile(pid: str):
     if not re.fullmatch(r"\d{1,10}", pid):
         raise HTTPException(400, "bad player id")
     return playerbiomod.profile(pid)
+
+@app.get("/player/{pid}/season")
+def player_season(pid: str, season: str | None = None, season_type: str = "regular"):
+    """Game-by-game box rows, games and every shot for any player (from the NBA site, cached an hour): {games, rows, shots}, or {} when unreachable."""
+    if not re.fullmatch(r"\d{1,10}", pid):
+        raise HTTPException(400, "bad player id")
+    if season and not re.fullmatch(r"\d{4}-\d{2}", season):
+        raise HTTPException(400, "bad season")
+    return playerseasonmod.season_data(pid, season or current_season(), "Playoffs" if season_type == "playoffs" else "Regular Season")
 
 @app.get("/team/{abbr}/schedule")
 def team_schedule(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
