@@ -6,8 +6,8 @@
 <style>
 
 :root{--bg:#f6f8f6;--card:#fff;--ink:#14201a;--mute:#5b6b62;--line:#dfe6e1;--green:#007a33;--court:#eef2ee;--win:#007a33;--loss:#b3261e;--gold:#ba9653;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--card:#17211b;--ink:#eef3ef;--mute:#9baba2;--line:#26342b;--green:#2fb36a;--court:#101a14;--win:#2fb36a;--loss:#ff6b61;--gold:#d6b36e}}
-:root[data-theme="dark"]{--bg:#0e1511;--card:#17211b;--ink:#eef3ef;--mute:#9baba2;--line:#26342b;--green:#2fb36a;--court:#101a14;--win:#2fb36a;--loss:#ff6b61;--gold:#d6b36e}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0e1511;--card:#17211b;--ink:#eef3ef;--mute:#9baba2;--line:#26342b;--green:#2fb36a;--court:#101a14;--win:#2fb36a;--loss:#ff6b61;--gold:#d6b36e}}
+:root[data-theme="dark"]{color-scheme:dark;--tile:#1b271f;--bg:#0e1511;--card:#17211b;--ink:#eef3ef;--mute:#9baba2;--line:#26342b;--green:#2fb36a;--court:#101a14;--win:#2fb36a;--loss:#ff6b61;--gold:#d6b36e}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -85,7 +85,7 @@ span.tlogo>b{display:block;font-size:calc(var(--s,24px)*.3);font-weight:800;colo
 .mvp .nm{display:block;font-size:18px;font-weight:800;margin:2px 0;color:var(--ink)}.mvp .sl{font-size:13px;color:var(--mute)}
 .thumb{display:none;margin-right:8px;vertical-align:middle}
 @media(min-width:960px){.thumb{display:inline-block}}
-@media (prefers-color-scheme:dark){.mvpb,.mvp .kick{color:#D6B36E}}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) :is(.mvpb,.mvp .kick){color:#D6B36E}}:root[data-theme="dark"] :is(.mvpb,.mvp .kick){color:#D6B36E}
 /* chart toolbar, style drawer, delta court, toast */
 .vtools,.vtlbl{display:flex;justify-content:space-between;align-items:center;gap:8px}.vtools{margin:0 0 8px}
 .vttl{font-size:12px;font-weight:700;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -148,8 +148,8 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .cmph b{display:block;font-size:15px}.cmph small{color:var(--mute)}
 .cmps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cmps svg{width:100%;height:auto;display:block;border-radius:10px;background:#05070a}
-@media (prefers-color-scheme:light){body.home{--bg:#F4F1EA;--line:#E1DBCD}}
-:root{--tile:#F7F5EF}@media (prefers-color-scheme:dark){:root{--tile:#1b271f}}
+@media (prefers-color-scheme:light){:root:not([data-theme]) body.home{--bg:#F4F1EA;--line:#E1DBCD}}:root[data-theme="light"] body.home{--bg:#F4F1EA;--line:#E1DBCD}:root[data-theme="light"]{color-scheme:light}
+:root{--tile:#F7F5EF}@media (prefers-color-scheme:dark){:root:not([data-theme]){--tile:#1b271f}}
 #homeView h2{color:var(--mute)}
 #homeView .hero{background:#00471B;border:0;border-radius:18px}
 #homeView .leaders{gap:8px}
@@ -162,7 +162,7 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .strip .chip em{font-style:normal;font-weight:800;color:var(--win);margin-right:5px}.strip .chip i{font-style:normal;font-weight:800;color:var(--loss);margin-right:5px}
 .recap{cursor:pointer}
 .recap .kick{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7A5F1E}
-@media (prefers-color-scheme:dark){.recap .kick{color:#D6B36E}}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .recap .kick{color:#D6B36E}}:root[data-theme="dark"] .recap .kick{color:#D6B36E}
 .recap .rh{font-family:Fraunces,Georgia,serif;font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--green);margin:4px 0 8px}
 .recap .deck{font-size:14px;line-height:1.5;margin:0;color:var(--ink)}
 .recap .more{font-size:12px;font-weight:700;color:var(--green);margin-top:10px}
@@ -328,9 +328,10 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .rdBar{height:12px;border-radius:6px;background:var(--tile);overflow:hidden;position:relative}.rdBar i{display:block;height:100%;border-radius:6px}.rdBar b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line)}
 .rdRow .v{text-align:right;font-weight:700}.rdRow .p{text-align:right;color:var(--mute);font-size:12px}
 .rdHd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.rdHd select{max-width:170px}
+.top h1{margin-right:auto}#themeBtn{margin-left:8px;white-space:nowrap}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
-var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script></head><body><main>
-<div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span></div>
+var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
+<div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
 <div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="lineups">Lineups</button><button data-r="compare">Compare</button><button data-r="shots">Shot Chart</button><button data-r="grid">Grid</button></div>
 <div class="fbar" id="fbar" style="display:none"><button type="button" class="fbtn" id="fOpen">Filters <b id="fCount">0</b></button><div class="fchips" id="fChips"></div></div>
 <div class="fsheet" id="psheet"><div class="fpanel" role="dialog" aria-modal="true" aria-label="Choose a player">
@@ -3055,6 +3056,25 @@ document.addEventListener("click",async e=>{
  b.textContent=ok?"✓ Copied":"Copy failed";window.__lastCopied=url;
  setTimeout(()=>{b.textContent=old},1600);
 });
+
+// ---- THEME: Auto (follows the device) / Light / Dark. The choice is remembered on this device.
+const THEME={pref:"auto"};
+function themeApply(){
+ const mq=window.matchMedia?matchMedia("(prefers-color-scheme:dark)"):null,res=THEME.pref==="light"||THEME.pref==="dark"?THEME.pref:(mq&&mq.matches?"dark":"light");
+ document.documentElement.setAttribute("data-theme",res);
+ const b=$("themeBtn");if(b){b.textContent={auto:"\u25d0 Auto",light:"\u2600 Light",dark:"\u263e Dark"}[THEME.pref];b.setAttribute("aria-label","Color theme: "+THEME.pref+". Tap to change.");b.title="Color theme: "+THEME.pref+" (Auto follows your device)"}
+ try{const m=document.querySelector('meta[name="theme-color"]')||document.head.appendChild(Object.assign(document.createElement("meta"),{name:"theme-color"}));m.content=res==="dark"?"#0e1511":"#f6f8f6"}catch(e){}
+}
+(()=>{
+ try{const v=localStorage.getItem("celticsHub.theme");if(v==="light"||v==="dark"||v==="auto")THEME.pref=v}catch(e){}
+ themeApply();
+ const mq=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",()=>{if(THEME.pref==="auto"){themeApply();try{refresh()}catch(e){}}});
+ $("themeBtn").addEventListener("click",()=>{
+  THEME.pref={auto:"light",light:"dark",dark:"auto"}[THEME.pref];
+  try{localStorage.setItem("celticsHub.theme",THEME.pref)}catch(e){}
+  themeApply();try{refresh()}catch(e){}   // charts that draw their own colors repaint
+ });
+})();
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.r});
 window.addEventListener("hashchange",route);
 $("topLogo").innerHTML=teamLogoHtml("BOS",30,"☘");
