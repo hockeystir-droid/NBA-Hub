@@ -1,0 +1,88 @@
+// node smoke_statsviz.js : the ten extra Stats views (Compare / Roster / Trends / Impact tabs). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  p.on("console", m => { if (m.type() === "error" && !/403|Failed to load/.test(m.text())) errs.push(m.text()) });
+  await p.goto(BASE + "/#stats"); await p.waitForTimeout(1800);
+  const go = async (tab, sv) => { await p.click(`#stTabs button[data-st="${tab}"]`); if (sv) await p.click(`#stSub button[data-sv="${sv}"]`); await p.waitForTimeout(250) };
+  const viz = () => p.evaluate(() => $("stViz").innerHTML.length);
+  check("V1 six tabs", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#stTabs button")].map(b => b.textContent))) === JSON.stringify(["Table", "Scatter", "Compare", "Roster", "Trends", "Impact"]));
+  check("V2 table tab hides the new card and sub tabs", await p.evaluate(() => $("stViz").style.display === "none" && $("stSub").style.display === "none" && $("stTblCard").style.display !== "none"));
+  await go("Compare", "radar");
+  check("V3 radar draws one polygon per picked player (default 3)", await p.evaluate(() => document.querySelectorAll("#vRadarSvg polygon[data-rpoly]").length === 3));
+  check("V3b table of percentiles lists all 8 axes", await p.evaluate(() => document.querySelectorAll("#vRadarTbl tbody tr").length === 8));
+  const chips = await p.evaluate(() => [...document.querySelectorAll("#stViz [data-vpick]")].map(b => b.dataset.vpick));
+  const on0 = await p.evaluate(() => [...document.querySelectorAll("#stViz [data-vpick].on")].map(b => b.dataset.vpick));
+  const add = chips.find(c => !on0.includes(c));
+  await p.click(`#stViz [data-vpick="${add}"]`); await p.waitForTimeout(250);
+  check("V4 adding a 4th player adds a polygon", await p.evaluate(() => document.querySelectorAll("#vRadarSvg polygon[data-rpoly]").length === 4));
+  const add2 = chips.find(c => !on0.includes(c) && c !== add);
+  await p.click(`#stViz [data-vpick="${add2}"]`); await p.waitForTimeout(250);
+  check("V5 a 5th pick drops the oldest (max 4)", await p.evaluate(() => document.querySelectorAll("#vRadarSvg polygon[data-rpoly]").length === 4 && document.querySelectorAll("#stViz [data-vpick].on").length === 4));
+  check("V6 picks are in the address", await p.evaluate(() => /spick=\d+(%2C|,)\d+(%2C|,)\d+(%2C|,)\d+/.test(location.hash)));
+  await go("Compare", "heat");
+  const hr = await p.evaluate(() => document.querySelectorAll("#vHeatTbl tbody tr").length), tr = await p.evaluate(() => document.querySelectorAll("#stTbl tbody tr").length);
+  check("V7 heat grid has a row per table player with 14 value cells", hr > 3 && hr === tr && await p.evaluate(() => document.querySelectorAll("#vHeatTbl tbody tr:first-child td").length === 14));
+  check("V8 heat grid is sorted by average percentile", await p.evaluate(() => { const a = [...document.querySelectorAll("#vHeatTbl tbody tr")].map(r => +r.children[1].textContent).filter(x => !isNaN(x)); return a.every((x, i) => !i || a[i - 1] >= x) }));
+  await p.click("#vHeatTbl a.vname"); await p.waitForTimeout(300);
+  check("V9 a name opens the player", await p.evaluate(() => /player-/.test(location.hash)));
+  await p.goto(BASE + "/#stats?stab=compare&sview=slope"); await p.waitForTimeout(1500);
+  check("V10 slope: deep link opens it, one line per player", await p.evaluate(() => document.querySelectorAll("#vSlopeSvg g[data-slope]").length > 3));
+  await p.selectOption('#stViz select[data-vsel="sb"]', "ast"); await p.waitForTimeout(250);
+  check("V11 slope right stat changes", await p.evaluate(() => /AST/.test(document.querySelector("#vSlopeSvg").textContent) && /ssb=ast/.test(location.hash)));
+  await go("Roster", "bubbles");
+  const bub = await p.evaluate(() => document.querySelectorAll("#vBubSvg circle[data-pid]").length);
+  check("V12 bubbles: one per Celtics player and clickable", bub > 3);
+  await p.click("#vBubSvg circle[data-pid]"); await p.waitForTimeout(300);
+  check("V12b bubble opens the player", await p.evaluate(() => /player-/.test(location.hash)));
+  await p.goto(BASE + "/#stats?stab=roster&sview=dist"); await p.waitForTimeout(1500);
+  check("V13 distribution has dots, a median line and Celtics dots", await p.evaluate(() => document.querySelectorAll("#vDistSvg circle").length > 20 && !!document.querySelector("#vDistSvg line[data-median]") && document.querySelectorAll("#vDistSvg circle[data-pid]").length > 3));
+  const before = await p.evaluate(() => document.querySelector("#vDistSvg line[data-median]").getAttribute("x1"));
+  await p.selectOption('#stViz select[data-vsel="ds"]', "reb"); await p.waitForTimeout(250);
+  check("V14 distribution stat changes (median moves)", await p.evaluate(b0 => document.querySelector("#vDistSvg line[data-median]").getAttribute("x1") !== b0 && /sds=reb/.test(location.hash), before));
+  await go("Roster", "ladder");
+  const lad = await p.evaluate(() => [...document.querySelectorAll("#vLadder .vlad")].map(r => r.querySelector(".vr b").textContent));
+  check("V15 rank ladder lists stats with ranks", lad.length >= 8 && lad.every(x => /^\d+(st|nd|rd|th)$/.test(x)), lad.join(","));
+  check("V15b strongest first", await p.evaluate(() => { const a = [...document.querySelectorAll("#vLadder .vt i")].map(i => parseFloat(i.style.width)); return a.every((x, i) => !i || a[i - 1] >= x - 1e-9) }));
+  const other = await p.evaluate(() => [...document.querySelectorAll("#stViz [data-vpick]:not(.on)")][0].dataset.vpick);
+  await p.click(`#stViz [data-vpick="${other}"]`); await p.waitForTimeout(250);
+  check("V16 ladder follows the picked player (single pick)", await p.evaluate(o => document.querySelectorAll("#stViz [data-vpick].on").length === 1 && document.querySelector("#stViz [data-vpick].on").dataset.vpick === o, other));
+  await go("Trends", "log");
+  check("V17 game log draws rolling lines", await p.evaluate(() => document.querySelectorAll("#vLogSvg path[data-roll]").length >= 1 && document.querySelectorAll("#vLogSvg circle").length > 10));
+  await p.selectOption('#stViz select[data-vsel="roll"]', "3"); await p.waitForTimeout(250);
+  check("V18 rolling window setting is kept in the address", await p.evaluate(() => /sroll=3/.test(location.hash)));
+  await p.selectOption('#stViz select[data-vsel="gs"]', "ts"); await p.waitForTimeout(250);
+  check("V19 stat can be TS%", await p.evaluate(() => /TS%/.test($("stViz").textContent) && document.querySelectorAll("#vLogSvg path[data-roll]").length >= 1));
+  await go("Trends", "hot");
+  check("V20 hot/cold: bars with both directions possible and the stat carries over", await p.evaluate(() => document.querySelectorAll("#vHotSvg g[data-hot]").length >= 3 && /TS%/.test($("stViz").textContent)));
+  await go("Impact", "net");
+  check("V21 net bars: NET and ON-OFF charts", await p.evaluate(() => document.querySelectorAll("#vNet svg").length === 2 && /NET/.test($("vNet").textContent) && /ON-OFF/.test($("vNet").textContent)));
+  await go("Impact", "lineups");
+  check("V22 lineup bubbles", await p.evaluate(() => document.querySelectorAll("#vLnSvg circle[data-ln]").length >= 1));
+  // filters carry through
+  await p.click("#stCtl details summary"); await p.click('button[data-s="pos"][data-v="G"]'); await p.waitForTimeout(300);
+  await go("Compare", "heat");
+  const gr = await p.evaluate(() => document.querySelectorAll("#vHeatTbl tbody tr").length);
+  check("V23 position filter narrows the heat grid", gr < hr && gr > 0, gr + " vs " + hr);
+  // deep link round trip & bad values
+  await p.goto(BASE + "/?fresh=1#stats?stab=trends&sview=bogus&sgs=zzz"); await p.waitForTimeout(1500);
+  check("V24 bad view/stat in the link falls back safely", await p.evaluate(() => ST2.tab === "Trends" && ST2.v === "log" && ST2.gs === "pts") && errs.length === 0);
+  await p.goto(BASE + "/#stats?stab=scatter"); await p.waitForTimeout(1200);
+  check("V25 scatter tab still works", await p.evaluate(() => $("stScatter").style.display !== "none" && $("stViz").style.display === "none"));
+  // phone
+  const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  ph.on("pageerror", e => errs.push(e.message));
+  let over = [];
+  for (const [t, v] of [["compare", "radar"], ["compare", "heat"], ["compare", "slope"], ["roster", "bubbles"], ["roster", "dist"], ["roster", "ladder"], ["trends", "log"], ["trends", "hot"], ["impact", "net"], ["impact", "lineups"]]) {
+    await ph.goto(`${BASE}/#stats?stab=${t}&sview=${v}`); await ph.waitForTimeout(1200);
+    const w = await ph.evaluate(() => document.documentElement.scrollWidth);
+    if (w > 392) over.push(v + ":" + w);
+  }
+  check("V26 no sideways page scroll on a phone for any view", over.length === 0, over.join(" "));
+  check("V27 no script errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
+})();
