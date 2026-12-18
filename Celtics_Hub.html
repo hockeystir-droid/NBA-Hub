@@ -239,6 +239,11 @@ button.star{border:0;background:transparent;color:var(--mute);font-size:17px;lin
 .stcards{margin-top:10px!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 10px}.stcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;position:relative}.stcard:hover{border-color:var(--green)}
 .stcard .nm{font-weight:800;line-height:1.2;font-size:14px}.stcard small{color:var(--mute);display:block}.stcard .ln{font-variant-numeric:tabular-nums;font-size:13px;margin-top:5px;font-weight:700}.stcard .star{position:absolute;top:4px;right:4px}
 .stcard .tl{display:flex;align-items:center;gap:5px}
+.pbio{display:flex;gap:14px;align-items:center}.pbio h2{margin:0;font-size:22px;text-transform:none;letter-spacing:0;color:var(--ink)}.pfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.pfacts div{background:var(--tile);border-radius:12px;padding:8px 10px}.pfacts small{display:block;color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.pfacts b{font-size:14px}
+.honors{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.honors span{background:var(--tile);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}.honors span b{color:var(--gold)}
+.ptabs{margin:10px 0}#pHead>div:first-child:not(.lbl):not(.stats){display:none!important}.pstints{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.pstint{display:flex;gap:6px;align-items:center;background:var(--tile);border-radius:12px;padding:6px 10px;font-size:12px;text-decoration:none;color:var(--ink)}.pstint small{color:var(--mute);display:block;font-size:11px}
+.pcareer td.sub,.pcareer td.sub+td{color:var(--mute)}.pcareer tr.sub td{font-size:12px;color:var(--mute)}.pcareer tr.tot td{font-weight:800;border-top:2px solid var(--line)}.pcareer tr.pk td{background:var(--tile)}
+.pchart{overflow-x:auto}.pchart svg{display:block}.pcolbig{display:flex;gap:12px;align-items:center;margin-bottom:6px}.pcolbig b{font-size:20px}
 .pwho{display:flex;align-items:center;gap:10px;min-width:0}.pitem .star{margin-left:2px}.pitem small{color:var(--mute);font-weight:500;white-space:nowrap}.pitem em{font-style:normal;font-size:10px;font-weight:800;color:var(--green);letter-spacing:.06em;margin-left:7px}
 .blurb{font-size:14px;line-height:1.5}
 .blurb .kick{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
@@ -515,6 +520,11 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card" id="stTblWrap" style="display:none"><div class="twrap" id="stFavTbl"></div><p class="note">Per-game season averages for every NBA player in your feed. Tap a name to open the player. Tap the star to remove.</p></div>
 </section>
 <section id="playerView" style="display:none">
+<div class="card" id="pBio"></div>
+<div class="tabs ptabs" id="pTabs" role="tablist" aria-label="Player sections"></div>
+<div id="pCareerWrap" style="display:none"><div class="card" id="pCareer"></div></div>
+<div id="pCollegeWrap" style="display:none"><div class="card" id="pCollege"></div></div>
+<div id="pSeasonWrap">
 <div class="card blurb" id="pBlurb"></div>
 <div class="card" id="pRadar"></div>
 <div class="card" id="pHead"></div>
@@ -522,6 +532,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card" id="pWA"></div>
 <div class="card"><div class="lbl">Game log</div><div id="pLog"></div></div>
 <div class="card"><div class="lbl">Splits</div><div class="twrap" id="pSplits"></div><p class="note">Splits use every game this season, so compare each row with the Season line.</p></div>
+</div>
 </section>
 <section id="teamView" style="display:none">
 <div class="card" id="tmHead"></div>
@@ -2574,12 +2585,13 @@ function renderLeaguePlayer(pid,l){
  const g=Math.max(1,l.gp||1),f=(v,d=1)=>v==null||!isFinite(v)?"\u2013":v.toFixed(d),pg=k=>l[k]/g;
  const cells=[["GP",l.gp],["MPG",f(pg("min"))],["PTS",f(pg("pts"))],["REB",f(pg("reb"))],["AST",f(pg("ast"))],["STL",f(pg("stl"))],["BLK",f(pg("blk"))],["FG%",l.fga?f(100*l.fgm/l.fga):"\u2013"],["3P%",l.fg3a?f(100*l.fg3m/l.fg3a):"\u2013"],["TS%",l.fga+l.fta?f(100*l.pts/(2*(l.fga+.44*l.fta))):"\u2013"]];
  const cmpTo=PLAYERS[0]?PLAYERS[0].id:"";
- $("pHead").innerHTML=`<div style="display:flex;gap:12px;align-items:center">${avatarHtml(pid,l.name,72)}<div><div style="font-size:18px;font-weight:800">${eh(l.name)}${starBtn(pid,l.name)}</div><div class="note" style="margin:0;display:flex;align-items:center;gap:6px">${l.team?teamLogoHtml(l.team,18)+` <a href="#team-${eh(l.team)}" style="color:inherit">${eh(l.team)}</a>`:"NBA"} \u00b7 season averages</div></div></div>`
+ $("pHead").innerHTML=`<div class="lbl" style="margin-top:0">This season \u00b7 all NBA games</div>`
   +`<div class="stats" style="margin-top:12px">${cells.map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("")}</div>`
   +(cmpTo?`<div style="margin-top:12px"><button type="button" class="fbtn" data-go="compare-${eh(pid)}-${eh(cmpTo)}">Compare with a Celtic</button></div>`:"")
   +`<p class="note">Shot charts, game logs and splits are kept for the teams your server tracks. Everything else here comes from the league-wide season feed.</p>`;
 }
 function renderPlayer(pid){
+ if(typeof pfLoad==="function")pfLoad(pid);
  const _l=!PLAYERS.some(p=>String(p.id)===String(pid))?LEAGUE.find(a=>String(a.pid)===String(pid)):null;
  const _own=["pBlurb","pRadar","pDiet","pWA"].map($).concat([$("pLog").parentNode,$("pSplits").parentNode]);
  if(_l){PL_ID=pid;_own.forEach(e=>e.style.display="none");renderLeaguePlayer(pid,_l);return}
@@ -4331,6 +4343,97 @@ async function starSync(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-ST_SYNC.at>20e3)starSync()});
 starBadge();starSync();
+
+// ---- PLAYER PROFILE: bio, career, college, honors (from /player/{id}/profile) ------------------
+const PF={cache:{},tab:"season",po:false,metric:"pts",pid:null,state:"idle"};
+const PF_METRICS=[["pts","PTS"],["reb","REB"],["ast","AST"],["stl","STL"],["blk","BLK"],["min","MIN"],["fg","FG%"],["fg3","3P%"],["ft","FT%"],["ts","TS%"]];
+function pfLoad(pid){
+ pid=String(pid);
+ if(PF.pid!==pid){PF.pid=pid;PF.tab="season";PF.po=false}
+ const hit=PF.cache[pid];
+ if(hit){PF.state=hit.empty?"fail":"ok";pfRender();return}
+ PF.state="loading";pfRender();
+ fetch((typeof API==="string"?API:"")+"/player/"+encodeURIComponent(pid)+"/profile").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  const empty=!d||!(d.bio||d.regular);
+  if(!empty)PF.cache[pid]=d;
+  if(PF.pid!==pid)return;
+  PF.state=empty?"fail":"ok";if(empty)PF.cache[pid]={empty:true,at:Date.now()};pfRender();
+ }).catch(()=>{if(PF.pid!==pid)return;PF.state="fail";pfRender()});
+}
+function pfData(){const d=PF.cache[PF.pid];return d&&!d.empty?d:null}
+const pfN=(v,d=1)=>v==null||!isFinite(v)?"\u2013":Number(v).toFixed(d);
+function pfTeamCell(t){
+ if(!t)return"";
+ if(t==="TOT")return"<b>TOT</b>";
+ const c=teamCode(t),known=TEAM_NAMES&&TEAM_NAMES[c];
+ return `<span style="display:inline-flex;align-items:center;gap:5px">${teamLogoHtml(c,18)}${known?`<a href="#team-${c}" style="color:inherit;text-decoration:none">${eh(t)}</a>`:eh(t)}</span>`;
+}
+function pfRender(){
+ const pid=PF.pid;if(!pid||CUR!=="player")return;
+ const d=pfData(),inf=pRec(pid),b=(d&&d.bio)||{},name=b.name||inf.name;
+ const dr=b.draft,draftTxt=dr?(dr.undrafted?"Undrafted":dr.year+(dr.round?" \u00b7 Round "+dr.round:"")+(dr.pick?", Pick "+dr.pick:"")):null;
+ const facts=[["Team",b.team_name||(inf.team?TEAM_NAMES[inf.team]||inf.team:"")],["Position",b.position||inf.pos],["Number",b.jersey?"#"+b.jersey:""],["Height / weight",[b.height,b.weight?b.weight+" lb":""].filter(Boolean).join(" \u00b7 ")],
+  ["Age",b.age!=null?b.age+(b.born?" ("+b.born+")":""):""],["From",b.country],["Draft",draftTxt],["Experience",b.exp!=null?(b.exp?b.exp+(b.exp===1?" season":" seasons"):"Rookie"):""],
+  ["College",b.school||(d&&d.bio?"None":"")]].filter(x=>x[1]);
+ const col=d&&d.college,hon=(d&&d.honors)||[];
+ $("pBio").innerHTML=`<div class="pbio">${avatarHtml(pid,name,84)}<div style="min-width:0"><h2>${eh(name)}${mvpTag(pid)}${starBtn(pid,name)}</h2><div class="note" style="margin:2px 0 0;display:flex;gap:6px;align-items:center">${(b.team||inf.team)?teamLogoHtml(b.team||inf.team,18):""}${eh([b.team_name||"",b.position||inf.pos||""].filter(Boolean).join(" \u00b7 "))}${b.active===false?" \u00b7 not on a roster":""}</div></div></div>`
+  +(facts.length?`<div class="pfacts">${facts.map(f=>`<div><small>${f[0]}</small><b>${eh(f[1])}</b></div>`).join("")}</div>`:"")
+  +(hon.length?`<div class="honors">${hon.map(h=>`<span title="${eh(h.seasons.join(", "))}"><b>${h.n>1?h.n+"\u00d7":"\u2605"}</b> ${eh(h.name)}</span>`).join("")}</div>`:"")
+  +(PF.state==="loading"?`<p class="note">Loading career history\u2026</p>`:PF.state==="fail"?`<p class="note">Career history comes from the NBA site and could not be loaded right now. <button type="button" class="lnk" id="pfRetry">Try again</button></p>`:"");
+ const tabs=[["season","This season"],["career","Career"]];if(col||(b.school&&d))tabs.push(["college","College"]);
+ if(!tabs.some(t=>t[0]===PF.tab))PF.tab="season";
+ $("pTabs").innerHTML=tabs.map(t=>`<button type="button" role="tab" data-pt="${t[0]}" class="${PF.tab===t[0]?"on":""}" aria-selected="${PF.tab===t[0]}">${t[1]}</button>`).join("");
+ $("pSeasonWrap").style.display=PF.tab==="season"?"":"none";
+ $("pCareerWrap").style.display=PF.tab==="career"?"":"none";
+ $("pCollegeWrap").style.display=PF.tab==="college"?"":"none";
+ if(PF.tab==="career")pfCareer(d);
+ if(PF.tab==="college")pfCollege(d);
+}
+function pfCareer(d){
+ const el=$("pCareer");
+ if(!d||!d.regular){el.innerHTML=PF.state==="loading"?`<div class="note">Loading\u2026</div>`:`<div class="note">No career data yet.</div>`;return}
+ const rows=PF.po?d.playoffs:d.regular,car=d.career&&(PF.po?d.career.playoffs:d.career.regular);
+ const hasPo=d.playoffs&&d.playoffs.length;
+ if(PF.po&&!hasPo)PF.po=false;
+ const main=rows.filter(r=>r.team==="TOT"||!rows.some(x=>x.season===r.season&&x.team==="TOT"));   // one row per season
+ const m=PF.metric,pctM=["fg","fg3","ft","ts"].includes(m);
+ const tiles=car?[["GP",car.gp],["PTS",pfN(car.pts)],["REB",pfN(car.reb)],["AST",pfN(car.ast)],["FG%",pfN(car.fg)],["3P%",pfN(car.fg3)],["FT%",pfN(car.ft)],["TS%",pfN(car.ts)]]:[];
+ // team stints, in order
+ const stints=[];main.forEach(r=>{});
+ const seen=[];rows.filter(r=>r.team&&r.team!=="TOT").forEach(r=>{const l=seen[seen.length-1];if(l&&l.team===r.team&&true)l.to=r.season;else seen.push({team:r.team,from:r.season,to:r.season})});
+ const yr=x=>x.slice(0,4)+"\u2013"+x.slice(5);const short=x=>"\u2019"+x.slice(2,4)+"\u2013"+x.slice(5);
+ // chart
+ const vals=main.map(r=>r[m]),mx=Math.max(1,...vals.filter(v=>v!=null)),hi=Math.max(...vals.filter(v=>v!=null),0);
+ const bw=38,H=190,top=22,base=H-34,W=Math.max(300,main.length*bw+20);
+ const bars=main.map((r,i)=>{const v=r[m],h=v==null?0:Math.max(2,(base-top)*v/mx),x=10+i*bw;return `<g><title>${yr(r.season)} ${eh(r.team==="TOT"?"(traded)":r.team)}: ${pfN(v)}${pctM?"%":""}</title><rect x="${x+4}" y="${base-h}" width="${bw-8}" height="${h}" rx="4" style="fill:${v===hi&&v>0?"var(--gold)":"var(--green)"}" fill-opacity=".9"/><text x="${x+bw/2}" y="${base-h-5}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${pfN(v)}</text><text x="${x+bw/2}" y="${base+13}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".65">${short(r.season)}</text><text x="${x+bw/2}" y="${base+26}" text-anchor="middle" font-size="8" fill="currentColor" opacity=".55">${eh(r.team==="TOT"?"TOT":r.team)}</text></g>`}).join("");
+ const cell=(r,sub)=>`<td>${r.gp}</td><td>${r.gs}</td><td>${pfN(r.min)}</td><td><b>${pfN(r.pts)}</b></td><td>${pfN(r.reb)}</td><td>${pfN(r.ast)}</td><td>${pfN(r.stl)}</td><td>${pfN(r.blk)}</td><td>${pfN(r.tov)}</td><td>${pfN(r.fg)}</td><td>${pfN(r.fg3)}</td><td>${pfN(r.ft)}</td><td>${pfN(r.ts)}</td>`;
+ const body=rows.map(r=>{const sub=r.team!=="TOT"&&rows.some(x=>x.season===r.season&&x.team==="TOT");return `<tr class="${sub?"sub":""}"><td class="pl">${sub?"":yr(r.season)}</td><td>${pfTeamCell(r.team)}</td><td>${sub?"":(r.age||"")}</td>${cell(r)}</tr>`}).join("");
+ el.innerHTML=`<div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap"><div class="lbl" style="margin:0">NBA career${PF.po?" \u00b7 playoffs":""}</div>${hasPo?`<div class="seg" id="pfPo"><button type="button" data-po="0" class="${PF.po?"":"on"}">Regular season</button><button type="button" data-po="1" class="${PF.po?"on":""}">Playoffs</button></div>`:""}</div>`
+  +(tiles.length?`<div class="pfacts" style="grid-template-columns:repeat(auto-fit,minmax(70px,1fr));margin:10px 0">${tiles.map(t=>`<div style="text-align:center"><small>${t[0]}</small><b style="font-size:16px">${t[1]}</b></div>`).join("")}</div><div class="note" style="margin:-4px 0 8px">Career averages${PF.po?" in the playoffs":""}.</div>`:"")
+  +(seen.length?`<div class="lbl">Teams</div><div class="pstints">${seen.map(t=>{const c=teamCode(t.team),known=TEAM_NAMES&&TEAM_NAMES[c];return `<${known?`a href="#team-${c}"`:"div"} class="pstint">${teamLogoHtml(c,26)}<span><b>${eh(t.team)}</b><small>${t.from.slice(0,4)}${t.from===t.to?"":"\u2013"+t.to.slice(0,4)}</small></span></${known?"a":"div"}>`}).join("")}</div>`:"")
+  +(main.length?`<div class="lbl">By season</div><div class="tabs chips" id="pfMetric" style="margin-bottom:6px">${PF_METRICS.map(x=>`<button type="button" data-m="${x[0]}" class="${x[0]===m?"on":""}">${x[1]}</button>`).join("")}</div><div class="pchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${m} by season" style="width:100%;min-width:${W}px;max-width:${Math.round(W*1.5)}px;height:auto">${bars}</svg></div>`:"")
+  +`<div class="lbl">Season by season</div><div class="twrap pcareer"><table class="st" style="min-width:760px"><thead><tr><th class="pl">Season</th><th>Team</th><th>Age</th><th>GP</th><th>GS</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th></tr></thead><tbody>${body}${car?`<tr class="tot"><td class="pl">Career</td><td></td><td></td>${cell(car)}</tr>`:""}</tbody></table></div>`
+  +`<p class="note">Per-game averages. A traded season shows the season total (TOT) and then each team.</p>`;
+}
+function pfCollege(d){
+ const el=$("pCollege"),col=d&&d.college,b=(d&&d.bio)||{};
+ if(!col){el.innerHTML=`<div class="lbl" style="margin-top:0">College</div><div class="pcolbig"><b>${eh(b.school||"")}</b></div><div class="note">The NBA site has no college stats for this player.</div>`;return}
+ const rows=col.seasons,c=col.career,yr=x=>x.slice(0,4)+"\u2013"+x.slice(5);
+ const cell=r=>`<td>${r.gp}</td><td>${r.gs}</td><td>${pfN(r.min)}</td><td><b>${pfN(r.pts)}</b></td><td>${pfN(r.reb)}</td><td>${pfN(r.ast)}</td><td>${pfN(r.stl)}</td><td>${pfN(r.blk)}</td><td>${pfN(r.fg)}</td><td>${pfN(r.fg3)}</td><td>${pfN(r.ft)}</td>`;
+ const tiles=c?[["GP",c.gp],["PTS",pfN(c.pts)],["REB",pfN(c.reb)],["AST",pfN(c.ast)],["FG%",pfN(c.fg)],["3P%",pfN(c.fg3)],["FT%",pfN(c.ft)]]:[];
+ el.innerHTML=`<div class="lbl" style="margin-top:0">College</div><div class="pcolbig"><b>${eh(col.school||b.school||"")}</b><span class="note" style="margin:0">${rows.length} season${rows.length===1?"":"s"} \u00b7 ${yr(rows[0].season)}${rows.length>1?" to "+yr(rows[rows.length-1].season).slice(0,4)+"\u2013"+rows[rows.length-1].season.slice(5):""}</span></div>`
+  +(tiles.length?`<div class="pfacts" style="grid-template-columns:repeat(auto-fit,minmax(70px,1fr));margin:10px 0">${tiles.map(t=>`<div style="text-align:center"><small>${t[0]}</small><b style="font-size:16px">${t[1]}</b></div>`).join("")}</div><div class="note" style="margin:-4px 0 8px">College career averages.</div>`:"")
+  +`<div class="twrap pcareer"><table class="st" style="min-width:620px"><thead><tr><th class="pl">Season</th><th>School</th><th>Age</th><th>GP</th><th>GS</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG%</th><th>3P%</th><th>FT%</th></tr></thead><tbody>`
+  +rows.map(r=>`<tr><td class="pl">${yr(r.season)}</td><td>${eh(r.school||col.school||"")}</td><td>${r.age||""}</td>${cell(r)}</tr>`).join("")+(c?`<tr class="tot"><td class="pl">College career</td><td></td><td></td>${cell(c)}</tr>`:"")+`</tbody></table></div>`;
+}
+document.addEventListener("click",e=>{
+ if(CUR!=="player")return;
+ const t=e.target.closest("#pTabs button[data-pt]");if(t){PF.tab=t.dataset.pt;pfRender();return}
+ const po=e.target.closest("#pfPo button[data-po]");if(po){PF.po=po.dataset.po==="1";pfRender();return}
+ const mm=e.target.closest("#pfMetric button[data-m]");if(mm){PF.metric=mm.dataset.m;pfRender();return}
+ if(e.target.closest("#pfRetry")){delete PF.cache[PF.pid];pfLoad(PF.pid)}
+});
+if(CUR==="player"&&PL_ID!=null)pfLoad(PL_ID);
 navSync(CUR);
 </script>
 </body></html>

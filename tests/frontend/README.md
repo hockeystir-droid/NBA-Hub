@@ -34,6 +34,9 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_teamtabs.js` (port 8765): team pages: team colors (light and dark), Overview / Schedule / History tabs, schedule filters, Finals timeline, phone width.
 - `smoke_teamseasons.js` (port 8765, NBA endpoints mocked): season picker on team pages, past-season view, season-by-season history.
 - `smoke_stars.js` (port 8765): starred players (stats filter, Compare picker, player and team pages, storage safety).
+- `smoke_starred.js` (port 8765): the Starred tab and cross-device sync (server mocked).
+- `smoke_leaderlink.js` (port 8765): team-page leaders and rosters open the player page.
+- `smoke_profile.js` (port 8765): player profile tabs, bio, honors, career chart/table, college (profile endpoint mocked).
 - `smoke_statsviz.js` (port 8765): the ten extra Stats views (Compare, Roster, Trends, Impact tabs): picks, filters, deep links, phone width.
 - `smoke_stgraph.js` (port 8765): Stats graph beside the table: follows sort/filters/mode, checkboxes, league average line, pin, links.
 - Backend: `PYTHONPATH=. python -m tests.test_leagueavg` (league-wide averages source).

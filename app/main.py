@@ -1,11 +1,11 @@
-import asyncio, json
+import asyncio, json, re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -281,6 +281,13 @@ def team_page(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ)
 def team_years(abbr: str):
     """Season-by-season history for one franchise (record, seed, playoff record, how far it got); [] when the NBA site is unreachable."""
     return teamyearsmod.rows(_team(abbr))
+
+@app.get("/player/{pid}/profile")
+def player_profile(pid: str):
+    """Bio, college, NBA season-by-season stats (regular season and playoffs), honors and college averages for any player; {} when the NBA site is unreachable."""
+    if not re.fullmatch(r"\d{1,10}", pid):
+        raise HTTPException(400, "bad player id")
+    return playerbiomod.profile(pid)
 
 @app.get("/team/{abbr}/schedule")
 def team_schedule(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):

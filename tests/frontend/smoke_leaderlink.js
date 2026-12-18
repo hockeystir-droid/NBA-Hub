@@ -12,7 +12,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   const pid = await p.evaluate(() => document.querySelector("#tmLead .lgl[data-pid]").dataset.pid);
   await p.click("#tmLead .lgl[data-pid]"); await p.waitForTimeout(800);
   check("V2 clicking a leader opens the player page, not Compare", await p.evaluate(x => location.hash === "#player-" + x, pid), await p.evaluate(() => location.hash));
-  check("V3 non-tracked player page shows name, team and season line", await p.evaluate(() => { const h = document.getElementById("pHead"); return getComputedStyle(document.getElementById("playerView")).display !== "none" && /season averages/.test(h.textContent) && /PTS/.test(h.textContent) && h.querySelector("button.star") && !/#\d+$/.test(h.querySelector("div div").textContent.trim()); }));
+  check("V3 non-tracked player page shows name and star (bio) and the season line", await p.evaluate(() => { const h = document.getElementById("pHead"), b = document.getElementById("pBio"); return getComputedStyle(document.getElementById("playerView")).display !== "none" && /all NBA games/.test(h.textContent) && /PTS/.test(h.textContent) && b.querySelector("button.star") && !/^#\d+/.test(b.querySelector("h2").textContent.trim()); }));
   check("V4 game log and splits cards are hidden for them", await p.evaluate(() => getComputedStyle(document.getElementById("pLog").parentNode).display === "none"));
   await p.goBack(); await p.waitForTimeout(600);
   await p.click("#tmPlayers tbody a"); await p.waitForTimeout(600);

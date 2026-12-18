@@ -40,8 +40,8 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("R12 tapping the row still picks the player", await p.evaluate(() => !document.getElementById("psheet").classList.contains("open")));
   // player page
   await p.goto(BASE + "/?r=2#player-" + rows[4]); await p.waitForTimeout(1500);
-  check("R13 player page has a lit star", await p.evaluate(() => { const s = document.querySelector("#pHead button.star"); return !!s && s.classList.contains("on") }));
-  await p.click("#pHead button.star"); await p.waitForTimeout(250);
+  check("R13 player page has a lit star", await p.evaluate(() => { const s = document.querySelector("#pBio button.star"); return !!s && s.classList.contains("on") }));
+  await p.click("#pBio button.star"); await p.waitForTimeout(250);
   check("R14 unstarring there removes it", !(await stars()).includes(rows[4]));
   // team page
   await p.goto(BASE + "/?r=3#team-BOS"); await p.waitForTimeout(1800);
