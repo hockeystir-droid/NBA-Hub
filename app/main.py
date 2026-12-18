@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from . import leagueavg, news as newsmod
+from . import leagueavg, news as newsmod, teams as teamsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -255,6 +255,13 @@ def league_stats(response: Response, season: str | None = SeasonQ, season_type: 
                  min_gp: int = Query(5, ge=1), min_mpg: float = Query(10.0, ge=0), pool: str = PoolQ):
     """Same as /stats?team=ALL, for league-wide scatter charts."""
     return _stats(response, "ALL", season, season_type, min_gp, min_mpg, pool)
+
+@app.get("/team/{abbr}")
+def team_page(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Everything a team's landing page needs except player stats and news: record, conference standings, last ten results,
+    next games and franchise history. Works for all 30 teams (it reads the stored league schedule and scores)."""
+    t = _team(abbr)
+    return teamsmod.team_page(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
 
 @app.get("/news")
 async def news(team: str | None = None):

@@ -1,0 +1,64 @@
+// node smoke_team.js : team landing pages (#team-XXX) and logo links from other pages. Server on :8765 (seeded, BOS MIA NYK CHI).
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+const now = Date.now() / 1000, mk = (p, n) => Array.from({ length: n }, (_, i) => ({ title: `${p} story ${i + 1}`, url: `https://e.com/${p}/${i}`, source: "ESPN", ts: now - 3600 * (i + 1) }));
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await p.route("**/news*", r => r.fulfill({ json: { team: "MIA", team_name: "Miami Heat", team_items: mk("Heat", 7), nba_items: mk("NBA", 7) } }));
+  const q = (f, a) => p.evaluate(f, a), vis = id => p.evaluate(i => getComputedStyle(document.getElementById(i)).display !== "none", id);
+  await p.goto(BASE + "/#team-MIA"); await p.waitForTimeout(2200);
+  check("M1 deep link opens the team page", await vis("teamView") && !(await vis("homeView")));
+  check("M2 header: name, conference/division, record pills", await q(() => /Miami Heat/.test(document.querySelector("#tmHead h2").textContent) && /Eastern Conference · Southeast Division · since 1988/.test(document.querySelector("#tmHead small").textContent) && /\d+-\d+/.test(document.querySelector(".tmpill").textContent)));
+  check("M3 stat tiles: PPG, OPP PPG, NET, home, away", await q(() => [...document.querySelectorAll("#tmHead .stats small")].map(x => x.textContent).join() === "PPG,OPP PPG,NET,HOME,AWAY"));
+  check("M4 recent results list with W/L, opponent, score", await q(() => document.querySelectorAll("#tmResults .tmres").length > 0 && /^[WL]$/.test(document.querySelector("#tmResults em").textContent) && /\d+–\d+/.test(document.querySelector("#tmResults .sc").textContent)));
+  check("M5 team news (left, highlighted) and NBA news (right)", await q(() => document.querySelectorAll("#tmNewsTeam a").length === 6 && document.querySelectorAll("#tmNewsNba a").length === 6 && /Miami Heat news/.test(document.getElementById("tmNewsHd").textContent)));
+  check("M6 players table lists only this team's players, best scorer first", await q(() => { const r = [...document.querySelectorAll("#tmPlayers tbody tr")]; const pts = r.map(x => +x.cells[3].textContent); return r.length >= 5 && r.every(x => /MIA/.test(x.cells[0].textContent)) && pts.every((v, i) => !i || pts[i - 1] >= v) }));
+  check("M7 team leaders strip", await q(() => document.querySelectorAll("#tmLead .lgl").length === 3));
+  check("M8 conference standings with this team highlighted, East only", await q(() => { const rows = [...document.querySelectorAll("#tmStand tbody tr")]; return rows.length === 15 && document.querySelectorAll("#tmStand tr.me").length === 1 && /MIA/.test(document.querySelector("#tmStand tr.me").textContent) && /Eastern/.test(document.getElementById("tmStHd").textContent) }));
+  check("M9 history: title count, years and story", await q(() => document.querySelector("#tmHist .tmbig").textContent === "3" && [...document.querySelectorAll("#tmHist .tmti span")].map(x => x.textContent).join() === "2006,2012,2013" && /Dwyane Wade/.test(document.getElementById("tmHist").textContent)));
+  await p.click('#tmStand tr[data-team="NYK"] td.pl'); await p.waitForTimeout(1200);
+  check("M10 clicking a standings row opens that team", await q(() => location.hash === "#team-NYK" && /New York Knicks/.test(document.querySelector("#tmHead h2").textContent) && document.querySelector("#tmHist .tmbig").textContent === "3"));
+  await p.goto(BASE + "/#team-BOS"); await p.waitForTimeout(1800);
+  check("M11 Celtics page: 18 titles and shortcut buttons to shots, stats, lineups", await q(() => document.querySelector("#tmHist .tmbig").textContent === "18" && document.querySelectorAll('#tmHead [data-go]').length === 3));
+  check("M12 Celtics players link to their hub player pages", await q(() => /#player-\d+/.test(document.querySelector("#tmPlayers tbody a").getAttribute("href"))));
+  check("M13 a team nobody tracks still gets a full page (TOR)", await (async () => { await p.goto(BASE + "/#team-TOR"); await p.waitForTimeout(1500); return q(() => /Toronto Raptors/.test(document.querySelector("#tmHead h2").textContent) && document.querySelector("#tmHist .tmbig").textContent === "1" && /2019/.test(document.getElementById("tmHist").textContent)) })());
+  await p.goto(BASE + "/#team-ZZZ"); await p.waitForTimeout(1000);
+  check("M14 unknown team falls back to home", await vis("homeView") && !(await vis("teamView")));
+  // logo clicks from other pages
+  await p.goto(BASE + "/#home"); await p.waitForTimeout(1800);
+  const chip = '#recent .chip .tlogo[data-team]';
+  const t0 = await q(() => document.querySelector('#recent .chip .tlogo[data-team]')?.dataset.team);
+  await p.click(chip); await p.waitForTimeout(800);
+  check("L1 clicking a logo on a Home game chip opens that team's page (not the game)", await q(t => location.hash === "#team-" + t, t0) && await vis("teamView"), t0 + " " + await q(() => location.hash));
+  await p.goto(BASE + "/#league"); await p.waitForTimeout(1800);
+  const lt = await q(() => document.querySelector('#leagueGames .tlogo[data-team]')?.dataset.team);
+  if (lt) { await p.click('#leagueGames .tlogo[data-team]'); await p.waitForTimeout(800) }
+  check("L2 clicking a logo on a League scoreboard card opens that team", !lt || await q(t => location.hash === "#team-" + t, lt), String(lt));
+  await p.goto(BASE + "/#grid"); await p.waitForTimeout(1500);
+  const clickedGrid = await q(() => { const l = document.querySelector("#immaculateGrid .tlogo[data-team]"); if (!l) return "none"; l.click(); return location.hash });
+  check("L3 logos inside the Grid puzzle do not navigate", clickedGrid === "none" || /#grid/.test(clickedGrid), clickedGrid);
+  await p.goto(BASE + "/#home"); await p.waitForTimeout(1500);
+  const btnLogo = await q(() => { const l = document.querySelector("button .tlogo[data-team]"); if (!l) return "none"; const h = location.hash; l.click(); return h === location.hash ? "stayed" : "moved" });
+  check("L4 logos inside buttons keep the button's own action", btnLogo === "none" || btnLogo === "stayed", btnLogo);
+  const cur = await q(() => getComputedStyle(document.querySelector('#recent .tlogo[data-team]')).cursor);
+  check("L5 clickable logos show a pointer", cur === "pointer", cur);
+  await p.goto(BASE + "/#team-MIA"); await p.waitForTimeout(1500);
+  await p.click("#tmResults .tmres .tlogo"); await p.waitForTimeout(800);
+  check("L6 logos on the team page also open teams (opponent)", await q(() => location.hash === "#team-BOS" || /^#team-/.test(location.hash)));
+  await p.goto(BASE + "/#team-MIA"); await p.waitForTimeout(1500);
+  await p.click("#tmResults .tmres[data-gid] .sc"); await p.waitForTimeout(1000);
+  check("L7 clicking a result row (not the logo) opens that game", await q(() => /^#game-/.test(location.hash)));
+  check("L8 game opened from a team page goes back to that team", await q(() => document.getElementById("gBack") && /MIA/.test(document.getElementById("gBack").textContent)));
+  await p.click("#gBack"); await p.waitForTimeout(800);
+  check("L9 back button returns to the team page, clean address", await q(() => location.hash === "#team-MIA"), await q(() => location.hash));
+  // phone
+  const m = await (await b.newContext({ viewport: { width: 390, height: 800 }, colorScheme: "dark" })).newPage(); m.on("pageerror", e => errs.push(e.message));
+  await m.route("**/news*", r => r.fulfill({ json: { team: "MIA", team_name: "Miami Heat", team_items: mk("Heat", 7), nba_items: mk("NBA", 7) } }));
+  await m.goto(BASE + "/#team-MIA"); await m.waitForTimeout(2000);
+  check("M15 phone: no sideways page scroll (tables scroll inside their box)", await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  check("M16 no script errors", errs.length === 0, errs.join(" | "));
+  await b.close(); console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED"); process.exit(fails ? 1 : 0);
+})();

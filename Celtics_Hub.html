@@ -52,6 +52,14 @@ h1{font-size:20px;margin:0}h2{font-size:13px;letter-spacing:.08em;text-transform
 .w{color:var(--win);font-weight:700}.l{color:var(--loss);font-weight:700}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tlogo[data-team],.tmasc[data-team]{cursor:pointer}button .tlogo,#immaculateGrid .tlogo,.fpanel .tlogo,select .tlogo{cursor:inherit}
+.tm2>.card{min-width:0}.tm2{display:grid;grid-template-columns:1fr;gap:0}@media (min-width:760px){.tm2{grid-template-columns:1fr 1fr;gap:14px}}
+.tmh{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.tmh h2{margin:0;font-size:24px;line-height:1.1;color:var(--ink);text-transform:none;letter-spacing:0}.tmh small{display:block;color:var(--mute);font-weight:600;margin-top:3px}
+.tmpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tmpill{padding:5px 11px;border-radius:99px;background:var(--tile);font-size:12px;font-weight:800}.tmpill.w{color:var(--green)}.tmpill.l{color:var(--loss)}
+.tmres{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.tmres:last-child{border:0}.tmres em{font-style:normal;font-weight:800;width:18px}.tmres em.w{color:var(--green)}.tmres em.l{color:var(--loss)}.tmres .sc{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.tmres small{color:var(--mute)}.tmres[data-gid]{cursor:pointer}
+.tmst tr.me td{background:color-mix(in srgb,var(--green) 12%,transparent);font-weight:800}.tmst td.pl,.tmst th.pl{text-align:left}.tmst tbody tr[data-team]{cursor:pointer}
+.tmti{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.tmti span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--gold) 22%,var(--card));color:var(--ink)}
+.tmbig{font-size:34px;font-weight:800;line-height:1;color:var(--green)}
 .newscols{display:grid;grid-template-columns:1fr;gap:14px}@media (min-width:620px){.newscols{grid-template-columns:1fr 1fr;gap:20px}}
 .ncol.team{border-left:3px solid var(--green);padding-left:12px}.nhd{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}.ncol.team .nhd{color:var(--green)}
 a.nw{display:block;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35;font-weight:600}a.nw:last-child{border:0}a.nw:hover b{text-decoration:underline}a.nw b{font-weight:700}a.nw small{display:block;color:var(--mute);font-weight:600;font-size:12px;margin-top:2px}
@@ -467,6 +475,16 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card" id="pWA"></div>
 <div class="card"><div class="lbl">Game log</div><div id="pLog"></div></div>
 <div class="card"><div class="lbl">Splits</div><div class="twrap" id="pSplits"></div><p class="note">Splits use every game this season, so compare each row with the Season line.</p></div>
+</section>
+<section id="teamView" style="display:none">
+<div class="card" id="tmHead"></div>
+<div class="card" id="tmLead" style="display:none"></div>
+<div class="tm2"><div class="card"><div class="lbl" style="margin-top:0">Recent results</div><div id="tmResults"></div></div><div class="card"><div class="lbl" style="margin-top:0">Coming up</div><div id="tmNext"></div></div></div>
+<h2 id="tmNewsH" style="display:none">News</h2>
+<div class="card" id="tmNewsCard" style="display:none"><div class="newscols"><div class="ncol team"><div class="nhd" id="tmNewsHd">Team news</div><div id="tmNewsTeam"></div></div><div class="ncol"><div class="nhd">Around the NBA</div><div id="tmNewsNba"></div></div></div><p class="note">Headlines link to the publisher.</p></div>
+<h2>Players</h2>
+<div class="card"><div class="twrap" id="tmPlayers"></div><p class="note" id="tmPNote"></p></div>
+<div class="tm2"><div class="card"><div class="lbl" style="margin-top:0" id="tmStHd">Standings</div><div id="tmStand"></div></div><div class="card" id="tmHist"></div></div>
 </section>
 <section id="lineupView" style="display:none">
 <div class="card"><div class="lbl">Lineups · shots taken while the five were on the floor</div><div class="twrap" id="lnTbl"></div><p class="note">MIN, NET, ORtg and DRtg come from play-by-play (points per 100 possessions, estimated). FGA through Ast% are shots taken by the lineup. Tap a lineup to open its shot chart. The Games selector above applies.</p></div>
@@ -1352,14 +1370,14 @@ const ASSET=p=>(typeof API==="string"?API:"")+"/static/"+p;
 const abbrOf=s=>(/([A-Z]{2,3})\s*$/.exec(String(s||""))||[])[1]||"";
 let MVP_PID=null;   // set by the Home view once it knows the last game's MVP
 const mvpTag=pid=>MVP_PID!=null&&String(pid)===String(MVP_PID)?'<span class="mvpb" title="Last game MVP">\u2605 MVP</span>':"";
-const teamCode=a=>String(a||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,3);
+const teamCode=a=>String(a||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,3),TEAMS=new Set("ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK OKC ORL PHI PHX POR SAC SAS TOR UTA WAS".split(" "));
 function teamLogoHtml(abbr,size=24,fb){
  const a=teamCode(abbr);if(!a)return"";
- return `<span class="tlogo" style="--s:${size}px" title="${a}"><b${fb!=null?` style="font-size:calc(var(--s)*.6)"`:""}>${fb==null?a:eh(fb)}</b><img src="${ASSET("logos/"+a+".svg")}" alt="" loading="lazy" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()"></span>`;
+ return `<span class="tlogo" data-team="${a}" style="--s:${size}px" title="${a}"><b${fb!=null?` style="font-size:calc(var(--s)*.6)"`:""}>${fb==null?a:eh(fb)}</b><img src="${ASSET("logos/"+a+".svg")}" alt="" loading="lazy" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()"></span>`;
 }
 function teamMascotHtml(abbr,size=54){
  const a=teamCode(abbr);if(!a)return"";
- return `<span class="tmasc" style="--s:${size}px"><img src="${ASSET("mascots/"+a+".png")}" alt="" onerror="this.parentNode.outerHTML=teamLogoHtml('${a}',${size})"></span>`;
+ return `<span class="tmasc" data-team="${a}" style="--s:${size}px"><img src="${ASSET("mascots/"+a+".png")}" alt="" onerror="this.parentNode.outerHTML=teamLogoHtml('${a}',${size})"></span>`;
 }
 function avatarHtml(pid,name,size=42,border){
  const ini=String(name||"").split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
@@ -2590,7 +2608,7 @@ async function loadRoster(){
 let GAME_FROM=null,GBACK="home",GSIDE=null,GSIDE_FOR=null,GBOX={};
 const teamName=t=>t==="BOS"?"Celtics":((window.NICK||{})[t]||t);
 const gameSides=b=>({home:b.home?b.team:b.opp,away:b.home?b.opp:b.team});
-const gBackLabel=b=>{GBACK=(GAME_FROM==="league"||(b&&b.team&&b.team!=="BOS"&&b.opp!=="BOS"))?"league":"home";return GBACK==="league"?"← League":"← Home"};
+const gBackLabel=b=>{if(GAME_FROM==="team"&&TM.cur){GBACK="team-"+TM.cur;return"\u2190 "+(TM.cur)}GBACK=(GAME_FROM==="league"||(b&&b.team&&b.team!=="BOS"&&b.opp!=="BOS"))?"league":"home";return GBACK==="league"?"← League":"← Home"};
 function markNav(r){document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.r===r))}
 function gTable(t,x,gid){
  const withShots=new Set(SHOTS.filter(z=>z.game===gid).map(z=>String(z.pid)));
@@ -2632,13 +2650,13 @@ $("gSide").addEventListener("click",e=>{const b=e.target.closest("button[data-si
 function route(){
  const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?"),h=qi<0?raw:raw.slice(0,qi),seg=h.split("-"),s0=seg[0];
  const nq=qi>=0?applyQuery(raw.slice(qi+1)):0;
- let r=s0==="shots"?"shots":s0==="league"?"league":s0==="grid"?"grid":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":"home";
+ let r=s0==="shots"?"shots":s0==="league"?"league":s0==="grid"?"grid":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
  // a link like #home?view=passes&... carries chart settings: send it to the chart page they belong to
  if(r==="home"&&nq>0&&(s0===""||s0==="home")){r="shots";history.replaceState(null,"",location.pathname+location.search+"#shots?"+raw.slice(qi+1))}
  CUR=r;
  const gid=r==="game"?decodeURIComponent(h.slice(5)):null,pid=r==="player"?decodeURIComponent(h.slice(7)):null;
  GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
- const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView"};
+ const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView"};
  Object.keys(V).forEach(k=>$(V[k]).style.display=r===k?"":"none");
  $("chartView").style.display=(r==="shots"||r==="game")?"":"none";
  fClose();$("fbar").style.display=(r==="shots"||r==="stats"||r==="lineups"||r==="compare"||r==="game")?"":"none";
@@ -2658,6 +2676,7 @@ function route(){
  }
  if(r==="game"){S.scope="Team";S.pick=null;rsel=null;psel=null;openGame(gid)}
  if(r==="player"){PL_ALL=false;renderPlayer(pid)}
+ if(r==="team"&&window.teamEnter)teamEnter(teamCode(seg[1]));
  if(r==="compare"){if(seg[1])CMP.a=seg[1];if(seg[2])CMP.b=seg[2];if(SHOTS.length)renderCompare()}
  if(GAMES.length||SHOTS.length)gSummary();
  if(r==="stats"&&SHOTS.length)renderStats();
@@ -3152,7 +3171,7 @@ function syncUrl(){
  try{
   const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?");let base=qi<0?raw:raw.slice(0,qi);
   if(/^shots(-|$)/.test(base))base="shots";            // the view / player / lineup now travel in the query
-  const qs=/^(|home|league|grid)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
+  const qs=/^(|home|league|grid)$/.test(base)||/^team-[A-Za-z]{3}$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
   if(nh!==location.hash)history.replaceState(null,"",location.pathname+location.search+nh);
  }catch(e){}
 }
@@ -3698,6 +3717,56 @@ async function newsLoad(force){
  try{const r=await fetch(API+"/news?team="+NEWS.team);if(r.ok){NEWS.data=await r.json();NEWS.at=Date.now();renderNews()}}catch(e){}
  NEWS.busy=false;
 }
+// ---- Team pages (#team-BOS): record, results, players, standings, news, franchise history ----
+const TM={cache:{},news:{},cur:null};
+const tmSfx=n=>n+((n%100>10&&n%100<14)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));
+async function teamEnter(t){
+ TM.cur=t;renderTeam(t);
+ if(!API)return;
+ if(!TM.cache[t]||Date.now()-TM.cache[t].at>60e3)try{const r=await fetch(API+"/team/"+t);if(r.ok){TM.cache[t]={at:Date.now(),d:await r.json()};if(TM.cur===t)renderTeam(t)}}catch(e){}
+ if(!TM.news[t]||Date.now()-TM.news[t].at>5*60e3)try{const r=await fetch(API+"/news?team="+t);if(r.ok){TM.news[t]={at:Date.now(),d:await r.json()};if(TM.cur===t)renderTeam(t)}}catch(e){}
+}
+const tmWhen=g=>{try{const d=new Date(g.start_utc);if(isNaN(d))return g.date||"";return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" \u00b7 "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}catch(e){return g.date||""}};
+function renderTeam(t){
+ const d=TM.cache[t]&&TM.cache[t].d,H=d&&d.history,r=d&&d.record,full=(H&&H.name)||NICK[t]||t;
+ const tiles=r&&r.ppg!=null?[["PPG",r.ppg],["OPP PPG",r.opp_ppg],["NET",(r.net>0?"+":"")+r.net],["HOME",r.home],["AWAY",r.away]]:[];
+ $("tmHead").innerHTML=`<div class="tmh">${teamLogoHtml(t,72)}<div><h2>${eh(full)}</h2><small>${H?eh(H.conference+"ern Conference \u00b7 "+H.division+" Division \u00b7 since "+H.since):"Loading\u2026"}</small>`
+  +(r?`<div class="tmpills"><span class="tmpill">${r.w}-${r.l}${r.pct!=null?" ("+r.pct.toFixed(3).replace(/^0/,"")+")":""}</span>${d.conf_rank&&r.w+r.l>0?`<span class="tmpill">${tmSfx(d.conf_rank)} in the ${eh(H.conference)}</span>`:""}${r.streak?`<span class="tmpill ${r.streak[0]==="W"?"w":"l"}">${eh(r.streak)}</span>`:""}${r.w+r.l>=10?`<span class="tmpill">Last 10: ${eh(r.l10)}</span>`:""}</div>`:"")+`</div></div>`
+  +(tiles.length?`<div class="stats" style="margin-top:14px">${tiles.map(x=>`<div><b>${eh(String(x[1]))}</b><small>${x[0]}</small></div>`).join("")}</div>`:"")
+  +(t==="BOS"?`<div class="tabs" style="margin-top:10px"><button type="button" data-go="shots">Shot charts</button><button type="button" data-go="stats">Stats table</button><button type="button" data-go="lineups">Lineups</button></div>`:"");
+ const res=d?d.results:[],nx=d?d.upcoming:[];
+ $("tmResults").innerHTML=res.length?res.map(g=>`<div class="tmres"${/^\d/.test(g.id||"")?` data-gid="${eh(g.id)}"`:""}><em class="${g.win?"w":"l"}">${g.win?"W":"L"}</em>${teamLogoHtml(g.opp,20)}<span>${g.home?"vs":"@"} ${eh(g.opp)}</span><span class="sc">${g.us}\u2013${g.them}</span><small>${eh((g.date||"").slice(5).replace("-","/"))}</small></div>`).join(""):`<div class="note">${d?"No completed games yet.":"Loading\u2026"}</div>`;
+ $("tmNext").innerHTML=nx.length?nx.map(g=>`<div class="tmres"><span>${g.home?"vs":"@"}</span>${teamLogoHtml(g.opp,20)}<span>${eh(g.opp)}</span><small class="sc" style="font-weight:600">${eh(tmWhen(g))}</small></div>`).join(""):`<div class="note">${d?"No upcoming games listed.":"Loading\u2026"}</div>`;
+ // players: every NBA player on this team from the league feed (all teams), per game
+ const pl=LEAGUE.filter(a=>String(a.team).toUpperCase()===t&&a.gp>0).sort((a,b)=>b.pts/b.gp-a.pts/a.gp);
+ const pg=(a,k)=>a[k]/a.gp,pc=(n,m)=>m?(100*n/m).toFixed(1):"\u2013";
+ const lead=[["PTS","pts"],["REB","reb"],["AST","ast"]].map(([l,k])=>{const top=pl.filter(a=>a.gp>=3).sort((x,y)=>y[k]/y.gp-x[k]/x.gp)[0];return top?`<div class="lgl" data-pid="${eh(top.pid)}" style="width:auto;flex:1;min-width:96px"><div style="display:flex;justify-content:center">${avatarHtml(top.pid,top.name,52)}</div><b>${pg(top,k).toFixed(1)}</b><span class="nm">${eh(top.name)}</span><small>${l} per game</small></div>`:""}).join("");
+ $("tmLead").style.display=pl.length>=3?"":"none";if(pl.length>=3)$("tmLead").innerHTML=`<div class="lbl" style="margin-top:0">Team leaders</div><div style="display:flex;gap:10px;justify-content:space-around;flex-wrap:wrap">${lead}</div>`;
+ const own=t==="BOS",cmpB=PLAYERS[0]&&PLAYERS[0].id,href=a=>"#"+(own&&PLAYERS.some(p=>String(p.id)===String(a.pid))?"player-"+a.pid:"compare-"+a.pid+"-"+(cmpB||""));
+ $("tmPlayers").innerHTML=pl.length?`<table class="st tmst"><thead><tr><th class="pl">Player</th><th>GP</th><th>MPG</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG%</th><th>3P%</th></tr></thead><tbody>${pl.map(a=>`<tr><td class="pl"><span class="thumb">${avatarHtml(a.pid,a.name,28)}</span> <a href="${eh(href(a))}" style="color:var(--ink);text-decoration:none;font-weight:700">${eh(a.name)}</a></td><td>${a.gp}</td><td>${pg(a,"min").toFixed(1)}</td><td>${pg(a,"pts").toFixed(1)}</td><td>${pg(a,"reb").toFixed(1)}</td><td>${pg(a,"ast").toFixed(1)}</td><td>${pg(a,"stl").toFixed(1)}</td><td>${pg(a,"blk").toFixed(1)}</td><td>${pc(a.fgm,a.fga)}</td><td>${pc(a.fg3m,a.fg3a)}</td></tr>`).join("")}</tbody></table>`:`<div class="note" style="padding:12px">Player stats for this team load from the NBA feed (/league/nba).</div>`;
+ $("tmPNote").textContent=pl.length?"Per-game season averages. Tap a name to open that player"+(own?"":" in Compare")+".":"";
+ $("tmStHd").textContent=H?H.conference+"ern Conference":"Standings";
+ $("tmStand").innerHTML=d&&d.standings?`<div class="twrap"><table class="st tmst" style="min-width:0"><thead><tr><th class="pl">Team</th><th>W</th><th>L</th><th>GB</th><th>Strk</th></tr></thead><tbody>${d.standings.map(x=>`<tr data-team="${eh(x.team)}"${x.team===t?' class="me"':""}><td class="pl"><span class="rk">${x.rank}</span>${teamLogoHtml(x.team,20)} ${eh(x.team)}</td><td>${x.w}</td><td>${x.l}</td><td>${x.gb&&x.w+x.l>0?String(x.gb.toFixed(1)).replace(/\.0$/,""):"\u2013"}</td><td>${eh(x.streak||"")}</td></tr>`).join("")}</tbody></table></div>`:`<div class="note">Loading\u2026</div>`;
+ $("tmHist").innerHTML=H?`<div class="lbl" style="margin-top:0">History</div><div style="display:flex;gap:14px;align-items:center"><div><div class="tmbig">${H.titles.length}</div><small style="color:var(--mute);font-weight:700">NBA title${H.titles.length===1?"":"s"}</small></div><div class="tmti">${H.titles.map(y=>`<span>${y}</span>`).join("")||'<span style="background:var(--tile);font-weight:700">No championships yet</span>'}</div></div><p style="font-size:14px;line-height:1.5;margin:10px 0 0">${eh(H.story)}</p><p class="note" style="margin-bottom:0">Titles through ${H.titles_through}. Years are the season's ending year.</p>`:`<div class="note">Loading\u2026</div>`;
+ const nd=TM.news[t]&&TM.news[t].d,okU=i=>/^https?:\/\//.test((i&&i.url)||""),ti=(nd&&nd.team_items||[]).filter(okU),ni=(nd&&nd.nba_items||[]).filter(okU),has=ti.length+ni.length>0;
+ $("tmNewsH").style.display=$("tmNewsCard").style.display=has?"":"none";
+ if(has){$("tmNewsHd").textContent=(nd.team_name||full)+" news";$("tmNewsTeam").innerHTML=ti.slice(0,6).map(newsItem).join("")||'<div class="note">No team stories right now.</div>';$("tmNewsNba").innerHTML=ni.slice(0,6).map(newsItem).join("")||'<div class="note">No league stories right now.</div>'}
+}
+// click any team logo to open that team's page (not inside buttons, the Grid puzzle or filter panels, where the logo is part of another control)
+document.addEventListener("click",e=>{
+ const el=e.target.closest&&e.target.closest(".tlogo[data-team],.tmasc[data-team]");if(!el)return;
+ if(el.closest("button,select,option,label,#immaculateGrid,.fpanel,#vizCustomDrawer"))return;
+ const t=el.dataset.team;if(!t||!TEAMS.has(teamCode(t)))return;
+ e.preventDefault();e.stopPropagation();location.hash="team-"+t;window.scrollTo(0,0);
+},true);
+$("teamView").addEventListener("click",e=>{
+ const tr=e.target.closest("tr[data-team]");if(tr&&!e.target.closest(".tlogo")){location.hash="team-"+tr.dataset.team;return}
+ const g=e.target.closest(".tmres[data-gid]");if(g&&!e.target.closest(".tlogo")){GAME_FROM="team";location.hash="game-"+g.dataset.gid;return}
+ const l=e.target.closest(".lgl[data-pid]");if(l){const pid=l.dataset.pid;location.hash=(TM.cur==="BOS"&&PLAYERS.some(p=>String(p.id)===String(pid)))?"player-"+pid:"compare-"+pid+"-"+(PLAYERS[0]?PLAYERS[0].id:"")}
+});
+window.TM=TM;window.teamEnter=teamEnter;window.renderTeam=renderTeam;
+if(CUR==="team")teamEnter(teamCode((location.hash.replace(/^#/,"").split("?")[0].split("-")[1])||""));
+
 window.NEWS=NEWS;window.renderNews=renderNews;window.newsLoad=newsLoad;
 newsLoad();setInterval(()=>newsLoad(),20*60e3);
 document.getElementById("homeView").addEventListener("click",e=>{
