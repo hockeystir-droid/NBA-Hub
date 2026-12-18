@@ -284,7 +284,12 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
  body.shots main{max-width:min(100%,calc(var(--cw) + 270px + 300px + 44px))}body.shots[data-csz="S"] main{max-width:1120px}
  body.shots .split{grid-template-columns:minmax(0,1fr) minmax(250px,300px);grid-template-areas:"court stats" "court ext";column-gap:14px}
  body.shots #courtCard{max-width:var(--cw);width:100%}
- body.shots:not([data-csz="XL"]) #court{max-width:max(480px,calc(100vh - 210px));margin-left:auto;margin-right:auto}
+ body.shots:not([data-csz="XL"]) #court,body.game:not([data-csz="XL"]) #court{max-width:max(480px,calc(100vh - 210px));margin-left:auto;margin-right:auto}
+ /* game page: the size control widens the chart column (XL stacks the chart under the box score) */
+ body.game main{max-width:1120px}body.game[data-csz="M"] main{max-width:1280px}body.game[data-csz="L"] main,body.game:not([data-csz]) main{max-width:1440px}body.game[data-csz="XL"] main{max-width:min(100%,1240px)}
+ body.game[data-csz="M"] main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ body.game[data-csz="L"] main,body.game:not([data-csz]) main{grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr)}
+ body.game[data-csz="XL"] main{grid-template-columns:minmax(0,1fr)}body.game[data-csz="XL"] #gameView,body.game[data-csz="XL"] #chartView{grid-column:1}
  body.shots[data-csz="XL"] .split{grid-template-columns:minmax(0,1fr);grid-template-areas:"stats" "court" "ext"}
  body.shots[data-csz="XL"] #courtCard{max-width:none}
  body.shots[data-csz="XL"] main{max-width:min(100%,calc(var(--cw) + 270px + 44px))}

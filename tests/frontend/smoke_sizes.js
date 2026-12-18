@@ -27,6 +27,16 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   const q = await b.newContext({ viewport: { width: 390, height: 800 } }), m = await q.newPage();
   await m.goto(BASE + "/#shots"); await m.waitForTimeout(1500);
   check("Z10 phone: chart fills the width, no overflow, size buttons hidden", await m.evaluate(() => { const c = document.getElementById("court").getBoundingClientRect().width; return c > 330 && document.documentElement.scrollWidth <= innerWidth + 1 && getComputedStyle(document.getElementById("szSeg")).display === "none" }));
+  // game page
+  const g = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); g.on("pageerror", e => errs.push(e.message));
+  await g.goto(BASE + "/#home"); await g.waitForTimeout(1500); const gid = await g.evaluate(() => GAMES[0].id);
+  await g.goto(BASE + "/#game-" + gid); await g.waitForTimeout(1800);
+  const gw = {}, go = {};
+  for (const z of ["S", "M", "L", "XL"]) { await g.click(`#szSeg [data-sz="${z}"]`); await g.waitForTimeout(400); gw[z] = await g.evaluate(() => Math.round(document.getElementById("court").getBoundingClientRect().width)); go[z] = await g.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1) }
+  check("Z12 game page: size buttons now change the chart (S < M < L < XL)", gw.S < gw.M && gw.M < gw.L && gw.L < gw.XL, JSON.stringify(gw));
+  check("Z13 game page: no sideways scrolling at any size", !Object.values(go).some(Boolean), JSON.stringify(go));
+  await g.click('#szSeg [data-sz="L"]'); await g.waitForTimeout(300);
+  check("Z14 game page: box score and chart still both visible side by side at L", await g.evaluate(() => { const a = document.getElementById("gHead").getBoundingClientRect(), c = document.getElementById("court").getBoundingClientRect(); return a.right <= c.left + 2 && a.width > 300 }));
   check("Z11 no script errors", errs.length === 0, errs.join(" | "));
   await b.close(); console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED"); process.exit(fails ? 1 : 0);
 })();
