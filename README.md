@@ -209,3 +209,13 @@ The startup log then says `reddit: using the official API`. It is app-only and r
     SYNC_PASSCODE=pick-something-long
 
 The server reads that line from `.env` itself (it re-reads the file when it changes). The first time a device syncs, the page shows a small bar asking for the passcode; it remembers it after that. Too many wrong tries (8 in 10 minutes) lock that address out for a while. With `SYNC_PASSCODE` unset the endpoints stay open, as before. `/auth/status` tells the page whether a passcode is needed; it never reveals it.
+
+## Install as an app
+
+The page can be added to a phone's home screen (full screen, own icon) and opens instantly, even with no connection (the app page and the small images are kept on the device; scores and stats always come live from the server).
+
+- **iPhone / iPad:** open the https address in Safari, tap Share, then Add to Home Screen.
+- **Android:** open it in Chrome and choose Install app (the Games page also has an Install button).
+- **Mac or PC (Chrome / Edge):** the install icon in the address bar, or menu, Install app. Safari on a Mac: File, Add to Dock.
+
+Offline mode needs https (your ngrok address) or localhost; over plain `http://192.168...` the app still installs but opens only with the server reachable. The pieces are `static/pwa/` (icons and `sw.js`) and the `/manifest.webmanifest` and `/sw.js` routes in `app/main.py`. Game and score alerts are not part of this yet.

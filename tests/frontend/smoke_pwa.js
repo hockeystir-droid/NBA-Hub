@@ -1,0 +1,30 @@
+// node smoke_pwa.js : install-as-app: manifest link, service worker, offline shell, install card. Server on :8765 serving the real Celtics_Hub.html.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const ctx = await b.newContext({ viewport: { width: 1000, height: 900 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await p.goto(BASE + "/?pw=1#games"); await p.waitForTimeout(1500);
+  check("V1 manifest and iPhone icon are linked", await p.evaluate(() => !!document.querySelector('link[rel="manifest"]') && !!document.querySelector('link[rel="apple-touch-icon"]')));
+  const reg = await p.evaluate(async () => { try { const r = await navigator.serviceWorker.ready; return !!r.active } catch (e) { return false } });
+  check("V2 the service worker registers and activates", reg);
+  await p.waitForTimeout(800); await p.reload(); await p.waitForTimeout(1200);
+  check("V3 the page is controlled by it after one reload", await p.evaluate(() => !!navigator.serviceWorker.controller));
+  check("V4 the Games hub shows a 'Get the app' card", await p.evaluate(() => /Get the app/.test(document.getElementById("gmBody").textContent)));
+  await ctx.setOffline(true);
+  await p.goto(BASE + "/?pw=2#games"); await p.waitForTimeout(1500);
+  check("V5 offline, the app shell still opens", await p.evaluate(() => !!document.getElementById("nav") && document.querySelectorAll("#nav button").length >= 5));
+  const live = await p.evaluate(async () => { try { await fetch("/auth/status", { cache: "no-store" }); return "served" } catch (e) { return "failed" } });
+  check("V6 API calls are not answered from the cache (they fail offline instead of going stale)", live === "failed", live);
+  await ctx.setOffline(false);
+  await p.goto(BASE + "/health"); await p.waitForTimeout(800);
+  check("V7 other pages (like /health) do not replace the cached app page", await p.evaluate(async () => { const r = await (await caches.open("hub-v1")).match("/"); const t = r ? await r.text() : ""; return /Celtics Hub/.test(t) && /^<!DOCTYPE html>/i.test(t) }));
+  const pi = await b.newContext({ viewport: { width: 390, height: 800 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1" }), ph = await pi.newPage();
+  ph.on("pageerror", e => errs.push(e.message));
+  await ph.goto(BASE + "/?pw=3#games"); await ph.waitForTimeout(1500);
+  check("V8 on an iPhone the card explains Share then Add to Home Screen, and fits the screen", await ph.evaluate(() => /Share/.test(document.getElementById("gmBody").textContent) && /Add to Home Screen/.test(document.getElementById("gmBody").textContent) && document.documentElement.scrollWidth <= 392));
+  check("V9 no script errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
+})();

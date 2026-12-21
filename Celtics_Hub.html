@@ -2,6 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Celtics Hub</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/pwa/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/pwa/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Celtics Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&display=swap" rel="stylesheet">
 <style>
 
@@ -5483,7 +5490,7 @@ function gmModeBar(id){const s=gmStat(id),done=gmRec(id);return`<div class="gmTo
 // ---------- hub
 function gmHub(){
  const day=gmDay(),cards=GM_LIST.map(g=>{const s=gmStat(g.id),r=gmRec(g.id,day);return`<a class="gmCard" href="#games-${g.id}"><span class="gmIc" aria-hidden="true">${g.i}</span><span><b>${eh(g.t)}</b><small>${eh(g.d)}</small><em>${r&&r.done?"\u2714 done today":"new today"} \u00b7 streak ${s.streak} \u00b7 best ${s.best}</em></span></a>`}).join("");
- $("gmBody").innerHTML=`<div class="card"><div class="lbl" style="margin-top:0">Games</div><p class="note" style="margin:0 0 10px">A new daily puzzle for each game at 6:00 AM ET, plus unlimited practice. Streaks and results are saved on this device.</p><div class="gmGrid">${cards}<a class="gmCard" href="#grid"><span class="gmIc" aria-hidden="true">\u{1F9E9}</span><span><b>Immaculate Grid</b><small>The daily 3 by 3 player grid.</small><em>opens the Grid page</em></span></a></div></div>`}
+ $("gmBody").innerHTML=`<div class="card"><div class="lbl" style="margin-top:0">Games</div><p class="note" style="margin:0 0 10px">A new daily puzzle for each game at 6:00 AM ET, plus unlimited practice. Streaks and results are saved on this device.</p><div class="gmGrid">${cards}<a class="gmCard" href="#grid"><span class="gmIc" aria-hidden="true">\u{1F9E9}</span><span><b>Immaculate Grid</b><small>The daily 3 by 3 player grid.</small><em>opens the Grid page</em></span></a></div></div>${typeof pwaCard==="function"?pwaCard():""}`}
 // ---------- Cryptoquip
 const CQ_FACTS=["WILT CHAMBERLAIN SCORED 100 POINTS IN A SINGLE GAME ON MARCH 2 1962","THE BOSTON CELTICS WON EIGHT STRAIGHT NBA TITLES FROM 1959 TO 1966","BILL RUSSELL WON ELEVEN NBA CHAMPIONSHIPS IN THIRTEEN SEASONS","THE SHOT CLOCK IS TWENTY FOUR SECONDS LONG","MICHAEL JORDAN WON SIX FINALS MVP AWARDS IN SIX FINALS APPEARANCES","STEPHEN CURRY HAS MADE MORE THREE POINTERS THAN ANYONE IN NBA HISTORY","THE LARRY OBRIEN TROPHY IS AWARDED TO THE NBA CHAMPIONS","THE BOSTON CELTICS WON THEIR EIGHTEENTH CHAMPIONSHIP IN 2024","EVERY NBA TEAM PLAYS EIGHTY TWO REGULAR SEASON GAMES","THE NBA WAS FOUNDED IN 1946 AS THE BASKETBALL ASSOCIATION OF AMERICA","JAMES NAISMITH INVENTED BASKETBALL IN 1891 USING PEACH BASKETS","A BASKETBALL HOOP IS TEN FEET ABOVE THE FLOOR","THE THREE POINT LINE CAME TO THE NBA IN 1979","MAGIC JOHNSON WON A TITLE AS A ROOKIE AND WAS NAMED FINALS MVP","DIRK NOWITZKI LED DALLAS TO ITS FIRST NBA TITLE IN 2011","BOB COUSY WAS KNOWN AS THE HOUDINI OF THE HARDWOOD","LARRY BIRD WON THREE STRAIGHT MVP AWARDS FROM 1984 TO 1986","THE CELTICS BEAT THE LAKERS IN SIX GAMES IN THE 2008 NBA FINALS","KOBE BRYANT SCORED 81 POINTS AGAINST THE RAPTORS IN 2006","THE DREAM TEAM WON OLYMPIC GOLD IN BARCELONA IN 1992","RUSSELL WESTBROOK AVERAGED A TRIPLE DOUBLE FOR THE WHOLE 2016 17 SEASON","THE TORONTO RAPTORS WON THEIR FIRST NBA TITLE IN 2019","TIM DUNCAN WON FIVE CHAMPIONSHIPS WITH THE SAN ANTONIO SPURS","DENNIS RODMAN LED THE NBA IN REBOUNDING SEVEN SEASONS IN A ROW","OVERTIME PERIODS IN THE NBA LAST FIVE MINUTES","AN NBA GAME HAS FOUR QUARTERS OF TWELVE MINUTES EACH","THE NBA COURT IS NINETY FOUR FEET LONG AND FIFTY FEET WIDE","THE MILWAUKEE BUCKS WON THE NBA TITLE IN 2021 LED BY GIANNIS ANTETOKOUNMPO","THE FAMOUS CELTICS PARQUET FLOOR IS MADE FROM SMALL PIECES OF OAK","JOHN STOCKTON RETIRED AS THE ALL TIME LEADER IN ASSISTS AND STEALS","WILT CHAMBERLAIN AVERAGED MORE THAN FIFTY POINTS PER GAME IN THE 1961 62 SEASON","THE FIRST NBA DRAFT WAS HELD IN 1947"];
 const CRQ={plain:"",map:{},guess:{},sel:null,hints:0,done:false,msg:"",key:""};
@@ -5828,6 +5835,20 @@ document.addEventListener("pointerup",e=>{const dg=WS.drag;WS.drag=null;if(!dg)r
 window.gamesEnter=gamesEnter;
 try{if(typeof CUR!=="undefined"&&CUR==="games")gamesEnter((location.hash.split("-")[1]||"").split("?")[0])}catch(e){}
 
+// ---- install as an app (home screen), offline shell ----
+const PWA={ev:null};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();PWA.ev=e;if(CUR==="games"&&!GM.game)gmHub()});
+window.addEventListener("appinstalled",()=>{PWA.ev=null;if(CUR==="games"&&!GM.game)gmHub()});
+try{if("serviceWorker" in navigator&&API&&/^https?:$/.test(location.protocol)&&(location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
+const pwaStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+function pwaCard(){
+ if(pwaStandalone())return"";
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const how=PWA.ev?`<button type="button" class="fbtn" data-pwainstall="1">Install the app</button>`
+  :ios?`<span class="note" style="margin:0">On iPhone or iPad: open this page in <b>Safari</b>, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</span>`
+  :`<span class="note" style="margin:0">In Chrome or Edge, open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>. In Safari on a Mac, use <b>File \u203A Add to Dock</b>.</span>`;
+ return`<div class="card" style="margin-top:12px"><div class="lbl" style="margin-top:0">Get the app</div><p class="note" style="margin:0 0 8px">Put Celtics Hub on your home screen: it opens full screen with its own icon and loads instantly. ${location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?"":"Offline use needs the secure (https) address."}</p>${how}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-pwainstall]");if(!b||!PWA.ev)return;PWA.ev.prompt();try{await PWA.ev.userChoice}catch(x){}PWA.ev=null;if(CUR==="games"&&!GM.game)gmHub()});
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};

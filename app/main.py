@@ -514,6 +514,34 @@ def index():
     return (_page("Celtics_Hub.html", inject=True) or _page("index.html")
             or HTMLResponse("<h1>Celtics Hub API Running</h1><p>Visit <a href='/docs'>/docs</a> for endpoints.</p>"))
 
+# ---- install as an app on a phone or computer (see static/pwa and README) --------
+PWA_MANIFEST = {
+    "name": "Celtics Hub", "short_name": "Celtics Hub", "description": "Celtics and NBA stats, shot charts, games and more.",
+    "start_url": "/", "scope": "/", "display": "standalone", "orientation": "any",
+    "background_color": "#0e1511", "theme_color": "#0e1511",
+    "icons": [
+        {"src": "/static/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/static/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/static/pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ],
+    "shortcuts": [
+        {"name": "Games", "url": "/#games", "icons": [{"src": "/static/pwa/icon-192.png", "sizes": "192x192"}]},
+        {"name": "Starred", "url": "/#starred", "icons": [{"src": "/static/pwa/icon-192.png", "sizes": "192x192"}]},
+        {"name": "Live", "url": "/#live", "icons": [{"src": "/static/pwa/icon-192.png", "sizes": "192x192"}]},
+    ],
+}
+
+@app.get("/manifest.webmanifest")
+def pwa_manifest():
+    return Response(json.dumps(PWA_MANIFEST), media_type="application/manifest+json", headers={"Cache-Control": "no-cache"})
+
+@app.get("/sw.js")
+def pwa_sw():
+    f = ROOT / "static" / "pwa" / "sw.js"
+    if not f.exists():
+        raise HTTPException(404, "No service worker installed")
+    return Response(f.read_text(encoding="utf-8"), media_type="application/javascript", headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
 @app.get("/lite", response_class=HTMLResponse)
 def lite():
     return _page("index.html") or HTMLResponse("<h1>No lite page installed</h1>", status_code=404)
