@@ -32,6 +32,8 @@ const feed = { season: "2026-27", type: "regular", measure: "base", per: "pg", p
   check("W10 picking a Compare-with team adds its gold dots and names it in the heading", await p.evaluate(() => /vs NYK \(gold\)/.test(document.getElementById("tsViz").textContent) && document.querySelectorAll('#tsViz [data-tvid="prof"] svg circle').length === 8));
   await p.click('#tsViz [data-tvl="two"]'); await p.click('#tsViz [data-tvx="dist"]'); await p.click('#tsViz [data-tvmv="1"][data-tvp="bars"]'); await p.waitForTimeout(250);
   check("W11 side by side, remove and move work", await p.evaluate(() => document.querySelector("#tsViz .cvGrid").classList.contains("two") && [...document.querySelectorAll("#tsViz .cvPanel")].map(x => x.dataset.tvid).join() === "prof,bars,scatter,box"));
+  const tl = await p.evaluate(() => [...document.querySelectorAll("#tsViz .cvPanel")].every(x => { const l = x.querySelector(".cvLeg"); return l && /BOS/.test(l.textContent) && /NYK/.test(l.textContent) && /other teams/.test(l.textContent); }));
+  check("W11b every team chart panel has a colour legend (this team, comparison team, other teams)", tl);
   await p.click('#tsStatsRoot, #tmStats [data-tsz="1"]'); await p.waitForTimeout(400);
   check("W12 switching the table to Z-scores keeps the charts and choices", await ids() === "prof,bars,scatter,box");
   await p.reload(); await p.waitForTimeout(2200);
