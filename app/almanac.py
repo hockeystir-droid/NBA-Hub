@@ -33,6 +33,23 @@ def _teams():
     return [(t["abbreviation"], t["full_name"], t["nickname"]) for t in st.get_teams()]
 
 
+_HDR = r"(?:{n}[\s|]*\d{{1,2}}-\d{{1,2}}[\s|]*\d{{1,2}}(?:st|nd|rd|th)\s+(?:east|west)|\d{{1,2}}-\d{{1,2}}[\s|]*\d{{1,2}}(?:st|nd|rd|th)\s+(?:east|west)\s+{n})"
+
+
+def header_pages(texts, teams) -> dict:
+    """The 2026-27 edition opens each team section with a banner such as 'DETROIT PISTONS | 60-22 | 1ST EAST'. A page that
+    carries that banner is the first page of that team's section; this is far more reliable than counting mentions."""
+    import re as _re
+    out = {}
+    for a, full, _nick in teams:
+        rx = _re.compile(_HDR.format(n=_re.escape(full)), _re.I)
+        for i, t in enumerate(texts):
+            if rx.search(t):
+                out[a] = i + 1
+                break
+    return out
+
+
 def index_pages(texts, teams) -> dict:
     """texts: list of page texts (page 1 first). -> {abbr: 1-based page of that team's preview}. Pages that name many teams
     (contents, standings, league-wide lists) are skipped; the best page is the one naming the team most, with a bonus when the
@@ -59,6 +76,7 @@ def index_pages(texts, teams) -> dict:
                 best, bi = c, i
         if bi is not None and best >= 4:
             out[a] = bi + 1
+    out.update(header_pages(texts, teams))     # an exact section banner beats a guess
     return out
 
 

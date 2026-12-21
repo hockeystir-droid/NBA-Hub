@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -339,6 +339,20 @@ def team_page(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ)
 def team_years(abbr: str):
     """Season-by-season history for one franchise (record, seed, playoff record, how far it got); [] when the NBA site is unreachable."""
     return teamyearsmod.rows(_team(abbr))
+
+@app.get("/team/{abbr}/roster")
+def team_roster_bio(abbr: str, season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$")):
+    """Roster with height, weight, age, experience and school, plus the head coach (NBA site, cached); players == [] when unreachable."""
+    t = _team(abbr)
+    cur = current_season()
+    return teampreviewmod.roster(t, season or cur, current=cur)
+
+@app.get("/team/{abbr}/shotmap")
+def team_shotmap(abbr: str, season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"), season_type: str = Query("regular", pattern=r"^(regular|playoffs)$")):
+    """A team's shots for the season on a 2.5 ft grid, with zone totals against the league (NBA site, cached); empty when unreachable."""
+    t = _team(abbr)
+    cur = current_season()
+    return teampreviewmod.shots(t, season or cur, season_type, current=cur)
 
 @app.get("/team/{abbr}/playoffs")
 def team_playoffs(abbr: str, season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$")):

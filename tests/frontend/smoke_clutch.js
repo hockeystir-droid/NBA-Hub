@@ -11,7 +11,7 @@ const D = { team_code: "BOS", tracked: true, games_played: 20, team: { games: 6,
   await ctx.route("**/stars/sync", r => r.abort());
   await ctx.route("**/clutch*", r => { calls.push(r.request().url()); mode === "fail" ? r.fulfill({ status: 500, body: "x" }) : mode === "untracked" ? r.fulfill({ contentType: "application/json", body: JSON.stringify({ tracked: false, games_played: 0, team: { games: 0, w: 0, l: 0, pf: 0, pa: 0, net: 0 }, players: [] }) }) : mode === "none" ? r.fulfill({ contentType: "application/json", body: JSON.stringify({ ...D, team: { games: 0, w: 0, l: 0, pf: 0, pa: 0, net: 0 }, players: [] }) }) : r.fulfill({ contentType: "application/json", body: JSON.stringify(D) }); });
   await p.goto(BASE + "/#team-BOS"); await p.waitForTimeout(1800);
-  check("K1 the team page has a Clutch tab last", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Stats,Schedule,History,Clutch"));
+  check("K1 the team page has a Clutch tab last", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Preview,Stats,Schedule,History,Clutch"));
   check("K2 Overview does not fetch clutch stats", calls.length === 0);
   await p.click('#tmTabs button[data-tmtab="clutch"]'); await p.waitForTimeout(1200);
   check("K3 the tab opens at #team-BOS-clutch and asks the server once", (await p.evaluate(() => location.hash)).startsWith("#team-BOS-clutch") && calls.length === 1 && /team=BOS/.test(calls[0]), calls.join());
