@@ -649,6 +649,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div id="gPrev" style="display:none"></div>
 <div class="card" id="gHead"></div>
 <div class="card" id="gFlow"></div>
+<div class="card" id="gCharts" style="display:none"></div>
 <div class="card" id="gBox"></div>
 <h2 id="gShotsH">Shot charts from this game</h2>
 </section>
@@ -2434,6 +2435,7 @@ function renderGame(b){
    <tr><td class="pl">${opp}</td>${q.slice(4,8).map(x=>`<td>${x}</td>`).join("")}<td><b>${b.them}</b></td></tr></tbody></table></div>`:"")
   +(b.teamStats&&b.teamStats.length?`<div style="margin-top:10px">${b.teamStats.map(st=>`<div class="cmp"><div class="cmpl"><span>${tmH} ${eh(st.bos)}</span><span style="color:var(--mute)">${eh(st.label)}</span><span>${eh(st.opp)} ${opp}</span></div><div class="cbar"><i style="width:${Math.max(12,Math.min(88,st.pct||50))}%"></i></div></div>`).join("")}</div>`:"");
  renderGameBox(b);
+ if(window.gcDraw)gcDraw(b,{box:GBOX,lg:()=>LEAGUE,lock:()=>GAME_LOCK});
 }
 $("gameView").addEventListener("click",e=>{
  if(e.target.closest("#gBack")){location.hash=GBACK;return}
@@ -5397,6 +5399,118 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  scSave();renderStats()});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.scp||!t.closest("#stCharts"))return;scC(t.dataset.scp)[t.dataset.sck]=t.value;scSave();renderStats()});
 window.stChartsDraw=stChartsDraw;
+// ---- game page: charts (team bars, quarters, player dots, minutes vs points, plus/minus, who scored, vs season average) ----
+const GC_VIEWS=[
+ {id:"team",t:"Team comparison",d:"Mirrored bars: shooting, rebounds, assists and more"},
+ {id:"qtr",t:"Quarter by quarter",d:"Points each quarter and who won it"},
+ {id:"dots",t:"Player dot plot",d:"Every player on one scale"},
+ {id:"bub",t:"Minutes vs points",d:"Bubble for each player"},
+ {id:"pm",t:"Plus / minus",d:"Each player's plus/minus"},
+ {id:"share",t:"Who scored",d:"Share of each team's points by player"},
+ {id:"avg",t:"Vs season average",d:"Each player compared to their own average"}];
+const GC={on:["team","qtr","dots"],layout:"one",cfg:{},ctx:null,id:null};
+try{const v=JSON.parse(localStorage.getItem("celticsHub.gcViews")||"null");if(v&&Array.isArray(v.on)){GC.on=v.on.filter(x=>GC_VIEWS.some(w=>w.id===x));GC.layout=v.layout==="two"?"two":"one";GC.cfg=v.cfg||{}}}catch(e){}
+const gcSave=()=>{try{localStorage.setItem("celticsHub.gcViews",JSON.stringify({on:GC.on,layout:GC.layout,cfg:GC.cfg}))}catch(e){}};
+const gcC=id=>GC.cfg[id]=GC.cfg[id]||{};
+const gcPair=s=>{const m=String(s==null?"":s).match(/^(\d+)-(\d+)$/);return m?[+m[1],+m[2]]:[0,0]};
+const gcNum=v=>{const n=parseFloat(String(v==null?"":v).replace("+",""));return isNaN(n)?0:n};
+function gcPlayers(x,team){return((x&&x.players)||[]).map(p=>{const fg=gcPair(p.fg),tp=gcPair(p.tp);return{id:p.id,name:p.name||("#"+p.id),team,min:gcNum(p.min),pts:gcNum(p.pts),reb:gcNum(p.reb),ast:gcNum(p.ast),stl:gcNum(p.stl),blk:gcNum(p.blk),fgm:fg[0],fga:fg[1],fg3m:tp[0],fg3a:tp[1],pm:gcNum(p.pm)}}).filter(p=>p.min>0||p.pts>0)}
+const gcSum=(pl,k)=>pl.reduce((t,p)=>t+p[k],0);
+const gcLeg=(a,b)=>`<div class="cvKey cvLeg" aria-label="Colour key"><span style="color:var(--green)"><i class="cvSw" style="background:var(--green)"></i>${eh(teamName(a))}</span><span style="color:var(--gold)"><i class="cvSw" style="background:var(--gold)"></i>${eh(teamName(b))}</span></div>`;
+const gcShort=n=>{const w=String(n).trim().split(/\s+/);return w.length>1?w[0][0]+". "+w.slice(1).join(" "):n};
+function gcSvgW(h,aria,inner,w){return`<svg viewBox="0 0 ${w||620} ${h}" role="img" aria-label="${eh(aria)}" style="width:100%;height:auto;display:block">${inner}</svg>`}
+function gcTeam(c){
+ const {A,B,pa,pb}=c,pc=(m,a)=>a?100*m/a:0,efg=pl=>{const a=gcSum(pl,"fga");return a?100*(gcSum(pl,"fgm")+.5*gcSum(pl,"fg3m"))/a:0};
+ const rows=[["Points",gcSum(pa,"pts"),gcSum(pb,"pts"),0],["FG %",pc(gcSum(pa,"fgm"),gcSum(pa,"fga")),pc(gcSum(pb,"fgm"),gcSum(pb,"fga")),1],["3P %",pc(gcSum(pa,"fg3m"),gcSum(pa,"fg3a")),pc(gcSum(pb,"fg3m"),gcSum(pb,"fg3a")),1],["eFG %",efg(pa),efg(pb),1],["3-pointers made",gcSum(pa,"fg3m"),gcSum(pb,"fg3m"),0],["Rebounds",gcSum(pa,"reb"),gcSum(pb,"reb"),0],["Assists",gcSum(pa,"ast"),gcSum(pb,"ast"),0],["Steals",gcSum(pa,"stl"),gcSum(pb,"stl"),0],["Blocks",gcSum(pa,"blk"),gcSum(pb,"blk"),0],["Shots taken",gcSum(pa,"fga"),gcSum(pb,"fga"),0]];
+ const W=620,rh=30,H=rows.length*rh+30,cx=W/2,half=cx-80;let g="";
+ rows.forEach(([l,a,b,pct],i)=>{const y=14+i*rh,mx=Math.max(a,b,1),wa=a/mx*half,wb=b/mx*half,f=v=>pct?v.toFixed(1)+"%":String(Math.round(v));
+  g+=`<rect x="${(cx-wa).toFixed(1)}" y="${y}" width="${wa.toFixed(1)}" height="18" rx="3" style="fill:var(--green)" fill-opacity="${a>=b?1:.55}"/><rect x="${cx}" y="${y}" width="${wb.toFixed(1)}" height="18" rx="3" style="fill:var(--gold)" fill-opacity="${b>=a?1:.55}"/>`
+   +tvTxt(cx-wa-4,y+13,f(a),"--ink","end","700 11px")+tvTxt(cx+wb+4,y+13,f(b),"--ink","start","700 11px")+tvTxt(cx,y+31-8-0,"","--mute","middle");
+  g+=`<text x="${cx}" y="${y-2}" text-anchor="middle" style="fill:var(--mute);font:10px system-ui,sans-serif">${eh(l)}</text>`});
+ g+=`<line x1="${cx}" x2="${cx}" y1="8" y2="${H-14}" style="stroke:var(--ink)" stroke-width="1"/>`;
+ return gcSvgW(H,"Team comparison bars",g,W)+`<p class="note">Bars are scaled within each row, so a longer bar is the bigger number (full colour wins the row). Built from the players\u2019 box scores.</p>`}
+function gcQtr(c){
+ const q=c.q;if(!q||q.length<8)return`<div class="note">Quarter scores are not available for this game.</div>`;
+ const a=q.slice(0,4),b=q.slice(4,8),mx=Math.max(...q,1),W=620,H=250,L=30,Bt=44,T=16,Y=v=>T+(1-v/(mx*1.15))*(H-T-Bt),gw=(W-L-10)/4;let g="";
+ [0,.5,1].forEach(t=>{const v=mx*1.15*t;g+=`<line x1="${L}" x2="${W-10}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(L-4,(Y(v)+3).toFixed(1),Math.round(v),"--mute","end")});
+ for(let i=0;i<4;i++){const x0=L+i*gw+gw*.12,bw=gw*.36,m=a[i]-b[i];
+  [[a[i],"--green",0],[b[i],"--gold",1]].forEach(([v,col,j])=>{const x=x0+j*(bw+3);g+=`<rect x="${x.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0)-Y(v)).toFixed(1)}" rx="3" style="fill:var(${col})" fill-opacity="${(j?m<0:m>0)?1:.5}"/>`+tvTxt((x+bw/2).toFixed(1),(Y(v)-4).toFixed(1),v,"--ink","middle","700 11px")});
+  g+=tvTxt((x0+bw+1.5).toFixed(1),H-26,"Q"+(i+1),"--mute","middle","11px")+tvTxt((x0+bw+1.5).toFixed(1),H-10,(m>0?"+":"")+m,m>0?"--green":m<0?"--gold":"--mute","middle","700 11px")}
+ const ta=a.reduce((x,y)=>x+y,0),tb=b.reduce((x,y)=>x+y,0);
+ return gcSvgW(H,"Points by quarter",g)+`<p class="note">Under each quarter: ${eh(teamName(c.A))}\u2019s margin. Full-colour bars won the quarter. Quarters won: ${eh(teamName(c.A))} ${a.filter((v,i)=>v>b[i]).length}, ${eh(teamName(c.B))} ${b.filter((v,i)=>v>a[i]).length}. Regulation totals ${ta}\u2013${tb} (overtime not shown).</p>`}
+const GC_STATS={pts:"Points",reb:"Rebounds",ast:"Assists",stl:"Steals",blk:"Blocks",min:"Minutes",fga:"Shots taken",pm:"Plus/minus"};
+function gcDots(c,v){
+ const k=v.stat||"pts",all=[...c.pa,...c.pb].sort((x,y)=>y[k]-x[k]).slice(0,v.n||14);if(!all.length)return"";
+ const mn=Math.min(0,...all.map(p=>p[k])),mx=Math.max(1,...all.map(p=>p[k])),W=620,rh=22,H=all.length*rh+26,L=130,Rr=600,X=x=>L+(x-mn)/(mx-mn||1)*(Rr-L);let g="";
+ [0,.25,.5,.75,1].forEach(t=>{const x=mn+(mx-mn)*t;g+=`<line x1="${X(x).toFixed(1)}" x2="${X(x).toFixed(1)}" y1="6" y2="${H-18}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(X(x).toFixed(1),H-4,Math.round(x),"--mute","middle")});
+ all.forEach((p,i)=>{const y=14+i*rh,col=p.team===c.A?"--green":"--gold";g+=tvTxt(L-8,y+4,eh(gcShort(p.name)),"--ink","end","11px")+`<line x1="${X(Math.max(0,mn)).toFixed(1)}" x2="${X(p[k]).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(${col})" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><circle cx="${X(p[k]).toFixed(1)}" cy="${y}" r="6" style="fill:var(${col});stroke:var(--card)" stroke-width="1.5"/>`+tvTxt((X(p[k])+9).toFixed(1),y+4,(k==="pm"&&p[k]>0?"+":"")+p[k],"--ink","start","700 11px")});
+ return gcSvgW(H,"Player dot plot of "+GC_STATS[k],g)}
+function gcBub(c){
+ const all=[...c.pa,...c.pb].filter(p=>p.min>0);if(all.length<3)return"";
+ const mxm=Math.max(...all.map(p=>p.min),10)*1.08,mxp=Math.max(...all.map(p=>p.pts),5)*1.15,mxf=Math.max(...all.map(p=>p.fga),1),W=620,H=300,L=36,Rr=606,T=14,Bt=34,X=m=>L+m/mxm*(Rr-L),Y=p=>T+(1-p/mxp)*(H-T-Bt);let g="";
+ [0,.5,1].forEach(t=>{const v=mxp*t;g+=`<line x1="${L}" x2="${Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(L-4,(Y(v)+3).toFixed(1),Math.round(v),"--mute","end")});
+ [0,.5,1].forEach(t=>{g+=tvTxt(X(mxm*t).toFixed(1),H-18,Math.round(mxm*t),"--mute","middle")});
+ g+=tvTxt((L+Rr)/2,H-4,"minutes played","--mute","middle")+tvTxt(2,12,"points","--mute");
+ all.sort((x,y)=>y.fga-x.fga).forEach(p=>{const col=p.team===c.A?"--green":"--gold",r=4+9*Math.sqrt(p.fga/mxf);g+=`<circle cx="${X(p.min).toFixed(1)}" cy="${Y(p.pts).toFixed(1)}" r="${r.toFixed(1)}" style="fill:var(${col});stroke:var(--card)" stroke-width="1.2" fill-opacity=".7"><title>${eh(p.name)}: ${p.pts} pts, ${p.min} min, ${p.fga} shots</title></circle>`});
+ [...all].sort((x,y)=>y.pts-x.pts).slice(0,5).forEach(p=>{g+=tvTxt((X(p.min)+10).toFixed(1),(Y(p.pts)-8).toFixed(1),eh(p.name.split(" ").slice(-1)[0]),"--ink","start","10px")});
+ return gcSvgW(H,"Minutes versus points bubble chart",g)+`<p class="note">Higher means more points, further right means more minutes, and a bigger bubble means more shots taken. Hover a bubble for the player.</p>`}
+function gcPm(c){
+ const all=[...c.pa,...c.pb].filter(p=>p.min>0).sort((x,y)=>y.pm-x.pm);if(!all.length)return"";
+ const mx=Math.max(1,...all.map(p=>Math.abs(p.pm))),W=620,rh=20,H=all.length*rh+14,cx=345,half=230;let g=`<line x1="${cx}" x2="${cx}" y1="4" y2="${H-6}" style="stroke:var(--ink)" stroke-width="1"/>`;
+ all.forEach((p,i)=>{const y=8+i*rh,w=Math.abs(p.pm)/mx*half,col=p.team===c.A?"--green":"--gold";g+=tvTxt(8,y+12,eh(gcShort(p.name)),"--ink","start","11px")+`<rect x="${(p.pm>=0?cx:cx-w).toFixed(1)}" y="${y}" width="${Math.max(1.5,w).toFixed(1)}" height="14" rx="3" style="fill:var(${col})" fill-opacity="${p.pm>=0?1:.45}"/>`+tvTxt((p.pm>=0?cx+w+4:cx-w-4).toFixed(1),y+12,(p.pm>0?"+":"")+p.pm,"--ink",p.pm>=0?"start":"end","700 11px")});
+ return gcSvgW(H,"Plus minus by player",g)+`<p class="note">Right of the line is a positive plus/minus (full colour), left is negative (faded). Plus/minus is the team\u2019s point margin while that player was on the floor.</p>`}
+function gcShare(c){
+ const row=(pl,col,y,name)=>{const tot=gcSum(pl,"pts")||1,top=[...pl].sort((a,b)=>b.pts-a.pts),sh=top.slice(0,5),rest=tot-gcSum(sh,"pts");let x=14,g=tvTxt(14,y-8,eh(name)+" \u00b7 "+tot+" points","--ink","start","700 11px");
+  sh.concat(rest>0?[{name:"Everyone else",pts:rest,o:1}]:[]).forEach((p,i)=>{const w=p.pts/tot*592;g+=`<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(0,w-1.5).toFixed(1)}" height="34" rx="3" style="fill:var(${col})" fill-opacity="${p.o?.25:(1-i*.15).toFixed(2)}"><title>${eh(p.name)}: ${p.pts} points (${Math.round(100*p.pts/tot)}%)</title></rect>`;if(w>46)g+=tvTxt((x+w/2).toFixed(1),y+14,eh(p.o?"Others":p.name.split(" ").slice(-1)[0]),p.o?"--ink":"--card","middle","10px")+tvTxt((x+w/2).toFixed(1),y+27,p.pts,p.o?"--ink":"--card","middle","700 11px");x+=w});return g};
+ return gcSvgW(150,"Share of points by player",row(c.pa,"--green",24,teamName(c.A))+row(c.pb,"--gold",98,teamName(c.B)))+`<p class="note">Each bar is the team\u2019s points, split by who scored them (top five scorers, then everyone else). Hover a block for the exact share.</p>`}
+function gcAvg(c,v){
+ const k=v.stat==="reb"||v.stat==="ast"?v.stat:"pts",lg=c.lg(),out=[];
+ [...c.pa,...c.pb].forEach(p=>{const a=lg.find(x=>String(x.pid)===String(p.id));if(!a||!a.gp||a.gp<5||p.min<5)return;const avg=a[k]/a.gp;let z=null;const L=(window.cvLog?cvLog(p.id):[]).map(r=>r[k]).filter(x=>x!=null);if(L.length>=8){const sd=STX.sd(L);if(sd>0)z=(p[k]-STX.mean(L))/sd}out.push({...p,avg,d:p[k]-avg,z})});
+ if(out.length<2)return`<div class="note">Season averages are not loaded for these players yet.</div>`;
+ out.sort((x,y)=>y.d-x.d);const mx=Math.max(1,...out.map(p=>Math.abs(p.d))),W=620,rh=22,H=out.length*rh+14,cx=330,half=200;let g=`<line x1="${cx}" x2="${cx}" y1="4" y2="${H-6}" style="stroke:var(--ink)" stroke-width="1"/>`;
+ out.forEach((p,i)=>{const y=14+i*rh,w=Math.abs(p.d)/mx*half,col=p.team===c.A?"--green":"--gold",xe=p.d>=0?cx+w:cx-w;g+=tvTxt(8,y+4,eh(gcShort(p.name)),"--ink","start","11px")+`<line x1="${cx}" x2="${xe.toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(${col})" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><circle cx="${xe.toFixed(1)}" cy="${y}" r="5.5" style="fill:var(${col});stroke:var(--card)" stroke-width="1.5"/>`+tvTxt((p.d>=0?xe+9:xe-9).toFixed(1),y+4,`${p.d>0?"+":""}${p.d.toFixed(1)} (${p[k]} vs ${p.avg.toFixed(1)})${p.z!=null?" \u00b7 "+(p.z>0?"+":"")+p.z.toFixed(1)+" SD":""}`,"--ink",p.d>=0?"start":"end","10px")});
+ return gcSvgW(H,"Performance versus season average",g,700)+`<p class="note">Distance from the line is tonight\u2019s ${GC_STATS[k].toLowerCase()} minus the player\u2019s season average (in brackets: tonight vs average). SD is how many standard deviations from their usual game, shown when at least 8 games are loaded.</p>`}
+function gcPanel(v,c){
+ const cf=gcC(v.id),seg=(attr,items,cur)=>`<div class="seg">${items.map(([k,l])=>`<button type="button" data-gcp="${v.id}" data-${attr}="${eh(k)}" class="${String(k)===String(cur)?"on":""}">${eh(l)}</button>`).join("")}</div>`;
+ let ctl="",body="";
+ if(v.id==="team")body=gcTeam(c);else if(v.id==="qtr")body=gcQtr(c);
+ else if(v.id==="dots"){const k=cf.stat||"pts";ctl=seg("gck",["pts","reb","ast","stl","blk","min","fga","pm"].map(x=>[x,GC_STATS[x]]),k);body=gcDots(c,{stat:k})}
+ else if(v.id==="bub")body=gcBub(c)||`<div class="note">Not enough players with minutes.</div>`;
+ else if(v.id==="pm")body=gcPm(c)||`<div class="note">No plus/minus data.</div>`;
+ else if(v.id==="share")body=gcShare(c);
+ else if(v.id==="avg"){const k=cf.stat||"pts";ctl=seg("gck",["pts","reb","ast"].map(x=>[x,GC_STATS[x]]),k);body=gcAvg(c,{stat:k})}
+ const i=GC.on.indexOf(v.id);
+ return`<section class="cvPanel" data-gcid="${v.id}"><div class="cvHd"><b>${eh(v.t)}</b><span class="cvAct"><button type="button" class="lnk" data-gcmv="-1" data-gcp="${v.id}" ${i===0?"disabled":""} aria-label="Move ${eh(v.t)} up">\u2191</button><button type="button" class="lnk" data-gcmv="1" data-gcp="${v.id}" ${i===GC.on.length-1?"disabled":""} aria-label="Move ${eh(v.t)} down">\u2193</button><button type="button" class="lnk" data-gcx="${v.id}" aria-label="Remove ${eh(v.t)}">\u00d7</button></span></div>${gcLeg(c.A,c.B)}${ctl?`<div class="cvSet">${ctl}</div>`:""}${body}</section>`}
+function gcRender(){
+ const box=$("gCharts"),k=GC.ctx;if(!box||!k)return;
+ const bx=k.box[k.id]||{},A=k.b.team||"BOS",B=k.b.opp,a=bx[A],o=bx[B];
+ if(!a||a.available===false){box.style.display="none";return}
+ box.style.display="";
+ const q=k.b.quarters,c={A,B,pa:gcPlayers(a,A),pb:gcPlayers(o,B),q,lg:k.lg},chips=GC_VIEWS.map(v=>`<button type="button" class="cvChip${GC.on.includes(v.id)?" on":""}" data-gct="${v.id}" aria-pressed="${GC.on.includes(v.id)}" title="${eh(v.d)}">${GC.on.includes(v.id)?"\u2713 ":"+ "}${eh(v.t)}</button>`).join("");
+ const head=`<div class="lbl" style="margin-top:0">Game charts <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(teamName(A))} (green) vs ${eh(teamName(B))} (gold)</small></div><div class="cvBar"><div class="cvChips" role="group" aria-label="Choose charts to show">${chips}</div><div class="seg"><button type="button" data-gcl="one" class="${GC.layout==="one"?"on":""}">Stacked</button><button type="button" data-gcl="two" class="${GC.layout==="two"?"on":""}">Side by side</button></div><button type="button" class="lnk" data-gcall="1">Show all</button><button type="button" class="lnk" data-gcall="0">Clear</button></div>`;
+ const note=o&&o.available!==false?"":`<div class="note">Loading ${eh(teamName(B))}\u2019s box score\u2026 charts that compare both teams fill in once it arrives.</div>`;
+ const panels=o&&o.available!==false?GC.on.map(id=>GC_VIEWS.find(v=>v.id===id)).filter(Boolean).map(v=>gcPanel(v,c)).join(""):"";
+ box.innerHTML=head+note+(panels?`<div class="cvGrid ${GC.layout}">${panels}</div>`:(o?`<div class="note">No charts selected. Tap a chip above to add one.</div>`:""));
+}
+async function gcDraw(b,env){
+ if(!b||b.available===false){const x=$("gCharts");if(x)x.style.display="none";return}
+ const id=b.id;GC.ctx={b,id,box:env.box,lg:env.lg};
+ gcRender();
+ const bx=env.box[id]||(env.box[id]={}),need=[b.team||"BOS",b.opp].filter(t=>!bx[t]);
+ if(!API||!need.length)return;
+ await Promise.all(need.map(async t=>{try{const r=await fetch(API+"/games/"+encodeURIComponent(id)+"/boxscore?team="+encodeURIComponent(t));if(r.ok)bx[t]=await r.json()}catch(e){}}));
+ if(env.lock()===id)gcRender();
+}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#gCharts button");if(!t)return;const d=t.dataset;
+ if(d.gct){const i=GC.on.indexOf(d.gct);if(i<0)GC.on.push(d.gct);else GC.on.splice(i,1)}
+ else if(d.gcx)GC.on=GC.on.filter(x=>x!==d.gcx);
+ else if(d.gcl)GC.layout=d.gcl;
+ else if(d.gcall!=null)GC.on=d.gcall==="1"?GC_VIEWS.map(v=>v.id):[];
+ else if(d.gcmv){const i=GC.on.indexOf(d.gcp),j=i+ +d.gcmv;if(i<0||j<0||j>=GC.on.length)return;[GC.on[i],GC.on[j]]=[GC.on[j],GC.on[i]]}
+ else if(d.gcp){if(d.gck)gcC(d.gcp).stat=d.gck}
+ else return;
+ gcSave();gcRender()});
+window.gcDraw=gcDraw;
 // ---- team page > Schedule: game-by-game charts (rolling margin, spread boxes, game dots, margin curves, splits, season path) ----
 const TG_VIEWS=[
  {id:"roll",t:"Rolling margin",d:"Average point margin over the last few games"},

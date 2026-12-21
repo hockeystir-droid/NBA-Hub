@@ -68,3 +68,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 node smoke_pcharts.js / smoke_tgcharts.js : player-page and team-schedule chart pickers. Server on :8765.
 - `smoke_pcharts.js` - chart picker on player pages (Compare with chooser).
 - `smoke_tgcharts.js` - game charts on the team Schedule tab (schedules mocked).
+- `smoke_gcharts.js` - chart picker on the game page (box scores mocked for both teams).

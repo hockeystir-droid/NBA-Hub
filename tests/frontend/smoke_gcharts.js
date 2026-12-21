@@ -1,0 +1,44 @@
+// node smoke_gcharts.js : game page chart picker (box scores mocked, both sides). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765", GID = "0022600555";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+const names = ["Jay Brown", "Jay Tatum", "Derrick White", "Al Horford", "Sam Hauser", "Payton Pritchard", "Luke Kornet", "Xavier Tillman"];
+const mk = (team, opp, us, them, home, off) => ({ id: GID, team, date: "2026-12-10", opp, home, us, them, status: "Final", live: false, available: true, quarters: team === "BOS" ? [30, 28, 25, 29, 22, 31, 27, 32] : [22, 31, 27, 32, 30, 28, 25, 29], teamStats: [],
+  players: names.map((n, i) => ({ id: off + i, name: n, jersey: String(i), position: "G", min: String(36 - i * 3), pts: 28 - i * 3, reb: 8 - i, ast: 6 - (i % 4), stl: i % 3, blk: i % 2, fg: (10 - i) + "-" + (20 - i), tp: (3 - (i % 3)) + "-" + (8 - (i % 4)), pm: (i % 2 ? "-" : "+") + (i + 2) })) });
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  const J = o => ({ contentType: "application/json", body: JSON.stringify(o) });
+  await p.route("**/games/" + GID + "/boxscore*", r => { const t = new URL(r.request().url()).searchParams.get("team"); r.fulfill(J(t === "DET" ? mk("DET", "BOS", 108, 112, false, 900) : mk("BOS", "DET", 112, 108, true, 100))) });
+  await p.route("**/shots?game_id=*", r => r.fulfill(J([])));
+  await p.goto(BASE + "/?gc=1#game-" + GID); await p.waitForTimeout(2500);
+  const N = s => p.evaluate(s => document.querySelectorAll(s).length, s);
+  check("H1 card shows with 7 chips", await N("#gCharts .cvChip") === 7);
+  check("H2 default panels", await p.evaluate(() => [...document.querySelectorAll("#gCharts .cvPanel")].map(x => x.dataset.gcid).join()) === "team,qtr,dots");
+  check("H3 every panel has a legend naming both teams", await N("#gCharts .cvPanel") > 0 && await p.evaluate(() => [...document.querySelectorAll("#gCharts .cvPanel")].every(x => /Celtics/.test(x.querySelector(".cvLeg").textContent) && /DET|Pistons/.test(x.querySelector(".cvLeg").textContent))));
+  await p.click('#gCharts [data-gcall="1"]'); await p.waitForTimeout(300);
+  check("H4 Show all gives 7 panels", await N("#gCharts .cvPanel") === 7);
+  const bad = await p.evaluate(() => [...document.querySelectorAll("#gCharts .cvPanel")].filter(x => !x.querySelector("svg")).map(x => x.dataset.gcid).join());
+  check("H5 every panel has an svg (or says why)", bad === "" || bad === "avg", bad);
+  check("H6 team bars show summed points 140", await p.evaluate(() => { const t = document.querySelector('[data-gcid="team"] svg').textContent; return /140/.test(t) }));
+  check("H7 quarter chart shows Q1 to Q4 and margins", await p.evaluate(() => { const t = document.querySelector('[data-gcid="qtr"] svg').textContent; return /Q1/.test(t) && /Q4/.test(t) && /\+8/.test(t) }));
+  await p.click('#gCharts [data-gcp="dots"][data-gck="reb"]'); await p.waitForTimeout(200);
+  check("H8 dot plot stat setting", await p.evaluate(() => /Rebounds/.test(document.querySelector('[data-gcid="dots"] svg').getAttribute("aria-label"))));
+  check("H9 who-scored bars add up to team points", await p.evaluate(() => (document.querySelector('[data-gcid="share"] svg').textContent.match(/140 points/g)||[]).length===2));
+  await p.click('#gCharts [data-gcl="two"]'); await p.waitForTimeout(200);
+  check("H10 side-by-side", await N("#gCharts .cvGrid.two") === 1);
+  await p.click('#gCharts [data-gcx="pm"]'); await p.waitForTimeout(200);
+  check("H11 remove a panel", await N("#gCharts .cvPanel") === 6);
+  await p.reload(); await p.waitForTimeout(2500);
+  check("H12 choices remembered", await N("#gCharts .cvPanel") === 6 && await N("#gCharts .cvGrid.two") === 1);
+  const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  ph.on("pageerror", e => errs.push(e.message));
+  await ph.route("**/games/" + GID + "/boxscore*", r => { const t = new URL(r.request().url()).searchParams.get("team"); r.fulfill(J(t === "DET" ? mk("DET", "BOS", 108, 112, false, 900) : mk("BOS", "DET", 112, 108, true, 100))) });
+  await ph.route("**/shots?game_id=*", r => r.fulfill(J([])));
+  await ph.goto(BASE + "/?gp=1#game-" + GID); await ph.waitForTimeout(2500);
+  await ph.click('#gCharts [data-gcall="1"]'); await ph.waitForTimeout(300);
+  check("H13 no sideways scroll on a phone", await ph.evaluate(() => document.documentElement.scrollWidth) <= 392, String(await ph.evaluate(() => document.documentElement.scrollWidth)));
+  check("H14 no script errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
+})();
