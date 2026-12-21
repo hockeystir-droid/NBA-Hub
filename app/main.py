@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -466,6 +466,15 @@ def notes_get():
 @app.post("/notes/sync")
 def notes_sync(p: notesmod.NoteSync):
     return notesmod.sync(p)
+
+# ---- Games tab streaks and daily results, shared by every device (see app/gamesync.py) --------
+@app.get("/gamesync")
+def gamesync_get():
+    return gamesyncmod.state()
+
+@app.post("/gamesync/sync")
+def gamesync_sync(p: gamesyncmod.GameSync):
+    return gamesyncmod.sync(p)
 
 # ---- starred players, shared by every device (see app/stars.py) --------
 @app.get("/stars")

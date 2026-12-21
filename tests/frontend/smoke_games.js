@@ -14,7 +14,7 @@ const IDX = Array.from({ length: 60 }, (_, i) => ({ id: 1000 + i, name: "Player 
   await p.goto(BASE + "/?gm=1#games"); await p.waitForTimeout(1500);
   const N = s => p.evaluate(s => document.querySelectorAll(s).length, s);
   check("M1 Games tab in the nav, highlighted", await p.evaluate(() => { const b = document.querySelector('#nav button[data-r="games"]'); return !!b && b.classList.contains("on") }));
-  check("M2 hub shows 5 game cards plus the Grid", await N("#gmBody .gmCard") === 6);
+  check("M2 hub shows the game cards plus the Grid", await N("#gmBody .gmCard") === 9);
   // Cryptoquip
   await p.click('a[href="#games-crypto"]'); await p.waitForTimeout(500);
   check("C1 board draws letters", await N("#gmBody .cqC[data-cqc]") > 15);
