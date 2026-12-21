@@ -180,6 +180,14 @@ Per 75 / Per 100 use estimated on-court possessions: `/onoff` for Celtics player
 
 Rarity: each player has `rarity_weight` (0 famous to 1 obscure, from career points and awards). A square's rarity is the share of fitting players who are more famous than your pick (0-100); the score is the sum. Rebuilding the index changes the board for that day.
 
+## Reddit sign-in (fixes 403 Blocked)
+Reddit blocks anonymous scripts for many people. Make a free app at reddit.com/prefs/apps ("create another app", type **script**, redirect URI `http://localhost:8080`), then start the server with its ID (the short code under the app name) and secret:
+
+    export REDDIT_CLIENT_ID="..." REDDIT_CLIENT_SECRET="..."
+    export REDDIT_UA="celtics-hub/0.1 (by u/yourname)"
+
+The startup log then says `reddit: using the official API`. It is app-only and read-only. Without the two variables it uses the anonymous feed as before.
+
 ## Running the hub (deployment)
 - **From the backend (simplest):** `uvicorn app.main:app --host 0.0.0.0 --port 8000`, then open `http://<server>:8000/`. The page is served with the server's own address filled in, so it is live with no setup.
   The older small page is at `/lite`.

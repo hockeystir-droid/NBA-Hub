@@ -48,4 +48,3 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_picker.js` (port 8765): Compare picker lists the other player's roster first, then all NBA players A to Z, with search.
 - `smoke_pseason.js` — season picker on player pages (past-season render, isolation, retry).
 - `smoke_teamrun.js` — playoff run card on team History tab.
-- `smoke_live.js` — Game night page: scoreboard, play feed, nav dot, big screen (endpoints mocked).

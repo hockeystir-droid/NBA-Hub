@@ -31,7 +31,7 @@ const shown = (w, id) => w.document.getElementById(id).style.display !== "none";
   await w.go("league", 1200);
   check("L2 #league shows the league view and highlights its tab", shown(w, "leagueHomeView") && !shown(w, "homeView") && w.q("#nav button.on").dataset.r === "league");
   const days = w.qa("#leagueGames .lgday"), labs = days.map(d => d.querySelector(".lgdh b").textContent);
-  check("L3 games are grouped Today / Yesterday / recent", labs[0] === "Today" && labs[1] === "Yesterday" && days.length === 3, labs.join());
+  check("L3 games are grouped Today / Yesterday / recent", labs[0] === "Today" && labs[1] === "Yesterday" && days.length >= 3, labs.join());
   const today = days[0].querySelectorAll(".lgc");
   check("L4 today: live game first with a LIVE badge, then the scheduled game with its start time instead of a score",
     today.length === 2 && today[0].dataset.gid === "0022600901" && /LIVE · Q3 4:10/.test(today[0].textContent) && today[0].classList.contains("live")

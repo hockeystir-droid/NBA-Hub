@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, teamplayoffs as teamplayoffsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -91,6 +91,21 @@ def home(team: str | None = None, season: str | None = SeasonQ, season_type: str
         ORDER BY CASE status WHEN 2 THEN 0 ELSE 1 END, start_utc DESC LIMIT 1""", (*ta, *sa))
     return {"latest": latest, "leaders": leaders, "recent": recent, "upcoming": upcoming,
             "reddit": reddit.get_posts(team), "mvp": mvpmod.team_mvp(team, season or current_season(), season_type)}
+
+@app.get("/league/standings")
+def league_standings(season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$")):
+    """East and West standings with seeds, clinch marks, home/road, last 10 and streak (NBA site, cached 5 minutes); empty when unreachable."""
+    return standingsmod.standings(season or current_season()) or {"East": [], "West": []}
+
+@app.get("/league/cup/history")
+def league_cup_history():
+    """Every NBA Cup final so far, newest first."""
+    return standingsmod.history()
+
+@app.get("/league/cup")
+def league_cup(season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$")):
+    """NBA Cup group tables and knockout rounds for a season."""
+    return standingsmod.cup(season or current_season()) or {"season": season or current_season(), "groups": [], "knockout": []}
 
 @app.get("/league/home", response_model=LeagueHomeResponse)
 def league_home(season: str | None = SeasonQ, season_type: str = TypeQ, today: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
@@ -281,6 +296,11 @@ def team_page(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ)
 def team_years(abbr: str):
     """Season-by-season history for one franchise (record, seed, playoff record, how far it got); [] when the NBA site is unreachable."""
     return teamyearsmod.rows(_team(abbr))
+
+@app.get("/team/{abbr}/playoffs")
+def team_playoffs(abbr: str, season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$")):
+    """A team's playoff run for one season, series by series with every game's score; {series: []} when the NBA site is unreachable."""
+    return teamplayoffsmod.playoffs(_team(abbr), season or current_season(), current_season())
 
 @app.get("/player/{pid}/profile")
 def player_profile(pid: str):
