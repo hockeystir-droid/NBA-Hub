@@ -10,7 +10,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await p.goto(BASE + "/#stats"); await p.waitForTimeout(1800);
   const go = async (tab, sv) => { await p.click(`#stTabs button[data-st="${tab}"]`); if (sv) await p.click(`#stSub button[data-sv="${sv}"]`); await p.waitForTimeout(250) };
   const viz = () => p.evaluate(() => $("stViz").innerHTML.length);
-  check("V1 six tabs", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#stTabs button")].map(b => b.textContent))) === JSON.stringify(["Table", "Scatter", "Compare", "Roster", "Trends", "Impact"]));
+  check("V1 seven tabs", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#stTabs button")].map(b => b.textContent))) === JSON.stringify(["Table", "Scatter", "Compare", "Roster", "Trends", "Impact", "Charts"]));
   check("V2 table tab hides the new card and sub tabs", await p.evaluate(() => $("stViz").style.display === "none" && $("stSub").style.display === "none" && $("stTblCard").style.display !== "none"));
   await go("Compare", "radar");
   check("V3 radar draws one polygon per picked player (default 3)", await p.evaluate(() => document.querySelectorAll("#vRadarSvg polygon[data-rpoly]").length === 3));
