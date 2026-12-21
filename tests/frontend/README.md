@@ -64,3 +64,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_stcharts.js` - Stats page Charts tab: leaders dot plot, distribution + bell, team box plots, bubble scatter.
 - `smoke_txn.js` - League > Transactions tab (endpoint mocked).
 - `smoke_notes.js` - player notes: card, sync between two devices, Starred list (uses the real /notes endpoints).
+- `smoke_funfacts.js` - Fun facts card on the Compare page (bios mocked).
