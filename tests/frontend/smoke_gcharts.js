@@ -32,6 +32,7 @@ const mk = (team, opp, us, them, home, off) => ({ id: GID, team, date: "2026-12-
   check("H11 remove a panel", await N("#gCharts .cvPanel") === 6);
   await p.reload(); await p.waitForTimeout(2500);
   check("H12 choices remembered", await N("#gCharts .cvPanel") === 6 && await N("#gCharts .cvGrid.two") === 1);
+  check("H15 charts span the full page width, below the game column", await p.evaluate(() => { const g = document.getElementById("gCharts").getBoundingClientRect(), v = document.getElementById("gameView").getBoundingClientRect(); return g.width > v.width * 1.8 && g.top >= v.bottom - 2 }));
   const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
   ph.on("pageerror", e => errs.push(e.message));
   await ph.route("**/games/" + GID + "/boxscore*", r => { const t = new URL(r.request().url()).searchParams.get("team"); r.fulfill(J(t === "DET" ? mk("DET", "BOS", 108, 112, false, 900) : mk("BOS", "DET", 112, 108, true, 100))) });

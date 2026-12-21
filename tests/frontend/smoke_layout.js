@@ -40,7 +40,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("L15 filter bar is sticky", await p.evaluate(() => getComputedStyle(document.getElementById("fbar")).position === "sticky"));
 
   // ---- grouped chart types
-  check("L16 three chart groups", (await txt("#vgroup button")).join("|") === "Court|Breakdown|Sequence");
+  check("L16 four chart groups", (await txt("#vgroup button")).join("|") === "Court|Breakdown|Graphs|Sequence");
   check("L17 Court group shows four views", (await txt("#view button")).join("|") === "Heat map|Zones|Topographic|Radial");
   await p.click('#view button:has-text("Topographic")'); await p.waitForTimeout(500);
   await p.click('#vgroup button:has-text("Breakdown")'); await p.waitForTimeout(400);

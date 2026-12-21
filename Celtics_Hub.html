@@ -462,6 +462,8 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .pnote textarea{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--tile);color:var(--ink);padding:10px;font:inherit;font-size:14px;line-height:1.4;box-sizing:border-box}.nrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}.nrow:first-of-type{border-top:0}.nrow .nm{flex:1;min-width:0}.nrow .nm b{display:block;font-size:14px}.nrow .nm small{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nrow .nd{color:var(--mute);white-space:nowrap}
 .funl{margin:10px 0 12px;padding-left:20px;font-size:14px;line-height:1.5}.funl li{margin:2px 0}
 .cvPick{margin:0 0 10px}.cvPick select{max-width:100%}
+.gxBox .seg{margin:0 0 8px}.gxBox svg{max-width:760px}
+body:not(.game) #gCharts{display:none!important}body.game #gCharts{grid-column:1/-1;margin-top:12px}#gCharts .cvGrid.one .cvPanel{max-width:1000px;width:100%;margin-left:auto;margin-right:auto}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -649,7 +651,6 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div id="gPrev" style="display:none"></div>
 <div class="card" id="gHead"></div>
 <div class="card" id="gFlow"></div>
-<div class="card" id="gCharts" style="display:none"></div>
 <div class="card" id="gBox"></div>
 <h2 id="gShotsH">Shot charts from this game</h2>
 </section>
@@ -667,6 +668,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="ext" id="ext"></div>
 </div>
 </section>
+<div class="card" id="gCharts" style="display:none"></div>
 </main>
 <script>
 // Backend address. Served by the backend, it is set automatically. Opened as a plain file, add ?api=http://192.168.1.20:8000
@@ -720,7 +722,7 @@ const S={view:"Heat map",scope:"Team",pick:null,metric:"Points vs avg",q:0,terra
 let SHOTS=[],SEL_SIG="";
 const $=id=>document.getElementById(id);
 const QS=["All","Q1","Q2","Q3","Q4"];
-const VGROUPS=[["Court",["Heat map","Zones","Topographic","Radial"],"Where on the floor they shoot"],["Breakdown",["Distance","Quarters"],"How the shots split up"],["Sequence",["Replay","Passes"],"How the possessions unfold"]];
+const VGROUPS=[["Court",["Heat map","Zones","Topographic","Radial"],"Where on the floor they shoot"],["Breakdown",["Distance","Quarters"],"How the shots split up"],["Graphs",["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"],"Charts built from the shots"],["Sequence",["Replay","Passes"],"How the possessions unfold"]];
 const LASTV={};
 function tabs(el,items,cur,fn){
  $(el).innerHTML=items.map(t=>`<button class="${t===cur?"on":""}">${t}</button>`).join("");
@@ -766,7 +768,7 @@ function draw(){
  $("ext").style.display=(hm||S.view==="Passes")?"":"none";
  $("rp").style.display=S.view==="Replay"?"flex":"none";$("rpScope").style.display=S.view==="Replay"?"flex":"none";$("rpInfo").style.display=S.view==="Replay"?"block":"none";$("rpKeys").style.display=S.view==="Replay"?"block":"none";$("rpKeys").textContent=RPKEYS+(GAME_LOCK?" · click the Game Flow chart to jump to that moment":"");document.body.classList.toggle("rpOn",S.view==="Replay");if(S.view!=="Replay"){$("rpBoard").style.display="none";$("rpStrip").style.display="none";rpHead(0)}
  statsRow(d);psBar();
- hm?(topo?(S.terrain==="3D"?topo3D(d):topoMap(d)):S.view==="Radial"?radial(d):S.view==="Zones"?zones(d):S.view==="Distance"?distance(d):dotMap(d)):S.view==="Replay"?replay(d):S.view==="Passes"?passesView(d):chartView(d);
+ hm?(topo?(S.terrain==="3D"?topo3D(d):topoMap(d)):S.view==="Radial"?radial(d):S.view==="Zones"?zones(d):S.view==="Distance"?distance(d):dotMap(d)):S.view==="Replay"?replay(d):S.view==="Passes"?passesView(d):(window.GXV&&GXV.includes(S.view)&&window.gxView)?gxView(d,{S,nm:psNm,games:()=>GAMES,xg:()=>XG,draw}):chartView(d);
  syncUrl();
 }
 function passStatsRow(){
@@ -1332,7 +1334,7 @@ function psData(){
 function psBar(){
  const bar=$("psMode");if(!bar)return;
  const on=S.view==="Passes";bar.style.display=on?"flex":"none";
- const svgOn=!(on&&(PS.mode==="Matrix"||PS.mode==="Zones"));
+ const gx=!!(window.GXV&&GXV.includes(S.view)),svgOn=!gx&&!(on&&(PS.mode==="Matrix"||PS.mode==="Zones"));
  $("court").style.display=svgOn?"":"none";$("psBox").style.display=svgOn?"none":"block";
  if(!on)return;
  const seg=(attr,list,cur)=>`<div class="seg">${list.map(t=>`<button type="button" class="${t===cur?"on":""}" data-${attr}="${t}">${t}</button>`).join("")}</div>`;
@@ -3002,7 +3004,7 @@ function route(){
  if(r==="live"&&window.liveEnter)liveEnter();
  if(r!=="shots"&&r!=="game")rplay=false;
  if(r==="shots"){
-  const VW={heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes"};
+  const VW={heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock"};
   for(let i=1;i<seg.length;){
    if(seg[i]==="team"){S.scope="Team";S.pick=null;i++;continue}
    const k=seg[i],v=seg[i+1];i+=2;
@@ -3455,8 +3457,8 @@ function vizChanged(){applyViz();vizSave();vizSyncUi();syncUrl();if(vzRaf)cancel
 })();
 
 // ---- DEEP LINKS: filters, table, chart and style settings live in the URL hash (#shots?view=topo&last=10&margin=close)
-const VIEW_ALIAS={heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes"};
-const VIEW_SHORT=Object.fromEntries(Object.entries({heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes"}).map(([k,v])=>[v,k]));
+const VIEW_ALIAS={heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock"};
+const VIEW_SHORT=Object.fromEntries(Object.entries({heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock"}).map(([k,v])=>[v,k]));
 const ENUM=(map,get,set)=>({get:()=>{const v=get();return v===map.def?null:(map.enc[v]||v)},set:raw=>{const v=map.dec[String(raw).toLowerCase()];if(v==null)return false;set(v);return true}});
 const mkMap=(def,pairs)=>({def,enc:Object.fromEntries(pairs.map(([s,l])=>[l,s])),dec:Object.fromEntries([...pairs.flatMap(([s,l])=>[[s,l],[l.toLowerCase(),l]]),[def.toLowerCase(),def]])});
 const DL={
@@ -5399,6 +5401,91 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  scSave();renderStats()});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.scp||!t.closest("#stCharts"))return;scC(t.dataset.scp)[t.dataset.sck]=t.value;scSave();renderStats()});
 window.stChartsDraw=stChartsDraw;
+// ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
+window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];
+const GXS={metric:"fg",win:20,by:"fg",env:null};
+try{const v=JSON.parse(localStorage.getItem("celticsHub.gxSet")||"null");if(v){GXS.metric=v.metric||"fg";GXS.win=+v.win||20;GXS.by=v.by||"fg"}}catch(e){}
+const gxSave=()=>{try{localStorage.setItem("celticsHub.gxSet",JSON.stringify({metric:GXS.metric,win:GXS.win,by:GXS.by}))}catch(e){}};
+const gxDist=s=>Math.hypot(s.x,s.y)/10;
+const gxZone=s=>{const d=Math.hypot(s.x,s.y);if(s.three)return Math.abs(s.x)>=220&&s.y<90?"Corner 3":"Above-break 3";return d<60?"Rim":d<160?"Paint / short":"Long mid"};
+const gxClk=s=>{const m=/PT(\d+)M([\d.]+)S/.exec(s.clock||"");return m?+m[1]*60+ +m[2]:null};
+const gxAgg=a=>{const n=a.length,m=a.reduce((t,s)=>t+(s.made?1:0),0),m3=a.filter(s=>s.three&&s.made).length,pts=a.reduce((t,s)=>t+(s.made?(s.three?3:2):0),0);return{n,m,fg:n?100*m/n:null,efg:n?100*(m+.5*m3)/n:null,pps:n?pts/n:null,pts}};
+const gxMet={fg:["FG %",a=>a.fg,v=>v.toFixed(1)+"%",100],efg:["eFG %",a=>a.efg,v=>v.toFixed(1)+"%",100],pps:["Points per shot",a=>a.pps,v=>v.toFixed(2),2]};
+const gxSeg=(attr,items,cur)=>`<div class="seg">${items.map(([k,l])=>`<button type="button" data-gx="${attr}" data-v="${eh(k)}" class="${String(k)===String(cur)?"on":""}">${eh(l)}</button>`).join("")}</div>`;
+const gxSvg=(h,aria,inner,w)=>`<svg viewBox="0 0 ${w||620} ${h}" role="img" aria-label="${eh(aria)}" style="width:100%;height:auto;display:block">${inner}</svg>`;
+const gxGrid=(L,R,y0,y1,hiV,fmt,Y)=>[0,.5,1].map(t=>{const v=hiV*t;return`<line x1="${L}" x2="${R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(L-4,(Y(v)+3).toFixed(1),fmt(v),"--mute","end")}).join("");
+function gxEff(d){
+ const M=GXS.metric,def=gxMet[M],order=["Rim","Paint / short","Long mid","Corner 3","Above-break 3"],tot=d.length,W=620,H=300,L=40,Rr=610,T=16,Bt=44,hi=Math.max(def[3]===2?1.6:60,...order.map(z=>{const a=gxAgg(d.filter(s=>gxZone(s)===z));return a.n?def[1](a)*1.12:0}));
+ const Y=v=>T+(1-v/hi)*(H-T-Bt);let g=gxGrid(L,Rr,0,hi,hi,v=>def[3]===2?v.toFixed(1):Math.round(v),Y),x=L;const all=gxAgg(d);
+ order.forEach((z,i)=>{const a=gxAgg(d.filter(s=>gxZone(s)===z)),w=tot?(Rr-L)*a.n/tot:0;if(!a.n)return;const v=def[1](a),ww=Math.max(2,w-3);
+  g+=`<rect x="${(x+1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${ww.toFixed(1)}" height="${(Y(0)-Y(v)).toFixed(1)}" rx="3" style="fill:var(${v>=def[1](all)?"--green":"--gold"})" fill-opacity=".85"><title>${z}: ${a.m}/${a.n}, ${def[2](v)}</title></rect>`;
+  if(ww>34)g+=tvTxt((x+1+ww/2).toFixed(1),(Y(v)-4).toFixed(1),def[2](v),"--ink","middle","700 11px");
+  g+=tvTxt((x+1+ww/2).toFixed(1),H-28,eh(ww>60?z:z.replace("Above-break 3","3PT").replace("Corner 3","C3").replace("Paint / short","Paint").replace("Long mid","Mid")),"--mute","middle","10px")+tvTxt((x+1+ww/2).toFixed(1),H-14,a.n+" shots","--mute","middle","10px");x+=w});
+ if(all.n)g+=`<line x1="${L}" x2="${Rr}" y1="${Y(def[1](all)).toFixed(1)}" y2="${Y(def[1](all)).toFixed(1)}" style="stroke:var(--ink)" stroke-width="1.2" stroke-dasharray="5 4"/>`+tvTxt(Rr,(Y(def[1](all))-4).toFixed(1),"all shots "+def[2](def[1](all)),"--ink","end","10px");
+ return gxSeg("metric",[["fg","FG %"],["efg","eFG %"],["pps","Pts / shot"]],M)+gxSvg(H,"Efficiency by zone",g)+`<p class="note">Each column is a zone. Its width is how many of the shots came from there and its height is ${def[0]}. Green beats the dashed all-shots line, gold is below it. Hover a column for makes and attempts.</p>`}
+function gxCurve(d){
+ const bw=3,N=10,B=Array.from({length:N},()=>[]);d.forEach(s=>{const k=Math.min(N-1,Math.floor(gxDist(s)/bw));B[k].push(s)});
+ const mxn=Math.max(1,...B.map(b=>b.length)),W=620,H=290,L=38,Rr=582,T=16,Bt=40,X=i=>L+(i+.5)/N*(Rr-L),bwid=(Rr-L)/N*.7,Yc=v=>T+(1-v/(mxn*1.15))*(H-T-Bt),Yp=v=>T+(1-v/100)*(H-T-Bt);let g=gxGrid(L,Rr,0,0,mxn*1.15,v=>Math.round(v),Yc);
+ [0,50,100].forEach(v=>{g+=tvTxt(Rr+5,(Yp(v)+3).toFixed(1),v+"%","--green","start")});
+ B.forEach((b,i)=>{g+=`<rect x="${(X(i)-bwid/2).toFixed(1)}" y="${Yc(b.length).toFixed(1)}" width="${bwid.toFixed(1)}" height="${(Yc(0)-Yc(b.length)).toFixed(1)}" rx="2" style="fill:var(--gold)" fill-opacity=".4"><title>${i*bw}-${(i+1)*bw} ft: ${b.length} shots</title></rect>`+tvTxt(X(i).toFixed(1),H-24,i===N-1?(i*bw)+"+":(i*bw)+"-"+((i+1)*bw),"--mute","middle","10px")});
+ let path="",on=false;B.forEach((b,i)=>{if(b.length<3){on=false;return}const a=gxAgg(b);path+=(on?"L":"M")+X(i).toFixed(1)+" "+Yp(a.fg).toFixed(1);on=true});
+ g+=`<path d="${path}" fill="none" style="stroke:var(--green)" stroke-width="2.6" stroke-linejoin="round"/>`+B.map((b,i)=>b.length<3?"":`<circle cx="${X(i).toFixed(1)}" cy="${Yp(gxAgg(b).fg).toFixed(1)}" r="4.5" style="fill:var(--green);stroke:var(--card)" stroke-width="1.5"><title>${gxAgg(b).m}/${b.length}, ${gxAgg(b).fg.toFixed(1)}%</title></circle>`).join("")+tvTxt((L+Rr)/2,H-6,"distance from the basket (feet)","--mute","middle");
+ return gxSvg(H,"Shot volume and FG% by distance",g)+`<p class="note">Gold columns are how many shots were taken from each 3-foot band (left scale). The green line is FG% there (right scale), drawn only where there were at least 3 shots.</p>`}
+function gxOrder(d){return[...d].sort((a,b)=>String(a.game)<String(b.game)?-1:String(a.game)>String(b.game)?1:(a.period||1)-(b.period||1)||(gxClk(b)||0)-(gxClk(a)||0)||(a.seq||0)-(b.seq||0))}
+function gxRoll(d){
+ const w=GXS.win,o=gxOrder(d),n=o.length,ctl=gxSeg("win",[[10,"10 shots"],[20,"20 shots"],[40,"40 shots"]],w);
+ if(n<w+3)return ctl+`<div class="note">Needs at least ${w+3} shots for a ${w}-shot window (this selection has ${n}).</div>`;
+ const vals=[];for(let i=w-1;i<n;i++){let m=0;for(let j=i-w+1;j<=i;j++)m+=o[j].made?1:0;vals.push(100*m/w)}
+ const all=gxAgg(d).fg,W=620,H=290,L=38,Rr=606,T=12,Bt=56,X=i=>L+i/(vals.length-1)*(Rr-L),Y=v=>T+(1-v/100)*(H-T-Bt);let g=gxGrid(L,Rr,0,100,100,v=>Math.round(v)+"%",Y);
+ g+=`<line x1="${L}" x2="${Rr}" y1="${Y(all).toFixed(1)}" y2="${Y(all).toFixed(1)}" style="stroke:var(--ink)" stroke-width="1.2" stroke-dasharray="5 4"/>`+tvTxt(Rr,(Y(all)-4).toFixed(1),"overall "+all.toFixed(1)+"%","--ink","end","10px");
+ const area=vals.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+ g+=`<path d="${area}L${X(vals.length-1).toFixed(1)} ${Y(0)}L${L} ${Y(0)}Z" style="fill:var(--green)" fill-opacity=".12"/><path d="${area}" fill="none" style="stroke:var(--green)" stroke-width="2.4" stroke-linejoin="round"/>`;
+ const bi=vals.indexOf(Math.max(...vals)),wi=vals.indexOf(Math.min(...vals));
+ [[bi,"hottest","--green"],[wi,"coldest","--loss"]].forEach(([i,l,c])=>{g+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(vals[i]).toFixed(1)}" r="5" style="fill:var(${c});stroke:var(--card)" stroke-width="1.5"/>`+tvTxt(Math.min(Rr-30,Math.max(L+30,X(i))).toFixed(1),(Y(vals[i])+(l==="hottest"?-9:16)).toFixed(1),l+" "+vals[i].toFixed(0)+"%",c,"middle","700 10px")});
+ const sw=(Rr-L)/n;o.forEach((s,i)=>{const x=L+(i+.5)/n*(Rr-L);g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${s.made?H-40:H-24}" y2="${s.made?H-52:H-12}" style="stroke:var(${s.made?"--green":"--mute"})" stroke-width="${Math.max(.6,Math.min(2.2,sw*.7)).toFixed(1)}" opacity="${s.made?.9:.5}"/>`});
+ g+=tvTxt(L,H-1,"first shot","--mute")+tvTxt(Rr,H-1,"latest","--mute","end");
+ return ctl+gxSvg(H,"Rolling FG% over "+w+" shots",g)+`<p class="note">Line: FG% over the last ${w} shots, in order of game, quarter and clock. Below it, every shot is a tick (up = made, down = missed). Hottest ${vals[bi].toFixed(0)}%, coldest ${vals[wi].toFixed(0)}%.</p>`}
+function gxGame(d,env){
+ const by=GXS.by,def=gxMet[by],ids=[...new Set(d.map(s=>s.game))].sort().slice(-20),ctl=gxSeg("by",[["fg","FG %"],["efg","eFG %"],["pps","Pts / shot"]],by);
+ if(ids.length<2)return ctl+`<div class="note">Pick a longer span of games to compare games. This selection has ${ids.length}.</div>`;
+ const G=env.games().concat(Object.values(env.xg()||{})),lab=id=>{const g=G.find(x=>x.id===id);return g?(g.home?"vs ":"@ ")+g.opp:"#"+String(id).slice(-3)};
+ const rows=ids.map(id=>({id,a:gxAgg(d.filter(s=>s.game===id))})),all=gxAgg(d),hi=Math.max(def[3]===2?1.6:60,...rows.map(r=>def[1](r.a)*1.12)),W=620,H=300,L=40,Rr=610,T=14,Bt=58,Y=v=>T+(1-v/hi)*(H-T-Bt),cw=(Rr-L)/ids.length;let g=gxGrid(L,Rr,0,hi,hi,v=>def[3]===2?v.toFixed(1):Math.round(v),Y);
+ rows.forEach((r,i)=>{const v=def[1](r.a),x=L+i*cw+cw*.12,w=cw*.76;g+=`<rect x="${x.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(Y(0)-Y(v)).toFixed(1)}" rx="3" style="fill:var(${v>=def[1](all)?"--green":"--gold"})" fill-opacity=".85"><title>${eh(lab(r.id))}: ${r.a.m}/${r.a.n}, ${def[2](v)}</title></rect>`;
+  if(w>18)g+=tvTxt((x+w/2).toFixed(1),(Y(v)-4).toFixed(1),def[3]===2?v.toFixed(2):Math.round(v),"--ink","middle","700 10px");
+  g+=`<text transform="translate(${(x+w/2+3).toFixed(1)} ${H-Bt+10}) rotate(55)" style="fill:var(--mute);font:10px system-ui,sans-serif">${eh(lab(r.id))}</text>`});
+ g+=`<line x1="${L}" x2="${Rr}" y1="${Y(def[1](all)).toFixed(1)}" y2="${Y(def[1](all)).toFixed(1)}" style="stroke:var(--ink)" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+ return ctl+gxSvg(H,def[0]+" by game",g)+`<p class="note">One column per game (latest 20 at most): ${def[0]}. Green is at or above the overall average (dashed, ${def[2](def[1](all))}); gold is below. Hover for makes and attempts.</p>`}
+function gxShoot(d,env){
+ const by={};d.forEach(s=>(by[s.pid]=by[s.pid]||[]).push(s));
+ const min=Math.max(5,Math.min(15,Math.round(d.length*.02))),P=Object.entries(by).map(([id,a])=>({id,a:gxAgg(a)})).filter(p=>p.a.n>=min);
+ if(P.length<2)return`<div class="note">This chart compares players, so it needs a Team or Lineup selection with at least 2 players who took ${min}+ shots. Switch the scope above to Team.</div>`;
+ const mxn=Math.max(...P.map(p=>p.a.n))*1.1,lo=Math.min(...P.map(p=>p.a.efg))-5,hiV=Math.max(...P.map(p=>p.a.efg))+5,mxp=Math.max(...P.map(p=>p.a.pts)),W=620,H=320,L=40,Rr=606,T=14,Bt=36,X=n=>L+n/mxn*(Rr-L),Y=v=>T+(1-(v-lo)/(hiV-lo))*(H-T-Bt),all=gxAgg(d);
+ let g=[0,.5,1].map(t=>{const v=lo+(hiV-lo)*t;return`<line x1="${L}" x2="${Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(L-4,(Y(v)+3).toFixed(1),Math.round(v)+"%","--mute","end")}).join("");
+ g+=`<line x1="${L}" x2="${Rr}" y1="${Y(all.efg).toFixed(1)}" y2="${Y(all.efg).toFixed(1)}" style="stroke:var(--ink)" stroke-width="1.1" stroke-dasharray="5 4"/>`+[0,.5,1].map(t=>tvTxt(X(mxn*t).toFixed(1),H-20,Math.round(mxn*t),"--mute","middle")).join("")+tvTxt((L+Rr)/2,H-5,"shots taken","--mute","middle");
+ P.sort((a,b)=>b.a.n-a.a.n).forEach(p=>{const r=5+14*Math.sqrt(p.a.pts/mxp),good=p.a.efg>=all.efg;g+=`<circle cx="${X(p.a.n).toFixed(1)}" cy="${Y(p.a.efg).toFixed(1)}" r="${r.toFixed(1)}" style="fill:var(${good?"--green":"--gold"});stroke:var(--card)" stroke-width="1.2" fill-opacity=".7"><title>${eh(env.nm(p.id))}: ${p.a.m}/${p.a.n}, eFG ${p.a.efg.toFixed(1)}%, ${p.a.pts} pts</title></circle>`+tvTxt((X(p.a.n)+r+3).toFixed(1),(Y(p.a.efg)+3).toFixed(1),eh(env.nm(p.id).split(" ").slice(-1)[0]),"--ink","start","10px")});
+ return gxSvg(H,"Shooters: volume versus eFG%",g)+`<p class="note">Right means more shots, higher means a better eFG%, and a bigger bubble means more points. Green is above the group\u2019s overall eFG% (dashed, ${all.efg.toFixed(1)}%). Players with ${min}+ shots shown.</p>`}
+function gxSpread(d){
+ const mk=d.filter(s=>s.made),ms=d.filter(s=>!s.made),rows=[["Made",mk,"--green"],["Missed",ms,"--gold"],["Assisted makes",mk.filter(s=>s.ast),"--green"],["Unassisted makes",mk.filter(s=>!s.ast),"--green"],["Threes taken",d.filter(s=>s.three),"--gold"]].map(([l,a,c])=>({l,c,b:a.length>=5?CQ.box(a.map(gxDist)):null,n:a.length})).filter(r=>r.b);
+ if(rows.length<2)return`<div class="note">Not enough shots for a spread chart (needs 5+ in a group).</div>`;
+ const mx=Math.max(...rows.map(r=>Math.max(r.b.wh,...r.b.out)))*1.05,mn=Math.min(...rows.map(r=>Math.min(r.b.wl,...r.b.out))),W=620,rh=46,H=rows.length*rh+34,L=130,Rr=600,X=v=>L+(v-mn)/(mx-mn||1)*(Rr-L);let g="";
+ [0,.25,.5,.75,1].forEach(t=>{const v=mn+(mx-mn)*t;g+=`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="6" y2="${H-22}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(X(v).toFixed(1),H-8,v.toFixed(0)+" ft","--mute","middle")});
+ rows.forEach((r,i)=>{const y=26+i*rh,b=r.b,c=r.c;g+=tvTxt(L-8,y+4,eh(r.l)+" ("+r.n+")","--ink","end","11px")+`<line x1="${X(b.wl).toFixed(1)}" x2="${X(b.wh).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(${c})" stroke-width="1.6"/><rect x="${X(b.q1).toFixed(1)}" y="${y-12}" width="${Math.max(2,X(b.q3)-X(b.q1)).toFixed(1)}" height="24" rx="3" style="fill:var(${c});stroke:var(${c})" fill-opacity=".35" stroke-width="1.4"/><line x1="${X(b.md).toFixed(1)}" x2="${X(b.md).toFixed(1)}" y1="${y-12}" y2="${y+12}" style="stroke:var(--ink)" stroke-width="2"/><path d="M${X(b.mean).toFixed(1)} ${y-5}l5 5-5 5-5-5z" style="fill:var(--card);stroke:var(--ink)" stroke-width="1.2"/>`+b.out.map(o=>`<circle cx="${X(o).toFixed(1)}" cy="${y}" r="2.8" fill="none" style="stroke:var(${c})" stroke-width="1.2"/>`).join("")});
+ return gxSvg(H,"Distribution of shot distance",g)+`<p class="note">Distance from the basket for each group of shots. Box = middle half, line = median, diamond = average, whiskers = typical range, circles = unusual shots. Compare how far makes and misses come from.</p>`}
+function gxClock(d){
+ const B=Array.from({length:6},()=>[]);d.forEach(s=>{const c=gxClk(s);if(c==null)return;B[Math.min(5,Math.max(0,Math.floor(c/120)))].push(s)});
+ const tot=B.reduce((t,b)=>t+b.length,0);if(tot<12)return`<div class="note">Not enough shots with a game clock for this view.</div>`;
+ const W=620,H=290,L=40,Rr=606,T=16,Bt=44,mxn=Math.max(...B.map(b=>b.length)),Yc=v=>T+(1-v/(mxn*1.15))*(H-T-Bt),Yp=v=>T+(1-v/100)*(H-T-Bt),cw=(Rr-L)/6,all=gxAgg(d);let g=gxGrid(L,Rr,0,0,mxn*1.15,v=>Math.round(v),Yc);
+ const order=[5,4,3,2,1,0];order.forEach((k,i)=>{const b=B[k],x=L+i*cw+cw*.18,w=cw*.64,a=gxAgg(b);g+=`<rect x="${x.toFixed(1)}" y="${Yc(b.length).toFixed(1)}" width="${w.toFixed(1)}" height="${(Yc(0)-Yc(b.length)).toFixed(1)}" rx="3" style="fill:var(--gold)" fill-opacity=".4"><title>${(k*2)}-${(k*2+2)} min left: ${a.m}/${a.n}</title></rect>`+tvTxt((x+w/2).toFixed(1),H-24,k===5?"12-10":(k*2+2)+"-"+(k*2),"--mute","middle","10px")});
+ let path="",on=false;order.forEach((k,i)=>{const b=B[k];if(b.length<3){on=false;return}path+=(on?"L":"M")+(L+i*cw+cw/2).toFixed(1)+" "+Yp(gxAgg(b).fg).toFixed(1);on=true});
+ g+=`<path d="${path}" fill="none" style="stroke:var(--green)" stroke-width="2.6"/>`+order.map((k,i)=>B[k].length<3?"":`<circle cx="${(L+i*cw+cw/2).toFixed(1)}" cy="${Yp(gxAgg(B[k]).fg).toFixed(1)}" r="4.5" style="fill:var(--green);stroke:var(--card)" stroke-width="1.5"/>`+tvTxt((L+i*cw+cw/2).toFixed(1),(Yp(gxAgg(B[k]).fg)-8).toFixed(1),Math.round(gxAgg(B[k]).fg)+"%","--green","middle","700 10px")).join("")
+  +`<line x1="${L}" x2="${Rr}" y1="${Yp(all.fg).toFixed(1)}" y2="${Yp(all.fg).toFixed(1)}" style="stroke:var(--ink)" stroke-width="1" stroke-dasharray="5 4"/>`+[0,50,100].map(v=>tvTxt(Rr+3,(Yp(v)+3).toFixed(1),v+"%","--green","start")).join("")+tvTxt((L+Rr)/2,H-6,"minutes left in the quarter","--mute","middle");
+ return gxSvg(H,"Shots and FG% by time left in the quarter",g,640)+`<p class="note">All quarters together, split into 2-minute slices from the start of the quarter (left) to the buzzer (right). Gold columns are shots taken; the green line is FG%. The dashed line is the overall FG%.</p>`}
+function gxView(d,env){
+ GXS.env=env;const box=$("psBox");if(!box)return;box.style.display="block";
+ const v=env.S.view,pick={Efficiency:gxEff,Curve:gxCurve,Rolling:gxRoll,"By game":gxGame,Shooters:gxShoot,Spread:gxSpread,Clock:gxClock}[v];
+ box.innerHTML=!d.length?`<div class="note" style="padding:12px">No shots for this selection.</div>`:`<div class="gxBox">${pick(d,env)}</div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#psBox [data-gx]");if(!b||!GXS.env)return;const k=b.dataset.gx,v=b.dataset.v;if(k==="metric")GXS.metric=v;else if(k==="win")GXS.win=+v;else if(k==="by")GXS.by=v;else return;gxSave();GXS.env.draw()});
 // ---- game page: charts (team bars, quarters, player dots, minutes vs points, plus/minus, who scored, vs season average) ----
 const GC_VIEWS=[
  {id:"team",t:"Team comparison",d:"Mirrored bars: shooting, rebounds, assists and more"},
@@ -5422,11 +5509,11 @@ function gcSvgW(h,aria,inner,w){return`<svg viewBox="0 0 ${w||620} ${h}" role="i
 function gcTeam(c){
  const {A,B,pa,pb}=c,pc=(m,a)=>a?100*m/a:0,efg=pl=>{const a=gcSum(pl,"fga");return a?100*(gcSum(pl,"fgm")+.5*gcSum(pl,"fg3m"))/a:0};
  const rows=[["Points",gcSum(pa,"pts"),gcSum(pb,"pts"),0],["FG %",pc(gcSum(pa,"fgm"),gcSum(pa,"fga")),pc(gcSum(pb,"fgm"),gcSum(pb,"fga")),1],["3P %",pc(gcSum(pa,"fg3m"),gcSum(pa,"fg3a")),pc(gcSum(pb,"fg3m"),gcSum(pb,"fg3a")),1],["eFG %",efg(pa),efg(pb),1],["3-pointers made",gcSum(pa,"fg3m"),gcSum(pb,"fg3m"),0],["Rebounds",gcSum(pa,"reb"),gcSum(pb,"reb"),0],["Assists",gcSum(pa,"ast"),gcSum(pb,"ast"),0],["Steals",gcSum(pa,"stl"),gcSum(pb,"stl"),0],["Blocks",gcSum(pa,"blk"),gcSum(pb,"blk"),0],["Shots taken",gcSum(pa,"fga"),gcSum(pb,"fga"),0]];
- const W=620,rh=30,H=rows.length*rh+30,cx=W/2,half=cx-80;let g="";
- rows.forEach(([l,a,b,pct],i)=>{const y=14+i*rh,mx=Math.max(a,b,1),wa=a/mx*half,wb=b/mx*half,f=v=>pct?v.toFixed(1)+"%":String(Math.round(v));
+ const W=620,rh=40,H=rows.length*rh+30,cx=W/2,half=cx-80;let g="";
+ rows.forEach(([l,a,b,pct],i)=>{const y=26+i*rh,mx=Math.max(a,b,1),wa=a/mx*half,wb=b/mx*half,f=v=>pct?v.toFixed(1)+"%":String(Math.round(v));
   g+=`<rect x="${(cx-wa).toFixed(1)}" y="${y}" width="${wa.toFixed(1)}" height="18" rx="3" style="fill:var(--green)" fill-opacity="${a>=b?1:.55}"/><rect x="${cx}" y="${y}" width="${wb.toFixed(1)}" height="18" rx="3" style="fill:var(--gold)" fill-opacity="${b>=a?1:.55}"/>`
    +tvTxt(cx-wa-4,y+13,f(a),"--ink","end","700 11px")+tvTxt(cx+wb+4,y+13,f(b),"--ink","start","700 11px")+tvTxt(cx,y+31-8-0,"","--mute","middle");
-  g+=`<text x="${cx}" y="${y-2}" text-anchor="middle" style="fill:var(--mute);font:10px system-ui,sans-serif">${eh(l)}</text>`});
+  g+=`<text x="${cx}" y="${y-6}" text-anchor="middle" style="fill:var(--mute);font:10px system-ui,sans-serif">${eh(l)}</text>`});
  g+=`<line x1="${cx}" x2="${cx}" y1="8" y2="${H-14}" style="stroke:var(--ink)" stroke-width="1"/>`;
  return gcSvgW(H,"Team comparison bars",g,W)+`<p class="note">Bars are scaled within each row, so a longer bar is the bigger number (full colour wins the row). Built from the players\u2019 box scores.</p>`}
 function gcQtr(c){
@@ -5450,7 +5537,7 @@ function gcBub(c){
  const mxm=Math.max(...all.map(p=>p.min),10)*1.08,mxp=Math.max(...all.map(p=>p.pts),5)*1.15,mxf=Math.max(...all.map(p=>p.fga),1),W=620,H=300,L=36,Rr=606,T=14,Bt=34,X=m=>L+m/mxm*(Rr-L),Y=p=>T+(1-p/mxp)*(H-T-Bt);let g="";
  [0,.5,1].forEach(t=>{const v=mxp*t;g+=`<line x1="${L}" x2="${Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(L-4,(Y(v)+3).toFixed(1),Math.round(v),"--mute","end")});
  [0,.5,1].forEach(t=>{g+=tvTxt(X(mxm*t).toFixed(1),H-18,Math.round(mxm*t),"--mute","middle")});
- g+=tvTxt((L+Rr)/2,H-4,"minutes played","--mute","middle")+tvTxt(2,12,"points","--mute");
+ g+=tvTxt((L+Rr)/2,H-4,"minutes played","--mute","middle")+tvTxt(L+4,10,"points","--mute");
  all.sort((x,y)=>y.fga-x.fga).forEach(p=>{const col=p.team===c.A?"--green":"--gold",r=4+9*Math.sqrt(p.fga/mxf);g+=`<circle cx="${X(p.min).toFixed(1)}" cy="${Y(p.pts).toFixed(1)}" r="${r.toFixed(1)}" style="fill:var(${col});stroke:var(--card)" stroke-width="1.2" fill-opacity=".7"><title>${eh(p.name)}: ${p.pts} pts, ${p.min} min, ${p.fga} shots</title></circle>`});
  [...all].sort((x,y)=>y.pts-x.pts).slice(0,5).forEach(p=>{g+=tvTxt((X(p.min)+10).toFixed(1),(Y(p.pts)-8).toFixed(1),eh(p.name.split(" ").slice(-1)[0]),"--ink","start","10px")});
  return gcSvgW(H,"Minutes versus points bubble chart",g)+`<p class="note">Higher means more points, further right means more minutes, and a bigger bubble means more shots taken. Hover a bubble for the player.</p>`}
