@@ -9,6 +9,7 @@ from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, 
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
+from . import clutch as clutchmod
 from . import poller, reddit
 from .boxscore import build_boxscore
 from .meta import games_meta
@@ -91,6 +92,28 @@ def home(team: str | None = None, season: str | None = SeasonQ, season_type: str
         ORDER BY CASE status WHEN 2 THEN 0 ELSE 1 END, start_utc DESC LIMIT 1""", (*ta, *sa))
     return {"latest": latest, "leaders": leaders, "recent": recent, "upcoming": upcoming,
             "reddit": reddit.get_posts(team), "mvp": mvpmod.team_mvp(team, season or current_season(), season_type)}
+
+@app.get("/clutch")
+def clutch(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Clutch stats (4th quarter / overtime, 5:00 or less, score within 5) from stored play-by-play. Tracked teams only."""
+    team = _team(team)
+    sc, sa = _scope(season, season_type)
+    tg, ta = _team_games(team)
+    games = rows(f"SELECT game_id,home,away,home_score,away_score,status FROM games WHERE status=3 AND {tg} AND {sc}", (*ta, *sa))
+    ids = [g["game_id"] for g in games]
+    plays = {}
+    if ids:
+        with conn() as c:
+            for i in range(0, len(ids), 500):
+                chunk = ids[i:i + 500]
+                q = "SELECT * FROM plays WHERE game_id IN (%s) AND action_type!='substitution' ORDER BY game_id, action_number" % ",".join("?" * len(chunk))
+                for r in c.execute(q, chunk):
+                    plays.setdefault(r["game_id"], []).append(dict(r))
+    out = clutchmod.summarize(games, plays, team)
+    out["tracked"] = bool(plays)
+    out["games_played"] = len(games)
+    out["team_code"] = team
+    return out
 
 @app.get("/league/standings")
 def league_standings(season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$")):
