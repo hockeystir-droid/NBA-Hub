@@ -57,3 +57,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_preview.js` — Preview tab on the team page (roster, ranks, shot map; endpoints mocked).
 - `smoke_gamepreview.js` — matchup page for an unplayed game (real /preview endpoint, mocked team stats).
 - `smoke_statz.js` - statistical profile (z-scores, Wilson ranges, consistency, similar players) and the Z-scores switch on the team Stats tab.
+- `smoke_xseason.js` - Compare page "Across seasons" card (player A in one season vs player B in another; profile endpoint mocked).

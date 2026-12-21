@@ -447,6 +447,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .zrow{display:grid;grid-template-columns:150px 52px 1fr 70px 40px;gap:8px;align-items:center;padding:3px 0;font-size:13px}.zl small{opacity:.6}.ztrack{position:relative;height:10px;background:var(--tile);border-radius:6px}.zmid{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--mute)}.zfill{position:absolute;top:0;bottom:0;border-radius:6px}.zfill.p{background:var(--green)}.zfill.n{background:var(--loss)}.zz{text-align:right;font-variant-numeric:tabular-nums}.zz.hi{color:var(--green);font-weight:700}.zz.lo{color:var(--loss);font-weight:700}.zp{opacity:.7;text-align:right}.zcomp{margin:8px 0;font-size:15px}
 @media(max-width:560px){.zrow{grid-template-columns:104px 44px 1fr 62px 32px;gap:5px;font-size:12px}}
 .tstbl td.zhi{background:color-mix(in srgb,var(--green) 22%,var(--card))}.tstbl td.zlo{background:color-mix(in srgb,var(--loss) 22%,var(--card))}
+.xspick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}.xsside{display:flex;flex-direction:column;gap:6px;min-width:0}.xsside select{width:100%}@media(max-width:600px){.xspick{grid-template-columns:minmax(0,1fr)}}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -619,6 +620,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card"><div class="lbl vtlbl"><span>Shot profile</span><span><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="cmp" title="Download as PNG">⤓ PNG</button></span></div><div class="seg" id="cmpMapMode" style="margin-bottom:10px"></div><div id="cmpMaps"></div><div class="twrap" id="cmpZones" style="margin-top:10px"></div><p class="note">Zones are colored by points per shot vs. the league-average value for that kind of shot (red above, blue below).</p></div>
 <div class="card"><div class="lbl vtlbl"><span>Shot diet</span><span><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="cmpdiet" title="Download as PNG">⤓ PNG</button></span></div><div id="cmpDiet"></div><p class="note">Bar width = share of shots, height = eFG% (same axis for both players). Dashed line = league-average eFG%.</p></div>
 <div class="card"><div class="lbl">On the floor together</div><div id="cmpTog"></div></div>
+<div class="card" id="xsCard"></div>
 </section>
 <section id="gameView" style="display:none">
 <div class="tabs gtog" id="gSide" style="display:none"></div>
@@ -4821,6 +4823,53 @@ function renderPStat(pid,items){
   +(sim.length?`<div class="lbl">Closest statistical matches</div><div class="gpchips">${sim.map(x=>`<a class="gpchip" href="#player-${eh(x.a.pid)}"><b>${eh(x.a.name)}</b> ${eh(x.a.team)} <span>${x.d.toFixed(2)} SD apart</span></a>`).join("")}</div><div class="note">Distance across eight stats in SD units (points, rebounds, assists, steals, blocks, turnovers, threes, true shooting); smaller means more alike.</div>`:"");
 }
 window.STX=STX;window.stxPool=stxPool;window.stxProfile=stxProfile;window.stxSimilar=stxSimilar;window.renderPStat=renderPStat;
+// ---- COMPARE across seasons: player A in one season vs player B in any other (from /player/{id}/profile) ----------------
+const XS={sa:null,sb:null,po:false};
+const XS_ROWS=[["gp","GP",0,1],["min","MIN",1,1],["pts","PTS",1,1],["reb","REB",1,1],["ast","AST",1,1],["stl","STL",1,1],["blk","BLK",1,1],["tov","TOV",1,-1],["fg","FG%",1,1],["fg3","3P%",1,1],["ft","FT%",1,1],["ts","TS%",1,1]];
+function xsSeasons(pid){   // one row per season: the TOT row for a traded year, else the only row
+ const d=PF.cache[pid];if(!d||d.empty)return null;
+ const rows=(XS.po?d.playoffs:d.regular)||[],by={};
+ rows.forEach(r=>{if(!by[r.season]||r.team==="TOT")by[r.season]=r});
+ return Object.keys(by).sort().map(k=>by[k]);
+}
+function xsFetch(pid){
+ pid=String(pid);if(PF.cache[pid])return;
+ XS_BUSY[pid]=1;
+ fetch((typeof API==="string"?API:"")+"/player/"+encodeURIComponent(pid)+"/profile").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  PF.cache[pid]=(!d||!(d.bio||d.regular))?{empty:true,at:Date.now()}:d}).catch(()=>{PF.cache[pid]={empty:true,at:Date.now()}}).then(()=>{delete XS_BUSY[pid];if(CUR==="compare")xsRender()});
+}
+const XS_BUSY={};
+function xsRender(){
+ const box=$("xsCard");if(!box)return;
+ const A=String(CMP.a||""),B=String(CMP.b||"");
+ if(!A||!B){box.style.display="none";return}
+ box.style.display="";
+ const H=`<div class="lbl" style="margin-top:0">Across seasons</div>`;
+ [A,B].forEach(id=>{if(!PF.cache[id]&&!XS_BUSY[id])xsFetch(id)});
+ const la=xsSeasons(A),lb=xsSeasons(B);
+ if(!la||!lb){const bad=[A,B].some(id=>PF.cache[id]&&PF.cache[id].empty);box.innerHTML=H+`<div class="note">${bad?"Season-by-season history isn\u2019t available right now (the NBA site didn\u2019t answer). It will retry later.":"Loading each player\u2019s season history\u2026"}</div>`;return}
+ if(!la.length||!lb.length){box.innerHTML=H+`<div class="note">${XS.po?"One of these players has no playoff seasons.":"No season history for one of these players."}</div>`+`<div class="seg"><button type="button" data-xspo="0" class="${XS.po?"":"on"}">Regular season</button><button type="button" data-xspo="1" class="${XS.po?"on":""}">Playoffs</button></div>`;return}
+ const pick=(cur,list)=>list.find(r=>r.season===cur)||list[list.length-1];
+ const ra=pick(XS.sa&&XS.sa[A],la),rb=pick(XS.sb&&XS.sb[B],lb);
+ const opt=(list,sel)=>list.map(r=>`<option value="${eh(r.season)}"${r.season===sel.season?" selected":""}>${eh(r.season)}${r.team?" \u00b7 "+eh(r.team):""} \u00b7 ${r.pts==null?"\u2013":r.pts.toFixed(1)} pts</option>`).join("");
+ const peak=l=>l.reduce((m,r)=>(r.pts||0)>(m.pts||0)?r:m,l[0]);
+ const side=(id,list,sel,k)=>`<div class="xsside"><b>${eh(pRec(id).name)}</b><select data-xssel="${k}" aria-label="Season for ${eh(pRec(id).name)}">${opt(list,sel)}</select><button type="button" class="lnk" data-xspeak="${k}">Peak scoring season</button></div>`;
+ const f=(k,v,d)=>v==null?"\u2013":(k==="fg"||k==="fg3"||k==="ft"||k==="ts")?v.toFixed(1)+"%":v.toFixed(d);
+ const body=XS_ROWS.map(([k,l,d,dir])=>{const x=ra[k],y=rb[k],df=x!=null&&y!=null?x-y:null,win=df==null||Math.abs(df)<1e-9?0:(df*dir>0?1:-1);
+  const sh=df==null?"\u2013":(df>0?"+":df<0?"\u2212":"")+Math.abs(df).toFixed(d)+((k==="fg"||k==="fg3"||k==="ft"||k==="ts")?" pts":"");
+  return`<tr><td class="pl">${l}${dir<0?" <small>(lower is better)</small>":""}</td><td class="${win>0?"tsgood":""}">${f(k,x,d)}</td><td class="${win<0?"tsgood":""}">${f(k,y,d)}</td><td>${sh}</td></tr>`}).join("");
+ box.innerHTML=H+`<div class="seg" style="margin-bottom:8px"><button type="button" data-xspo="0" class="${XS.po?"":"on"}">Regular season</button><button type="button" data-xspo="1" class="${XS.po?"on":""}">Playoffs</button></div>`
+  +`<div class="xspick">${side(A,la,ra,"a")}${side(B,lb,rb,"b")}</div>`
+  +`<div class="twrap"><table class="st" style="min-width:0"><thead><tr><th class="pl"></th><th>${eh(pRec(A).name)}<br><small>${eh(ra.season)}</small></th><th>${eh(pRec(B).name)}<br><small>${eh(rb.season)}</small></th><th>Diff</th></tr></thead><tbody>${body}</tbody></table></div>`
+  +`<p class="note">Per-game averages for the season you pick, from the NBA\u2019s season-by-season records, so you can set a player\u2019s peak against a rival\u2019s rookie year, or the same player across eras. Shooting differences are in percentage points. Traded seasons use the combined line.</p>`;
+}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#xsCard [data-xspo],#xsCard [data-xspeak]");if(!t)return;
+ if(t.dataset.xspo!=null){XS.po=t.dataset.xspo==="1";xsRender();return}
+ const k=t.dataset.xspeak,id=String(k==="a"?CMP.a:CMP.b),l=xsSeasons(id);if(!l||!l.length)return;
+ const pk=l.reduce((m,r)=>(r.pts||0)>(m.pts||0)?r:m,l[0]);(k==="a"?(XS.sa=XS.sa||{}):(XS.sb=XS.sb||{}))[id]=pk.season;xsRender()});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.xssel)return;const k=t.dataset.xssel,id=String(k==="a"?CMP.a:CMP.b);(k==="a"?(XS.sa=XS.sa||{}):(XS.sb=XS.sb||{}))[id]=t.value;xsRender()});
+{const _rc=renderCompare;renderCompare=function(){_rc.apply(this,arguments);try{xsRender()}catch(e){console.error(e)}}}
+window.xsRender=xsRender;
 // ---- team page: Stats tab (every team, four measures, sortable, comparable, columns you choose) -----------------------------
 const TS={measure:"base",per:"pg",type:"regular",cmp:"",sort:null,dir:-1,c:{},hide:new Set(),z:false};
 try{TS.z=localStorage.getItem("celticsHub.tsZ")==="1"}catch(e){}
