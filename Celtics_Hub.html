@@ -448,6 +448,14 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 @media(max-width:560px){.zrow{grid-template-columns:104px 44px 1fr 62px 32px;gap:5px;font-size:12px}}
 .tstbl td.zhi{background:color-mix(in srgb,var(--green) 22%,var(--card))}.tstbl td.zlo{background:color-mix(in srgb,var(--loss) 22%,var(--card))}
 .xspick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}.xsside{display:flex;flex-direction:column;gap:6px;min-width:0}.xsside select{width:100%}@media(max-width:600px){.xspick{grid-template-columns:minmax(0,1fr)}}
+.cvDot{display:grid;grid-template-columns:42px 46px 1fr 46px;gap:8px;align-items:center;padding:5px 0;font-size:13px}.cvDot .k{color:var(--mute);font-size:11px;letter-spacing:.05em;font-weight:600}.cvDot .v{font-weight:700;font-size:12px}.cvDot .v:last-child{text-align:left}
+.cvDot .tr{position:relative;height:14px;border-radius:7px;background:var(--tile)}.cvDot .tr b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line)}.cvDot .tr u{position:absolute;top:6px;height:2px;background:var(--mute);opacity:.6}.cvDot .tr i{position:absolute;top:1px;width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--card);box-sizing:border-box}
+.cvKey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:4px}.cvAx{display:grid;grid-template-columns:104px 1fr 54px;font-size:10px;color:var(--mute);padding-left:0}.cvAx span:nth-child(2){text-align:center}.cvAx span:nth-child(3){text-align:right}
+.cvBoxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cvBox{min-width:0}.cvBoxN{font-size:11px;color:var(--mute);text-align:center}@media(max-width:700px){.cvBoxes{grid-template-columns:minmax(0,1fr)}}
+.cvBar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 12px}.cvChips{display:flex;flex-wrap:wrap;gap:6px}.cvChip{border:1px solid var(--line);background:var(--tile);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}.cvChip.on{background:var(--green);border-color:var(--green);color:#fff}
+.cvGrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.cvGrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.cvGrid.two{grid-template-columns:minmax(0,1fr)}}
+.cvPanel{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;background:var(--card)}.cvHd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cvHd b{font-size:14px}.cvAct{display:flex;gap:2px}.cvAct .lnk{font-size:16px;padding:2px 8px}.cvAct .lnk:disabled{opacity:.3}.cvSet{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.cvSet .seg{margin:0}
+.cvGrid.two .cvBoxes{grid-template-columns:minmax(0,1fr)}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -618,6 +626,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
   <div id="cmpHead" style="margin-top:12px"></div>
 </div>
 <div class="card"><div id="cmpBars"></div><p class="note">Celtics players use the games chosen in Filters; league players use their full season. NET and ON-OFF are points per 100 possessions. Percentile bars rank each player against NBA players with the chosen minutes per game (set on the Stats tab).</p></div>
+<div class="card" id="cmpViz"></div>
 <div class="card"><div class="lbl vtlbl"><span>Shot profile</span><span><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="cmp" title="Download as PNG">⤓ PNG</button></span></div><div class="seg" id="cmpMapMode" style="margin-bottom:10px"></div><div id="cmpMaps"></div><div class="twrap" id="cmpZones" style="margin-top:10px"></div><p class="note">Zones are colored by points per shot vs. the league-average value for that kind of shot (red above, blue below).</p></div>
 <div class="card"><div class="lbl vtlbl"><span>Shot diet</span><span><button type="button" class="vtbtn" data-vz-open title="Chart style">🎨 Style</button><button type="button" class="vtbtn" data-vz-export="cmpdiet" title="Download as PNG">⤓ PNG</button></span></div><div id="cmpDiet"></div><p class="note">Bar width = share of shots, height = eFG% (same axis for both players). Dashed line = league-average eFG%.</p></div>
 <div class="card"><div class="lbl">On the floor together</div><div id="cmpTog"></div></div>
@@ -4879,6 +4888,166 @@ function renderPStat(pid,items){
   +(sim.length?`<div class="lbl">Closest statistical matches</div><div class="gpchips">${sim.map(x=>`<a class="gpchip" href="#player-${eh(x.a.pid)}"><b>${eh(x.a.name)}</b> ${eh(x.a.team)} <span>${x.d.toFixed(2)} SD apart</span></a>`).join("")}</div><div class="note">Distance across eight stats in SD units (points, rebounds, assists, steals, blocks, turnovers, threes, true shooting); smaller means more alike.</div>`:"");
 }
 window.STX=STX;window.stxPool=stxPool;window.stxProfile=stxProfile;window.stxSimilar=stxSimilar;window.renderPStat=renderPStat;
+// ---- COMPARE: charts (percentile radar overlay, dot plot, box-and-whisker, rolling line, shooting columns) ---------------
+const CV={};
+const CV_STATS=[["pts","Points"],["reb","Rebounds"],["ast","Assists"]];
+const CQ={
+ q:(a,f)=>{if(!a.length)return null;const i=f*(a.length-1),lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)},
+ box:v=>{if(v.length<5)return null;const a=v.slice().sort((x,y)=>x-y),q1=CQ.q(a,.25),md=CQ.q(a,.5),q3=CQ.q(a,.75),iq=q3-q1,lo=q1-1.5*iq,hi=q3+1.5*iq,ins=a.filter(x=>x>=lo&&x<=hi);
+  return{n:a.length,q1,md,q3,wl:ins[0],wh:ins[ins.length-1],out:a.filter(x=>x<lo||x>hi),mean:STX.mean(a)}},
+ roll:(v,w)=>v.map((_,i)=>{if(i+1<w)return null;let t=0;for(let j=i-w+1;j<=i;j++)t+=v[j];return t/w})
+};
+function cvLog(pid){   // this player's game-by-game rows in the games currently selected, oldest first
+ const rows=STAT_ROWS.filter(r=>String(r.pid)===String(pid)&&r.min>0&&(r.ext||!GAMES.length||AID.has(r.game)));
+ rows.sort((a,b)=>String(a.game)<String(b.game)?-1:String(a.game)>String(b.game)?1:0);return rows;
+}
+function cvProfile(id,mode){   // percentile on every radar axis and bar, for a Celtic or any league player
+ const a=aggFor(id);if(!a||!a.gp)return null;const f=modeF(a,mode),out={};
+ COLS.forEach(c=>{if(["gp","oo","net","min"].includes(c.k))return;const v=c.f(a,f,mode),r=rdPct(c,v,mode);out[c.k]={v,p:r?r.p:null,src:r?r.src:null,c}});
+ return{a,out};
+}
+const cvPc=p=>p==null?null:Math.min(99,Math.max(1,Math.round(p*100)));
+function cvRadar(A,B,na,nb,mode,part){
+ const pa=cvProfile(A,mode),pb=cvProfile(B,mode);
+ if(!pa||!pb)return`<div class="note">One of these players has no games in the current selection, so there is nothing to rank.</div>`;
+ if(!Object.values(pa.out).some(x=>x.p!=null)||!Object.values(pb.out).some(x=>x.p!=null))return`<div class="note">Not enough players in the league feed to rank against yet.</div>`;
+ const CX=180,CY=165,R=104,n=RD_AX.length,ang=i=>(-90+i*360/n)*Math.PI/180,pt=(i,t)=>[CX+R*t*Math.cos(ang(i)),CY+R*t*Math.sin(ang(i))];
+ const poly=pr=>RD_AX.map(([,k],i)=>{const p=pr.out[k]&&pr.out[k].p;return pt(i,p==null?0:Math.max(.03,p)).map(v=>v.toFixed(1)).join(",")}).join(" ");
+ let svg=`<svg viewBox="-40 0 440 330" role="img" aria-label="Percentile radar, ${eh(na)} against ${eh(nb)}" style="width:100%;height:auto;display:block">`;
+ [.25,.5,.75,1].forEach(t=>svg+=`<polygon points="${RD_AX.map((_,i)=>pt(i,t).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" style="stroke:var(--line)" stroke-width="${t===.5?1.2:.8}" ${t===.5?"":'stroke-dasharray="2 4"'}/>`);
+ RD_AX.forEach((_,i)=>{const q=pt(i,1);svg+=`<line x1="${CX}" y1="${CY}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" style="stroke:var(--line)" stroke-width=".8"/>`});
+ svg+=`<polygon points="${poly(pb)}" style="fill:var(--gold);stroke:var(--gold)" fill-opacity=".22" stroke-width="2" stroke-linejoin="round"/><polygon points="${poly(pa)}" style="fill:var(--green);stroke:var(--green)" fill-opacity=".28" stroke-width="2.2" stroke-linejoin="round"/>`;
+ RD_AX.forEach(([lab,k],i)=>{
+  const p1=pa.out[k].p,p2=pb.out[k].p,l=pt(i,1.2),ca=Math.cos(ang(i)),an=ca>.3?"start":ca<-.3?"end":"middle",sa=Math.sin(ang(i));
+  [[p1,"--green"],[p2,"--gold"]].forEach(([p,c])=>{const q=pt(i,p==null?0:Math.max(.03,p));svg+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.4" style="fill:var(${c});stroke:var(--card)" stroke-width="1.2"/>`});
+  svg+=`<text x="${l[0].toFixed(1)}" y="${(l[1]+(sa>.5?10:sa<-.5?-4:4)).toFixed(1)}" text-anchor="${an}" style="fill:var(--ink);font:600 11px system-ui,sans-serif">${eh(lab)}</text>`
+   +`<text x="${l[0].toFixed(1)}" y="${(l[1]+(sa>.5?22:sa<-.5?8:16)).toFixed(1)}" text-anchor="${an}" style="fill:var(--green);font:11px system-ui,sans-serif">${p1==null?"\u2013":cvPc(p1)}<tspan style="fill:var(--mute)"> \u00b7 </tspan><tspan style="fill:var(--gold)">${p2==null?"\u2013":cvPc(p2)}</tspan></text>`;
+ });
+ svg+=`</svg>`;
+ // dot plot: both players' percentile on one track per stat, joined by a line; the gap is the story
+ const rows=RD_BARS.map(([lab,k])=>{const x=pa.out[k],y=pb.out[k];if(!x||!y)return"";const p1=x.p,p2=y.p,fv=(o)=>o.v==null?"\u2013":(o.c.sign&&o.v>0?"+":"")+o.v.toFixed(o.c.d);
+  const lo=p1!=null&&p2!=null?Math.min(p1,p2)*100:null,hi=p1!=null&&p2!=null?Math.max(p1,p2)*100:null;
+  return`<div class="cvDot" title="${eh(lab)}: ${eh(na)} ${cvPc(p1)||"\u2013"}th, ${eh(nb)} ${cvPc(p2)||"\u2013"}th percentile"><span class="k">${lab}</span><span class="v" style="color:var(--green)">${fv(x)}</span><span class="tr"><b></b>${lo!=null?`<u style="left:${lo}%;width:${hi-lo}%"></u>`:""}${p1!=null?`<i style="left:${p1*100}%;background:var(--green)"></i>`:""}${p2!=null?`<i style="left:${p2*100}%;background:var(--gold)"></i>`:""}</span><span class="v" style="color:var(--gold)">${fv(y)}</span></div>`}).join("");
+ const key=`<div class="cvKey"><span style="color:var(--green)">\u25cf ${eh(na)}</span><span style="color:var(--gold)">\u25cf ${eh(nb)}</span></div>`;
+ if(part==="radar")return key+svg;
+ if(part==="dots")return key+rows+`<div class="cvAx"><span>0</span><span>50th percentile</span><span>100</span></div>`;
+ return`<div class="rdWrap">${svg}<div class="rdBars"><div class="cvKey"><span style="color:var(--green)">\u25cf ${eh(na)}</span><span style="color:var(--gold)">\u25cf ${eh(nb)}</span></div>${rows}<div class="cvAx"><span>0</span><span>50th percentile</span><span>100</span></div></div></div>`;
+}
+function cvBoxSvg(k,label,la,lb,na,nb){
+ const ba=CQ.box(la.map(r=>r[k])),bb=CQ.box(lb.map(r=>r[k]));
+ if(!ba||!bb)return"";
+ const all=[ba.wl,ba.wh,bb.wl,bb.wh,...ba.out,...bb.out],mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn||1)*.08,lo=Math.max(0,mn-pad),hi=mx+pad,W=300,L=10,Rr=290,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);
+ const one=(b,y,c)=>`<line x1="${X(b.wl).toFixed(1)}" x2="${X(b.wh).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(${c})" stroke-width="1.6"/><line x1="${X(b.wl).toFixed(1)}" x2="${X(b.wl).toFixed(1)}" y1="${y-6}" y2="${y+6}" style="stroke:var(${c})" stroke-width="1.6"/><line x1="${X(b.wh).toFixed(1)}" x2="${X(b.wh).toFixed(1)}" y1="${y-6}" y2="${y+6}" style="stroke:var(${c})" stroke-width="1.6"/>`
+  +`<rect x="${X(b.q1).toFixed(1)}" y="${y-11}" width="${Math.max(1.5,X(b.q3)-X(b.q1)).toFixed(1)}" height="22" rx="3" style="fill:var(${c});stroke:var(${c})" fill-opacity=".35" stroke-width="1.4"/><line x1="${X(b.md).toFixed(1)}" x2="${X(b.md).toFixed(1)}" y1="${y-11}" y2="${y+11}" style="stroke:var(--ink)" stroke-width="2.4"/>`
+  +`<path d="M${X(b.mean).toFixed(1)} ${y-5}l5 5-5 5-5-5z" style="fill:var(--card);stroke:var(--ink)" stroke-width="1.2"/>`+b.out.map(o=>`<circle cx="${X(o).toFixed(1)}" cy="${y}" r="3" fill="none" style="stroke:var(${c})" stroke-width="1.4"/>`).join("");
+ const ticks=[0,.25,.5,.75,1].map(t=>{const v=lo+(hi-lo)*t;return`<text x="${X(v).toFixed(1)}" y="92" text-anchor="middle" style="fill:var(--mute);font:10px system-ui,sans-serif">${v.toFixed(v<10?1:0)}</text><line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="6" y2="80" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`}).join("");
+ const st=b=>`median ${b.md.toFixed(1)}, middle half ${b.q1.toFixed(1)} to ${b.q3.toFixed(1)}`;
+ return`<div class="cvBox"><div class="lbl" style="margin:0 0 2px">${label}</div><svg viewBox="0 0 ${W} 98" role="img" aria-label="${label} per game: ${eh(na)} ${st(ba)}; ${eh(nb)} ${st(bb)}" style="width:100%;height:auto;display:block">${ticks}${one(ba,28,"--green")}${one(bb,62,"--gold")}</svg><div class="cvBoxN"><span style="color:var(--green)">${ba.md.toFixed(1)}</span> vs <span style="color:var(--gold)">${bb.md.toFixed(1)}</span> median</div></div>`;
+}
+function cvLine(k,label,la,lb,na,nb,w){
+ const va=la.map(r=>r[k]),vb=lb.map(r=>r[k]);
+ if(va.length<w+1||vb.length<w+1)return"";
+ const ra=CQ.roll(va,w),rb=CQ.roll(vb,w),N=Math.max(va.length,vb.length),all=[...va,...vb];
+ const mx=Math.max(...all,1),W=620,H=230,L=34,T=12,Bt=28,Rr=W-10,X=i=>L+(N<=1?0:i/(N-1))*(Rr-L),Y=v=>T+(1-v/mx)*(H-T-Bt);
+ const path=(r)=>{let d="",on=false;r.forEach((v,i)=>{if(v==null)return;d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);on=true});return d};
+ const grid=[0,.25,.5,.75,1].map(t=>{const v=mx*t;return`<line x1="${L}" x2="${Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".7" stroke-dasharray="2 4"/><text x="${L-5}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end" style="fill:var(--mute);font:10px system-ui,sans-serif">${v.toFixed(v<10?1:0)}</text>`}).join("");
+ const dots=(v,c)=>v.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="2.2" style="fill:var(${c})" fill-opacity=".35"/>`).join("");
+ const endl=(r,c)=>{let i=r.length-1;while(i>=0&&r[i]==null)i--;return i<0?"":`<circle cx="${X(i).toFixed(1)}" cy="${Y(r[i]).toFixed(1)}" r="4" style="fill:var(${c});stroke:var(--card)" stroke-width="1.5"/><text x="${Math.min(Rr,X(i)+6).toFixed(1)}" y="${(Y(r[i])-7).toFixed(1)}" text-anchor="end" style="fill:var(${c});font:700 11px system-ui,sans-serif">${r[i].toFixed(1)}</text>`};
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${w}-game rolling average of ${label}: ${eh(na)} and ${eh(nb)}" style="width:100%;height:auto;display:block">${grid}${dots(va,"--green")}${dots(vb,"--gold")}<path d="${path(rb)}" fill="none" style="stroke:var(--gold)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(ra)}" fill="none" style="stroke:var(--green)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${endl(ra,"--green")}${endl(rb,"--gold")}<text x="${L}" y="${H-8}" style="fill:var(--mute);font:10px system-ui,sans-serif">oldest game</text><text x="${Rr}" y="${H-8}" text-anchor="end" style="fill:var(--mute);font:10px system-ui,sans-serif">latest game</text></svg>`;
+}
+function cvShoot(A,B,na,nb){
+ const a=aggFor(A),b=aggFor(B),sp=x=>[["FG%",x.fga?100*x.fgm/x.fga:null],["3P%",x.fg3a?100*x.fg3m/x.fg3a:null],["FT%",x.fta?100*x.ftm/x.fta:null],["TS%",x.fga+x.fta?100*x.pts/(2*(x.fga+.44*x.fta)):null]];
+ const sa=sp(a),sb=sp(b);if(sa.every(x=>x[1]==null)&&sb.every(x=>x[1]==null))return"";
+ const W=420,H=210,L=30,T=14,Bt=26,mx=100,Y=v=>T+(1-v/mx)*(H-T-Bt),gw=(W-L-10)/4;
+ let g=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)" stroke-width=".7" stroke-dasharray="2 4"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end" style="fill:var(--mute);font:10px system-ui,sans-serif">${v}</text>`).join("");
+ sa.forEach(([lab,v],i)=>{const x0=L+i*gw+gw*.14,bw=gw*.34;
+  [[v,"--green",0],[sb[i][1],"--gold",1]].forEach(([val,c,j])=>{if(val==null)return;const x=x0+j*(bw+3),y=Y(val);g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-Bt-y).toFixed(1)}" rx="3" style="fill:var(${c})"/><text x="${(x+bw/2).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle" style="fill:var(--ink);font:600 10px system-ui,sans-serif">${val.toFixed(1)}</text>`});
+  g+=`<text x="${(x0+bw+1.5).toFixed(1)}" y="${H-9}" text-anchor="middle" style="fill:var(--mute);font:11px system-ui,sans-serif">${lab}</text>`});
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Shooting splits, ${eh(na)} and ${eh(nb)}" style="width:100%;height:auto;display:block;max-width:520px">${g}</svg>`;
+}
+// normal curve: the league's spread on one stat (qualified players), the bell it is compared with, and where each player sits
+function cvCurve(A,B,na,nb,k){
+ const P=stxPool(),b=STB.find(x=>x.k===k)||STB[0],st=P.st[b.k];
+ if(!st||st.n<30||!st.sd)return`<div class="note">Not enough league players in the feed to draw the curve for ${eh(b.l)} yet (needs at least 30 qualified players).</div>`;
+ const mu=st.mean,sd=st.sd,lo=mu-3.6*sd,hi=mu+3.6*sd,W=620,H=250,L=14,Rr=606,T=26,Bt=30,X=v=>L+(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(Rr-L);
+ const pdf=x=>Math.exp(-.5*((x-mu)/sd)**2)/(sd*Math.sqrt(2*Math.PI)),bins=18,bw=(hi-lo)/bins,cnt=Array(bins).fill(0);
+ st.sorted.forEach(v=>{const i=Math.floor((v-lo)/bw);if(i>=0&&i<bins)cnt[i]++});
+ const dens=cnt.map(c=>c/(st.n*bw)),ymax=Math.max(pdf(mu),...dens)*1.08,Y=d=>H-Bt-d/ymax*(H-Bt-T);
+ const curve=(a,z)=>{let d="";for(let i=0;i<=80;i++){const x=a+(z-a)*i/80;d+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(pdf(x)).toFixed(1)}return d};
+ const area=(a,z)=>curve(a,z)+`L${X(z).toFixed(1)} ${Y(0)}L${X(a).toFixed(1)} ${Y(0)}Z`;
+ let g=cnt.map((c,i)=>`<rect x="${X(lo+i*bw).toFixed(1)}" y="${Y(dens[i]).toFixed(1)}" width="${Math.max(1,X(lo+(i+1)*bw)-X(lo+i*bw)-1.5).toFixed(1)}" height="${(Y(0)-Y(dens[i])).toFixed(1)}" style="fill:var(--mute)" fill-opacity=".28"/>`).join("");
+ g+=`<path d="${area(mu-2*sd,mu+2*sd)}" style="fill:var(--blue,#4a8fe0)" fill-opacity=".10"/><path d="${area(mu-sd,mu+sd)}" style="fill:var(--blue,#4a8fe0)" fill-opacity=".18"/><path d="${curve(lo,hi)}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>`;
+ g+=`<line x1="${X(mu).toFixed(1)}" x2="${X(mu).toFixed(1)}" y1="${T-8}" y2="${Y(0)}" style="stroke:var(--mute)" stroke-width="1" stroke-dasharray="3 3"/>`;
+ g+=[-3,-2,-1,0,1,2,3].map(z=>{const v=mu+z*sd;return`<text x="${X(v).toFixed(1)}" y="${H-14}" text-anchor="middle" style="fill:var(--mute);font:10px system-ui,sans-serif">${b.pct?v.toFixed(1)+"%":v.toFixed(v<10?1:0)}</text><text x="${X(v).toFixed(1)}" y="${H-3}" text-anchor="middle" style="fill:var(--mute);font:9px system-ui,sans-serif">${z===0?"avg":(z>0?"+":"\u2212")+Math.abs(z)+" SD"}</text>`}).join("");
+ const info=[];
+ [[A,na,"--green",0],[B,nb,"--gold",1]].forEach(([id,nm,c,j])=>{const a=aggFor(id),pr=a&&a.gp?stxProfile(a,P)[b.k]:null;if(!pr){info.push(`<span style="color:var(${c})">\u25cf ${eh(nm)}: no ${eh(b.l.toLowerCase())} figure (not enough games or attempts)</span>`);return}
+  const x=X(pr.v),out=pr.v<lo||pr.v>hi;
+  g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T-8+j*14}" y2="${Y(0)}" style="stroke:var(${c})" stroke-width="2.6"/><circle cx="${x.toFixed(1)}" cy="${Y(pdf(Math.min(hi,Math.max(lo,pr.v)))).toFixed(1)}" r="4.5" style="fill:var(${c});stroke:var(--card)" stroke-width="1.5"/>`
+   +`<text x="${(x+(x>Rr-150?-6:6)).toFixed(1)}" y="${(T+2+j*14).toFixed(1)}" text-anchor="${x>Rr-150?"end":"start"}" style="fill:var(${c});font:700 11px system-ui,sans-serif">${b.pct?pr.v.toFixed(1)+"%":pr.v.toFixed(1)} \u00b7 ${zTxt(pr.z)} SD${out?" (off the scale)":""}</text>`;
+  info.push(`<span style="color:var(${c})">\u25cf ${eh(nm)}: ${b.pct?pr.v.toFixed(1)+"%":pr.v.toFixed(1)} \u2192 ${zTxt(pr.z)} SD, ${ordN(Math.min(99,Math.max(1,Math.round(pr.p*100))))} percentile</span>`)});
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Normal curve for ${eh(b.l)}: league average ${mu.toFixed(1)}, standard deviation ${sd.toFixed(1)}" style="width:100%;height:auto;display:block">${g}</svg>`
+  +`<div class="cvKey" style="flex-direction:column;gap:2px;margin-top:6px">${info.join("")}</div>`
+  +`<p class="note">Grey bars are the ${st.n} qualified NBA players (${P.minGP}+ games, 12+ minutes). The black bell is the normal curve with the same average (${b.pct?mu.toFixed(1)+"%":mu.toFixed(1)}) and standard deviation (${b.pct?sd.toFixed(1)+" pts":sd.toFixed(1)}); the shaded middle is within 1 SD (about 68% of players) and the lighter band within 2 SD (about 95%). ${b.d<0?"Turnovers: a negative SD is more turnovers, which is worse. ":""}The closer the grey bars hug the bell, the more a z-score means what it says; long right tails (blocks, steals) are normal for skewed stats.</p>`;
+}
+// strip plot: every game as a dot, one row per player, so the spread and the typical level are both visible
+function cvStrip(k,label,la,lb,na,nb){
+ if(la.length<5||lb.length<5)return"";
+ const all=[...la,...lb].map(r=>r[k]),mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn||1)*.06,lo=Math.max(0,mn-pad),hi=mx+pad,L=14,Rr=586,W=600,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);
+ const row=(rows,y,c)=>{const cnt={};const m=STX.mean(rows.map(r=>r[k]));
+  return rows.map(r=>{const v=r[k],key=Math.round(X(v)/5),n=cnt[key]=(cnt[key]||0)+1;return`<circle cx="${X(v).toFixed(1)}" cy="${(y+((n%2?-1:1)*Math.ceil((n-1)/2)*6)).toFixed(1)}" r="3.2" style="fill:var(${c})" fill-opacity=".6"/>`}).join("")+`<line x1="${X(m).toFixed(1)}" x2="${X(m).toFixed(1)}" y1="${y-26}" y2="${y+26}" style="stroke:var(${c})" stroke-width="2.2"/>`};
+ const ticks=[0,.25,.5,.75,1].map(t=>{const v=lo+(hi-lo)*t;return`<text x="${X(v).toFixed(1)}" y="150" text-anchor="middle" style="fill:var(--mute);font:10px system-ui,sans-serif">${v.toFixed(v<10?1:0)}</text><line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="6" y2="136" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`}).join("");
+ return`<svg viewBox="0 0 ${W} 158" role="img" aria-label="${label} in every game, ${eh(na)} and ${eh(nb)}" style="width:100%;height:auto;display:block">${ticks}${row(la,40,"--green")}${row(lb,100,"--gold")}</svg><div class="cvKey"><span style="color:var(--green)">\u25cf ${eh(na)} (line = average)</span><span style="color:var(--gold)">\u25cf ${eh(nb)}</span></div>`;
+}
+// the views a person can add to the Compare page; each has its own settings and draws into its own panel
+const CV_VIEWS=[
+ {id:"radar",t:"Percentile radar",d:"Shape of each player's game against the league",set:"mode"},
+ {id:"dots",t:"Percentile dot plot",d:"One dot per stat, the gap between the two players",set:"mode"},
+ {id:"shoot",t:"Shooting splits",d:"FG%, 3P%, FT% and TS% as columns"},
+ {id:"box",t:"Box plots",d:"Spread of points, rebounds and assists",set:"stat3"},
+ {id:"strip",t:"Game-by-game dots",d:"Every game as a dot",set:"stat"},
+ {id:"line",t:"Rolling average",d:"Trend over the season",set:"statwin"},
+ {id:"curve",t:"Normal curve",d:"Where each player sits in the league's bell curve",set:"stat8"}];
+const CV_DEFAULT=["radar","dots"];
+function cvLoad(){try{const v=JSON.parse(localStorage.getItem("celticsHub.cmpViews")||"null");if(v&&Array.isArray(v.on)){CV.on=v.on.filter(x=>CV_VIEWS.some(w=>w.id===x));CV.layout=v.layout==="two"?"two":"one";CV.cfg=v.cfg||{}}}catch(e){}}
+function cvSave(){try{localStorage.setItem("celticsHub.cmpViews",JSON.stringify({on:CV.on,layout:CV.layout,cfg:CV.cfg}))}catch(e){}}
+CV.on=CV_DEFAULT.slice();CV.layout="one";CV.cfg={};cvLoad();
+const cvC=id=>CV.cfg[id]=CV.cfg[id]||{};
+function cvPanel(v,ctx){
+ const {A,B,na,nb,la,lb}=ctx,c=cvC(v.id),noLog=la.length<5||lb.length<5;
+ const need=`<div class="note">This view needs each player\u2019s game log (at least 5 games in the games chosen in Filters). Celtics players have them; open another team\u2019s player page once to load his log.</div>`;
+ const seg=(attr,items,cur)=>`<div class="seg">${items.map(([k,l])=>`<button type="button" data-cvp="${v.id}" data-${attr}="${eh(k)}" class="${String(k)===String(cur)?"on":""}">${eh(l)}</button>`).join("")}</div>`;
+ let ctl="",body="";
+ if(v.id==="radar"||v.id==="dots"){const m=c.mode||"Per 36";ctl=seg("cvm",["Per game","Per 36","Per 75","Per 100"].map(x=>[x,x]),m);body=cvRadar(A,B,na,nb,m,v.id)}
+ else if(v.id==="shoot")body=cvShoot(A,B,na,nb)||`<div class="note">No shooting data.</div>`;
+ else if(v.id==="box"){const k=c.stat||"all";ctl=seg("cvk",[["all","All three"],...CV_STATS.map(x=>[x[0],x[1]])],k);body=noLog?need:`<div class="${k==="all"?"cvBoxes":""}">${CV_STATS.filter(x=>k==="all"||x[0]===k).map(([kk,l])=>cvBoxSvg(kk,l,la,lb,na,nb)).join("")}</div><div class="note">Box = middle half of games, line = median, diamond = average, whiskers = typical range, circles = unusual games.</div>`}
+ else if(v.id==="strip"){const k=c.stat||"pts";ctl=seg("cvk",CV_STATS.map(x=>[x[0],x[1]]),k);body=noLog?need:cvStrip(k,CV_STATS.find(x=>x[0]===k)[1],la,lb,na,nb)}
+ else if(v.id==="line"){const k=c.stat||"pts",w=c.win||5,st=CV_STATS.find(x=>x[0]===k);ctl=seg("cvk",CV_STATS.map(x=>[x[0],x[1]]),k)+seg("cvw",[3,5,10].map(x=>[x,x+" games"]),w);body=noLog?need:(cvLine(k,st[1],la,lb,na,nb,w)||`<div class="note">Not enough games for a ${w}-game average yet.</div>`)}
+ else if(v.id==="curve"){const k=c.stat||"pts";ctl=seg("cvk",STB.map(x=>[x.k,x.k==="ts"?"TS%":x.l.replace("3-pointers made","3PM").replace("Points","PTS").replace("Rebounds","REB").replace("Assists","AST").replace("Steals","STL").replace("Blocks","BLK").replace("Turnovers","TOV")]),k);body=cvCurve(A,B,na,nb,k)}
+ const i=CV.on.indexOf(v.id);
+ return`<section class="cvPanel" data-cvid="${v.id}"><div class="cvHd"><b>${eh(v.t)}</b><span class="cvAct"><button type="button" class="lnk" data-cvmv="-1" data-cvp="${v.id}" ${i===0?"disabled":""} aria-label="Move ${eh(v.t)} up">\u2191</button><button type="button" class="lnk" data-cvmv="1" data-cvp="${v.id}" ${i===CV.on.length-1?"disabled":""} aria-label="Move ${eh(v.t)} down">\u2193</button><button type="button" class="lnk" data-cvx="${v.id}" aria-label="Remove ${eh(v.t)}">\u00d7</button></span></div>${ctl?`<div class="cvSet">${ctl}</div>`:""}${body}</section>`;
+}
+function cmpViz(){
+ const box=$("cmpViz");if(!box)return;
+ const A=String(CMP.a||""),B=String(CMP.b||"");if(!A||!B){box.style.display="none";return}
+ box.style.display="";
+ const ctx={A,B,na:pRec(A).name,nb:pRec(B).name,la:cvLog(A),lb:cvLog(B)};
+ const chips=CV_VIEWS.map(v=>`<button type="button" class="cvChip${CV.on.includes(v.id)?" on":""}" data-cvt="${v.id}" aria-pressed="${CV.on.includes(v.id)}" title="${eh(v.d)}">${CV.on.includes(v.id)?"\u2713 ":"+ "}${eh(v.t)}</button>`).join("");
+ const panels=CV.on.map(id=>CV_VIEWS.find(v=>v.id===id)).filter(Boolean).map(v=>cvPanel(v,ctx)).join("");
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Charts <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(ctx.na)} (green) vs ${eh(ctx.nb)} (gold)</small></div>`
+  +`<div class="cvBar"><div class="cvChips" role="group" aria-label="Choose charts to show">${chips}</div><div class="seg"><button type="button" data-cvl="one" class="${CV.layout==="one"?"on":""}">Stacked</button><button type="button" data-cvl="two" class="${CV.layout==="two"?"on":""}">Side by side</button></div><button type="button" class="lnk" data-cvall="1">Show all</button><button type="button" class="lnk" data-cvall="0">Clear</button></div>`
+  +(panels?`<div class="cvGrid ${CV.layout}">${panels}</div>`:`<div class="note">No charts selected. Tap a chip above to add one; each chart has its own settings.</div>`);
+}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#cmpViz button");if(!t)return;const d=t.dataset;
+ if(d.cvt){const i=CV.on.indexOf(d.cvt);if(i<0)CV.on.push(d.cvt);else CV.on.splice(i,1)}
+ else if(d.cvx){CV.on=CV.on.filter(x=>x!==d.cvx)}
+ else if(d.cvl){CV.layout=d.cvl}
+ else if(d.cvall!=null){CV.on=d.cvall==="1"?CV_VIEWS.map(v=>v.id):[]}
+ else if(d.cvmv){const i=CV.on.indexOf(d.cvp),j=i+ +d.cvmv;if(i<0||j<0||j>=CV.on.length)return;[CV.on[i],CV.on[j]]=[CV.on[j],CV.on[i]]}
+ else if(d.cvp){const c=cvC(d.cvp);if(d.cvm)c.mode=d.cvm;if(d.cvk)c.stat=d.cvk;if(d.cvw)c.win=+d.cvw}
+ else return;
+ cvSave();cmpViz()});
+{const _rc2=renderCompare;renderCompare=function(){_rc2.apply(this,arguments);try{cmpViz()}catch(e){console.error(e)}}}
+window.cmpViz=cmpViz;window.CQ=CQ;
 // ---- COMPARE across seasons: player A in one season vs player B in any other (from /player/{id}/profile) ----------------
 const XS={sa:null,sb:null,po:false};
 const XS_ROWS=[["gp","GP",0,1],["min","MIN",1,1],["pts","PTS",1,1],["reb","REB",1,1],["ast","AST",1,1],["stl","STL",1,1],["blk","BLK",1,1],["tov","TOV",1,-1],["fg","FG%",1,1],["fg3","3P%",1,1],["ft","FT%",1,1],["ts","TS%",1,1]];
