@@ -70,3 +70,4 @@ node smoke_pcharts.js / smoke_tgcharts.js : player-page and team-schedule chart 
 - `smoke_tgcharts.js` - game charts on the team Schedule tab (schedules mocked).
 - `smoke_gcharts.js` - chart picker on the game page (box scores mocked for both teams).
 - `smoke_gxviews.js` - shot charts page Graphs group (7 views).
+- `smoke_games.js` - Games hub and five games (Cryptoquip, trivia, Who am I, Higher or lower, Stat guess).

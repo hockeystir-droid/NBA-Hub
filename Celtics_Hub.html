@@ -266,7 +266,7 @@ button.star{border:0;background:transparent;color:var(--mute);font-size:17px;lin
 @media (min-width:960px){
  main{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:16px;align-content:start}
  main>*{grid-column:1/-1}
- #homeView,#compareView,#playerView,#leagueHomeView,#immaculateGrid{max-width:760px;margin-left:auto;margin-right:auto;width:100%}
+ #homeView,#compareView,#playerView,#leagueHomeView,#immaculateGrid,#gamesView{max-width:760px;margin-left:auto;margin-right:auto;width:100%}
  .split{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start;grid-template-areas:"court stats" "court ext";grid-template-rows:auto 1fr}
  #courtCard{grid-area:court;margin-top:0}#statsCard{grid-area:stats;margin-top:0}.split>#ext{grid-area:ext;margin-top:0}
  body.game #gameView{grid-column:1}
@@ -464,10 +464,18 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .cvPick{margin:0 0 10px}.cvPick select{max-width:100%}
 .gxBox .seg{margin:0 0 8px}.gxBox svg{max-width:760px}
 body:not(.game) #gCharts{display:none!important}body.game #gCharts{grid-column:1/-1;margin-top:12px}#gCharts .cvGrid.one .cvPanel{max-width:1000px;width:100%;margin-left:auto;margin-right:auto}
+.gmTop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.gmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.gmCard{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:inherit;background:var(--card)}.gmCard:hover{border-color:var(--green)}.gmIc{font-size:26px;line-height:1}.gmCard b{display:block}.gmCard small{display:block;color:var(--mute);font-size:12px;margin:2px 0 4px}.gmCard em{font-style:normal;font-size:11px;color:var(--green)}
+.gmBtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.cqBoard{display:flex;flex-wrap:wrap;gap:10px 14px;margin:6px 0 10px;line-height:1}.cqW{display:inline-flex;gap:2px}.cqC{display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;width:26px;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:3px 0;font:600 12px system-ui,sans-serif;cursor:pointer}.cqC i{font-style:normal;color:var(--mute);font-size:11px}.cqC b{font-size:17px;color:var(--ink);min-height:20px}.cqC.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}.cqC.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}.cqC.fix{border:0;background:none;cursor:default;width:14px}.cqC.fix i{color:var(--ink);font-size:15px}
+.cqIn{position:absolute;left:-9999px;opacity:0;width:1px;height:1px}.cqKeys{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.cqKeys button{min-width:34px;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}.cqKeys button.used{opacity:.4}.cqKeys button:disabled{opacity:.3}
+.trQ{font-size:18px;font-weight:700;margin:4px 0 10px}.trOpts{display:grid;gap:8px}.trO{text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer}.trO:hover:not(:disabled){border-color:var(--green)}.trO.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--card))}.trO.bad{border-color:var(--loss);background:color-mix(in srgb,var(--loss) 16%,var(--card))}.trScore{display:flex;align-items:center;gap:14px;margin:6px 0 10px}.trScore b{font-size:30px}.trScore span{font-size:20px;letter-spacing:2px}.trList>div{padding:7px 0;border-top:1px solid var(--line)}.trList b{display:block;font-size:13px}.trList span{font-size:13px;color:var(--mute)}.trList .ok span{color:var(--green)}.trList .bad span{color:var(--loss)}
+.whC{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.whC li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}.whC small{display:block;color:var(--mute);font-size:10px;letter-spacing:.06em;text-transform:uppercase}.whG{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.whG span{padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px}.whG .ok{border-color:var(--green);color:var(--green)}.whG .bad{color:var(--loss);border-color:var(--loss)}.whRes{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--line);margin-top:8px}.whRes.ok{border-color:var(--green)}.whRes.bad{border-color:var(--loss)}.whIn{position:relative;display:flex;gap:8px;align-items:center;margin:6px 0}.whIn input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px system-ui,sans-serif}.whOpts{position:absolute;left:0;right:0;top:100%;z-index:5;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}.whOpts:empty{display:none}.whOpts button{text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:14px system-ui,sans-serif;cursor:pointer}
+.hlTop{display:flex;gap:18px;font-size:14px}.hlRow{display:flex;align-items:center;justify-content:space-around;gap:6px}.hlP{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0;flex:1}.hlP small{color:var(--mute)}.hlV{font-size:34px;font-weight:800;color:var(--green);margin-top:4px}.hlVs{color:var(--mute);font-weight:700}.hlUp{border-color:var(--green)!important}.hlDn{border-color:var(--gold)!important}
+.sgHead{display:flex;align-items:center;gap:12px}.sgHead small{display:block;color:var(--mute)}.sgList{display:grid;gap:5px;margin:6px 0}.sgList>div{display:flex;justify-content:space-between;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.sgList .warm{border-color:var(--gold)}.sgList .ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
-<div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="grid">Grid</button><button data-r="live" id="navLive">Live <i id="navLiveDot" class="lvdot" style="display:none"></i></button><button data-r="starred" id="navStar"><span aria-hidden="true">&#9733;</span> Starred <b id="starCount" class="starcount"></b></button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button></div>
+<div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="grid">Grid</button><button data-r="games">Games</button><button data-r="live" id="navLive">Live <i id="navLiveDot" class="lvdot" style="display:none"></i></button><button data-r="starred" id="navStar"><span aria-hidden="true">&#9733;</span> Starred <b id="starCount" class="starcount"></b></button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button></div>
 <div class="tmenu" id="teamMenu" role="menu" aria-label="Teams" hidden></div>
 <div class="tabs subnav" id="subNav" role="tablist" aria-label="Stats sections" style="display:none"><button data-r="stats">Stats</button><button data-r="shots">Shot charts</button><button data-r="lineups">Lineups</button><button data-r="compare">Compare</button></div></div>
 <div class="fbar" id="fbar" style="display:none"><button type="button" class="fbtn" id="fOpen">Filters <b id="fCount">0</b></button><div class="fchips" id="fChips"></div></div>
@@ -561,6 +569,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card lgplay"><div><b>Daily Immaculate Grid</b><div class="note" style="margin:2px 0 0">Nine squares, eleven guesses, no repeats.</div></div><button type="button" class="fbtn" data-go="grid">Play</button></div>
 </div>
 </section>
+<section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
 <div class="tabs sttabs" id="stTabs" role="tablist" aria-label="Stats view"></div>
@@ -2985,13 +2994,13 @@ function pxRoute(r){
 function route(){
  const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?"),h=qi<0?raw:raw.slice(0,qi),seg=h.split("-"),s0=seg[0];
  const nq=qi>=0?applyQuery(raw.slice(qi+1)):0;
- let r=s0==="shots"?"shots":s0==="starred"?"starred":s0==="live"?"live":s0==="league"?"league":s0==="grid"?"grid":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
+ let r=s0==="shots"?"shots":s0==="starred"?"starred":s0==="live"?"live":s0==="league"?"league":s0==="grid"?"grid":s0==="games"?"games":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
  // a link like #home?view=passes&... carries chart settings: send it to the chart page they belong to
  if(r==="home"&&nq>0&&(s0===""||s0==="home")){r="shots";history.replaceState(null,"",location.pathname+location.search+"#shots?"+raw.slice(qi+1))}
  CUR=r;
  const gid=r==="game"?decodeURIComponent(h.slice(5)):null,pid=r==="player"?decodeURIComponent(h.slice(7)):null;
- GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid"||r==="starred"||r==="live");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
- const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView",starred:"starredView",live:"liveView"};
+ GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid"||r==="games"||r==="starred"||r==="live");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
+ const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",games:"gamesView",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView",starred:"starredView",live:"liveView"};
  Object.keys(V).forEach(k=>$(V[k]).style.display=r===k?"":"none");
  $("chartView").style.display=(r==="shots"||r==="game")?"":"none";
  fClose();$("fbar").style.display=(r==="shots"||r==="stats"||r==="lineups"||r==="compare"||r==="game")?"":"none";
@@ -2999,6 +3008,7 @@ function route(){
  if(r!=="league"&&window.lgStop)lgStop();
  if(r==="league"&&window.leagueEnter)leagueEnter();
  if(r==="grid"&&window.gridEnter)gridEnter();
+ if(r==="games"&&window.gamesEnter)gamesEnter(seg[1]||"");
  if(r==="starred"&&window.renderStarred)renderStarred();
  if(r!=="live"&&window.lvStop)lvStop();
  if(r==="live"&&window.liveEnter)liveEnter();
@@ -4046,7 +4056,7 @@ $("immaculateGrid").addEventListener("click",e=>{
 window.NICK=NICK;window.LG=LG;window.renderLeague=renderLeague;window.renderLeaguePosts=renderLeaguePosts;window.leagueEnter=leagueEnter;window.lgStop=lgStop;window.lgApply=lgApply;window.leagueDemo=leagueDemo;window.gridEnter=gridEnter;
 $("immaculateGrid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="grName"){e.preventDefault();gridPost(e.target.value)}});
 window.GR=GR;window.GRLB=GRLB;window.gridPost=gridPost;window.gridLbLoad=gridLbLoad;window.gridScore=gridScore;window.gridRarity=gridRarity;window.gridExtra=gridExtra;window.renderGrid=renderGrid;window.gridOver=gridOver;window.gridStart=gridStart;window.gridDayKey=gridDayKey;window.gridPuzzle=gridPuzzle;window.gridResultText=gridResultText;window.gridGuess=gridGuess;
-if(CUR==="league")leagueEnter();if(CUR==="grid")gridEnter();
+if(CUR==="league")leagueEnter();if(CUR==="grid")gridEnter();if(CUR==="games"&&window.gamesEnter)gamesEnter((location.hash.split("-")[1]||"").split("?")[0]);
 
 // ---- News: the team's own stories (left, highlighted) and general NBA headlines (right) ----
 const NEWS={team:"BOS",data:null,at:0,busy:false};
@@ -5401,6 +5411,247 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  scSave();renderStats()});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.scp||!t.closest("#stCharts"))return;scC(t.dataset.scp)[t.dataset.sck]=t.value;scSave();renderStats()});
 window.stChartsDraw=stChartsDraw;
+// ---- GAMES hub: Cryptoquip, Daily trivia, Who am I, Higher or lower, Stat guess (daily + practice, streaks kept on this device) ----
+const GM_LIST=[
+ {id:"crypto",t:"Cryptoquip",i:"\u{1F510}",d:"Decode a scrambled basketball fact. Every letter stands for another."},
+ {id:"trivia",t:"Daily trivia",i:"\u2753",d:"Five multiple-choice questions."},
+ {id:"whoami",t:"Who am I?",i:"\u{1F575}",d:"Guess the player from clues that get easier."},
+ {id:"hilo",t:"Higher or lower",i:"\u2195",d:"Does the next player have more? How long can you go?"},
+ {id:"statguess",t:"Stat guess",i:"\u{1F3AF}",d:"Guess a player\u2019s per-game average; hints say higher or lower."}];
+const GM={st:{s:{},d:{}},mode:"daily",game:"",busy:false};
+try{const v=JSON.parse(localStorage.getItem("celticsHub.games")||"null");if(v&&v.s&&v.d)GM.st=v}catch(e){}
+const gmSave=()=>{try{localStorage.setItem("celticsHub.games",JSON.stringify(GM.st))}catch(e){}};
+function gmDay(){const t=new Date(Date.now()-6*36e5),f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"});return f.format(t)}
+function gmHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function gmRng(seed){let a=gmHash(String(seed));return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+const gmShuffle=(arr,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gmStat=id=>GM.st.s[id]||(GM.st.s[id]={played:0,wins:0,streak:0,best:0,last:"",bestScore:0});
+const gmDayPrev=day=>{const d=new Date(day+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
+const gmDK=(id,day)=>id+"|"+day;
+const gmRec=(id,day)=>GM.st.d[gmDK(id,day||gmDay())];
+function gmSet(id,obj){GM.st.d[gmDK(id,gmDay())]=obj;
+ const keep=Object.keys(GM.st.d).sort().slice(-60);Object.keys(GM.st.d).forEach(k=>{if(!keep.includes(k))delete GM.st.d[k]});gmSave()}
+function gmFinish(id,win,score){   // daily results move the streak; practice only counts plays
+ const s=gmStat(id);s.played++;if(win)s.wins++;if(score>s.bestScore)s.bestScore=score;
+ if(GM.mode==="daily"){const day=gmDay();if(s.last!==day){s.streak=s.last===gmDayPrev(day)?s.streak+1:1;s.last=day;if(s.streak>s.best)s.best=s.streak}}
+ gmSave()}
+const gmName=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const gmCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+const gmAv=(id,n,sz)=>typeof avatarHtml==="function"?avatarHtml(id,n,sz):"";
+const gmPool=()=>{try{return(typeof LEAGUE!=="undefined"?LEAGUE:[]).filter(a=>a.gp>=10&&a.min/a.gp>=18&&a.name)}catch(e){return[]}};
+const gmPG=(a,k)=>a[k]/a.gp;
+function gmModeBar(id){const s=gmStat(id),done=gmRec(id);return`<div class="gmTop"><a class="lnk" href="#games" style="text-decoration:none">\u2190 Games</a><span class="seg" role="group" aria-label="Mode"><button type="button" data-gmmode="daily" class="${GM.mode==="daily"?"on":""}">Daily</button><button type="button" data-gmmode="practice" class="${GM.mode==="practice"?"on":""}">Practice</button></span><span class="note" style="margin:0">${GM.mode==="daily"?(done&&done.done?"Done today \u00b7 ":"")+"streak "+s.streak+" (best "+s.best+")":"not counted toward streaks"}</span></div>`}
+// ---------- hub
+function gmHub(){
+ const day=gmDay(),cards=GM_LIST.map(g=>{const s=gmStat(g.id),r=gmRec(g.id,day);return`<a class="gmCard" href="#games-${g.id}"><span class="gmIc" aria-hidden="true">${g.i}</span><span><b>${eh(g.t)}</b><small>${eh(g.d)}</small><em>${r&&r.done?"\u2714 done today":"new today"} \u00b7 streak ${s.streak} \u00b7 best ${s.best}</em></span></a>`}).join("");
+ $("gmBody").innerHTML=`<div class="card"><div class="lbl" style="margin-top:0">Games</div><p class="note" style="margin:0 0 10px">A new daily puzzle for each game at 6:00 AM ET, plus unlimited practice. Streaks and results are saved on this device.</p><div class="gmGrid">${cards}<a class="gmCard" href="#grid"><span class="gmIc" aria-hidden="true">\u{1F9E9}</span><span><b>Immaculate Grid</b><small>The daily 3 by 3 player grid.</small><em>opens the Grid page</em></span></a></div><p class="note" style="margin:10px 0 0">Coming next: Career path, Word search and Crossword.</p></div>`}
+// ---------- Cryptoquip
+const CQ_FACTS=["WILT CHAMBERLAIN SCORED 100 POINTS IN A SINGLE GAME ON MARCH 2 1962","THE BOSTON CELTICS WON EIGHT STRAIGHT NBA TITLES FROM 1959 TO 1966","BILL RUSSELL WON ELEVEN NBA CHAMPIONSHIPS IN THIRTEEN SEASONS","THE SHOT CLOCK IS TWENTY FOUR SECONDS LONG","MICHAEL JORDAN WON SIX FINALS MVP AWARDS IN SIX FINALS APPEARANCES","STEPHEN CURRY HAS MADE MORE THREE POINTERS THAN ANYONE IN NBA HISTORY","THE LARRY OBRIEN TROPHY IS AWARDED TO THE NBA CHAMPIONS","THE BOSTON CELTICS WON THEIR EIGHTEENTH CHAMPIONSHIP IN 2024","EVERY NBA TEAM PLAYS EIGHTY TWO REGULAR SEASON GAMES","THE NBA WAS FOUNDED IN 1946 AS THE BASKETBALL ASSOCIATION OF AMERICA","JAMES NAISMITH INVENTED BASKETBALL IN 1891 USING PEACH BASKETS","A BASKETBALL HOOP IS TEN FEET ABOVE THE FLOOR","THE THREE POINT LINE CAME TO THE NBA IN 1979","MAGIC JOHNSON WON A TITLE AS A ROOKIE AND WAS NAMED FINALS MVP","DIRK NOWITZKI LED DALLAS TO ITS FIRST NBA TITLE IN 2011","BOB COUSY WAS KNOWN AS THE HOUDINI OF THE HARDWOOD","LARRY BIRD WON THREE STRAIGHT MVP AWARDS FROM 1984 TO 1986","THE CELTICS BEAT THE LAKERS IN SIX GAMES IN THE 2008 NBA FINALS","KOBE BRYANT SCORED 81 POINTS AGAINST THE RAPTORS IN 2006","THE DREAM TEAM WON OLYMPIC GOLD IN BARCELONA IN 1992","RUSSELL WESTBROOK AVERAGED A TRIPLE DOUBLE FOR THE WHOLE 2016 17 SEASON","THE TORONTO RAPTORS WON THEIR FIRST NBA TITLE IN 2019","TIM DUNCAN WON FIVE CHAMPIONSHIPS WITH THE SAN ANTONIO SPURS","DENNIS RODMAN LED THE NBA IN REBOUNDING SEVEN SEASONS IN A ROW","OVERTIME PERIODS IN THE NBA LAST FIVE MINUTES","AN NBA GAME HAS FOUR QUARTERS OF TWELVE MINUTES EACH","THE NBA COURT IS NINETY FOUR FEET LONG AND FIFTY FEET WIDE","THE MILWAUKEE BUCKS WON THE NBA TITLE IN 2021 LED BY GIANNIS ANTETOKOUNMPO","THE FAMOUS CELTICS PARQUET FLOOR IS MADE FROM SMALL PIECES OF OAK","JOHN STOCKTON RETIRED AS THE ALL TIME LEADER IN ASSISTS AND STEALS","WILT CHAMBERLAIN AVERAGED MORE THAN FIFTY POINTS PER GAME IN THE 1961 62 SEASON","THE FIRST NBA DRAFT WAS HELD IN 1947"];
+const CRQ={plain:"",map:{},guess:{},sel:null,hints:0,done:false,msg:"",key:""};
+function cqNew(){
+ const day=gmDay(),seed=GM.mode==="daily"?"cq|"+day:"cq|"+Math.random();const r=gmRng(seed);
+ CRQ.plain=CQ_FACTS[Math.floor(r()*CQ_FACTS.length)];CRQ.key=GM.mode==="daily"?day:"p";
+ const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");let perm,ok=false;for(let t=0;t<200&&!ok;t++){perm=gmShuffle(L,r);ok=perm.every((c,i)=>c!==L[i])}
+ CRQ.map={};L.forEach((c,i)=>CRQ.map[c]=perm[i]);CRQ.guess={};CRQ.sel=null;CRQ.hints=0;CRQ.done=false;CRQ.msg="";
+ if(GM.mode==="daily"){const r2=gmRec("crypto");if(r2&&r2.g){CRQ.guess=r2.g;CRQ.hints=r2.h||0;CRQ.done=!!r2.done}}
+ CRQ.sel=cqNextEmpty(null)}
+const cqCipherOf=()=>[...new Set(CRQ.plain.replace(/[^A-Z]/g,"").split("").map(c=>CRQ.map[c]))];
+const cqPlainOf=c=>Object.keys(CRQ.map).find(k=>CRQ.map[k]===c);
+function cqNextEmpty(from){const t=CRQ.plain.replace(/[^A-Z]/g,"").split("").map(c=>CRQ.map[c]),a=from==null?0:Math.max(0,t.indexOf(from));for(let k=0;k<t.length;k++){const c=t[(a+k+(from==null?0:1))%t.length];if(!CRQ.guess[c])return c}return null}
+function cqCheck(){if(CRQ.done)return;const ok=cqCipherOf().every(c=>CRQ.guess[c]===cqPlainOf(c));if(ok){CRQ.done=true;CRQ.sel=null;gmFinish("crypto",true,Math.max(0,5-CRQ.hints));CRQ.msg=CRQ.hints?"Solved with "+CRQ.hints+" hint"+(CRQ.hints>1?"s":"")+".":"Solved with no hints!"}cqPersist()}
+function cqPersist(){if(GM.mode==="daily")gmSet("crypto",{g:CRQ.guess,h:CRQ.hints,done:CRQ.done})}
+function cqRender(){
+ const words=CRQ.plain.split(" ").map(w=>`<span class="cqW">${w.split("").map(ch=>{if(!/[A-Z]/.test(ch))return`<span class="cqC fix"><i>${eh(ch)}</i><b></b></span>`;const c=CRQ.map[ch],g=CRQ.guess[c]||"",bad=CRQ.done?"":"",on=CRQ.sel===c;return`<button type="button" class="cqC${on?" sel":""}${g&&CRQ.done?" ok":""}" data-cqc="${c}" aria-label="Cipher letter ${c}${g?", guessed "+g:", empty"}"><i>${c}</i><b>${g}</b></button>`}).join("")}</span>`).join(" ");
+ const used=new Set(Object.values(CRQ.guess));
+ $("gmBody").innerHTML=`<div class="card">${gmModeBar("crypto")}<div class="lbl">Cryptoquip</div><p class="note" style="margin:0 0 8px">Each letter on top stands for a different real letter. Tap a letter, then type your guess; it fills every copy. Numbers stay as they are.</p><div class="cqBoard">${words}</div>`
+  +`<input id="cqIn" class="cqIn" autocomplete="off" autocapitalize="characters" aria-label="Type a letter" maxlength="2">`
+  +`<div class="cqKeys" aria-label="Letters">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c=>`<button type="button" data-cqk="${c}" class="${used.has(c)?"used":""}" ${CRQ.done?"disabled":""}>${c}</button>`).join("")}<button type="button" data-cqk="\u232B" ${CRQ.done?"disabled":""} aria-label="Erase">\u232B</button></div>`
+  +`<div class="gmBtns"><button type="button" class="fbtn" data-cqhint="1" ${CRQ.done?"disabled":""}>Hint (${CRQ.hints} used)</button><button type="button" class="fbtn" data-cqclear="1" ${CRQ.done?"disabled":""}>Clear all</button>${GM.mode==="practice"?`<button type="button" class="fbtn" data-gmnew="1">New puzzle</button>`:""}${CRQ.done?`<button type="button" class="fbtn" data-cqshare="1">Copy result</button>`:""}</div><div class="grmsg" role="status" aria-live="polite">${eh(CRQ.msg)}</div></div>`}
+function cqType(ch){
+ if(CRQ.done)return;const c=CRQ.sel;if(!c)return;
+ if(ch==="\u232B"||ch===""){delete CRQ.guess[c];cqPersist();cqRender();return}
+ ch=ch.toUpperCase();if(!/^[A-Z]$/.test(ch))return;
+ Object.keys(CRQ.guess).forEach(k=>{if(CRQ.guess[k]===ch)delete CRQ.guess[k]});CRQ.guess[c]=ch;
+ cqCheck();if(!CRQ.done)CRQ.sel=cqNextEmpty(c);cqPersist();cqRender()}
+function cqEnter(){cqNew();cqRender()}
+// ---------- Daily trivia
+const TR_BANK=[
+ ["Who scored 100 points in a single NBA game?",["Wilt Chamberlain","Kobe Bryant","Michael Jordan","Kareem Abdul-Jabbar"],0],
+ ["How high is an NBA rim above the floor?",["9 feet","10 feet","11 feet","12 feet"],1],
+ ["Which player is nicknamed the Greek Freak?",["Giannis Antetokounmpo","Nikola Jokic","Luka Doncic","Joel Embiid"],0],
+ ["Who has won the most NBA championships as a player?",["Michael Jordan","Bill Russell","Sam Jones","Robert Horry"],1],
+ ["How long is the NBA shot clock?",["20 seconds","24 seconds","30 seconds","35 seconds"],1],
+ ["Which player won MVP three years in a row from 1984 to 1986?",["Magic Johnson","Larry Bird","Julius Erving","Moses Malone"],1],
+ ["Which college did Michael Jordan attend?",["Duke","Kentucky","North Carolina","Georgetown"],2],
+ ["Which college did Stephen Curry attend?",["Davidson","Duke","Wake Forest","Gonzaga"],0],
+ ["Which team did LeBron James win his first championship with?",["Cleveland Cavaliers","Miami Heat","Los Angeles Lakers","Boston Celtics"],1],
+ ["How many players per team are on the court at once?",["4","5","6","7"],1],
+ ["Which team did the Celtics beat in the 2008 NBA Finals?",["Detroit Pistons","Los Angeles Lakers","San Antonio Spurs","Houston Rockets"],1],
+ ["Who passed Kareem Abdul-Jabbar as the NBA all-time leading scorer?",["Kobe Bryant","Karl Malone","LeBron James","Kevin Durant"],2],
+ ["Who has made the most three-pointers in NBA history?",["Ray Allen","Stephen Curry","Reggie Miller","Klay Thompson"],1],
+ ["Who was the first overall pick in the 2003 NBA draft?",["Carmelo Anthony","Dwyane Wade","LeBron James","Chris Bosh"],2],
+ ["Which player was nicknamed The Answer?",["Allen Iverson","Tracy McGrady","Vince Carter","Gary Payton"],0],
+ ["Which NBA team plays home games at Madison Square Garden?",["Brooklyn Nets","New York Knicks","Boston Celtics","Philadelphia 76ers"],1],
+ ["The Oklahoma City Thunder used to play in which city?",["Vancouver","Seattle","Charlotte","New Orleans"],1],
+ ["Which team uses Lucky the Leprechaun as its mascot?",["Boston Celtics","Chicago Bulls","Portland Trail Blazers","Utah Jazz"],0],
+ ["Which player won five titles, all with the San Antonio Spurs?",["Manu Ginobili","Tim Duncan","Tony Parker","David Robinson"],1],
+ ["Which team won the 2019 NBA championship?",["Golden State Warriors","Toronto Raptors","Milwaukee Bucks","Cleveland Cavaliers"],1],
+ ["Which player was the 2024 NBA Finals MVP?",["Jayson Tatum","Jaylen Brown","Luka Doncic","Jrue Holiday"],1],
+ ["Which team drafted Victor Wembanyama?",["San Antonio Spurs","Houston Rockets","Detroit Pistons","Charlotte Hornets"],0],
+ ["Which player was nicknamed the Black Mamba?",["Kobe Bryant","Kevin Garnett","Dwyane Wade","Paul Pierce"],0],
+ ["In what year was the NBA founded as the BAA?",["1936","1946","1956","1966"],1],
+ ["Which team did Michael Jordan win six championships with?",["Chicago Bulls","Washington Wizards","Detroit Pistons","Los Angeles Lakers"],0],
+ ["How many minutes are in an NBA quarter?",["10","12","15","20"],1],
+ ["Who averaged a triple-double for the entire 2016-17 season?",["James Harden","Russell Westbrook","LeBron James","Oscar Robertson"],1],
+ ["Which NBA team is based in Salt Lake City?",["Denver Nuggets","Phoenix Suns","Utah Jazz","Sacramento Kings"],2],
+ ["Where do the Celtics play their home games?",["TD Garden","Fenway Park","Gillette Stadium","Barclays Center"],0],
+ ["Who coached the Celtics to eight straight titles from 1959 to 1966?",["Red Auerbach","Phil Jackson","Pat Riley","K.C. Jones"],0],
+ ["Which country is Nikola Jokic from?",["Croatia","Serbia","Slovenia","Greece"],1],
+ ["Which player won the 2023 NBA MVP award?",["Joel Embiid","Nikola Jokic","Giannis Antetokounmpo","Jayson Tatum"],0],
+ ["How many points is a made free throw worth?",["1","2","3","It depends"],0],
+ ["Which team won the 2021 NBA championship?",["Phoenix Suns","Milwaukee Bucks","Brooklyn Nets","Utah Jazz"],1],
+ ["How many NBA championships have the Celtics won through 2024?",["16","17","18","19"],2]];
+const TR={qs:[],i:0,ans:[],done:false};
+function trNew(){
+ const day=gmDay(),r=gmRng(GM.mode==="daily"?"tr|"+day:"tr|"+Math.random());
+ TR.qs=gmShuffle(TR_BANK.map((q,i)=>i),r).slice(0,5).map(i=>{const q=TR_BANK[i],o=gmShuffle(q[1].map((t,k)=>({t,ok:k===q[2]})),r);return{q:q[0],o:o.map(x=>x.t),a:o.findIndex(x=>x.ok)}});
+ TR.i=0;TR.ans=[];TR.done=false;
+ if(GM.mode==="daily"){const rc=gmRec("trivia");if(rc&&rc.a){TR.ans=rc.a;TR.i=Math.min(5,rc.a.length);TR.done=!!rc.done}}}
+function trRender(){
+ const n=TR.qs.length,sc=TR.ans.filter((a,i)=>a===TR.qs[i].a).length;
+ let h=`<div class="card">${gmModeBar("trivia")}<div class="lbl">Daily trivia</div>`;
+ if(TR.i>=n){const sq=TR.ans.map((a,i)=>a===TR.qs[i].a?"\u{1F7E9}":"\u{1F7E5}").join("");h+=`<div class="trScore"><b>${sc} / ${n}</b><span>${sq}</span></div><div class="trList">${TR.qs.map((q,i)=>`<div class="${TR.ans[i]===q.a?"ok":"bad"}"><b>${i+1}. ${eh(q.q)}</b><span>${eh(q.o[q.a])}${TR.ans[i]!==q.a&&TR.ans[i]>=0?" (you said "+eh(q.o[TR.ans[i]])+")":""}</span></div>`).join("")}</div><div class="gmBtns"><button type="button" class="fbtn" data-trshare="1">Copy result</button>${GM.mode==="practice"?`<button type="button" class="fbtn" data-gmnew="1">Play again</button>`:""}</div><div class="grmsg" id="trMsg" role="status"></div></div>`;$("gmBody").innerHTML=h;return}
+ const q=TR.qs[TR.i],shown=TR.ans.length>TR.i,pick=TR.ans[TR.i];
+ h+=`<div class="note" style="margin:0 0 6px">Question ${TR.i+1} of ${n}</div><div class="trQ">${eh(q.q)}</div><div class="trOpts">${q.o.map((t,k)=>`<button type="button" class="trO${shown?(k===q.a?" ok":k===pick?" bad":""):""}" data-tro="${k}" ${shown?"disabled":""}>${eh(t)}</button>`).join("")}</div>`
+  +(shown?`<div class="gmBtns"><button type="button" class="fbtn" data-trnext="1">${TR.i+1>=n?"See result":"Next"}</button></div>`:"")+`</div>`;
+ $("gmBody").innerHTML=h}
+function trAnswer(k){const q=TR.qs[TR.i];if(TR.ans.length>TR.i)return;TR.ans[TR.i]=k;if(GM.mode==="daily")gmSet("trivia",{a:TR.ans,done:false});trRender()}
+function trNext(){TR.i++;if(TR.i>=TR.qs.length&&!TR.done){TR.done=true;const sc=TR.ans.filter((a,i)=>a===TR.qs[i].a).length;gmFinish("trivia",sc>=3,sc);if(GM.mode==="daily")gmSet("trivia",{a:TR.ans,done:true})}trRender()}
+function trEnter(){trNew();trRender()}
+// ---------- Who am I?
+const WH={state:"idle",idx:[],ans:null,clues:[],shown:1,guesses:[],done:false,win:false,msg:"",bio:null,open:[]};
+async function whLoadIdx(){
+ if(WH.state==="ready")return true;if(WH.state==="loading")return false;
+ if(window.GR&&GR.state==="ready"&&GR.idx&&GR.idx.length){WH.idx=GR.idx;WH.state="ready";return true}
+ WH.state="loading";try{const r=await fetch(ASSET("data/grid_index.json"));if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j)||j.length<20)throw 0;WH.idx=j.map(p=>({...p,teams:p.teams||[],awards:p.awards||[],_n:gmName(p.name)}));WH.state="ready";return true}catch(e){WH.state="missing";return false}}
+function whClues(p,bio){
+ const t=p.teams||[],aw=p.awards||[],c=[];
+ c.push("Played for "+t.length+" NBA team"+(t.length===1?"":"s")+(p.career_20k_pts?" and scored 20,000+ career points":"")+".");
+ c.push(aw.length?"Honours: "+aw.join(", ")+".":"Never won MVP, DPOY, All-NBA or All-Star honours.");
+ const ms=[];if(p.seasons_20ppg)ms.push(p.seasons_20ppg+" season"+(p.seasons_20ppg>1?"s":"")+" at 20+ PPG");if(p.seasons_10rpg)ms.push(p.seasons_10rpg+" at 10+ RPG");if(p.seasons_10apg)ms.push(p.seasons_10apg+" at 10+ APG");if(p.seasons_200_3pm)ms.push(p.seasons_200_3pm+" with 200+ threes");if(p.club_50_40_90)ms.push("joined the 50-40-90 club");if(p.career_10k_reb)ms.push("10,000+ career rebounds");
+ c.push(ms.length?"Career: "+ms.join(", ")+".":"No 20 PPG, 10 RPG or 10 APG seasons on record.");
+ c.push("Teams, in order: "+t.join(" \u2192 ")+".");
+ const b=bio||{};const f=[];if(b.position)f.push(b.position);if(b.height)f.push(b.height);if(b.school)f.push("college: "+b.school);if(b.draft&&b.draft.year)f.push("drafted "+b.draft.year+(b.draft.pick?" (pick "+b.draft.pick+")":""));else if(bio)f.push("undrafted");
+ c.push(f.length?"Bio: "+f.join(" \u00b7 ")+".":"Name has "+p.name.replace(/[^A-Za-z]/g,"").length+" letters.");
+ const w=p.name.split(" ");c.push("Initials: "+w.map(x=>x[0]).join(". ")+".");return c}
+async function whNew(){
+ if(!(await whLoadIdx())){WH.msg="";whRender();return}
+ const day=gmDay(),r=gmRng(GM.mode==="daily"?"wh|"+day:"wh|"+Math.random());
+ const pool=WH.idx.filter(p=>(p.rarity_weight==null?.5:p.rarity_weight)<=.55&&(p.teams||[]).length>=1);const use=pool.length>=20?pool:WH.idx;
+ WH.ans=use[Math.floor(r()*use.length)];WH.shown=1;WH.guesses=[];WH.done=false;WH.win=false;WH.msg="";WH.bio=null;WH.open=[];
+ if(GM.mode==="daily"){const rc=gmRec("whoami");if(rc&&rc.g){WH.guesses=rc.g;WH.done=!!rc.done;WH.win=!!rc.win;WH.shown=Math.min(6,1+WH.guesses.filter(x=>x!==WH.ans.id).length)}}
+ WH.clues=whClues(WH.ans,null);whRender();whBio()}
+async function whBio(){
+ if(WH.bio||!WH.ans)return;const id=WH.ans.id;
+ try{const r=await fetch((typeof API==="string"?API:"")+"/player/"+encodeURIComponent(id)+"/profile");if(r.ok){const d=await r.json();if(d&&d.bio&&WH.ans&&WH.ans.id===id){WH.bio=d.bio;WH.clues=whClues(WH.ans,d.bio);if(CUR==="games"&&GM.game==="whoami")whRender()}}}catch(e){}}
+function whRender(){
+ const el=$("gmBody");
+ if(WH.state==="missing"){el.innerHTML=`<div class="card">${gmModeBar("whoami")}<div class="lbl">Who am I?</div><p class="note">This game needs the player index (the same one the Grid uses). Build it once with <code>python -m scripts.build_grid_index --since 2000</code>.</p></div>`;return}
+ if(!WH.ans){el.innerHTML=`<div class="card">${gmModeBar("whoami")}<div class="note">Loading the player index\u2026</div></div>`;return}
+ const left=6-WH.guesses.length;
+ el.innerHTML=`<div class="card">${gmModeBar("whoami")}<div class="lbl">Who am I?</div><p class="note" style="margin:0 0 8px">Each wrong guess reveals another clue. You have 6 guesses.</p><ol class="whC">${WH.clues.slice(0,WH.shown).map((c,i)=>`<li><small>Clue ${i+1}</small>${eh(c)}</li>`).join("")}</ol>`
+  +(WH.guesses.length?`<div class="whG">${WH.guesses.map(id=>{const p=WH.idx.find(x=>x.id===id);return`<span class="${id===WH.ans.id?"ok":"bad"}">${eh(p?p.name:"#"+id)}</span>`}).join("")}</div>`:"")
+  +(WH.done?`<div class="whRes ${WH.win?"ok":"bad"}">${WH.win?"Yes! ":"It was "}<b>${eh(WH.ans.name)}</b>${WH.win?" in "+WH.guesses.length+" guess"+(WH.guesses.length>1?"es":"")+".":"."}${gmAv(WH.ans.id,WH.ans.name,48)}</div><div class="gmBtns"><button type="button" class="fbtn" data-whshare="1">Copy result</button>${GM.mode==="practice"?`<button type="button" class="fbtn" data-gmnew="1">New player</button>`:""}</div>`
+   :`<div class="whIn"><input id="whIn" type="text" autocomplete="off" placeholder="Type a name\u2026" aria-label="Guess a player"><div class="whOpts" id="whOpts"></div></div><div class="note">${left} guess${left===1?"":"es"} left</div><div class="gmBtns"><button type="button" class="fbtn" data-whskip="1">Skip (reveal next clue)</button></div>`)
+  +`<div class="grmsg" id="whMsg" role="status" aria-live="polite">${eh(WH.msg)}</div></div>`}
+function whMatches(q){const t=gmName(q).split(" ").filter(Boolean);if(!t.length)return[];return WH.idx.filter(p=>!WH.guesses.includes(p.id)&&t.every(x=>(p._n||(p._n=gmName(p.name))).includes(x))).sort((a,b)=>(a.rarity_weight||0)-(b.rarity_weight||0)).slice(0,6)}
+function whGuess(id){
+ if(WH.done)return;if(WH.guesses.includes(id))return;WH.guesses.push(id);
+ if(id===WH.ans.id){WH.done=true;WH.win=true;gmFinish("whoami",true,7-WH.guesses.length)}
+ else{WH.shown=Math.min(6,WH.shown+1);if(WH.guesses.length>=6){WH.done=true;WH.win=false;gmFinish("whoami",false,0)}}
+ if(GM.mode==="daily")gmSet("whoami",{g:WH.guesses,done:WH.done,win:WH.win});whRender()}
+function whEnter(){WH.ans=null;whRender();whNew()}
+// ---------- Higher or lower
+const HL_STATS=[["pts","points per game"],["reb","rebounds per game"],["ast","assists per game"],["stl","steals per game"],["blk","blocks per game"],["tov","turnovers per game"],["min","minutes per game"]];
+const HL={rng:null,a:null,b:null,stat:null,run:0,over:false,reveal:false,msg:"",seed:""};
+function hlPick(prevB){
+ const P=gmPool();if(P.length<6)return false;const r=HL.rng;
+ HL.stat=HL_STATS[Math.floor(r()*HL_STATS.length)];const k=HL.stat[0];
+ HL.a=prevB||P[Math.floor(r()*P.length)];let tries=0,b;do{b=P[Math.floor(r()*P.length)];tries++}while((b===HL.a||Math.abs(gmPG(b,k)-gmPG(HL.a,k))<.1)&&tries<60);HL.b=b;HL.reveal=false;return true}
+function hlNew(){HL.seed=GM.mode==="daily"?"hl|"+gmDay():"hl|"+Math.random();HL.rng=gmRng(HL.seed);HL.run=0;HL.over=false;HL.msg="";
+ if(GM.mode==="daily"){const rc=gmRec("hilo");if(rc&&rc.done){HL.over=true;HL.run=rc.run||0;hlPick(null);HL.msg="You finished today\u2019s run with "+HL.run+".";return}}
+ hlPick(null)}
+function hlRender(){
+ const P=gmPool(),el=$("gmBody");
+ if(P.length<6){el.innerHTML=`<div class="card">${gmModeBar("hilo")}<div class="lbl">Higher or lower</div><div class="note">This game needs this season\u2019s league stats, which load from the server. Check back once the data is in.</div></div>`;return}
+ const s=gmStat("hilo"),k=HL.stat[0],fv=a=>gmPG(a,k).toFixed(1);
+ const card=(a,hide)=>`<div class="hlP">${gmAv(a.pid,a.name,72)}<b>${eh(a.name)}</b><small>${eh(a.team||"")}</small><span class="hlV">${hide?"?":fv(a)}</span></div>`;
+ el.innerHTML=`<div class="card">${gmModeBar("hilo")}<div class="lbl">Higher or lower</div><div class="hlTop"><span>Run <b>${HL.run}</b></span><span>Best <b>${Math.max(s.bestScore,HL.run)}</b></span></div><p class="note" style="margin:6px 0 10px">${eh(HL.stat[1].replace(/^./,c=>c.toUpperCase()))} this season. Does <b>${eh(HL.b.name)}</b> have a higher or lower number than <b>${eh(HL.a.name)}</b>?</p><div class="hlRow">${card(HL.a,false)}<span class="hlVs">vs</span>${card(HL.b,!HL.reveal&&!HL.over)}</div>`
+  +(HL.over?`<div class="gmBtns"><button type="button" class="fbtn" data-hlshare="1">Copy result</button>${GM.mode==="practice"?`<button type="button" class="fbtn" data-gmnew="1">Play again</button>`:""}</div>`:HL.reveal?`<div class="gmBtns"><button type="button" class="fbtn" data-hlnext="1">Next</button></div>`:`<div class="gmBtns"><button type="button" class="fbtn hlUp" data-hl="hi">\u25B2 Higher</button><button type="button" class="fbtn hlDn" data-hl="lo">\u25BC Lower</button></div>`)
+  +`<div class="grmsg" role="status" aria-live="polite">${eh(HL.msg)}</div></div>`}
+function hlGuess(dir){
+ if(HL.over||HL.reveal)return;const k=HL.stat[0],a=gmPG(HL.a,k),b=gmPG(HL.b,k),right=dir==="hi"?b>a:b<a;HL.reveal=true;
+ if(right){HL.run++;HL.msg=`Correct! ${HL.b.name} has ${b.toFixed(1)}.`}else{HL.over=true;HL.msg=`Not quite. ${HL.b.name} has ${b.toFixed(1)} against ${a.toFixed(1)}. Final run: ${HL.run}.`;gmFinish("hilo",HL.run>=5,HL.run);if(GM.mode==="daily")gmSet("hilo",{done:true,run:HL.run})}
+ hlRender()}
+function hlNext(){hlPick(HL.b);HL.msg="";hlRender()}
+function hlEnter(){hlNew();hlRender()}
+// ---------- Stat guess
+const SG={p:null,k:null,target:0,guesses:[],done:false,win:false,msg:"",nm:""};
+const SG_STATS={pts:"points per game",reb:"rebounds per game",ast:"assists per game"};
+function sgNew(){
+ const P=gmPool().sort((a,b)=>gmPG(b,"pts")-gmPG(a,"pts")).slice(0,60);if(P.length<8){SG.p=null;return}
+ const r=gmRng(GM.mode==="daily"?"sg|"+gmDay():"sg|"+Math.random());SG.p=P[Math.floor(r()*P.length)];SG.k=["pts","reb","ast"][Math.floor(r()*3)];
+ if(SG.k!=="pts"&&gmPG(SG.p,SG.k)<2)SG.k="pts";SG.target=Math.round(gmPG(SG.p,SG.k)*10)/10;SG.guesses=[];SG.done=false;SG.win=false;SG.msg="";
+ if(GM.mode==="daily"){const rc=gmRec("statguess");if(rc&&rc.g){SG.guesses=rc.g;SG.done=!!rc.done;SG.win=!!rc.win}}}
+function sgRender(){
+ const el=$("gmBody");if(!SG.p){el.innerHTML=`<div class="card">${gmModeBar("statguess")}<div class="lbl">Stat guess</div><div class="note">This game needs this season\u2019s league stats from the server.</div></div>`;return}
+ el.innerHTML=`<div class="card">${gmModeBar("statguess")}<div class="lbl">Stat guess</div><div class="sgHead">${gmAv(SG.p.pid,SG.p.name,64)}<div><b>${eh(SG.p.name)}</b><small>${eh(SG.p.team||"")} \u00b7 ${SG.p.gp} games</small></div></div><p class="note" style="margin:8px 0">What is his ${SG_STATS[SG.k]} this season? You are right within 0.5. You have 6 guesses.</p>`
+  +`<div class="sgList">${SG.guesses.map(g=>{const d=g-SG.target,ok=Math.abs(d)<=.5,hot=Math.abs(d)<=2;return`<div class="${ok?"ok":hot?"warm":""}"><b>${g.toFixed(1)}</b><span>${ok?"Correct":(d<0?"\u25B2 higher":"\u25BC lower")+(hot?" \u00b7 close":"")}</span></div>`}).join("")}</div>`
+  +(SG.done?`<div class="whRes ${SG.win?"ok":"bad"}">${SG.win?"Got it":"The answer was"} <b>${SG.target.toFixed(1)}</b>${SG.win?" in "+SG.guesses.length+".":"."}</div><div class="gmBtns"><button type="button" class="fbtn" data-sgshare="1">Copy result</button>${GM.mode==="practice"?`<button type="button" class="fbtn" data-gmnew="1">New player</button>`:""}</div>`
+   :`<div class="whIn"><input id="sgIn" type="number" step="0.1" inputmode="decimal" placeholder="Your guess" aria-label="Your guess"> <button type="button" class="fbtn" data-sgok="1">Guess</button></div><div class="note">${6-SG.guesses.length} left</div>`)
+  +`<div class="grmsg" id="sgMsg" role="status" aria-live="polite">${eh(SG.msg)}</div></div>`}
+function sgGuess(v){
+ if(SG.done)return;v=parseFloat(v);if(!isFinite(v)||v<0||v>100){SG.msg="Enter a number.";sgRender();return}
+ SG.guesses.push(v);SG.msg="";
+ if(Math.abs(v-SG.target)<=.5){SG.done=true;SG.win=true;gmFinish("statguess",true,7-SG.guesses.length)}else if(SG.guesses.length>=6){SG.done=true;gmFinish("statguess",false,0)}
+ if(GM.mode==="daily")gmSet("statguess",{g:SG.guesses,done:SG.done,win:SG.win});sgRender()}
+function sgEnter(){sgNew();sgRender()}
+// ---------- router and events
+const GM_ENTER={crypto:cqEnter,trivia:trEnter,whoami:whEnter,hilo:hlEnter,statguess:sgEnter};
+function gamesEnter(g){GM.game=GM_ENTER[g]?g:"";if(!GM.game){gmHub();return}GM_ENTER[g]();if(g==="crypto")setTimeout(()=>{},0)}
+const gmShare=(title,lines)=>[title+" "+gmDay(),...lines].join("\n");
+document.addEventListener("click",async e=>{
+ const t=e.target.closest&&e.target.closest("#gamesView button");if(!t)return;const d=t.dataset;
+ if(d.gmmode){GM.mode=d.gmmode;GM_ENTER[GM.game]&&GM_ENTER[GM.game]();return}
+ if(d.gmnew){GM_ENTER[GM.game]&&GM_ENTER[GM.game]();return}
+ if(d.cqc){CRQ.sel=d.cqc;cqRender();const i=$("cqIn");if(i)i.focus({preventScroll:true});return}
+ if(d.cqk!=null){cqType(d.cqk);return}
+ if(d.cqhint){if(CRQ.done)return;const c=CRQ.sel&&!(CRQ.guess[CRQ.sel]===cqPlainOf(CRQ.sel))?CRQ.sel:cqCipherOf().find(x=>CRQ.guess[x]!==cqPlainOf(x));if(!c)return;const pl=cqPlainOf(c);Object.keys(CRQ.guess).forEach(k=>{if(CRQ.guess[k]===pl)delete CRQ.guess[k]});CRQ.guess[c]=pl;CRQ.hints++;cqCheck();if(!CRQ.done)CRQ.sel=cqNextEmpty(c);cqPersist();cqRender();return}
+ if(d.cqclear){CRQ.guess={};CRQ.sel=cqNextEmpty(null);cqPersist();cqRender();return}
+ if(d.cqshare){const ok=await gmCopy(gmShare("Cryptoquip",["Solved with "+CRQ.hints+" hint"+(CRQ.hints===1?"":"s")]));CRQ.msg=ok?"Copied.":"Copy failed.";cqRender();return}
+ if(d.tro!=null){trAnswer(+d.tro);return}
+ if(d.trnext){trNext();return}
+ if(d.trshare){const ok=await gmCopy(gmShare("Daily trivia "+TR.ans.filter((a,i)=>a===TR.qs[i].a).length+"/"+TR.qs.length,[TR.ans.map((a,i)=>a===TR.qs[i].a?"\u{1F7E9}":"\u{1F7E5}").join("")]));const m=$("trMsg");if(m)m.textContent=ok?"Copied.":"Copy failed.";return}
+ if(d.whskip){WH.shown=Math.min(6,WH.shown+1);whRender();return}
+ if(d.whpick){whGuess(+d.whpick);return}
+ if(d.whshare){const ok=await gmCopy(gmShare("Who am I?",[WH.win?"Got it in "+WH.guesses.length+"/6":"Missed it"]));WH.msg=ok?"Copied.":"Copy failed.";whRender();return}
+ if(d.hl){hlGuess(d.hl);return}
+ if(d.hlnext){hlNext();return}
+ if(d.hlshare){const ok=await gmCopy(gmShare("Higher or lower",["Run of "+HL.run]));HL.msg=ok?"Copied.":"Copy failed.";hlRender();return}
+ if(d.sgok){const i=$("sgIn");if(i)sgGuess(i.value);return}
+ if(d.sgshare){const ok=await gmCopy(gmShare("Stat guess",[SG.win?"Got it in "+SG.guesses.length+"/6":"Missed it"]));SG.msg=ok?"Copied.":"Copy failed.";sgRender();return}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="cqIn"){const v=e.target.value;e.target.value="";cqType(v.slice(-1));return}
+ if(e.target.id==="whIn"){const m=whMatches(e.target.value),o=$("whOpts");if(o)o.innerHTML=m.map(p=>`<button type="button" data-whpick="${p.id}">${eh(p.name)}</button>`).join("")}});
+document.addEventListener("keydown",e=>{
+ if(CUR!=="games")return;
+ if(GM.game==="crypto"&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.id!=="cqIn")){if(e.key==="Backspace"||e.key==="Delete"){e.preventDefault();cqType("\u232B")}else if(/^[a-zA-Z]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();cqType(e.key)}else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const all=[...document.querySelectorAll(".cqC[data-cqc]")].map(b=>b.dataset.cqc),i=all.indexOf(CRQ.sel);if(all.length){CRQ.sel=all[(i+(e.key==="ArrowRight"?1:-1)+all.length)%all.length];cqRender()}}}
+ if(GM.game==="statguess"&&e.key==="Enter"&&e.target.id==="sgIn")sgGuess(e.target.value);
+ if(GM.game==="whoami"&&e.key==="Enter"&&e.target.id==="whIn"){const m=whMatches(e.target.value);if(m.length===1||(m[0]&&gmName(m[0].name)===gmName(e.target.value)))whGuess(m[0].id)}});
+window.gamesEnter=gamesEnter;
+try{if(typeof CUR!=="undefined"&&CUR==="games")gamesEnter((location.hash.split("-")[1]||"").split("?")[0])}catch(e){}
+
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};
