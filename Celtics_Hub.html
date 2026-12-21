@@ -441,6 +441,9 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .pvline{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}.pvline b{min-width:84px}.pvline b.w{color:var(--green)}.pvline b.l{color:var(--loss)}.pvpo{margin-top:10px}
 .pvtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0}.pvt{background:var(--tile);border-radius:10px;padding:8px;text-align:center}.pvt b{display:block;font-size:20px}.pvt small{display:block;opacity:.75}.pvt em{font-style:normal;font-size:11px;opacity:.8}.pvt.hi{box-shadow:inset 0 0 0 2px var(--green)}.pvt.lo{box-shadow:inset 0 0 0 2px var(--loss)}.pvsw{margin:4px 0;font-size:14px}
 .pvshots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.pvshots>*{min-width:0}@media(max-width:800px){.pvshots{grid-template-columns:minmax(0,1fr)}}
+.gpmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.gprow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}.gpteam{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:inherit;min-width:130px;text-align:center}.gpteam b{font-size:17px}.gpteam small{opacity:.6}.gpat{font-size:22px;opacity:.5}
+.gpbar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px}.gpbar i{display:block}.gpbl{display:flex;justify-content:space-between}.gpcmp td,.gpcmp th{text-align:center}.gpcmp .gplab{text-align:center;opacity:.8}.gpcmp small{opacity:.6}
+.gp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:700px){.gp2{grid-template-columns:minmax(0,1fr)}}.gpchips{display:flex;flex-direction:column;gap:4px;margin-top:6px}.gpchip{background:var(--tile);border-radius:8px;padding:5px 9px;font-size:13px;text-decoration:none;color:inherit;display:block}.gpchip.w{border-left:3px solid var(--green)}.gpchip.l{border-left:3px solid var(--loss)}.gpchip span{opacity:.7;float:right}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -615,6 +618,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </section>
 <section id="gameView" style="display:none">
 <div class="tabs gtog" id="gSide" style="display:none"></div>
+<div id="gPrev" style="display:none"></div>
 <div class="card" id="gHead"></div>
 <div class="card" id="gFlow"></div>
 <div class="card" id="gBox"></div>
@@ -2383,8 +2387,9 @@ async function openGame(id){
  if(SHOTS.length)ui();
 }
 function renderGame(b){
+ {const gp=$("gPrev");if(gp){gp.style.display="none";gp.innerHTML=""}}
  if(!b||b.available===false){
-  GTAG="";$("gFlow").innerHTML="";
+  GTAG="";$("gFlow").innerHTML="";if(window.gpLoad&&API&&GAME_LOCK)gpLoad(GAME_LOCK);
   $("gHead").innerHTML=`<button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><div class="note">${b?"This game has not been loaded yet. Check back shortly.":"Box score unavailable."}</div>`;
   $("gBox").innerHTML="";$("gSide").style.display="none";return;
  }
@@ -4092,7 +4097,7 @@ function renderTeam(t){
   +(t==="BOS"?`<div class="tabs" style="margin-top:10px"><button type="button" data-go="shots">Shot charts</button><button type="button" data-go="stats">Stats table</button><button type="button" data-go="lineups">Lineups</button></div>`:"");
  const res=d?d.results:[],nx=d?d.upcoming:[];
  $("tmResults").innerHTML=res.length?res.map(g=>`<div class="tmres"${/^\d/.test(g.id||"")?` data-gid="${eh(g.id)}"`:""}><em class="${g.win?"w":"l"}">${g.win?"W":"L"}</em>${teamLogoHtml(g.opp,20)}<span>${g.home?"vs":"@"} ${eh(g.opp)}</span><span class="sc">${g.us}\u2013${g.them}</span><small>${eh((g.date||"").slice(5).replace("-","/"))}</small></div>`).join(""):`<div class="note">${d?(past?"No games stored for this season.":"No completed games yet."):"Loading\u2026"}</div>`;
- $("tmNext").innerHTML=nx.length?nx.map(g=>`<div class="tmres"><span>${g.home?"vs":"@"}</span>${teamLogoHtml(g.opp,20)}<span>${eh(g.opp)}</span><small class="sc" style="font-weight:600">${eh(tmWhen(g))}</small></div>`).join(""):`<div class="note">${d?"No upcoming games listed.":"Loading\u2026"}</div>`;
+ $("tmNext").innerHTML=nx.length?nx.map(g=>`<div class="tmres"${/^\d/.test(g.id||"")?` data-gid="${eh(g.id)}"`:""}><span>${g.home?"vs":"@"}</span>${teamLogoHtml(g.opp,20)}<span>${eh(g.opp)}</span><small class="sc" style="font-weight:600">${eh(tmWhen(g))}</small></div>`).join(""):`<div class="note">${d?"No upcoming games listed.":"Loading\u2026"}</div>`;
  // players: every NBA player on this team from the league feed (all teams), per game
  const pl=past?[]:LEAGUE.filter(a=>String(a.team).toUpperCase()===t&&a.gp>0).sort((a,b)=>b.pts/b.gp-a.pts/a.gp);
  const pg=(a,k)=>a[k]/a.gp,pc=(n,m)=>m?(100*n/m).toFixed(1):"\u2013";
@@ -4921,6 +4926,62 @@ function pvShotHtml(d){
 }
 document.addEventListener("click",e=>{if(e.target.closest("#pvRetry")&&TM.cur){Object.keys(PV.c).forEach(k=>{if(PV.c[k]==="fail")delete PV.c[k]});Object.keys(TS.c).forEach(k=>{if(TS.c[k]==="fail")delete TS.c[k]});tmPreview(TM.cur)}});
 window.tmPreview=tmPreview;window.pvPrev=pvPrev;
+// ---- game preview: matchup page for a game that has not been played (any team) ------------------------------------------------
+const GP={c:{}};
+const gpSeason=id=>/^\d{10}$/.test(id||"")?(2000+ +id.slice(3,5))+"-"+String((+id.slice(3,5)+1)%100).padStart(2,"0"):"";
+const gpPhi=z=>.5*(1+erf(z/Math.SQRT2));
+function gpFetch(key,url,again){const h=GP.c[key];if(h==="loading")return null;if(h)return h;GP.c[key]="loading";fetch(API+url).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{GP.c[key]=d;again()}).catch(()=>{GP.c[key]="fail";again()});return null}
+function gpLoad(id){
+ const box=$("gPrev");if(!box||!id)return;
+ const again=()=>{if(GAME_LOCK===id&&CUR==="game")gpLoad(id)};
+ const pv=gpFetch("pv|"+id,"/games/"+encodeURIComponent(id)+"/preview",again);
+ if(!pv||pv==="fail"){box.style.display=pv==="fail"?"none":"";box.innerHTML=pv==="fail"?"":`<div class="card"><div class="note">Loading the matchup\u2026</div></div>`;return}
+ const S=gpSeason(id),H=pv.home.team,A=pv.away.team;
+ const stand=gpFetch("st|"+S,"/league/standings"+(S?"?season="+S:""),again);
+ const tf=m=>{const k=[S,"regular",m,"pg"].join("|"),h=TS.c[k];if(h==="loading"||(h&&h!=="fail"))return h==="loading"?null:h;if(h==="fail")return"fail";TS.c[k]="loading";
+  fetch(API+"/league/team-stats?season_type=regular&measure="+m+"&per=pg"+(S?"&season="+S:"")).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TS.c[k]=d;again()}).catch(()=>{TS.c[k]="fail";again()});return null};
+ const base=tf("base"),adv=tf("adv");
+ const row=(d,t)=>d&&d!=="fail"&&d.teams?d.teams.find(x=>x.abbr===t):null,rk=d=>d&&d!=="fail"&&d.teams&&d.teams.length?tsRanks(d):null;
+ const bR=rk(base),aR=rk(adv),seed=t=>{const r=pvStandRow(stand,t);return r&&r.seed?pvOrd(r.seed)+" "+(r.conf==="East"?"East":"West"):""};
+ const when=pv.start_utc?new Date(pv.start_utc).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+ const st=pv.status===1?"Upcoming":pv.status===2?"Live":"Final";
+ const recs=x=>`${x.record.w}\u2013${x.record.l}`;
+ const head=`<div class="card gpmain"><div class="gpmeta"><span class="lnk" style="cursor:default">${st}</span> <span class="note" style="margin:0">${eh(when)}</span>${pv.status===1?` <span class="note" style="margin:0" id="gpCount"></span>`:""}</div>
+  <div class="gprow">${[pv.away,pv.home].map((x,i)=>`<a class="gpteam" href="#team-${eh(x.team)}-preview">${teamLogoHtml(x.team,56)}<b>${eh(TEAM_NAMES[x.team]||x.team)}</b><span>${recs(x)}${seed(x.team)?" \u00b7 "+eh(seed(x.team)):""}</span><small>${i?"Home":"Away"}</small></a>${i?"":'<div class="gpat">@</div>'}`).join("")}</div></div>`;
+ // ---- win chance (rough): season net rating difference + home court, single-game margin sd ~12
+ let edge="";
+ const nA=row(adv,A),nH=row(adv,H);
+ if(nA&&nH&&nA.v.net!=null&&nH.v.net!=null){
+  const pace=((nA.v.pace||100)+(nH.v.pace||100))/2,m=(nH.v.net-nA.v.net)*pace/100+2.5,ph=gpPhi(m/12),pa=1-ph,fav=ph>=.5?H:A;
+  edge=`<div class="card"><div class="lbl" style="margin-top:0">Matchup edge (rough estimate)</div><div class="gpbar"><i style="width:${(pa*100).toFixed(1)}%;background:var(--loss)"></i><i style="width:${(ph*100).toFixed(1)}%;background:var(--green)"></i></div>
+   <div class="gpbl"><b>${eh(A)} ${Math.round(pa*100)}%</b><b>${eh(H)} ${Math.round(ph*100)}%</b></div><div class="note">${eh(fav)} projected by about ${Math.abs(m).toFixed(1)} points at home-court strength of 2.5, from each team's season net rating. It is a simple estimate: it ignores injuries, rest and matchups, and is not a betting line.</div></div>`;
+ }
+ // ---- side by side
+ const rowsDef=[["Record",x=>recs(x)],["Home / road",x=>x.home?x.record.home:x.record.away],["Last 10",x=>x.record.l10],["Streak",x=>x.record.streak||"\u2013"],["Rest",x=>x.rest==null?"\u2013":x.b2b?"Back-to-back":x.rest+(x.rest===1?" day":" days")]];
+ const statDef=[["PTS","pts",base,bR],["Offensive rating","ortg",adv,aR],["Defensive rating","drtg",adv,aR],["Net rating","net",adv,aR],["Pace","pace",adv,aR],["eFG%","efg",adv,aR],["3P%","tpp",base,bR],["Turnover %","tovp",adv,aR],["Offensive reb %","orebp",adv,aR],["Rebounds","reb",base,bR],["Assists","ast",base,bR]];
+ let cmp=`<div class="card"><div class="lbl" style="margin-top:0">Side by side</div><div class="twrap"><table class="st tmst gpcmp" style="min-width:0"><thead><tr><th>${eh(A)}</th><th class="pl"></th><th>${eh(H)}</th></tr></thead><tbody>`;
+ cmp+=rowsDef.map(([l,f])=>`<tr><td>${eh(f(pv.away))}</td><td class="pl gplab">${l}</td><td>${eh(f(pv.home))}</td></tr>`).join("");
+ if(!base||!adv)cmp+=`<tr><td colspan="3" class="note">Loading team stats\u2026</td></tr>`;
+ else if(base==="fail"||adv==="fail")cmp+=`<tr><td colspan="3" class="note">Team stats could not be loaded right now.</td></tr>`;
+ else statDef.forEach(([l,k,d,R])=>{const a=row(d,A),h=row(d,H);if(!a||!h||a.v[k]==null||h.v[k]==null||!R||!R[k])return;const c=d.cols.find(x=>x.k===k),better=c.hi?(a.v[k]>h.v[k]?"a":a.v[k]<h.v[k]?"h":""):(a.v[k]<h.v[k]?"a":a.v[k]>h.v[k]?"h":"");
+  const cell=(t,x,w)=>`<td class="${better===w?"tsgood":""}">${eh(tsFmt(c,x.v[k],d.per))} <small>#${R[k][t]}</small></td>`;
+  cmp+=`<tr>${cell(A,a,"a")}<td class="pl gplab">${l}</td>${cell(H,h,"h")}</tr>`});
+ cmp+=`</tbody></table></div><div class="note">Small numbers are league rank out of 30 (1 is best; for turnovers and defensive rating the lowest value is best). Green is the better side.</div></div>`;
+ // ---- last five + head to head + top scorers
+ const chips=x=>x.last5.length?x.last5.map(g=>`<a class="gpchip ${g.win?"w":"l"}" ${/^\d/.test(g.id||"")?`href="#game-${eh(g.id)}"`:""} title="${eh(g.date)}"><b>${g.win?"W":"L"}</b> ${g.home?"vs":"@"} ${eh(g.opp)} <span>${g.us}\u2013${g.them}</span></a>`).join(""):`<span class="note" style="margin:0">No games yet.</span>`;
+ const last=`<div class="card"><div class="lbl" style="margin-top:0">Last five games</div><div class="gp2"><div><b>${eh(TEAM_NAMES[A]||A)}</b><div class="gpchips">${chips(pv.away)}</div></div><div><b>${eh(TEAM_NAMES[H]||H)}</b><div class="gpchips">${chips(pv.home)}</div></div></div></div>`;
+ const h2h=pv.h2h.length?pv.h2h.map(g=>`<a class="gpchip ${(g.home===H?g.home_score>g.away_score:g.away_score>g.home_score)?"w":"l"}" href="#game-${eh(g.id)}"><b>${eh(g.date.slice(5).replace("-","/"))}</b> ${eh(g.away)} ${g.away_score} \u2013 ${g.home_score} ${eh(g.home)}</a>`).join(""):`<span class="note" style="margin:0">They have not met yet this season.</span>`;
+ const hh=`<div class="card"><div class="lbl" style="margin-top:0">This season's meetings</div>${pv.h2h.length?`<div class="note" style="margin:0 0 6px">${eh(H)} ${pv.home_h2h_wins}\u2013${pv.away_h2h_wins} ${eh(A)}. Green = ${eh(H)} won.</div>`:""}<div class="gpchips">${h2h}</div></div>`;
+ const top=t=>LEAGUE.filter(a=>String(a.team).toUpperCase()===t&&a.gp>=3).sort((x,y)=>y.pts/y.gp-x.pts/x.gp).slice(0,3);
+ const tl=t=>{const l=top(t);return l.length?l.map(a=>`<a class="gpchip" href="#player-${eh(a.pid)}"><b>${eh(a.name)}</b> ${(a.pts/a.gp).toFixed(1)} / ${(a.reb/a.gp).toFixed(1)} / ${(a.ast/a.gp).toFixed(1)}</a>`).join(""):`<span class="note" style="margin:0">Player stats are not loaded for this team.</span>`};
+ const key=`<div class="card"><div class="lbl" style="margin-top:0">Top scorers (PTS / REB / AST per game)</div><div class="gp2"><div><b>${eh(TEAM_NAMES[A]||A)}</b><div class="gpchips">${tl(A)}</div></div><div><b>${eh(TEAM_NAMES[H]||H)}</b><div class="gpchips">${tl(H)}</div></div></div></div>`;
+ box.style.display="";box.innerHTML=head+edge+cmp+last+hh+key+`<div class="note" style="margin:6px 2px">Full season previews: <a href="#team-${eh(A)}-preview">${eh(A)}</a> \u00b7 <a href="#team-${eh(H)}-preview">${eh(H)}</a></div>`;
+ clearInterval(GP.t);
+ if(pv.status===1&&pv.start_utc){const tick=()=>{const el=$("gpCount");if(!el){clearInterval(GP.t);return}const ms=new Date(pv.start_utc)-Date.now();if(ms<=0){el.textContent="\u00b7 tip-off";return}const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);el.textContent="\u00b7 in "+(d?d+"d ":"")+(h||d?h+"h ":"")+m+"m"};tick();GP.t=setInterval(tick,30000)}
+ // an unplayed game has no box score: hide the empty header / box so the page is just the matchup
+ if(pv.status===1){$("gHead").innerHTML=`<button type="button" class="lnk" id="gBack">${gBackLabel(null)}</button>`}
+}
+window.gpLoad=gpLoad;
 // ---- team page: clutch tab ---------------------------------------------------------------------------------------
 TM.cl=TM.cl||{};
 function tmClutch(t){

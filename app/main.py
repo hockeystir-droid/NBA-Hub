@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -177,6 +177,14 @@ def game(game_id: str):
     g = rows("SELECT * FROM games WHERE game_id=?", (game_id,))
     box = rows("SELECT * FROM player_games WHERE game_id=? ORDER BY pts DESC", (game_id,))
     return {"game": g[0] if g else None, "box": box}
+
+@app.get("/games/{game_id}/preview")
+def game_preview(game_id: str):
+    """Pre-game matchup (records, last five, rest, season head-to-head) for any game in the stored schedule."""
+    out = gamepreviewmod.for_game(game_id)
+    if out is None:
+        raise HTTPException(status_code=404, detail="game not found")
+    return out
 
 @app.get("/games/{game_id}/plays")
 def plays(game_id: str, after: int = 0):

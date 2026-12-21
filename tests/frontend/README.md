@@ -55,3 +55,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_teamstats.js` — Stats tab on the team page (endpoint mocked).
 - `smoke_almanac.js` — NBA Almanac links on team and player pages (endpoint mocked).
 - `smoke_preview.js` — Preview tab on the team page (roster, ranks, shot map; endpoints mocked).
+- `smoke_gamepreview.js` — matchup page for an unplayed game (real /preview endpoint, mocked team stats).
