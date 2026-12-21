@@ -208,4 +208,4 @@ The startup log then says `reddit: using the official API`. It is app-only and r
 
     SYNC_PASSCODE=pick-something-long
 
-Restart the server. The first time a device syncs, the page shows a small bar asking for the passcode; it remembers it after that. Too many wrong tries (8 in 10 minutes) lock that address out for a while. With `SYNC_PASSCODE` unset the endpoints stay open, as before. `/auth/status` tells the page whether a passcode is needed; it never reveals it.
+The server reads that line from `.env` itself (it re-reads the file when it changes). The first time a device syncs, the page shows a small bar asking for the passcode; it remembers it after that. Too many wrong tries (8 in 10 minutes) lock that address out for a while. With `SYNC_PASSCODE` unset the endpoints stay open, as before. `/auth/status` tells the page whether a passcode is needed; it never reveals it.

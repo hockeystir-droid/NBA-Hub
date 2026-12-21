@@ -4,14 +4,37 @@ Set SYNC_PASSCODE in .env. With it unset the endpoints stay open (and /auth/stat
 the page asks for it once and remembers it. Wrong guesses are counted per address: too many in a short while and that address is
 refused for a bit, whatever it sends."""
 import hmac, os, time
+from pathlib import Path
 from fastapi import HTTPException, Request
+
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+_cache = {"mtime": None, "path": None, "value": ""}
 
 MAX_FAILS, WINDOW = 8, 600          # this many wrong tries inside WINDOW seconds locks that address out
 _fails: dict[str, list[float]] = {}
 
 
+def _from_file() -> str:
+    """The server does not load .env by itself, so read the one SYNC_PASSCODE line from it here (the last one wins)."""
+    try:
+        m = ENV_FILE.stat().st_mtime
+    except OSError:
+        return ""
+    if _cache["mtime"] != m or _cache["path"] != str(ENV_FILE):
+        val = ""
+        try:
+            for line in ENV_FILE.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if line.startswith("SYNC_PASSCODE="):
+                    val = line.split("=", 1)[1].strip().strip("\"'").strip()
+        except OSError:
+            val = ""
+        _cache.update(mtime=m, path=str(ENV_FILE), value=val)
+    return _cache["value"]
+
+
 def configured() -> str:
-    return os.getenv("SYNC_PASSCODE", "").strip()
+    return os.getenv("SYNC_PASSCODE", "").strip() or _from_file()
 
 
 def _now() -> float:
