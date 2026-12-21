@@ -1,0 +1,57 @@
+// node smoke_teamstats.js : Stats tab on the team page (endpoint mocked). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+const ABB = ["BOS", "NYK", "MIA", "CHI", "LAL", "DEN"];
+const COLS = { base: [["gp", "GP", "n0", 1], ["w", "W", "n0", 1], ["pts", "PTS", "n1", 1], ["reb", "REB", "n1", 1], ["ast", "AST", "n1", 1], ["fgp", "FG%", "pct", 1], ["tpp", "3P%", "pct", 1], ["tov", "TOV", "n1", 0], ["pm", "+/-", "n1", 1]],
+  adv: [["gp", "GP", "n0", 1], ["ortg", "ORtg", "n1", 1], ["drtg", "DRtg", "n1", 0], ["net", "Net", "n1", 1], ["pace", "Pace", "n1", 1], ["efg", "eFG%", "pct", 1], ["ts", "TS%", "pct", 1]] };
+const mk = (measure, per, type) => ({ season: "2026-27", type, measure, per, per_applies: measure === "base" || measure === "opp", cols: (COLS[measure] || COLS.base).map(c => ({ k: c[0], label: c[1], kind: c[2], hi: !!c[3] })),
+  teams: ABB.map((a, i) => ({ abbr: a, name: a + " Team", v: Object.fromEntries((COLS[measure] || COLS.base).map(c => [c[0], c[2] === "pct" ? .5 - i * .01 : c[0] === "gp" ? 20 : (per === "tot" ? 2400 : 120) - i * 2 + (c[3] ? 0 : i)])) })) });
+(async () => {
+  const b = await chromium.launch(), errs = [], ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  let calls = [], mode = "ok";
+  await ctx.route("**/stars/sync", r => r.abort());
+  await ctx.route("**/league/team-stats*", r => { const u = new URL(r.request().url()); calls.push(u.search); const q = u.searchParams; mode === "fail" ? r.fulfill({ status: 500, body: "x" }) : mode === "empty" ? r.fulfill({ contentType: "application/json", body: JSON.stringify({ ...mk("base", "pg", "regular"), teams: [] }) }) : r.fulfill({ contentType: "application/json", body: JSON.stringify(mk(q.get("measure"), q.get("per"), q.get("season_type"))) }); });
+  await p.goto(BASE + "/#team-BOS"); await p.waitForTimeout(1800);
+  check("S1 tabs: Overview, Stats, Schedule, History, Clutch", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Stats,Schedule,History,Clutch"));
+  check("S2 Overview does not fetch team stats", calls.length === 0);
+  await p.click('#tmTabs button[data-tmtab="stats"]'); await p.waitForTimeout(1200);
+  check("S3 Stats opens at #team-BOS-stats and asks for base / per game / regular", (await p.evaluate(() => location.hash)).startsWith("#team-BOS-stats") && calls.length === 1 && /measure=base/.test(calls[0]) && /per=pg/.test(calls[0]) && /season_type=regular/.test(calls[0]), calls.join());
+  const t = await p.evaluate(() => ({ tiles: [...document.querySelectorAll("#tmStats .stats > div")].map(d => d.textContent), rows: document.querySelectorAll("#tmStats .tstbl tbody tr").length, me: document.querySelector("#tmStats .tstbl tr.me td:nth-child(2)").textContent.trim(), avg: !!document.querySelector("#tmStats .tstbl tr.avg"), first: document.querySelector("#tmStats .tstbl tbody tr td:nth-child(2)").textContent.trim() }));
+  check("S4 tiles show the team's numbers with league ranks (BOS is #1 in PTS)", t.tiles.some(x => /PTS · #1/.test(x) && /120\.0/.test(x)), t.tiles.join("|"));
+  check("S5 the table lists all teams plus a league-average row, the team is highlighted and sorted by PTS", t.rows === 7 && t.avg && /BOS/.test(t.me) && /BOS/.test(t.first), JSON.stringify(t));
+  check("S6 percentages are shown as %", /50\.0%/.test(await p.evaluate(() => document.getElementById("tmStats").textContent)));
+  await p.click('#tmStats th[data-tssort="tov"]'); await p.waitForTimeout(300);
+  const s1 = await p.evaluate(() => [...document.querySelectorAll("#tmStats .tstbl tbody tr:not(.avg) td:nth-child(2)")].map(x => x.textContent.trim()).join());
+  check("S7 clicking a header sorts; for a lower-is-better column the best (lowest) comes first", s1.startsWith("BOS"), s1);
+  await p.click('#tmStats th[data-tssort="tov"]'); await p.waitForTimeout(300);
+  check("S8 clicking again reverses", (await p.evaluate(() => [...document.querySelectorAll("#tmStats .tstbl tbody tr:not(.avg) td:nth-child(2)")].map(x => x.textContent.trim()).join())).startsWith("DEN"));
+  await p.click('#tmStats [data-tsm="adv"]'); await p.waitForTimeout(800);
+  check("S9 Advanced fetches that measure and hides the per-mode buttons", calls.some(c => /measure=adv/.test(c)) && await p.evaluate(() => !document.querySelector("#tmStats [data-tsp]") && /ORtg/.test(document.getElementById("tmStats").textContent)));
+  await p.click('#tmStats [data-tsm="base"]'); await p.waitForTimeout(500); await p.click('#tmStats [data-tsp="tot"]'); await p.waitForTimeout(800);
+  check("S10 Totals asks for totals and shows whole numbers", calls.some(c => /per=tot/.test(c)) && /2400/.test(await p.evaluate(() => document.querySelector("#tmStats .tstbl tr.me").textContent)));
+  await p.click('#tmStats [data-tst="playoffs"]'); await p.waitForTimeout(800);
+  check("S11 Playoffs asks for the playoffs", calls.some(c => /season_type=playoffs/.test(c)));
+  await p.selectOption("#tsCmp", "NYK"); await p.waitForTimeout(300);
+  const c = await p.evaluate(() => ({ rows: document.querySelectorAll("#tmStats .tscmp tbody tr").length, hl: !!document.querySelector("#tmStats .tstbl tr.cmpr"), head: document.querySelector("#tmStats .tscmp thead").textContent, good: document.querySelectorAll("#tmStats .tscmp .tsgood").length }));
+  check("S12 Compare with a team shows a Stat / BOS / NYK / Diff table, highlights NYK and colours differences", c.rows >= 5 && c.hl && /BOS/.test(c.head) && /NYK/.test(c.head) && c.good > 0, JSON.stringify(c));
+  await p.evaluate(() => { document.querySelector("#tmStats details.tscols").open = true }); await p.click('#tmStats input[data-tscol="reb"]'); await p.waitForTimeout(300);
+  check("S13 unticking a column removes it and keeps the chooser open", await p.evaluate(() => !/REB/.test(document.querySelector("#tmStats .tstbl thead").textContent) && document.querySelector("#tmStats details.tscols").open && /\(\d+\/\d+\)/.test(document.querySelector("#tmStats .tscols summary").textContent)));
+  await p.goto(BASE + "/?s=2#team-MIA-stats"); await p.waitForTimeout(1500);
+  check("S14 the hidden column is remembered after a reload", await p.evaluate(() => !/REB/.test(document.querySelector("#tmStats .tstbl thead").textContent)));
+  await p.evaluate(() => { document.querySelector("#tmStats details.tscols").open = true }); await p.click("#tsAll"); await p.waitForTimeout(300);
+  check("S15 Show all restores it", await p.evaluate(() => /REB/.test(document.querySelector("#tmStats .tstbl thead").textContent)));
+  mode = "fail"; await p.goto(BASE + "/?s=3#team-CHI-stats?ts=2018-19"); await p.waitForTimeout(1500);
+  check("S16 error: note with Try again; a past season is requested via the season picker", await p.evaluate(() => !!document.getElementById("tsRetry")) && calls.some(c => /season=2018-19/.test(c)));
+  mode = "ok"; await p.click("#tsRetry"); await p.waitForTimeout(900);
+  check("S17 retry brings the table in", await p.evaluate(() => document.querySelectorAll("#tmStats .tstbl tbody tr").length === 7));
+  mode = "empty"; await p.goto(BASE + "/?s=4#team-LAL-stats?ts=2010-11"); await p.waitForTimeout(1500);
+  check("S18 no data says so", /No team stats for 2010-11/.test(await p.evaluate(() => document.getElementById("tmStats").textContent)));
+  const ph = await (await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true })).newPage(); ph.on("pageerror", e => errs.push(e.message));
+  await ph.route("**/stars/sync", r => r.abort()); await ph.route("**/league/team-stats*", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(mk("base", "pg", "regular")) }));
+  await ph.goto(BASE + "/#team-BOS-stats"); await ph.waitForTimeout(1800);
+  check("S19 phone: no sideways page scroll (the table scrolls inside its card)", await ph.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  check("S20 no page errors", errs.length === 0, errs.join("|").slice(0, 200));
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

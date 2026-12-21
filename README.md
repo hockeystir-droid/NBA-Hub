@@ -196,3 +196,7 @@ The startup log then says `reddit: using the official API`. It is app-only and r
   object-or-array / string-or-object, replay waits for Play and keeps its place across restyling, and wedge/node/zone selections reset when scope, player, quarter or games change.
 - Accessibility: `prefers-reduced-motion` turns off transitions and animations (and smooth scrolling); on touch screens buttons and controls are at least 44px tall.
 - Tests: `node tests/frontend/smoke_cleanup.js` (25 checks) and `python -m tests.test_serve`.
+
+### Team stats tab and the NBA Almanac
+- Team pages have a **Stats** tab: every team's Base, Advanced, Four Factors or Opponent numbers, per game, totals or per 100, regular season or playoffs. Click a heading to sort, compare with another team, and choose which columns show (remembered per device). The season picker on the team page applies.
+- **NBA Almanac** (free, by Niku Mistry, https://nbaalmanac.gumroad.com/l/NBAAlmanac2026): download the PDF yourself into `almanac/`, run `pip install pypdf` once, and restart. Team and player pages then open your copy at the team's preview. Details are in `almanac/README.txt`. The PDF is not part of this project and is git-ignored.

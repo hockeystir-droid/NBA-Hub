@@ -23,3 +23,11 @@ node_modules/
 
 # mac
 .DS_Store
+
+almanac/*.pdf
+almanac/pages_cache.json
+player_*.json
+pseason_*.json
+team_years_*.json
+tm_po_*.json
+teamstats_*.json

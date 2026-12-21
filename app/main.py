@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, teamplayoffs as teamplayoffsmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -114,6 +114,26 @@ def clutch(team: str | None = None, season: str | None = SeasonQ, season_type: s
     out["games_played"] = len(games)
     out["team_code"] = team
     return out
+
+@app.get("/league/team-stats")
+def league_team_stats(season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"), season_type: str = Query("regular", pattern=r"^(regular|playoffs)$"),
+                      measure: str = Query("base", pattern=r"^(base|adv|ff|opp)$"), per: str = Query("pg", pattern=r"^(pg|tot|p100)$")):
+    """Every team's stats for the Stats tab on team pages (NBA site, cached); teams == [] when unreachable."""
+    cur = current_season()
+    return teamstatsmod.get(season or cur, season_type, measure, per, current=cur)
+
+@app.get("/almanac/status")
+def almanac_status():
+    """Whether the reader has put their own copy of the free NBA Almanac PDF in the almanac/ folder, and which page each team starts on."""
+    return almanacmod.status()
+
+@app.get("/almanac/file")
+def almanac_file():
+    """The reader's own Almanac PDF (never bundled with the project)."""
+    pdf = almanacmod.find_pdf()
+    if not pdf:
+        raise HTTPException(status_code=404, detail="no almanac PDF in the almanac folder")
+    return FileResponse(pdf, media_type="application/pdf", headers={"Content-Disposition": 'inline; filename="NBA-Almanac.pdf"'})
 
 @app.get("/league/standings")
 def league_standings(season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$")):
