@@ -1009,7 +1009,8 @@ function radial(d){
 let RPG=null,RPPIDS=new Set(),RPFLOWTRIED=new Set(),RPSTRIP_SIG="",RPT={};
 let RP=[],rn=0,rplay=false,rlast=0,rshown=-1,rspd=10,RPSIG="",RPSUM="",ASEL=null,RPSTEP=false;
 const RPFIG={n:-1,x:0,y:0,s:1,tx:0,ty:0};   // where the player figure stood last frame, so it can glide to the next shot
-const RPF={game:"",qs:new Set(),area:true,pid:"",fig:true};   // replay-only narrowing on top of the chart filters (game, quarters, clicked area)
+const RPF={game:"",qs:new Set(),area:true,pid:"",fig:true,win:null};   // win = {t0,t1,label}: only shots inside one scoring run (seconds elapsed)
+const inWin=(s,w)=>{const t=elapsedT(s.period||1,clk(s));return t>=w.t0-1&&t<=w.t1+1};   // replay-only narrowing on top of the chart filters (game, quarters, clicked area)
 const clk=s=>{const m=/PT(\d+)M([\d.]+)S/.exec(s.clock||"");return m?+m[1]*60+ +m[2]:0};
 const RQN=["Q1","Q2","Q3","Q4","OT"],rqOf=s=>s.period>4?5:s.period;
 function rpArea(){
@@ -1021,6 +1022,7 @@ function rpArea(){
 function rpScopeUI(d0,games,A){
  const present=new Set(d0.map(rqOf));let h="";
  if(!GAME_LOCK&&games.length>1)h+=`<label class="rpf">Game <select data-rpf="game"><option value="">All ${games.length} selected games</option>${games.map(id=>{const g=GAMES.find(x=>x.id===id);return `<option value="${eh(id)}"${RPF.game===id?" selected":""}>${eh(g?gLabel(g):id)}</option>`}).join("")}</select></label>`;
+ if(RPF.win)h+=`<button type="button" class="fchip act" data-rpwin title="Back to the whole game">Run: ${eh(RPF.win.label)}<span class="x">\u2715</span></button>`;
  h+=`<span class="rpf">Quarters <span class="seg"><button type="button" class="${RPF.qs.size?"":"on"}" data-rpq="0">All</button>${RQN.map((t,i)=>present.has(i+1)?`<button type="button" class="${RPF.qs.has(i+1)?"on":""}" data-rpq="${i+1}">${t}</button>`:"").join("")}</span></span>`;
  const pc=new Map();d0.forEach(x=>{const k=String(x.pid);pc.set(k,(pc.get(k)||0)+1)});
  if(pc.size>1)h+=`<label class="rpf">Follow <select data-rpf="pid"><option value="">All ${pc.size} players</option>${[...pc].sort((a,b)=>b[1]-a[1]).map(([id,c])=>`<option value="${eh(id)}"${RPF.pid===id?" selected":""}>${eh(rpName(id))} (${c})</option>`).join("")}</select></label>`;
@@ -1036,11 +1038,12 @@ function replay(d0){
  if(RPF.game)d=d.filter(s=>s.game===RPF.game);
  if(RPF.pid)d=d.filter(s=>String(s.pid)===RPF.pid);
  if(RPF.qs.size)d=d.filter(s=>RPF.qs.has(rqOf(s)));
+ if(RPF.win)d=d.filter(s=>inWin(s,RPF.win));
  if(A&&RPF.area)d=d.filter(A.test);
  const go=new Map(GAMES.map((g,i)=>[g.id,i])),gi=id=>go.has(id)?go.get(id):1e6;
  RP=[...d].sort((a,b)=>gi(a.game)-gi(b.game)||String(a.game||"").localeCompare(String(b.game||""))||a.period-b.period||clk(b)-clk(a)||(a.seq||0)-(b.seq||0));
  const gtxt=GAME_LOCK?"this game":RPF.game?(()=>{const g=GAMES.find(x=>x.id===RPF.game);return g?`${g.date.slice(5).replace("-","/")} ${g.home?"vs":"@"} ${g.opp}`:"1 game"})():(RP.length?new Set(RP.map(s=>s.game)).size:games.length)+" game"+((RP.length?new Set(RP.map(s=>s.game)).size:games.length)===1?"":"s");
- const qtxt=RPF.qs.size?[...RPF.qs].sort().map(i=>RQN[i-1]).join("+"):(S.q?QS[S.q]:"all quarters");
+ const qtxt=RPF.win?RPF.win.label:RPF.qs.size?[...RPF.qs].sort().map(i=>RQN[i-1]).join("+"):(S.q?QS[S.q]:"all quarters");
  RPSUM=[gtxt,qtxt].concat(A&&RPF.area?[A.label]:[],RPF.pid?[rpName(RPF.pid)]:[]).join(" \u00b7 ");
  rpScopeUI(d0,games,A);
  RPPIDS=new Set(d0.map(x=>String(x.pid)));RPG=GAME_LOCK||RPF.game||(RP.length&&new Set(RP.map(x=>x.game)).size===1?RP[0].game:null);
@@ -1131,9 +1134,9 @@ function rpStrip(n,force){
   +(defOk?`<div class="rowl">Defending</div><div class="five">${opp.map(i=>chip(i,true)).join("")}</div>`:"");
 }
 const RPKEYS="← → step one shot (Shift: ten) · Space play or pause · click any dot to jump to that shot · “Watch” speed shows the player move between shots";
-function watchGame(){
+function watchGame(win){
  if(!GAME_LOCK)return;
- S.view="Replay";S.scope="Team";S.q=0;RPF.game="";RPF.qs.clear();RPF.pid="";RPF.area=true;ASEL=null;
+ S.view="Replay";S.scope="Team";S.q=0;RPF.win=win||null;RPF.game="";RPF.qs.clear();RPF.pid="";RPF.area=true;ASEL=null;
  rspd=.8;$("rpSpd").value="0.8";rn=0;rplay=false;RPSIG="";
  ui();rn=0;rpFrame(true);
  try{$("chartView").scrollIntoView({behavior:SMOOTH(),block:"start"})}catch(e){}
@@ -1429,6 +1432,7 @@ function chartView(d){
 $("rpScope").addEventListener("click",e=>{
  const q=e.target.closest("[data-rpq]");
  if(q){const i=+q.dataset.rpq;if(!i)RPF.qs.clear();else RPF.qs.has(i)?RPF.qs.delete(i):RPF.qs.add(i);draw();return}
+ if(e.target.closest("[data-rpwin]")){RPF.win=null;rn=0;draw();return}
  if(e.target.closest("[data-rparea]")){RPF.area=!RPF.area;draw();return}
  if(e.target.closest("[data-rpfig]")){RPF.fig=!RPF.fig;draw()}
 });
@@ -2221,17 +2225,18 @@ function flowInner(f){
  const line=f.pts.map((p,i)=>(i?"L":"M")+X(p.t).toFixed(1)+" "+Y(p.m).toFixed(1)).join("");
  const area=line+`L${X(f.T).toFixed(1)} ${yc}L${X(0)} ${yc}Z`;
  let o=`<defs><clipPath id="fa"><rect x="0" y="0" width="500" height="${yc}"/></clipPath><clipPath id="fb"><rect x="0" y="${yc}" width="500" height="110"/></clipPath></defs>`;
- f.runs.forEach(r=>o+=`<rect x="${X(r.t0).toFixed(1)}" y="8" width="${Math.max(3,X(r.t1)-X(r.t0)).toFixed(1)}" height="184" style="fill:${r.side>0?"var(--green)":"var(--loss)"}" fill-opacity=".13"/>`);
+ f.runs.forEach((r,ri)=>o+=`<rect x="${X(r.t0).toFixed(1)}" y="8" width="${Math.max(3,X(r.t1)-X(r.t0)).toFixed(1)}" height="184" style="fill:${r.side>0?"var(--green)":"var(--loss)"}" fill-opacity=".13"/>`);
  o+=`<path d="${area}" clip-path="url(#fa)" style="fill:var(--green)" fill-opacity=".8"/><path d="${area}" clip-path="url(#fb)" style="fill:var(--loss)" fill-opacity=".8"/>`;
  o+=`<path d="${line}" fill="none" style="stroke:var(--ink)" stroke-width="1.2" stroke-opacity=".7"/><line x1="${x0}" x2="${x1}" y1="${yc}" y2="${yc}" style="stroke:var(--mute)" stroke-width="1"/>`;
  const bounds=[0,720,1440,2160,2880].concat(T>2880?[T]:[]);
  bounds.forEach(t=>o+=`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="8" y2="192" style="stroke:var(--line)" stroke-dasharray="3 4"/>`);
  ["Q1","Q2","Q3","Q4"].concat(T>2880?["OT"]:[]).forEach((q,i)=>o+=`<text class="t" x="${X(bounds[i]+(bounds[i+1]-bounds[i])/2).toFixed(1)}" y="205" text-anchor="middle">${q}</text>`);
  o+=`<text class="t" x="2" y="${Y(mx)+4}">+${mx}</text><text class="t" x="2" y="${yc+4}">0</text><text class="t" x="2" y="${Y(-mx)+4}">−${mx}</text>`;
+ f.runs.forEach((r,ri)=>o+=`<rect data-run="${ri}" x="${X(r.t0).toFixed(1)}" y="8" width="${Math.max(6,X(r.t1)-X(r.t0)).toFixed(1)}" height="184" fill="transparent" style="cursor:pointer"><title>Replay this run</title></rect>`);
  o+=`<text class="tb" x="${x1}" y="${Math.max(16,Math.min(190,Y(f.final)+(f.final>=0?-6:14)))}" text-anchor="end">${f.final>0?"+":""}${f.final}</text>`;
  return o;
 }
-const runPills=(f,opp)=>f.runs.map(r=>`<span class="runpill ${r.side>0?"b":"o"}">${r.side>0?"BOS":eh(opp)} ${r.f}–${r.a} run · ${clockAt(r.t0)}</span>`).join("");
+const runPills=(f,opp,us)=>f.runs.map((r,i)=>`<button type="button" class="runpill ${r.side>0?"b":"o"}" data-run="${i}" title="Replay the shots in this run">\u25b6 ${r.side>0?eh(us||"BOS"):eh(opp)} ${r.f}–${r.a} run · ${clockAt(r.t0)}</button>`).join("");
 // ---- WIN PROBABILITY: from score margin and time left (a simple model, not a bookmaker's) ----
 let FLOWMODE="margin";try{if(localStorage.getItem("celticsHub.flowmode")==="wp")FLOWMODE="wp"}catch(e){}
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
@@ -2274,10 +2279,21 @@ async function renderFlowCard(b){
  if(!f){el.innerHTML=`<div class="lbl">Game flow</div><div class="note">Score-by-score data is not available for this game yet.</div>`;return}
  const wp=FLOWMODE==="wp",tm=b.team&&b.team!=="BOS"?eh(b.team):"Boston";
  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="lbl" style="margin:0">${wp?`Win probability \u00b7 ${tm} (green) vs ${eh(b.opp)} (red)`:`Game flow \u00b7 ${tm} lead (green) vs ${eh(b.opp)} lead (red)`}</div><div class="seg" id="flowMode"><button type="button" data-fm="margin" class="${wp?"":"on"}">Margin</button><button type="button" data-fm="wp" class="${wp?"on":""}">Win probability</button></div></div><svg viewBox="0 0 500 212" role="img" aria-label="${wp?"Win probability through the game":"Score margin through the game"}" style="width:100%;height:auto;display:block;background:none">${wp?wpInner(f):flowInner(f)}</svg>`
-  +(wp?wpSummary(f,b):f.runs.length?`<div class="runs">${runPills(f,b.opp)}</div>`:`<div class="note">No 10-point runs in this game.</div>`);
+  +(wp?wpSummary(f,b):f.runs.length?`<div class="runs">${runPills(f,b.opp,b.team&&b.team!=="BOS"?b.team:"BOS")}</div><div class="note" id="runNote">Tap a run to replay its shots.</div>`:`<div class="note">No 10-point runs in this game.</div>`);
  el._b=b;
 }
 $("gFlow").addEventListener("click",e=>{const t=e.target.closest("#flowMode button");if(!t)return;FLOWMODE=t.dataset.fm;try{localStorage.setItem("celticsHub.flowmode",FLOWMODE)}catch(e){}const b=$("gFlow")._b;if(b)renderFlowCard(b)});
+// ---- game flow: click a run to replay its shots ----------------------------------------------------------------
+function watchRun(i){
+ const f=GAME_LOCK&&FLOW[GAME_LOCK],r=f&&f.runs[i],b=$("gFlow")._b;if(!r)return;
+ const us=b&&b.team&&b.team!=="BOS"?b.team:"BOS",label=`${r.side>0?us:(b?b.opp:"Opp")} ${r.f}\u2013${r.a} run`,w={t0:r.t0,t1:r.t1,label};
+ const n=SHOTS.filter(x=>x.game===GAME_LOCK&&inWin(x,w)).length,note=$("runNote");
+ if(!n){if(note)note.textContent="No shots were recorded during that run, so there is nothing to replay.";return}
+ if(note)note.textContent="";
+ watchGame(w);
+}
+$("gFlow").addEventListener("click",e=>{const t=e.target.closest("[data-run]");if(t)watchRun(+t.dataset.run)});
+window.watchRun=watchRun;
 window.wpOf=wpOf;window.wpStats=wpStats;
 
 const STAT_WORDS=[["pts","scoring"],["reb","rebounding"],["ast","playmaking"],["stl","steals"],["blk","shot-blocking"],["tp","three-point shooting"],["ts","scoring efficiency"]];
@@ -2334,7 +2350,7 @@ function sampleBox(id){
   players:rows.map(r=>({id:r.pid,name:pInfo(r.pid).n,min:Math.round(r.min),pts:r.pts,reb:r.reb,ast:r.ast,stl:r.stl,blk:r.blk,fg:`${r.fgm}-${r.fga}`,tp:`${r.fg3m}-${r.fg3a}`,pm:(r.pm>0?"+":"")+r.pm}))};
 }
 async function openGame(id){
- let box=null;
+ let box=null;RPF.win=null;
  if(API){
   try{
    const r=await fetch(API+"/games/"+encodeURIComponent(id)+"/boxscore");if(r.ok)box=await r.json();

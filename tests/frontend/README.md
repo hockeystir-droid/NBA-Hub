@@ -51,3 +51,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_live.js` — Game night page: scoreboard, play feed, nav dot, big screen (endpoints mocked).
 - `smoke_winprob.js` — Margin / Win probability toggle on the game flow card.
 - `smoke_clutch.js` — Clutch tab on team pages (endpoint mocked).
+- `smoke_runreplay.js` — click a run in the game flow to replay only that run's shots.
