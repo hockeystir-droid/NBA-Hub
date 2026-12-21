@@ -482,6 +482,18 @@ body:not(.game) #gCharts{display:none!important}body.game #gCharts{grid-column:1
 .grtop{flex-wrap:wrap;gap:8px}.cpAns{padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow-x:auto}.cpTr{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.cpT{display:inline-flex;flex-direction:column;align-items:center;padding:3px 5px;border-radius:8px;border:2px solid transparent}.cpT small{font-size:10px;color:var(--mute)}.cpT.shr{border-color:var(--green)}.cpT.pos{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--card))}.cpA{font-style:normal;color:var(--mute)}.cpKey{padding:0 6px;border-radius:6px;border:2px solid transparent}.cpKey.shr{border-color:var(--green)}.cpKey.pos{border-color:var(--gold)}.cpG>div{padding:8px 0;border-top:1px solid var(--line)}.cpG small{display:block;color:var(--mute);font-size:11px;margin-top:2px}.cpG .ok b{color:var(--green)}
 .wsT{float:right;font-weight:700;color:var(--green);letter-spacing:0}.wsGrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;max-width:520px;margin:0 auto;touch-action:manipulation}.wsC{aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font:700 clamp(11px,3.4vw,17px) system-ui,sans-serif;cursor:pointer;user-select:none}.wsC.f{background:color-mix(in srgb,var(--green) 28%,var(--card));border-color:var(--green)}.wsC.sel{background:var(--gold);color:#111}.wsList{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.wsList span{padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px;font-weight:600}.wsList .f{text-decoration:line-through;color:var(--mute);border-color:var(--green)}
 .cwNow{min-height:38px;font-size:14px;margin-bottom:8px}.cwGrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px;max-width:560px;margin:0 auto}.cwB{aspect-ratio:1;background:var(--ink);opacity:.85;border-radius:3px}.cwC{position:relative;aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink);cursor:pointer}.cwC i{position:absolute;left:2px;top:0;font-size:clamp(7px,1.8vw,10px);font-style:normal;color:var(--mute)}.cwC b{font:700 clamp(12px,3.6vw,20px) system-ui,sans-serif}.cwC.w{background:color-mix(in srgb,var(--gold) 20%,var(--card))}.cwC.s{outline:2px solid var(--green);z-index:1}.cwC.bad{background:color-mix(in srgb,var(--loss) 26%,var(--card))}.cwC.ok{background:color-mix(in srgb,var(--green) 18%,var(--card))}.cwClues{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.cwClues ol{list-style:none;margin:0;padding:0}.cwClues li{padding:5px 6px;border-radius:6px;font-size:13px;cursor:pointer}.cwClues li.on{background:color-mix(in srgb,var(--gold) 22%,var(--card))}.cwClues li b{display:inline-block;min-width:18px}.cwClues small{color:var(--mute)}@media(max-width:560px){.cwClues{grid-template-columns:1fr}}
+
+#stDigest .dgH{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#stDigest .dgAl{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+#stDigest .dgA{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);cursor:pointer;font-size:13px}
+#stDigest .dgA.new{border-color:var(--green)}
+#stDigest .dgA b{white-space:nowrap}
+#stDigest table{width:100%;border-collapse:collapse;font-size:13px}
+#stDigest td,#stDigest th{padding:6px 6px;text-align:right;border-top:1px solid var(--line,#8884)}
+#stDigest th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+#stDigest td.l,#stDigest th.l{text-align:left}
+#stDigest tr[data-href]{cursor:pointer}
+#stDigest .hot{color:var(--green);font-weight:700}#stDigest .cold{color:#d9534f;font-weight:700}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -598,6 +610,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </section>
 <section id="starredView" style="display:none">
 <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b style="font-size:18px">&#9733; Starred players</b><div class="note" style="margin:2px 0 0" id="stSyncNote"></div></div><div class="seg" id="stSort" role="group" aria-label="Sort starred players"></div></div></div>
+<div class="card" id="stDigest" style="display:none"></div>
 <div id="stCards"></div>
 <div class="card" id="stNotes" style="display:none"></div>
 <div class="card" id="stTblWrap" style="display:none"><div class="twrap" id="stFavTbl"></div><p class="note">Per-game season averages for every NBA player in your feed. Tap a name to open the player. Tap the star to remove.</p></div>
@@ -5849,6 +5862,61 @@ function pwaCard(){
   :`<span class="note" style="margin:0">In Chrome or Edge, open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>. In Safari on a Mac, use <b>File \u203A Add to Dock</b>.</span>`;
  return`<div class="card" style="margin-top:12px"><div class="lbl" style="margin-top:0">Get the app</div><p class="note" style="margin:0 0 8px">Put Celtics Hub on your home screen: it opens full screen with its own icon and loads instantly. ${location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?"":"Offline use needs the secure (https) address."}</p>${how}</div>`}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-pwainstall]");if(!b||!PWA.ev)return;PWA.ev.prompt();try{await PWA.ev.userChoice}catch(x){}PWA.ev=null;if(CUR==="games"&&!GM.game)gmHub()});
+
+// ---- starred > daily digest: last game, form, highlights and next game for every starred player ---------------------------------
+const DG={c:{},busy:0,ver:0};
+const dgSeen=()=>{try{return localStorage.getItem("celticsHub.dgSeen")||""}catch(e){return ""}};
+function dgHigh(r){const a=[];
+ if(r.pts>=40)a.push(r.pts+" points");else if(r.pts>=30)a.push(r.pts+" points");
+ const d=[r.pts,r.reb,r.ast,r.stl,r.blk].filter(v=>v>=10).length;
+ if(d>=3)a.push("triple-double");else if(d===2)a.push("double-double");
+ if(r.fg3m>=6)a.push(r.fg3m+" threes");if(r.stl>=5)a.push(r.stl+" steals");if(r.blk>=5)a.push(r.blk+" blocks");
+ return a}
+function dgCalc(id,d){
+ if(!d||!d.rows||!d.rows.length)return null;
+ const n=d.rows.length,L=(k,a)=>d.rows.slice(a).reduce((t,r)=>t+r[k],0);
+ const gp=n,sa=k=>L(k,0)/gp,m=Math.min(5,n),la=k=>L(k,n-m)/m;
+ const last=d.rows[n-1],g=d.games[n-1];
+ const al=[];d.rows.forEach((r,i)=>{const h=dgHigh(r);if(h.length)al.push({date:d.games[i].date,g:d.games[i],r,h})});
+ return{id,gp,last,g,pts:sa("pts"),reb:sa("reb"),ast:sa("ast"),lp:la("pts"),lr:la("reb"),la:la("ast"),m,al:al.slice(-3).reverse()}}
+async function dgLoad(id){
+ const k=String(id),c=DG.c[k];if(c&&Date.now()-c.at<6e5)return c.v;
+ let v=null;
+ try{const r=await fetch(API+"/player/"+k+"/season");if(r.ok){const d=await r.json();v=dgCalc(k,d);
+  if(v&&v.g){try{const t=await (await fetch(API+"/team/"+v.g.team+"/schedule")).json();const nx=(t.games||[]).find(x=>x.status!=="final");if(nx)v.next=nx}catch(e){}}}}catch(e){}
+ DG.c[k]={at:Date.now(),v};return v}
+function dgNm(id){const x=starInfo(id);return x.name}
+function dgPaint(){
+ const box=$("stDigest");if(!box)return;
+ const ids=[...STAR];if(!ids.length){box.style.display="none";return}
+ box.style.display="";
+ const rows=ids.map(id=>({id,nm:dgNm(id),v:(DG.c[id]||{}).v,done:!!DG.c[id]})).sort((a,b)=>String(b.v&&b.v.g?b.v.g.date:"").localeCompare(String(a.v&&a.v.g?a.v.g.date:"")));
+ const seen=dgSeen(),fmt=x=>x.toFixed(1);
+ const alerts=[];rows.forEach(x=>{if(x.v)x.v.al.forEach(a=>alerts.push({id:x.id,nm:x.nm,date:a.date,g:a.g,h:a.h,r:a.r}))});
+ alerts.sort((a,b)=>b.date.localeCompare(a.date));
+ const recent=alerts.filter(a=>{const dt=new Date(a.date+"T12:00:00");return Date.now()-dt<7*864e5}).slice(0,8);
+ const pending=rows.filter(x=>!x.done).length;
+ const form=(a,b)=>{const d=a-b;return Math.abs(d)<.8?"":`<span class="${d>0?"hot":"cold"}">${d>0?"\u25b2":"\u25bc"}</span>`};
+ box.innerHTML=`<div class="dgH"><div><b style="font-size:16px">\u2600 Daily digest</b><div class="note" style="margin:2px 0 0">${pending?"Loading "+pending+" player"+(pending===1?"":"s")+"\u2026":"Latest game, form over the last 5 and standout nights for your starred players."}</div></div><button type="button" class="fbtn" id="dgRef">Refresh</button></div>`
+ +(recent.length?`<div class="dgAl">`+recent.map(a=>`<div class="dgA${a.date>seen?" new":""}" data-href="#game-${eh(a.g.id)}"><b>${eh(a.nm)}</b><span>${eh(a.h.join(", "))} ${a.g.home?"vs":"@"} ${eh(a.g.opp)} \u00b7 ${eh(a.date.slice(5).replace("-","/"))}</span>${a.date>seen?'<span style="margin-left:auto;color:var(--green);font-size:11px;font-weight:700">NEW</span>':""}</div>`).join("")+`</div>`:"")
+ +`<div class="twrap"><table><thead><tr><th class="l">Player</th><th class="l">Last game</th><th>PTS</th><th>REB</th><th>AST</th><th>L5 PTS</th><th class="l">Next</th></tr></thead><tbody>`
+ +rows.map(x=>{const v=x.v;if(!v)return`<tr><td class="l">${eh(x.nm)}</td><td class="l" colspan="6" style="opacity:.6">${x.done?"No game data":"\u2026"}</td></tr>`;
+  const g=v.g,nx=v.next;
+  return`<tr data-href="#player-${eh(x.id)}"><td class="l"><b>${eh(x.nm)}</b></td><td class="l"><a href="#game-${eh(g.id)}" style="color:inherit">${g.win?"W":"L"} ${g.home?"vs":"@"} ${eh(g.opp)}</a> <small style="opacity:.6">${eh(g.date.slice(5).replace("-","/"))}</small></td><td>${v.last.pts}</td><td>${v.last.reb}</td><td>${v.last.ast}</td><td>${fmt(v.lp)} ${form(v.lp,v.pts)}</td><td class="l">${nx?(nx.home?"vs ":"@ ")+eh(nx.opp)+" <small style='opacity:.6'>"+eh(nx.date.slice(5).replace("-","/"))+"</small>":"\u2013"}</td></tr>`}).join("")
+ +`</tbody></table></div><p class="note" style="margin-bottom:0">\u25b2/\u25bc = last-5 scoring at least 0.8 above/below the season average. Standout = 30+ points, double/triple-double, 6+ threes, 5+ steals or blocks. Data comes from the NBA game log, cached for about an hour.</p>`}
+async function dgDraw(force){
+ const ids=[...STAR].slice(0,40);const ver=++DG.ver;
+ if(force)ids.forEach(i=>delete DG.c[i]);
+ dgPaint();
+ let q=ids.filter(i=>!DG.c[i]||Date.now()-DG.c[i].at>=6e5);
+ const work=async()=>{while(q.length&&ver===DG.ver){await dgLoad(q.shift());if(ver===DG.ver&&CUR==="starred")dgPaint()}};
+ await Promise.all([work(),work(),work()]);
+ if(ver===DG.ver){dgPaint();try{localStorage.setItem("celticsHub.dgSeen",new Date().toISOString().slice(0,10))}catch(e){}}}
+document.addEventListener("click",e=>{
+ if(e.target.id==="dgRef"){dgDraw(true);return}
+ const r=e.target.closest("#stDigest [data-href]");if(r&&!e.target.closest("a")){location.hash=r.dataset.href.slice(1)}});
+(function(){const _rs=renderStarred;renderStarred=function(){_rs.apply(this,arguments);if(!DG.drawn||DG.n!==STAR.size){DG.drawn=1;DG.n=STAR.size;dgDraw()}else dgPaint()}})();
+
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};

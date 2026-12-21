@@ -74,3 +74,4 @@ node smoke_pcharts.js / smoke_tgcharts.js : player-page and team-schedule chart 
 - `smoke_games2.js` - Career path, Word search, Crossword, Team Pairs grid and streak sync (needs a fresh empty DB: it uses the real /gamesync endpoints).
 - `smoke_passcode.js` - the passcode bar (start the server WITH `SYNC_PASSCODE=test-pass` on a fresh DB first).
 - `smoke_pwa.js` - install as an app: manifest, service worker, offline shell (server must serve the real page).
+- smoke_digest.js: Starred > Daily digest (D1–D9).
