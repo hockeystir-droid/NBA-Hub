@@ -1,0 +1,30 @@
+// node smoke_passcode.js : the sync passcode bar. Needs a server started WITH SYNC_PASSCODE=test-pass on a fresh DB (port 8765).
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const ctx = await b.newContext({ viewport: { width: 1000, height: 900 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await p.goto(BASE + "/?pc=1#games"); await p.waitForTimeout(1500);
+  check("Q1 a locked server shows the passcode bar", await p.evaluate(() => !!document.getElementById("passBar") && !!document.getElementById("passIn")));
+  await p.fill("#passIn", "wrong"); await p.click("#passGo"); await p.waitForTimeout(500);
+  check("Q2 a wrong passcode is refused, nothing saved", await p.evaluate(() => /not the passcode/.test(document.getElementById("passMsg").textContent) && !localStorage.getItem("celticsHub.pass")));
+  await p.fill("#passIn", "test-pass"); await p.press("#passIn", "Enter"); await p.waitForTimeout(2200);
+  check("Q3 the right one is remembered and the bar is gone", await p.evaluate(() => localStorage.getItem("celticsHub.pass") === "test-pass" && !document.getElementById("passBar")));
+  await p.evaluate(() => { const s = gmStat("crypto"); s.played = 1; s.streak = 1; s.u = Date.now(); gmSync() }); await p.waitForTimeout(1200);
+  const srv = await p.evaluate(async () => (await fetch(API + "/gamesync")).json());
+  check("Q4 syncing now works with the saved passcode", !!srv["s|crypto"]);
+  const raw = await (await fetch(BASE + "/gamesync")).status;
+  check("Q5 the same data is refused without the header", raw === 401, String(raw));
+  await p.evaluate(() => { localStorage.setItem("celticsHub.pass", "stale") }); await p.goto(BASE + "/?pc=2#games"); await p.waitForTimeout(1500);
+  check("Q6 a stale saved passcode brings the bar back", await p.evaluate(() => !!document.getElementById("passBar")));
+  await p.click("#passX");
+  check("Q7 Not now dismisses it", await p.evaluate(() => !document.getElementById("passBar")));
+  const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  ph.on("pageerror", e => errs.push(e.message));
+  await ph.goto(BASE + "/?pc=3#games"); await ph.waitForTimeout(1500);
+  check("Q8 the bar fits a phone", await ph.evaluate(() => document.documentElement.scrollWidth) <= 392 && await ph.evaluate(() => { const r = document.getElementById("passBar").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth }));
+  check("Q9 no script errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
+})();

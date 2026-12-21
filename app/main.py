@@ -1,11 +1,11 @@
 import asyncio, json, re
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -25,7 +25,7 @@ async def lifespan(app):
     for t in tasks: t.cancel()
 
 app = FastAPI(title="Celtics Hub API", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"])
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["X-Passcode", "Content-Type"])
 
 # Team logos, mascots and avatars: /static/logos/{ABBR}.svg, /static/mascots/{ABBR}.png, /static/avatars/{person_id}.png.
 # A missing file is a plain 404; the front end falls back to initials / the team abbreviation.
@@ -458,30 +458,39 @@ def grid_score(p: gridboard.GridScore):
 def grid_leaderboard(day: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"), limit: int = Query(50, ge=1, le=100)):
     return gridboard.board(day, limit)
 
+# ---- shared passcode for the endpoints below that hold personal data (see app/passcode.py) --------
+@app.get("/auth/status")
+def auth_status():
+    return {"required": bool(passcodemod.configured())}
+
+@app.get("/auth/check", dependencies=[Depends(passcodemod.require)])
+def auth_check():
+    return {"ok": True}
+
 # ---- private player notes, shared by every device (see app/notes.py) --------
-@app.get("/notes")
+@app.get("/notes", dependencies=[Depends(passcodemod.require)])
 def notes_get():
     return notesmod.state()
 
-@app.post("/notes/sync")
+@app.post("/notes/sync", dependencies=[Depends(passcodemod.require)])
 def notes_sync(p: notesmod.NoteSync):
     return notesmod.sync(p)
 
 # ---- Games tab streaks and daily results, shared by every device (see app/gamesync.py) --------
-@app.get("/gamesync")
+@app.get("/gamesync", dependencies=[Depends(passcodemod.require)])
 def gamesync_get():
     return gamesyncmod.state()
 
-@app.post("/gamesync/sync")
+@app.post("/gamesync/sync", dependencies=[Depends(passcodemod.require)])
 def gamesync_sync(p: gamesyncmod.GameSync):
     return gamesyncmod.sync(p)
 
 # ---- starred players, shared by every device (see app/stars.py) --------
-@app.get("/stars")
+@app.get("/stars", dependencies=[Depends(passcodemod.require)])
 def stars_get():
     return starsmod.state()
 
-@app.post("/stars/sync")
+@app.post("/stars/sync", dependencies=[Depends(passcodemod.require)])
 def stars_sync(p: starsmod.StarSync):
     return starsmod.sync(p)
 

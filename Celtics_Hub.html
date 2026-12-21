@@ -686,6 +686,29 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 // Backend address. Served by the backend, it is set automatically. Opened as a plain file, add ?api=http://192.168.1.20:8000
 // to the address once (remembered on this device; ?api= with nothing clears it). With no backend it shows sample data.
 const API=window.CELTICS_API||"";
+// Sync passcode: the server can lock /stars, /notes and /gamesync behind one passcode (SYNC_PASSCODE in .env). Every request to them carries
+// the one saved on this device; when the server says no, a small bar asks for it once.
+(function(){
+ const PRIV=/^\/(stars|notes|gamesync)(\/|$)/,KEY="celticsHub.pass",_f=window.fetch.bind(window);
+ const get=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return""}};
+ function bar(status){
+  if(!document.body)return;let b=document.getElementById("passBar");
+  if(!b){b=document.createElement("div");b.id="passBar";b.setAttribute("role","alert");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-width:560px;margin:0 auto;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.25);font:13px system-ui,sans-serif";document.body.appendChild(b)}
+  b.innerHTML=status===429?"<b>Too many wrong passcodes.</b> Try again in a few minutes. Your starred players, notes and game streaks stay on this device meanwhile."
+   :"<b>Sync is locked.</b> Enter the passcode to sync starred players, notes and game streaks with your other devices.<div style='display:flex;gap:8px;margin-top:8px'><input id='passIn' type='password' autocomplete='current-password' placeholder='Passcode' aria-label='Sync passcode' style='flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif'><button type='button' id='passGo' class='fbtn'>Unlock</button><button type='button' id='passX' class='lnk' aria-label='Dismiss'>Not now</button></div><div id='passMsg' class='note' style='margin:6px 0 0' role='status'></div>"}
+ async function tryCode(v){
+  const m=document.getElementById("passMsg");if(m)m.textContent="Checking\u2026";
+  try{const r=await _f(API+"/auth/check",{headers:{"X-Passcode":v}});if(r.ok){try{localStorage.setItem(KEY,v)}catch(e){}location.reload();return}
+   if(m)m.textContent=r.status===429?"Too many tries. Wait a few minutes.":"That is not the passcode."}catch(e){if(m)m.textContent="Could not reach the server."}}
+ document.addEventListener("click",e=>{if(e.target.id==="passGo"){const i=document.getElementById("passIn");if(i&&i.value)tryCode(i.value)}if(e.target.id==="passX"){const b=document.getElementById("passBar");if(b)b.remove()}});
+ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="passIn"&&e.target.value)tryCode(e.target.value)});
+ window.fetch=function(u,o){
+  try{const url=typeof u==="string"?u:(u&&u.url)||"";
+   if(API&&url.startsWith(API)&&PRIV.test(url.slice(API.length).split("?")[0])){const pc=get();if(pc){o=Object.assign({},o);o.headers=Object.assign({},o.headers,{"X-Passcode":pc})}
+    return _f(u,o).then(r=>{if(r.status===401||r.status===429){const go=()=>bar(r.status);document.body?go():document.addEventListener("DOMContentLoaded",go)}return r})}}catch(e){}
+  return _f(u,o)};
+ window.passForget=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+})();
 const PLAYERS=[
  {id:1,n:"Player A",pos:"F",w:[.30,.10,.14,.08,.38]},{id:2,n:"Player B",pos:"C",w:[.42,.20,.14,.06,.18]},
  {id:3,n:"Player C",pos:"G",w:[.22,.10,.30,.06,.32]},{id:4,n:"Player D",pos:"G",w:[.20,.05,.10,.20,.45]},

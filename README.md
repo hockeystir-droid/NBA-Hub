@@ -200,3 +200,12 @@ The startup log then says `reddit: using the official API`. It is app-only and r
 ### Team stats tab and the NBA Almanac
 - Team pages have a **Stats** tab: every team's Base, Advanced, Four Factors or Opponent numbers, per game, totals or per 100, regular season or playoffs. Click a heading to sort, compare with another team, and choose which columns show (remembered per device). The season picker on the team page applies.
 - **NBA Almanac** (free, by Niku Mistry, https://nbaalmanac.gumroad.com/l/NBAAlmanac2026): download the PDF yourself into `almanac/`, run `pip install pypdf` once, and restart. Team and player pages then open your copy at the team's preview. Details are in `almanac/README.txt`. The PDF is not part of this project and is git-ignored.
+
+
+## Sync passcode
+
+`/stars`, `/notes` and `/gamesync` (your starred players, notes and game streaks) can be locked behind one passcode. Add a line to `.env`:
+
+    SYNC_PASSCODE=pick-something-long
+
+Restart the server. The first time a device syncs, the page shows a small bar asking for the passcode; it remembers it after that. Too many wrong tries (8 in 10 minutes) lock that address out for a while. With `SYNC_PASSCODE` unset the endpoints stay open, as before. `/auth/status` tells the page whether a passcode is needed; it never reveals it.
