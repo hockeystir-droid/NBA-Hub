@@ -444,6 +444,9 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .gpmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.gprow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}.gpteam{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:inherit;min-width:130px;text-align:center}.gpteam b{font-size:17px}.gpteam small{opacity:.6}.gpat{font-size:22px;opacity:.5}
 .gpbar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 4px}.gpbar i{display:block}.gpbl{display:flex;justify-content:space-between}.gpcmp td,.gpcmp th{text-align:center}.gpcmp .gplab{text-align:center;opacity:.8}.gpcmp small{opacity:.6}
 .gp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:700px){.gp2{grid-template-columns:minmax(0,1fr)}}.gpchips{display:flex;flex-direction:column;gap:4px;margin-top:6px}.gpchip{background:var(--tile);border-radius:8px;padding:5px 9px;font-size:13px;text-decoration:none;color:inherit;display:block}.gpchip.w{border-left:3px solid var(--green)}.gpchip.l{border-left:3px solid var(--loss)}.gpchip span{opacity:.7;float:right}
+.zrow{display:grid;grid-template-columns:150px 52px 1fr 70px 40px;gap:8px;align-items:center;padding:3px 0;font-size:13px}.zl small{opacity:.6}.ztrack{position:relative;height:10px;background:var(--tile);border-radius:6px}.zmid{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--mute)}.zfill{position:absolute;top:0;bottom:0;border-radius:6px}.zfill.p{background:var(--green)}.zfill.n{background:var(--loss)}.zz{text-align:right;font-variant-numeric:tabular-nums}.zz.hi{color:var(--green);font-weight:700}.zz.lo{color:var(--loss);font-weight:700}.zp{opacity:.7;text-align:right}.zcomp{margin:8px 0;font-size:15px}
+@media(max-width:560px){.zrow{grid-template-columns:104px 44px 1fr 62px 32px;gap:5px;font-size:12px}}
+.tstbl td.zhi{background:color-mix(in srgb,var(--green) 22%,var(--card))}.tstbl td.zlo{background:color-mix(in srgb,var(--loss) 22%,var(--card))}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -568,6 +571,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div id="pSeasonWrap">
 <div class="card blurb" id="pBlurb"></div>
 <div class="card" id="pRadar"></div>
+<div class="card" id="pStat" style="display:none"></div>
 <div class="card" id="pHead"></div>
 <div class="card" id="pDiet" style="display:none"></div>
 <div class="card" id="pWA"></div>
@@ -2750,9 +2754,9 @@ function renderPlayer(pid){
 function renderPlayerCore(pid,past){
  const _fx=past||!PLAYERS.some(p=>String(p.id)===String(pid)),_l=!past&&_fx&&!(PX[pid]&&PX[pid].state==="ok")?LEAGUE.find(a=>String(a.pid)===String(pid)):null;
  if(_fx&&!past)pxLoad(pid);
- const _own=["pBlurb","pRadar","pDiet","pWA"].map($).concat([$("pLog").parentNode,$("pSplits").parentNode]);
+ const _own=["pBlurb","pRadar","pStat","pDiet","pWA"].map($).concat([$("pLog").parentNode,$("pSplits").parentNode]);
  if(_l){PL_ID=pid;_own.forEach(e=>e.style.display="none");renderLeaguePlayer(pid,_l);return}
- _own.forEach(e=>{if(e.id!=="pDiet")e.style.display=""});
+ _own.forEach(e=>{if(e.id!=="pDiet"&&e.id!=="pStat")e.style.display=""});
  PL_ID=pid;if(past){$("pBlurb").style.display="none"}else renderPBlurb(pid);
  const inf=pInfo(pid),name=inf.n||pRec(pid).name;
  const gm={};GAMES.forEach(g=>gm[g.id]=g);if(_fx)Object.assign(gm,XG);
@@ -2783,6 +2787,7 @@ function renderPlayerCore(pid,past){
  const row=(label,rows)=>{const l=lineOf(aggRows(rows));return `<tr><td class="pl">${eh(label)}</td><td>${l.gp}</td><td>${fx(l.min)}</td><td>${fx(l.pts)}</td><td>${fx(l.reb)}</td><td>${fx(l.ast)}</td><td>${fx(l.fg)}</td><td>${fx(l.tp)}</td><td>${fx(l.ts)}</td><td>${fx(l.pm)}</td></tr>`};
 
  if(!past)renderWA(pid);if(_fx)$("pWA").style.display="none";if(past)$("pRadar").style.display="none";else renderRadar(pid);
+ if(window.renderPStat)renderPStat(pid,past?null:items);
  $("pSplits").innerHTML=items.length?`<table class="st" style="min-width:560px"><thead><tr><th class="pl">Split</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>3P%</th><th>TS%</th><th>+/-</th></tr></thead><tbody>`
   +row("Season",items.map(x=>x.r))
   +groups.map(([gl,list])=>{const rows=list.map(([l,f])=>[l,items.filter(f).map(x=>x.r)]).filter(x=>x[1].length);return rows.length?`<tr class="sh"><td colspan="10">${gl}</td></tr>`+rows.map(([l,r])=>row(l,r)).join(""):""}).join("")
@@ -4747,8 +4752,83 @@ function tmRun(t){
  fetch(API+"/team/"+encodeURIComponent(t)+"/playoffs?season="+encodeURIComponent(season)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM.run[key]={series:d.series||[]};draw()}).catch(()=>{TM.run[key]="fail";draw()});
 }
 document.addEventListener("click",e=>{if(e.target.closest("#tmRunRetry")&&TM.cur){const season=TM.season||(TM.seasons&&TM.seasons.cur)||"";delete TM.run[TM.cur+"|"+season];tmRun(TM.cur)}});
+// ---- STATISTICS: z-scores, standard deviations, intervals, similarity -----------------------------------------------------------
+const STX={
+ mean:a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,
+ sd:a=>{if(a.length<2)return null;const m=STX.mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))},   // sample standard deviation (n-1)
+ z:(x,m,sd)=>sd>0?(x-m)/sd:null,
+ cdf:z=>.5*(1+erf(z/Math.SQRT2)),
+ pctile:(sorted,x)=>{if(!sorted.length)return null;let lo=0,hi=0;sorted.forEach(v=>{if(v<x)lo++;else if(v===x)hi++});return(lo+hi/2)/sorted.length},
+ // Wilson score interval for a proportion (better than the plain +/- formula at small n or near 0% and 100%)
+ wilson:(m,n,zc=1.96)=>{if(!n)return null;const p=m/n,d=1+zc*zc/n,c=(p+zc*zc/(2*n))/d,h=zc*Math.sqrt(p*(1-p)/n+zc*zc/(4*n*n))/d;return[Math.max(0,c-h),Math.min(1,c+h)]},
+ // is a shooting percentage different from a baseline p0 by more than chance? one-sample z for a proportion
+ propZ:(m,n,p0)=>n>0&&p0>0&&p0<1?(m/n-p0)/Math.sqrt(p0*(1-p0)/n):null
+};
+// the stat basket: per-game value from an aggregated league row (totals), "dir" -1 where lower is better
+const STB=[
+ {k:"pts",l:"Points",f:a=>a.pts/a.gp,d:1},{k:"reb",l:"Rebounds",f:a=>a.reb/a.gp,d:1},{k:"ast",l:"Assists",f:a=>a.ast/a.gp,d:1},
+ {k:"stl",l:"Steals",f:a=>a.stl/a.gp,d:1},{k:"blk",l:"Blocks",f:a=>a.blk/a.gp,d:1},{k:"tov",l:"Turnovers",f:a=>a.tov/a.gp,d:-1},
+ {k:"tpm",l:"3-pointers made",f:a=>a.fg3m/a.gp,d:1},{k:"ts",l:"True shooting %",f:a=>a.fga+a.fta?100*a.pts/(2*(a.fga+.44*a.fta)):null,d:1,pct:1,vol:a=>a.fga/a.gp>=4}
+];
+const STB_COMP=["pts","reb","ast","stl","blk","tov","ts"];
+let _stxC=null;
+function stxPool(){   // qualified players: enough games and minutes to mean something; rebuilt when the league list changes
+ const key=LEAGUE.length+"|"+(LEAGUE[0]&&LEAGUE[0].pid);
+ if(_stxC&&_stxC.key===key)return _stxC;
+ const mg=Math.max(0,...LEAGUE.map(a=>a.gp||0)),minGP=Math.max(5,Math.round(.25*mg));
+ const pool=LEAGUE.filter(a=>a.gp>=minGP&&a.min/a.gp>=12);
+ const st={};
+ STB.forEach(b=>{const rows=pool.filter(a=>!b.vol||b.vol(a)),vs=rows.map(a=>b.f(a)).filter(v=>v!=null&&isFinite(v));st[b.k]={n:vs.length,mean:STX.mean(vs),sd:STX.sd(vs),sorted:vs.slice().sort((x,y)=>x-y)}});
+ const fg=pool.reduce((o,a)=>({m:o.m+a.fgm,n:o.n+a.fga,m3:o.m3+a.fg3m,n3:o.n3+a.fg3a,mf:o.mf+a.ftm,nf:o.nf+a.fta}),{m:0,n:0,m3:0,n3:0,mf:0,nf:0});
+ return _stxC={key,pool,minGP,st,lg:{fg:fg.n?fg.m/fg.n:null,tp:fg.n3?fg.m3/fg.n3:null,ft:fg.nf?fg.mf/fg.nf:null}};
+}
+function stxProfile(a,P){   // z-scores for one aggregated row against the pool; + is always better
+ P=P||stxPool();const out={};
+ STB.forEach(b=>{const s=P.st[b.k],v=b.f(a);if(v==null||!isFinite(v)||!s||s.n<30||!s.sd)return;const z=STX.z(v,s.mean,s.sd)*b.d;out[b.k]={v,z,p:b.d>0?STX.pctile(s.sorted,v):1-STX.pctile(s.sorted,v),mean:s.mean,sd:s.sd,n:s.n}});
+ return out;
+}
+const stxComposite=pr=>{const zs=STB_COMP.map(k=>pr[k]&&pr[k].z).filter(z=>z!=null);return zs.length>=5?STX.mean(zs):null};
+function stxSimilar(pid,k){
+ const P=stxPool(),keys=["pts","reb","ast","stl","blk","tov","tpm","ts"],me=LEAGUE.find(a=>String(a.pid)===String(pid));if(!me)return[];
+ const vec=a=>{const pr=stxProfile(a,P);return keys.map(x=>pr[x]?pr[x].z:null)},mv=vec(me);if(mv.some(z=>z==null))return[];
+ return P.pool.filter(a=>String(a.pid)!==String(pid)).map(a=>{const v=vec(a);if(v.some(z=>z==null))return null;return{a,d:Math.sqrt(v.reduce((s,z,i)=>s+(z-mv[i])*(z-mv[i]),0))}}).filter(Boolean).sort((x,y)=>x.d-y.d).slice(0,k||5);
+}
+const zTxt=z=>z==null?"\u2013":(z>=0?"+":"\u2212")+Math.abs(z).toFixed(1);
+const ordN=n=>n+((n%100>10&&n%100<14)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));
+function renderPStat(pid,items){
+ const box=$("pStat");if(!box)return;
+ const a=LEAGUE.find(x=>String(x.pid)===String(pid));
+ if(items==null||!a||!a.gp){box.style.display="none";return}
+ const P=stxPool(),pr=stxProfile(a,P),H=`<div class="lbl" style="margin-top:0">Statistical profile</div>`;
+ box.style.display="";
+ if(!P.pool.length||!Object.keys(pr).length){box.innerHTML=H+`<div class="note">Not enough league data yet to compare ${eh(pRec(pid).name)} with the rest of the league (needs at least 30 qualified players).</div>`;return}
+ const small=a.gp<10,comp=stxComposite(pr);
+ const bar=(b)=>{const x=pr[b.k];if(!x)return"";const w=Math.min(3,Math.max(-3,x.z))/3*50,l=w>=0?50:50+w,wd=Math.abs(w);
+  return`<div class="zrow"><span class="zl">${eh(b.l)}${b.d<0?' <small>(lower is better)</small>':""}</span><b class="zv">${b.pct?x.v.toFixed(1)+"%":x.v.toFixed(1)}</b><span class="ztrack" title="league mean ${x.mean.toFixed(1)}, standard deviation ${x.sd.toFixed(2)}"><i class="zmid"></i><i class="zfill ${x.z>=0?"p":"n"}" style="left:${l}%;width:${wd}%"></i></span><span class="zz ${x.z>=1?"hi":x.z<=-1?"lo":""}">${zTxt(x.z)} SD</span><span class="zp">${ordN(Math.max(1,Math.min(99,Math.round(x.p*100))))}</span></div>`};
+ // shooting reliability
+ const sh=[["FG%",a.fgm,a.fga,P.lg.fg],["3P%",a.fg3m,a.fg3a,P.lg.tp],["FT%",a.ftm,a.fta,P.lg.ft]].filter(x=>x[2]>0).map(([l,m,n,p0])=>{const ci=STX.wilson(m,n),zz=STX.propZ(m,n,p0),sig=zz!=null&&Math.abs(zz)>=1.96&&n>=50;
+  return`<tr><td class="pl">${l}</td><td><b>${(100*m/n).toFixed(1)}%</b></td><td>${m}/${n}</td><td>${(100*ci[0]).toFixed(1)}\u2013${(100*ci[1]).toFixed(1)}%</td><td>${p0!=null?(100*p0).toFixed(1)+"%":"\u2013"}</td><td class="${sig?(zz>0?"tsgood":"tsbad"):""}">${n<50?"too few shots":sig?(zz>0?"above league":"below league")+" ("+zTxt(zz)+" SE)":"within chance"}</td></tr>`}).join("");
+ // consistency from the game log
+ const rows=items.map(x=>x.r).filter(r=>r.min>0);
+ const cons=rows.length>=6?[["PTS","pts"],["REB","reb"],["AST","ast"]].map(([l,k])=>{const v=rows.map(r=>r[k]),m=STX.mean(v),sd=STX.sd(v),cv=m>0?sd/m:null,srt=v.slice().sort((x,y)=>x-y),q=f=>srt[Math.min(srt.length-1,Math.max(0,Math.round(f*(srt.length-1))))];
+  return`<tr><td class="pl">${l}</td><td>${m.toFixed(1)}</td><td>${sd.toFixed(1)}</td><td>${cv==null?"\u2013":cv.toFixed(2)}</td><td>${q(.1)} \u2013 ${q(.9)}</td><td>${cv==null?"":cv<.3?"steady":cv>.5?"volatile":"typical"}</td></tr>`}).join(""):"";
+ const sim=stxSimilar(pid,5);
+ box.innerHTML=H+`<div class="note" style="margin:0 0 8px">Per-game numbers against ${P.pool.length} qualified NBA players (at least ${P.minGP} games and 12 minutes a game). SD = standard deviations above (+) or below (\u2212) the league average; the last number is the percentile. Lower-is-better stats are flipped so + is always good.${small?' <b>Small sample: '+a.gp+' games, so treat these as early reads.</b>':""}</div>`
+  +STB.map(bar).join("")
+  +(comp!=null?`<div class="zcomp">Overall (average of ${STB_COMP.length} stats): <b class="${comp>=1?"tsgood":comp<=-1?"tsbad":""}">${zTxt(comp)} SD</b></div>`:"")
+  +(sh?`<div class="lbl">Shooting: how sure can we be?</div><div class="twrap"><table class="st" style="min-width:0"><thead><tr><th class="pl"></th><th>Pct</th><th>Made/att</th><th>95% range</th><th>League</th><th>Verdict</th></tr></thead><tbody>${sh}</tbody></table></div><div class="note">The 95% range (Wilson interval) is where the true shooting level likely sits; fewer shots mean a wider range. "Verdict" asks whether the gap to the league rate is bigger than luck (|z| \u2265 1.96, 50+ shots).</div>`:"")
+  +(cons?`<div class="lbl">Consistency, game to game</div><div class="twrap"><table class="st" style="min-width:0"><thead><tr><th class="pl"></th><th>Avg</th><th>SD</th><th>CV</th><th>Typical range</th><th></th></tr></thead><tbody>${cons}</tbody></table></div><div class="note">SD is how much the number swings from game to game; CV = SD \u00f7 average (lower is steadier). Typical range is the 10th to 90th percentile game. Rule of thumb: under 0.30 steady, over 0.50 volatile.</div>`:"")
+  +(sim.length?`<div class="lbl">Closest statistical matches</div><div class="gpchips">${sim.map(x=>`<a class="gpchip" href="#player-${eh(x.a.pid)}"><b>${eh(x.a.name)}</b> ${eh(x.a.team)} <span>${x.d.toFixed(2)} SD apart</span></a>`).join("")}</div><div class="note">Distance across eight stats in SD units (points, rebounds, assists, steals, blocks, turnovers, threes, true shooting); smaller means more alike.</div>`:"");
+}
+window.STX=STX;window.stxPool=stxPool;window.stxProfile=stxProfile;window.stxSimilar=stxSimilar;window.renderPStat=renderPStat;
 // ---- team page: Stats tab (every team, four measures, sortable, comparable, columns you choose) -----------------------------
-const TS={measure:"base",per:"pg",type:"regular",cmp:"",sort:null,dir:-1,c:{},hide:new Set()};
+const TS={measure:"base",per:"pg",type:"regular",cmp:"",sort:null,dir:-1,c:{},hide:new Set(),z:false};
+try{TS.z=localStorage.getItem("celticsHub.tsZ")==="1"}catch(e){}
+const TS_NOZ=new Set(["gp","w","l"]);   // counts, not performance: no z-score
+function tsZ(d){const o={};d.cols.forEach(c=>{if(TS_NOZ.has(c.k))return;const vs=d.teams.map(t=>t.v[c.k]).filter(v=>v!=null);const m=STX.mean(vs),sd=STX.sd(vs);if(sd>0)o[c.k]={m,sd,s:c.hi?1:-1}});return o}
+const tsZv=(Z,c,x)=>Z[c.k]&&x.v[c.k]!=null?(x.v[c.k]-Z[c.k].m)/Z[c.k].sd*Z[c.k].s:null;
+const tsZavg=(Z,vis,x)=>{const zs=vis.map(c=>tsZv(Z,c,x)).filter(z=>z!=null);return zs.length?STX.mean(zs):null};
+const tsZcls=z=>z==null?"":z>=1?"zhi":z<=-1?"zlo":"";
 try{JSON.parse(localStorage.getItem("celticsHub.tsHide")||"[]").forEach(x=>TS.hide.add(x))}catch(e){}
 const TS_M=[["base","Base"],["adv","Advanced"],["ff","Four Factors"],["opp","Opponent"]],TS_P=[["pg","Per game"],["tot","Totals"],["p100","Per 100"]],TS_T=[["regular","Regular season"],["playoffs","Playoffs"]];
 const TS_TILES={base:["pts","reb","ast","fgp","tpp","pm"],adv:["ortg","drtg","net","pace","efg","ts"],ff:["efg","tovp","orebp","fta"],opp:["pts","fgp","tpp","tov","stl","blk"]};
@@ -4767,7 +4847,7 @@ function tmStats(t){
  const bar=d=>{
   const seg=(items,cur,a)=>`<div class="seg" role="group">${items.map(([k,l])=>`<button type="button" data-${a}="${k}" class="${k===cur?"on":""}">${l}</button>`).join("")}</div>`;
   const per=!d||d.per_applies!==false;
-  return `<div class="tsbar">${seg(TS_M,TS.measure,"tsm")}${per?seg(TS_P,TS.per,"tsp"):""}${seg(TS_T,TS.type,"tst")}</div>`;
+  return `<div class="tsbar">${seg(TS_M,TS.measure,"tsm")}${per?seg(TS_P,TS.per,"tsp"):""}${seg(TS_T,TS.type,"tst")}${seg([["0","Values"],["1","Z-scores"]],TS.z?"1":"0","tsz")}</div>`;
  };
  const H=`<div class="lbl" style="margin-top:0">Team stats${season?" \u00b7 "+eh(season):""}</div>`;
  const draw=()=>{
@@ -4775,7 +4855,7 @@ function tmStats(t){
   if(d==="fail"){box.innerHTML=H+bar(null)+`<div class="note">Team stats come from the NBA site and could not be loaded right now. <button type="button" class="lnk" id="tsRetry">Try again</button></div>`;return}
   if(!d||d==="loading"){box.innerHTML=H+bar(null)+`<div class="note">Loading\u2026</div>`;return}
   if(!d.teams.length){box.innerHTML=H+bar(d)+`<div class="note">No team stats for ${eh(season)} ${TS.type==="playoffs"?"playoffs":""} yet.</div>`;return}
-  const R=tsRanks(d),me=d.teams.find(x=>x.abbr===t),n=d.teams.length,per=d.per,avg=tsAvg(d);
+  const R=tsRanks(d),me=d.teams.find(x=>x.abbr===t),n=d.teams.length,per=d.per,avg=tsAvg(d),ZZ=TS.z?tsZ(d):{};
   const vis=d.cols.filter(c=>!TS.hide.has(TS.measure+":"+c.k));
   const sk=(TS.sort&&d.cols.some(c=>c.k===TS.sort))?TS.sort:TS_SORT[TS.measure],sc=d.cols.find(c=>c.k===sk)||d.cols[0];
   const rows=d.teams.slice().sort((a,b)=>{const x=a.v[sk],y=b.v[sk];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return TS.dir*(x-y)||a.abbr.localeCompare(b.abbr)});
@@ -4792,10 +4872,10 @@ function tmStats(t){
     const dv=me.v[c.k]-other.v[c.k],good=c.hi?dv>0:dv<0,show=c.kind==="pct"?(dv*100).toFixed(1)+"%":c.kind==="r"?dv.toFixed(3):c.kind==="n0"||(c.kind==="n1"&&per==="tot")?String(Math.round(dv)):dv.toFixed(c.kind==="n2"?2:1);
     return`<tr><td class="pl">${eh(c.label)}</td><td>${eh(tsFmt(c,me.v[c.k],per))}</td><td>${eh(tsFmt(c,other.v[c.k],per))}</td><td class="${Math.abs(dv)<1e-9?"":good?"tsgood":"tsbad"}">${dv>0?"+":""}${eh(show)}</td></tr>`}).join("")}</tbody></table></div>`;
   }
-  h+=`<div class="lbl">All ${n} teams \u00b7 sorted by ${eh(sc.label)}</div><div class="twrap"><table class="st tmst tstbl"><thead><tr><th class="pl">#</th><th class="pl">Team</th>${vis.map(c=>`<th data-tssort="${eh(c.k)}" class="srt${c.k===sk?" on":""}" title="Sort by ${eh(c.label)}">${eh(c.label)}${c.k===sk?(TS.dir<0?" \u25be":" \u25b4"):""}</th>`).join("")}</tr></thead><tbody>`
-   +rows.map((x,i)=>`<tr class="${x.abbr===t?"me":x.abbr===TS.cmp?"cmpr":""}"><td class="pl">${i+1}</td><td class="pl"><a href="#team-${eh(x.abbr)}-stats">${teamLogoHtml(x.abbr,16)} ${eh(x.abbr)}</a></td>${vis.map(c=>`<td title="${R[c.k]&&R[c.k][x.abbr]?"#"+R[c.k][x.abbr]+" of "+n:""}">${eh(tsFmt(c,x.v[c.k],per))}</td>`).join("")}</tr>`).join("")
-   +`<tr class="avg"><td class="pl"></td><td class="pl">League avg</td>${vis.map(c=>`<td>${eh(tsFmt(c,avg[c.k],per))}</td>`).join("")}</tr></tbody></table></div>`
-   +`<p class="note">Tap a column heading to sort. Pick a team to compare, and use Columns to choose what shows; your choices are remembered on this device. Source: NBA.com team stats.</p>`;
+  h+=`<div class="lbl">All ${n} teams \u00b7 sorted by ${eh(sc.label)}</div><div class="twrap"><table class="st tmst tstbl"><thead><tr><th class="pl">#</th><th class="pl">Team</th>${vis.map(c=>`<th data-tssort="${eh(c.k)}" class="srt${c.k===sk?" on":""}" title="Sort by ${eh(c.label)}">${eh(c.label)}${c.k===sk?(TS.dir<0?" \u25be":" \u25b4"):""}</th>`).join("")}${TS.z?`<th title="Average z-score of the columns shown">Avg z</th>`:""}</tr></thead><tbody>`
+   +rows.map((x,i)=>`<tr class="${x.abbr===t?"me":x.abbr===TS.cmp?"cmpr":""}"><td class="pl">${i+1}</td><td class="pl"><a href="#team-${eh(x.abbr)}-stats">${teamLogoHtml(x.abbr,16)} ${eh(x.abbr)}</a></td>${vis.map(c=>{const zv=TS.z?tsZv(ZZ,c,x):null;return TS.z&&ZZ[c.k]?`<td class="${tsZcls(zv)}" title="${eh(tsFmt(c,x.v[c.k],per))}${R[c.k]&&R[c.k][x.abbr]?" \u00b7 #"+R[c.k][x.abbr]+" of "+n:""}">${zv==null?"\u2013":zTxt(zv)}</td>`:`<td title="${R[c.k]&&R[c.k][x.abbr]?"#"+R[c.k][x.abbr]+" of "+n:""}">${eh(tsFmt(c,x.v[c.k],per))}</td>`}).join("")}${TS.z?(()=>{const za=tsZavg(ZZ,vis,x);return`<td class="${tsZcls(za)}"><b>${zTxt(za)}</b></td>`})():""}</tr>`).join("")
+   +`<tr class="avg"><td class="pl"></td><td class="pl">League avg</td>${vis.map(c=>TS.z&&ZZ[c.k]?`<td>0.0</td>`:`<td>${eh(tsFmt(c,avg[c.k],per))}</td>`).join("")}${TS.z?"<td>0.0</td>":""}</tr></tbody></table></div>`
+   +(TS.z?`<p class="note">Z-scores: how many standard deviations a team is above (+) or below (\u2212) the league average of the ${n} teams in that column. Lower-is-better columns (turnovers, defensive rating, losses allowed) are flipped, so + is always good. Hover a cell for the real number and rank.</p>`:"")+`<p class="note">Tap a column heading to sort. Pick a team to compare, and use Columns to choose what shows; your choices are remembered on this device. Source: NBA.com team stats.</p>`;
   box.innerHTML=h;
  };
  if(!API){box.innerHTML=H+`<div class="note">Team stats need the server.</div>`;return}
@@ -4804,8 +4884,8 @@ function tmStats(t){
  fetch(API+"/league/team-stats?"+new URLSearchParams({season_type:TS.type,measure:TS.measure,per:TS.per}).toString()+(season?"&season="+encodeURIComponent(season):"")).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TS.c[key]=d;draw()}).catch(()=>{TS.c[key]="fail";draw()});
 }
 document.addEventListener("click",e=>{
- const b=e.target.closest("#tmStats [data-tsm],#tmStats [data-tsp],#tmStats [data-tst],#tmStats [data-tssort],#tsRetry,#tsAll");if(!b||!TM.cur)return;
- if(b.dataset.tsm){TS.measure=b.dataset.tsm;TS.sort=null;TS.dir=-1}else if(b.dataset.tsp)TS.per=b.dataset.tsp;else if(b.dataset.tst)TS.type=b.dataset.tst;
+ const b=e.target.closest("#tmStats [data-tsm],#tmStats [data-tsp],#tmStats [data-tst],#tmStats [data-tsz],#tmStats [data-tssort],#tsRetry,#tsAll");if(!b||!TM.cur)return;
+ if(b.dataset.tsm){TS.measure=b.dataset.tsm;TS.sort=null;TS.dir=-1}else if(b.dataset.tsp)TS.per=b.dataset.tsp;else if(b.dataset.tst)TS.type=b.dataset.tst;else if(b.dataset.tsz!=null){TS.z=b.dataset.tsz==="1";try{localStorage.setItem("celticsHub.tsZ",TS.z?"1":"0")}catch(_){}}
  else if(b.dataset.tssort){if(TS.sort===b.dataset.tssort)TS.dir=-TS.dir;else{TS.sort=b.dataset.tssort;const d=TS.c[[TM.season||(TM.seasons&&TM.seasons.cur)||"",TS.type,TS.measure,TS.per].join("|")],c=d&&d.cols&&d.cols.find(x=>x.k===TS.sort);TS.dir=c&&!c.hi?1:-1}}
  else if(b.id==="tsAll"){[...TS.hide].forEach(x=>{if(x.startsWith(TS.measure+":"))TS.hide.delete(x)});try{localStorage.setItem("celticsHub.tsHide",JSON.stringify([...TS.hide]))}catch(_){}}
  else if(b.id==="tsRetry"){delete TS.c[[TM.season||(TM.seasons&&TM.seasons.cur)||"",TS.type,TS.measure,TS.per].join("|")]}
@@ -4885,8 +4965,8 @@ function tmPreview(t){
  else if(!base.teams.length||!adv.teams.length)box.innerHTML=SH+`<div class="note">No team stats for ${eh(S)} yet.</div>`;
  else{
   const items=[[base,"pts"],[base,"reb"],[base,"ast"],[base,"fgp"],[base,"tpp"],[base,"tov"],[adv,"ortg"],[adv,"drtg"],[adv,"net"],[adv,"pace"],[adv,"efg"],[adv,"tovp"]];
-  const out=items.map(([d,k])=>{const c=d.cols.find(x=>x.k===k),me=d.teams.find(x=>x.abbr===t);if(!c||!me||me.v[k]==null)return null;const R=tsRanks(d)[k]||{};return{c,v:me.v[k],r:R[t],n:d.teams.length,per:d.per}}).filter(Boolean);
-  const tile=x=>`<div class="pvt ${x.r&&x.r<=5?"hi":x.r&&x.r>x.n-5?"lo":""}"><b>${eh(tsFmt(x.c,x.v,x.per))}</b><small>${eh(x.c.label)}</small><em>${x.r?"#"+x.r+" of "+x.n:""}</em></div>`;
+  const out=items.map(([d,k])=>{const c=d.cols.find(x=>x.k===k),me=d.teams.find(x=>x.abbr===t);if(!c||!me||me.v[k]==null)return null;const R=tsRanks(d)[k]||{};const vs=d.teams.map(q=>q.v[k]).filter(v=>v!=null),sd=STX.sd(vs),zz=sd>0?(me.v[k]-STX.mean(vs))/sd*(c.hi?1:-1):null;return{c,v:me.v[k],r:R[t],n:d.teams.length,per:d.per,z:zz}}).filter(Boolean);
+  const tile=x=>`<div class="pvt ${x.r&&x.r<=5?"hi":x.r&&x.r>x.n-5?"lo":""}"><b>${eh(tsFmt(x.c,x.v,x.per))}</b><small>${eh(x.c.label)}</small><em>${x.r?"#"+x.r+" of "+x.n:""}${x.z!=null?" \u00b7 "+zTxt(x.z)+" SD":""}</em></div>`;
   const best=out.filter(x=>x.r&&x.r<=6).sort((a,b)=>a.r-b.r).slice(0,3),worst=out.filter(x=>x.r&&x.r>x.n-6).sort((a,b)=>b.r-a.r).slice(0,3);
   const sw=(a,w)=>a.length?`<div class="pvsw"><b>${w}:</b> ${a.map(x=>`${eh(x.c.label)} (${pvOrd(x.r)})`).join(", ")}</div>`:"";
   box.innerHTML=SH+`<div class="pvtiles">${out.map(tile).join("")}</div>`+sw(best,"Strengths")+sw(worst,"Weaknesses")+`<div class="note">Rank 1 is best in the league (for turnovers and defensive rating, lowest is best). <a href="#team-${eh(t)}-stats">Full stats table &rarr;</a></div>`;
