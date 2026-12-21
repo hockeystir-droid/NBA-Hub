@@ -1,0 +1,41 @@
+// node smoke_pcharts.js : chart picker on player pages (Celtic and league player), compare-with chooser. Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [], ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await ctx.route("**/stars/sync", r => r.abort());
+  await ctx.route("**/player/*/profile", r => r.fulfill({ status: 500, body: "x" }));
+  await p.goto(BASE + "/#home"); await p.waitForTimeout(1800);
+  const ids = await p.evaluate(() => PLAYERS.slice(0, 2).map(x => String(x.id)));
+  const seed = ids => p.evaluate(ids => {
+    LEAGUE = Array.from({ length: 40 }, (_, i) => ({ pid: i < 2 ? +ids[i] : 8000 + i, name: i < 2 ? PLAYERS[i].n : "L" + i, team: i < 2 ? "BOS" : "LAL", gp: 50, min: 1500, pts: 50 * (5 + i / 2), reb: 50 * (2 + i % 7), ast: 50 * (1 + i % 5), stl: 40 + (i % 4) * 10, blk: 20 + (i % 6) * 5, tov: 100 + (i % 3) * 20, fgm: 400, fga: 900, fg3m: 100 + i * 2, fg3a: 300, ftm: 150, fta: 190 }));
+    STAT_ROWS = STAT_ROWS.filter(r => !ids.includes(String(r.pid))); ids.forEach((id, k) => { for (let g = 0; g < 20; g++) STAT_ROWS.push({ game: "002260" + String(100 + g).padStart(4, "0"), pid: +id, min: 30, pts: 10 + (g % 7) * (k + 1), reb: 4 + (g % 4), ast: 3 + (g % 3), stl: 1, blk: 0, tov: 2, fgm: 7, fga: 15, fg3m: 2, fg3a: 6, ftm: 3, fta: 4, pm: 1 }) });
+    GAMES = []; recompute(); _rdT = {}; _stxC = null; }, ids);
+  await seed(ids);
+  await p.goto(BASE + "/?x=1#player-" + ids[0]); await p.waitForTimeout(2200); await seed(ids);
+  await p.evaluate(() => renderPlayer(PL_ID)); await p.waitForTimeout(500);
+  const t = await p.evaluate(() => ({ shown: $("pCharts").style.display !== "none", host: $("pCharts").classList.contains("cvHost"), sel: !!$("pcCmp"), groups: [...document.querySelectorAll("#pcCmp optgroup")].map(g => g.label).join(), panels: [...document.querySelectorAll("#pCharts .cvPanel")].map(x => x.dataset.cvid).join(), leg: document.querySelector("#pCharts .cvLeg").textContent, bsel: $("pcCmp").value }));
+  check("P1 the player page has a Charts card with a Compare-with chooser and the default panels", t.shown && t.host && t.sel && t.panels === "radar,dots", JSON.stringify(t));
+  check("P2 the chooser lists closest matches, Celtics and the league; the legend names this player and the chosen one", /Closest statistical matches/.test(t.groups) && /League/.test(t.groups) && t.leg.includes((await p.evaluate(() => pRec(PL_ID).name))), t.groups);
+  await p.click('#pCharts [data-cvt="box"]'); await p.click('#pCharts [data-cvt="line"]'); await p.click('#pCharts [data-cvt="curve"]'); await p.waitForTimeout(400);
+  const n = await p.evaluate(() => ({ boxes: document.querySelectorAll("#pCharts .cvBox").length, line: !!document.querySelector("#pCharts svg[aria-label*='rolling']"), bell: !!document.querySelector("#pCharts svg[aria-label^='Normal curve']"), leg: [...document.querySelectorAll("#pCharts .cvPanel")].every(x => x.querySelector(".cvLeg")) }));
+  check("P3 box plots, rolling line and the normal curve draw from the game log and league", n.boxes === 3 && n.line && n.bell && n.leg, JSON.stringify(n));
+  await p.selectOption("#pcCmp", ids[1]); await p.waitForTimeout(500);
+  check("P4 choosing another player redraws against him, keeps the panels, and the chooser stays on him", await p.evaluate(ids => $("pcCmp").value === ids[1] && document.querySelector("#pCharts .cvLeg").textContent.includes(pRec(ids[1]).name) && document.querySelectorAll("#pCharts .cvPanel").length === 5, ids));
+  check("P5 the player's own view choices are shared with the Compare page", await p.evaluate(() => JSON.parse(localStorage.getItem("celticsHub.cmpViews")).on.includes("box")));
+  await p.click('#pCharts [data-cvx="box"]'); await p.waitForTimeout(250);
+  check("P6 removing a panel works on the player page", await p.evaluate(() => !document.querySelector("#pCharts .cvBox") && document.querySelectorAll("#pCharts .cvPanel").length === 4));
+  await p.goto(BASE + "/?x=2#player-8010"); await p.waitForTimeout(2000); await seed(ids);
+  await p.evaluate(() => renderPlayer(PL_ID)); await p.waitForTimeout(500);
+  const f = await p.evaluate(() => ({ shown: $("pCharts").style.display !== "none", radar: !!document.querySelector('#pCharts [data-cvid="radar"] svg'), txt: $("pCharts").textContent.slice(0, 80) }));
+  check("P7 a league (non-Celtic) player's page gets the charts too, drawn against a statistical match", f.shown && f.radar, JSON.stringify(f));
+  await p.goto(BASE + "/?x=3#compare-" + ids[0] + "-" + ids[1]); await p.waitForTimeout(2200); await seed(ids);
+  await p.evaluate(() => renderCompare()); await p.waitForTimeout(400);
+  check("P8 the Compare page still draws its own charts", await p.evaluate(() => document.querySelectorAll("#cmpViz .cvPanel").length >= 1));
+  await p.setViewportSize({ width: 390, height: 800 }); await p.goto(BASE + "/?x=4#player-" + ids[0]); await p.waitForTimeout(2000); await seed(ids); await p.evaluate(() => renderPlayer(PL_ID)); await p.waitForTimeout(500);
+  check("P9 no page overflow on a phone", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
+  check("P10 no page errors", errs.length === 0, errs.join("|"));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASS"); process.exit(fails ? 1 : 0);
+})();

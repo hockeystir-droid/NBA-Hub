@@ -461,6 +461,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .txday{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px;padding-top:4px;border-top:1px solid var(--line)}.txday:first-child{border-top:0;margin-top:2px}.txrow{display:grid;grid-template-columns:86px 62px 1fr;gap:8px;align-items:start;padding:6px 0;font-size:13.5px;line-height:1.35}.txrow.mine{background:color-mix(in srgb,var(--green) 8%,transparent);border-radius:8px;padding-left:6px;padding-right:6px}.txk{display:inline-block;text-align:center;color:#fff;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;text-transform:uppercase}.txt{white-space:nowrap}.txx a{color:inherit;font-weight:700}.txseg button small{opacity:.7;margin-left:3px}@media(max-width:600px){.txrow{grid-template-columns:76px 1fr}.txx{grid-column:1 / -1}}
 .pnote textarea{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--tile);color:var(--ink);padding:10px;font:inherit;font-size:14px;line-height:1.4;box-sizing:border-box}.nrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}.nrow:first-of-type{border-top:0}.nrow .nm{flex:1;min-width:0}.nrow .nm b{display:block;font-size:14px}.nrow .nm small{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nrow .nd{color:var(--mute);white-space:nowrap}
 .funl{margin:10px 0 12px;padding-left:20px;font-size:14px;line-height:1.5}.funl li{margin:2px 0}
+.cvPick{margin:0 0 10px}.cvPick select{max-width:100%}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -591,6 +592,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card blurb" id="pBlurb"></div>
 <div class="card" id="pRadar"></div>
 <div class="card" id="pStat" style="display:none"></div>
+<div class="card" id="pCharts" style="display:none"></div>
 <div class="card" id="pHead"></div>
 <div class="card" id="pDiet" style="display:none"></div>
 <div class="card" id="pWA"></div>
@@ -611,7 +613,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card"><div class="twrap" id="tmPlayers"></div><p class="note" id="tmPNote"></p></div>
 <div class="tm2"><div class="card"><div class="lbl" style="margin-top:0" id="tmStHd">Standings</div><div id="tmStand"></div></div><div class="card" id="tmHist"></div></div>
 </div>
-<div id="tmSc" style="display:none"><div class="card" id="tmSched"></div></div>
+<div id="tmSc" style="display:none"><div class="card" id="tmGCharts" style="display:none"></div><div class="card" id="tmSched"></div></div>
 <div id="tmPv" style="display:none">
 <div class="card" id="pvHead"></div>
 <div class="card" id="pvStats"></div>
@@ -2718,6 +2720,7 @@ function renderRadar(pid){
 $("pRadar").addEventListener("click",e=>{const b=e.target.closest("[data-rdm]");if(!b)return;RD.mode=b.dataset.rdm;renderRadar(PL_ID)});
 $("pRadar").addEventListener("change",e=>{if(e.target.id==="rdCmp"){RD.cmp=e.target.value;renderRadar(PL_ID)}});
 function renderLeaguePlayer(pid,l){
+ if(window.renderPCharts)renderPCharts(pid,PC.pid===String(pid));
  const g=Math.max(1,l.gp||1),f=(v,d=1)=>v==null||!isFinite(v)?"\u2013":v.toFixed(d),pg=k=>l[k]/g;
  const cells=[["GP",l.gp],["MPG",f(pg("min"))],["PTS",f(pg("pts"))],["REB",f(pg("reb"))],["AST",f(pg("ast"))],["STL",f(pg("stl"))],["BLK",f(pg("blk"))],["FG%",l.fga?f(100*l.fgm/l.fga):"\u2013"],["3P%",l.fg3a?f(100*l.fg3m/l.fg3a):"\u2013"],["TS%",l.fga+l.fta?f(100*l.pts/(2*(l.fga+.44*l.fta))):"\u2013"]];
  const cmpTo=PLAYERS[0]?PLAYERS[0].id:"";
@@ -2809,7 +2812,7 @@ function renderPlayerCore(pid,past){
  const row=(label,rows)=>{const l=lineOf(aggRows(rows));return `<tr><td class="pl">${eh(label)}</td><td>${l.gp}</td><td>${fx(l.min)}</td><td>${fx(l.pts)}</td><td>${fx(l.reb)}</td><td>${fx(l.ast)}</td><td>${fx(l.fg)}</td><td>${fx(l.tp)}</td><td>${fx(l.ts)}</td><td>${fx(l.pm)}</td></tr>`};
 
  if(!past)renderWA(pid);if(_fx)$("pWA").style.display="none";if(past)$("pRadar").style.display="none";else renderRadar(pid);
- if(window.renderPStat)renderPStat(pid,past?null:items);
+ if(window.renderPStat)renderPStat(pid,past?null:items);if(window.renderPCharts)renderPCharts(pid,PC.pid===String(pid));
  $("pSplits").innerHTML=items.length?`<table class="st" style="min-width:560px"><thead><tr><th class="pl">Split</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>3P%</th><th>TS%</th><th>+/-</th></tr></thead><tbody>`
   +row("Season",items.map(x=>x.r))
   +groups.map(([gl,list])=>{const rows=list.map(([l,f])=>[l,items.filter(f).map(x=>x.r)]).filter(x=>x[1].length);return rows.length?`<tr class="sh"><td colspan="10">${gl}</td></tr>`+rows.map(([l,r])=>row(l,r)).join(""):""}).join("")
@@ -4157,6 +4160,7 @@ function renderTmSched(t){
   +`<div class="tmfilt"><div class="seg" role="group" aria-label="Filter games">${["All","Played","Upcoming","Home","Away"].map(x=>`<button type="button" class="${x===F?"on":""}" data-tmfilt="${x}">${x}</button>`).join("")}</div></div>`
   +(list.length?h:`<div class="note" style="padding:10px 0">${all.length?"No games match this filter.":"No games stored for this team yet. The schedule fills in as your server loads the league calendar."}</div>`)
   +`<p class="note">Played games show the final score and the team's record after that game. Tap a played game for its box score.</p>`;
+ if(window.tgDraw)tgDraw(t);
 }
 function tmYearsHtml(t,H){
  const Y=tmYears(t);if(!Y.length)return"";
@@ -4214,7 +4218,7 @@ $("teamView").addEventListener("click",e=>{
  const g=e.target.closest(".tmres[data-gid]");if(g&&!e.target.closest(".tlogo")){GAME_FROM="team";location.hash="game-"+g.dataset.gid;return}
  const l=e.target.closest(".lgl[data-pid]");if(l){const pid=l.dataset.pid;location.hash="player-"+pid}
 });
-window.TM=TM;window.teamEnter=teamEnter;window.renderTeam=renderTeam;
+window.TM=TM;window.tmKey=tmKey;window.tmLoadSched=tmLoadSched;window.teamEnter=teamEnter;window.renderTeam=renderTeam;
 if(CUR==="team")teamEnter(teamCode((location.hash.replace(/^#/,"").split("?")[0].split("-")[1])||""));
 
 window.NEWS=NEWS;window.renderNews=renderNews;window.newsLoad=newsLoad;
@@ -5051,7 +5055,7 @@ function cvRadar(A,B,na,nb,mode,part){
 function cvBoxSvg(k,label,la,lb,na,nb){
  const ba=CQ.box(la.map(r=>r[k])),bb=CQ.box(lb.map(r=>r[k]));
  if(!ba||!bb)return"";
- const all=[ba.wl,ba.wh,bb.wl,bb.wh,...ba.out,...bb.out],mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn||1)*.08,lo=Math.max(0,mn-pad),hi=mx+pad,W=300,L=10,Rr=290,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);
+ const all=[ba.wl,ba.wh,bb.wl,bb.wh,...ba.out,...bb.out],mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn||1)*.08,lo=mn>=0?Math.max(0,mn-pad):mn-pad,hi=mx+pad,W=300,L=10,Rr=290,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);
  const one=(b,y,c)=>`<line x1="${X(b.wl).toFixed(1)}" x2="${X(b.wh).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(${c})" stroke-width="1.6"/><line x1="${X(b.wl).toFixed(1)}" x2="${X(b.wl).toFixed(1)}" y1="${y-6}" y2="${y+6}" style="stroke:var(${c})" stroke-width="1.6"/><line x1="${X(b.wh).toFixed(1)}" x2="${X(b.wh).toFixed(1)}" y1="${y-6}" y2="${y+6}" style="stroke:var(${c})" stroke-width="1.6"/>`
   +`<rect x="${X(b.q1).toFixed(1)}" y="${y-11}" width="${Math.max(1.5,X(b.q3)-X(b.q1)).toFixed(1)}" height="22" rx="3" style="fill:var(${c});stroke:var(${c})" fill-opacity=".35" stroke-width="1.4"/><line x1="${X(b.md).toFixed(1)}" x2="${X(b.md).toFixed(1)}" y1="${y-11}" y2="${y+11}" style="stroke:var(--ink)" stroke-width="2.4"/>`
   +`<path d="M${X(b.mean).toFixed(1)} ${y-5}l5 5-5 5-5-5z" style="fill:var(--card);stroke:var(--ink)" stroke-width="1.2"/>`+b.out.map(o=>`<circle cx="${X(o).toFixed(1)}" cy="${y}" r="3" fill="none" style="stroke:var(${c})" stroke-width="1.4"/>`).join("");
@@ -5107,7 +5111,7 @@ function cvCurve(A,B,na,nb,k){
 // strip plot: every game as a dot, one row per player, so the spread and the typical level are both visible
 function cvStrip(k,label,la,lb,na,nb){
  if(la.length<5||lb.length<5)return"";
- const all=[...la,...lb].map(r=>r[k]),mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn||1)*.06,lo=Math.max(0,mn-pad),hi=mx+pad,L=14,Rr=586,W=600,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);
+ const all=[...la,...lb].map(r=>r[k]),mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn||1)*.06,lo=mn>=0?Math.max(0,mn-pad):mn-pad,hi=mx+pad,L=14,Rr=586,W=600,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);
  const row=(rows,y,c)=>{const cnt={};const m=STX.mean(rows.map(r=>r[k]));
   return rows.map(r=>{const v=r[k],key=Math.round(X(v)/5),n=cnt[key]=(cnt[key]||0)+1;return`<circle cx="${X(v).toFixed(1)}" cy="${(y+((n%2?-1:1)*Math.ceil((n-1)/2)*6)).toFixed(1)}" r="3.2" style="fill:var(${c})" fill-opacity=".6"/>`}).join("")+`<line x1="${X(m).toFixed(1)}" x2="${X(m).toFixed(1)}" y1="${y-26}" y2="${y+26}" style="stroke:var(${c})" stroke-width="2.2"/>`};
  const ticks=[0,.25,.5,.75,1].map(t=>{const v=lo+(hi-lo)*t;return`<text x="${X(v).toFixed(1)}" y="150" text-anchor="middle" style="fill:var(--mute);font:10px system-ui,sans-serif">${v.toFixed(v<10?1:0)}</text><line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="6" y2="136" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`}).join("");
@@ -5141,18 +5145,19 @@ function cvPanel(v,ctx){
  const i=CV.on.indexOf(v.id);
  return`<section class="cvPanel" data-cvid="${v.id}"><div class="cvHd"><b>${eh(v.t)}</b><span class="cvAct"><button type="button" class="lnk" data-cvmv="-1" data-cvp="${v.id}" ${i===0?"disabled":""} aria-label="Move ${eh(v.t)} up">\u2191</button><button type="button" class="lnk" data-cvmv="1" data-cvp="${v.id}" ${i===CV.on.length-1?"disabled":""} aria-label="Move ${eh(v.t)} down">\u2193</button><button type="button" class="lnk" data-cvx="${v.id}" aria-label="Remove ${eh(v.t)}">\u00d7</button></span></div>${cvLeg(na,nb)}${ctl?`<div class="cvSet">${ctl}</div>`:""}${body}</section>`;
 }
-function cmpViz(){
- const box=$("cmpViz");if(!box)return;
- const A=String(CMP.a||""),B=String(CMP.b||"");if(!A||!B){box.style.display="none";return}
- box.style.display="";
+function cmpViz(){cvDraw($("cmpViz"),CMP.a,CMP.b)}
+function cvDraw(box,A,B,opts){   // the chart picker, drawn into any host element for any two players (Compare page, player pages)
+ if(!box)return;
+ A=String(A||""),B=String(B||"");if(!A||!B){box.style.display="none";return}
+ box.style.display="";box.classList.add("cvHost");box.dataset.a=A;box.dataset.b=B;opts=opts||{};
  const ctx={A,B,na:pRec(A).name,nb:pRec(B).name,la:cvLog(A),lb:cvLog(B)};
  const chips=CV_VIEWS.map(v=>`<button type="button" class="cvChip${CV.on.includes(v.id)?" on":""}" data-cvt="${v.id}" aria-pressed="${CV.on.includes(v.id)}" title="${eh(v.d)}">${CV.on.includes(v.id)?"\u2713 ":"+ "}${eh(v.t)}</button>`).join("");
  const panels=CV.on.map(id=>CV_VIEWS.find(v=>v.id===id)).filter(Boolean).map(v=>cvPanel(v,ctx)).join("");
- box.innerHTML=`<div class="lbl" style="margin-top:0">Charts <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(ctx.na)} (green) vs ${eh(ctx.nb)} (gold)</small></div>`
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Charts <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(ctx.na)} (green) vs ${eh(ctx.nb)} (gold)</small></div>${opts.pick?opts.pick(A,B):""}`
   +`<div class="cvBar"><div class="cvChips" role="group" aria-label="Choose charts to show">${chips}</div><div class="seg"><button type="button" data-cvl="one" class="${CV.layout==="one"?"on":""}">Stacked</button><button type="button" data-cvl="two" class="${CV.layout==="two"?"on":""}">Side by side</button></div><button type="button" class="lnk" data-cvall="1">Show all</button><button type="button" class="lnk" data-cvall="0">Clear</button></div>`
   +(panels?`<div class="cvGrid ${CV.layout}">${panels}</div>`:`<div class="note">No charts selected. Tap a chip above to add one; each chart has its own settings.</div>`);
 }
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#cmpViz button");if(!t)return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".cvHost button");if(!t)return;const d=t.dataset,host=t.closest(".cvHost");
  if(d.cvt){const i=CV.on.indexOf(d.cvt);if(i<0)CV.on.push(d.cvt);else CV.on.splice(i,1)}
  else if(d.cvx){CV.on=CV.on.filter(x=>x!==d.cvx)}
  else if(d.cvl){CV.layout=d.cvl}
@@ -5160,9 +5165,32 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  else if(d.cvmv){const i=CV.on.indexOf(d.cvp),j=i+ +d.cvmv;if(i<0||j<0||j>=CV.on.length)return;[CV.on[i],CV.on[j]]=[CV.on[j],CV.on[i]]}
  else if(d.cvp){const c=cvC(d.cvp);if(d.cvm)c.mode=d.cvm;if(d.cvk)c.stat=d.cvk;if(d.cvw)c.win=+d.cvw}
  else return;
- cvSave();cmpViz()});
+ cvSave();cvRedrawHost(host)});
 {const _rc2=renderCompare;renderCompare=function(){_rc2.apply(this,arguments);try{cmpViz()}catch(e){console.error(e)}}}
-window.cmpViz=cmpViz;window.CQ=CQ;
+function cvRedrawHost(host){if(!host)return;if(host.id==="pCharts")renderPCharts(host.dataset.a,true);else cvDraw(host,host.dataset.a,host.dataset.b)}
+// player pages: the same charts, this player (green) against anyone you pick, starting with his closest statistical match
+const PC={pid:null,b:null};
+function pcDefaultB(pid){
+ try{const s=stxSimilar(pid,1)[0];if(s)return String(s.a.pid)}catch(e){}
+ const o=PLAYERS.find(p=>String(p.id)!==String(pid));return o?String(o.id):null;
+}
+function pcPick(A,B){
+ let sim=[];try{sim=stxSimilar(A,5)}catch(e){}
+ const seen=new Set([String(A)]),opt=(id,n,t)=>seen.has(String(id))?"":(seen.add(String(id)),`<option value="${eh(id)}"${String(id)===String(B)?" selected":""}>${eh(n)}${t?" \u00b7 "+eh(t):""}</option>`);
+ const g1=sim.map(x=>opt(x.a.pid,x.a.name||("#"+x.a.pid),x.a.team)).join(""),g2=PLAYERS.map(p=>opt(p.id,p.n,"Celtics")).join("");
+ const pool=(typeof stxPool==="function"?stxPool().pool:[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,500),g3=pool.map(x=>opt(x.pid,x.name||("#"+x.pid),x.team)).join("");
+ return`<div class="cvPick"><label class="rpf">Compare with <select id="pcCmp" aria-label="Compare charts with another player">${g1?`<optgroup label="Closest statistical matches">${g1}</optgroup>`:""}${g2?`<optgroup label="Celtics">${g2}</optgroup>`:""}${g3?`<optgroup label="League">${g3}</optgroup>`:""}</select></label></div>`;
+}
+function renderPCharts(pid,keep){
+ const box=$("pCharts");if(!box)return;pid=String(pid);
+ if(PC.pid!==pid||!keep||!PC.b||PC.b===pid){PC.pid=pid;PC.b=pcDefaultB(pid)}
+ if(!PC.b||(typeof psActive==="function"&&psActive(pid))){box.style.display="none";return}
+ const a=aggFor(pid);if(!a||!a.gp){box.style.display="none";return}
+ cvDraw(box,pid,PC.b,{pick:pcPick});
+}
+document.addEventListener("change",e=>{if(e.target.id!=="pcCmp")return;PC.b=e.target.value;renderPCharts(PC.pid,true)});
+window.renderPCharts=renderPCharts;
+window.cmpViz=cmpViz;window.cvDraw=cvDraw;window.CQ=CQ;
 // ---- COMPARE: fun facts (heights, birthdays and other dumb stats) from each player's bio -----------------------------------
 const FUN_ZOD=[["Capricorn",1,19],["Aquarius",2,18],["Pisces",3,20],["Aries",4,19],["Taurus",5,20],["Gemini",6,20],["Cancer",7,22],["Leo",8,22],["Virgo",9,22],["Libra",10,22],["Scorpio",11,21],["Sagittarius",12,21],["Capricorn",12,31]];
 const funZod=(m,d)=>{for(const [n,mm,dd] of FUN_ZOD)if(m<mm||(m===mm&&d<=dd))return n;return"Capricorn"};
@@ -5369,6 +5397,97 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  scSave();renderStats()});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.scp||!t.closest("#stCharts"))return;scC(t.dataset.scp)[t.dataset.sck]=t.value;scSave();renderStats()});
 window.stChartsDraw=stChartsDraw;
+// ---- team page > Schedule: game-by-game charts (rolling margin, spread boxes, game dots, margin curves, splits, season path) ----
+const TG_VIEWS=[
+ {id:"roll",t:"Rolling margin",d:"Average point margin over the last few games"},
+ {id:"box",t:"Box plots",d:"Spread of points scored, allowed and margin"},
+ {id:"dots",t:"Game-by-game dots",d:"Every game as a dot"},
+ {id:"dist",t:"Margin curves",d:"Normal curve of each team's game margins"},
+ {id:"split",t:"Splits",d:"All, home, road and last 10 as columns"},
+ {id:"traj",t:"Season path",d:"Wins minus losses, game by game"}];
+const TG={on:["roll","box"],layout:"one",cfg:{},b:null,t:null};
+try{const v=JSON.parse(localStorage.getItem("celticsHub.tgViews")||"null");if(v&&Array.isArray(v.on)){TG.on=v.on.filter(x=>TG_VIEWS.some(w=>w.id===x));TG.layout=v.layout==="two"?"two":"one";TG.cfg=v.cfg||{}}}catch(e){}
+const tgSave=()=>{try{localStorage.setItem("celticsHub.tgViews",JSON.stringify({on:TG.on,layout:TG.layout,cfg:TG.cfg}))}catch(e){}};
+const tgC=id=>TG.cfg[id]=TG.cfg[id]||{};
+const tgGames=t=>{const d=TM.sch[tmKey(t)]&&TM.sch[tmKey(t)].d;return d?(d.games||[]).filter(g=>g.status==="final"&&g.us!=null&&g.them!=null):null};
+const tgRows=gs=>gs.map(g=>({us:g.us,them:g.them,m:g.us-g.them,win:g.win,home:g.home}));
+const tgLeg=(a,b)=>`<div class="cvKey cvLeg" aria-label="Colour key"><span style="color:var(--green)"><i class="cvSw" style="background:var(--green)"></i>${eh(a)}</span><span style="color:var(--gold)"><i class="cvSw" style="background:var(--gold)"></i>${eh(b)}</span></div>`;
+function tgLine(sa,sb,label,note){   // two series against game number, zero line, end labels
+ const all=[...sa,...sb].filter(v=>v!=null);if(all.length<3)return"";
+ const lo=Math.min(0,...all),hi=Math.max(0,...all),pad=(hi-lo||1)*.1,y0=lo-pad,y1=hi+pad,N=Math.max(sa.length,sb.length),W=620,H=240,L=38,Rr=606,T=12,Bt=28,X=i=>L+(N<=1?0:i/(N-1))*(Rr-L),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-Bt);
+ const path=r=>{let d="",on=false;r.forEach((v,i)=>{if(v==null)return;d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);on=true});return d};
+ let g=[0,.25,.5,.75,1].map(t=>{const v=y0+(y1-y0)*t;return`<line x1="${L}" x2="${Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(L-5,(Y(v)+3).toFixed(1),v.toFixed(Math.abs(v)<10?1:0),"--mute","end")}).join("");
+ g+=`<line x1="${L}" x2="${Rr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" style="stroke:var(--ink)" stroke-width="1.2"/>`;
+ const end=(r,c)=>{let i=r.length-1;while(i>=0&&r[i]==null)i--;return i<0?"":`<circle cx="${X(i).toFixed(1)}" cy="${Y(r[i]).toFixed(1)}" r="4" style="fill:var(${c});stroke:var(--card)" stroke-width="1.5"/>`+tvTxt(Math.min(Rr,X(i)+6).toFixed(1),(Y(r[i])-7).toFixed(1),(r[i]>0?"+":"")+r[i].toFixed(1),c,"end","700 11px")};
+ g+=`<path d="${path(sb)}" fill="none" style="stroke:var(--gold)" stroke-width="2.4" stroke-linejoin="round"/><path d="${path(sa)}" fill="none" style="stroke:var(--green)" stroke-width="2.4" stroke-linejoin="round"/>${end(sa,"--green")}${end(sb,"--gold")}`+tvTxt(L,H-8,"game 1","--mute")+tvTxt(Rr,H-8,"latest","--mute","end");
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${eh(label)}" style="width:100%;height:auto;display:block">${g}</svg>${note?`<p class="note">${note}</p>`:""}`;
+}
+const tgRoll=(v,w)=>v.map((_,i)=>{if(i+1<w)return null;let t=0;for(let j=i-w+1;j<=i;j++)t+=v[j];return t/w});
+function tgDist(ra,rb,a,b){
+ const ma=ra.map(r=>r.m),mb=rb.map(r=>r.m),mu=[STX.mean(ma),STX.mean(mb)],sd=[STX.sd(ma),STX.sd(mb)];if(!sd[0]||!sd[1])return"";
+ const lo=Math.min(mu[0]-3.3*sd[0],mu[1]-3.3*sd[1]),hi=Math.max(mu[0]+3.3*sd[0],mu[1]+3.3*sd[1]),W=620,H=250,L=14,Rr=606,T=18,Bt=34,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);
+ const pdf=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI)),ym=Math.max(pdf(mu[0],mu[0],sd[0]),pdf(mu[1],mu[1],sd[1]))*1.12,Y=d=>H-Bt-d/ym*(H-Bt-T);
+ const cur=(m,s,x0,x1)=>{let d="";for(let i=0;i<=90;i++){const x=x0+(x1-x0)*i/90;d+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(pdf(x,m,s)).toFixed(1)}return d};
+ let g=[[0,ma,"--green"],[1,mb,"--gold"]].map(([j,arr,c])=>{const bins=16,bw=(hi-lo)/bins,cnt=Array(bins).fill(0);arr.forEach(v=>{const i=Math.min(bins-1,Math.max(0,Math.floor((v-lo)/bw)));cnt[i]++});
+  return cnt.map((k,i)=>`<rect x="${(X(lo+i*bw)+j*(X(lo+bw)-X(lo))/2).toFixed(1)}" y="${Y(k/(arr.length*bw)).toFixed(1)}" width="${Math.max(1,(X(lo+bw)-X(lo))/2-1).toFixed(1)}" height="${(Y(0)-Y(k/(arr.length*bw))).toFixed(1)}" style="fill:var(${c})" fill-opacity=".3"/>`).join("")}).join("");
+ [[0,"--green"],[1,"--gold"]].forEach(([j,c])=>{g+=`<path d="${cur(mu[j],sd[j],mu[j]-sd[j],mu[j]+sd[j])}L${X(mu[j]+sd[j]).toFixed(1)} ${Y(0)}L${X(mu[j]-sd[j]).toFixed(1)} ${Y(0)}Z" style="fill:var(${c})" fill-opacity=".14"/><path d="${cur(mu[j],sd[j],lo,hi)}" fill="none" style="stroke:var(${c})" stroke-width="2.2"/><line x1="${X(mu[j]).toFixed(1)}" x2="${X(mu[j]).toFixed(1)}" y1="${T-4}" y2="${Y(0)}" style="stroke:var(${c})" stroke-width="1.6" stroke-dasharray="4 3"/>`});
+ g+=`<line x1="${X(0).toFixed(1)}" x2="${X(0).toFixed(1)}" y1="${T-4}" y2="${Y(0)}" style="stroke:var(--ink)" stroke-width="1.4"/>`+tvTxt(X(0).toFixed(1),H-18,"0 (tie)","--ink","middle","600 10px");
+ [-20,-10,10,20].forEach(v=>{if(v>lo&&v<hi)g+=tvTxt(X(v).toFixed(1),H-18,(v>0?"+":"")+v,"--mute","middle")});
+ const win=(m,s)=>1-STX.cdf((0-m)/s);
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Normal curves of game margin: ${eh(a)} average ${mu[0].toFixed(1)}, ${eh(b)} average ${mu[1].toFixed(1)}" style="width:100%;height:auto;display:block">${g}</svg>`
+  +`<div class="cvKey" style="flex-direction:column;gap:2px;margin-top:6px"><span style="color:var(--green)">\u25cf ${eh(a)}: average ${mu[0]>0?"+":""}${mu[0].toFixed(1)}, SD ${sd[0].toFixed(1)}, wins ${(100*win(mu[0],sd[0])).toFixed(0)}% by this curve</span><span style="color:var(--gold)">\u25cf ${eh(b)}: average ${mu[1]>0?"+":""}${mu[1].toFixed(1)}, SD ${sd[1].toFixed(1)}, wins ${(100*win(mu[1],sd[1])).toFixed(0)}% by this curve</span></div>`
+  +`<p class="note">Bars are each team\u2019s actual game margins (points for minus points against); the bells are normal curves with the same average and SD, shaded within 1 SD. Right of the black line is a win. A narrower bell means a steadier team; the wins % shows how much of the curve is right of zero.</p>`;
+}
+function tgSplit(ra,rb,a,b,metric){
+ const cats=[["All",r=>r],["Home",r=>r.filter(x=>x.home)],["Road",r=>r.filter(x=>!x.home)],["Last 10",r=>r.slice(-10)]];
+ const val=(rows)=>{if(!rows.length)return null;const m=k=>STX.mean(rows.map(x=>x[k]));return metric==="win"?100*rows.filter(x=>x.win).length/rows.length:metric==="us"?m("us"):metric==="them"?m("them"):m("m")};
+ const A=cats.map(c=>val(c[1](ra))),B=cats.map(c=>val(c[1](rb))),all=[...A,...B].filter(v=>v!=null);if(!all.length)return"";
+ const lo=Math.min(0,...all),hi=Math.max(0,...all),pad=(hi-lo||1)*.15,y0=lo<0?lo-pad:0,y1=hi+pad,W=520,H=230,L=36,Bt=28,T=16,Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-Bt),gw=(W-L-10)/4,fmt=v=>metric==="win"?v.toFixed(0)+"%":(metric==="m"&&v>0?"+":"")+v.toFixed(1);
+ let g=[0,.5,1].map(t=>{const v=y0+(y1-y0)*t;return`<line x1="${L}" x2="${W-10}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`+tvTxt(L-5,(Y(v)+3).toFixed(1),v.toFixed(Math.abs(v)<10&&metric!=="win"?1:0),"--mute","end")}).join("")+`<line x1="${L}" x2="${W-10}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" style="stroke:var(--ink)" stroke-width="1"/>`;
+ cats.forEach((c,i)=>{const x0=L+i*gw+gw*.14,bw=gw*.34;[[A[i],"--green",0],[B[i],"--gold",1]].forEach(([v,col,j])=>{if(v==null)return;const x=x0+j*(bw+3),y=Y(v),y0b=Y(0);g+=`<rect x="${x.toFixed(1)}" y="${Math.min(y,y0b).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,Math.abs(y0b-y)).toFixed(1)}" rx="3" style="fill:var(${col})"/>`+tvTxt((x+bw/2).toFixed(1),(v>=0?y-4:y+12).toFixed(1),fmt(v),"--ink","middle","600 10px")});g+=tvTxt((x0+bw+1.5).toFixed(1),H-9,c[0],"--mute","middle","11px")});
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${eh(a)} and ${eh(b)} splits" style="width:100%;max-width:560px;height:auto;display:block">${g}</svg>`;
+}
+function tgPanel(v,ctx){
+ const {a,b,ra,rb}=ctx,c=tgC(v.id),seg=(attr,items,cur)=>`<div class="seg">${items.map(([k,l])=>`<button type="button" data-tgp="${v.id}" data-${attr}="${eh(k)}" class="${String(k)===String(cur)?"on":""}">${eh(l)}</button>`).join("")}</div>`;
+ const need=ra.length<5||rb.length<5?`<div class="note">This view needs at least 5 played games for each team.</div>`:"";
+ let ctl="",body="";
+ if(v.id==="roll"){const w=c.win||5;ctl=seg("tgw",[3,5,10].map(x=>[x,x+" games"]),w);body=need||tgLine(tgRoll(ra.map(r=>r.m),w),tgRoll(rb.map(r=>r.m),w),w+"-game rolling point margin","Average point margin over the last "+w+" games; above the black line the team is outscoring opponents.")||`<div class="note">Not enough games for a ${w}-game average yet.</div>`}
+ else if(v.id==="box"){body=need||`<div class="cvBoxes">${[["us","Points scored"],["them","Points allowed"],["m","Margin"]].map(([k,l])=>cvBoxSvg(k,l,ra,rb,a,b)).join("")}</div><div class="note">Box = middle half of games, line = median, diamond = average, whiskers = typical range, circles = unusual games.</div>`}
+ else if(v.id==="dots"){const k=c.stat||"m";ctl=seg("tgk",[["m","Margin"],["us","Scored"],["them","Allowed"]],k);body=need||cvStrip(k,{m:"Margin",us:"Points scored",them:"Points allowed"}[k],ra,rb,a,b)+""}
+ else if(v.id==="dist")body=need||tgDist(ra,rb,a,b);
+ else if(v.id==="split"){const m=c.metric||"m";ctl=seg("tgm",[["m","Margin"],["win","Win %"],["us","Scored"],["them","Allowed"]],m);body=ra.length&&rb.length?tgSplit(ra,rb,a,b,m):`<div class="note">No played games yet.</div>`}
+ else if(v.id==="traj"){const cum=r=>{let t=0;return r.map(x=>t+=x.win?1:-1)};body=ra.length<3||rb.length<3?`<div class="note">Needs at least 3 played games for each team.</div>`:tgLine(cum(ra),cum(rb),"Wins minus losses by game","Wins minus losses after each game. Climbing is a good stretch; the black line is a .500 record.")}
+ const i=TG.on.indexOf(v.id);
+ return`<section class="cvPanel" data-tgid="${v.id}"><div class="cvHd"><b>${eh(v.t)}</b><span class="cvAct"><button type="button" class="lnk" data-tgmv="-1" data-tgp="${v.id}" ${i===0?"disabled":""} aria-label="Move ${eh(v.t)} up">\u2191</button><button type="button" class="lnk" data-tgmv="1" data-tgp="${v.id}" ${i===TG.on.length-1?"disabled":""} aria-label="Move ${eh(v.t)} down">\u2193</button><button type="button" class="lnk" data-tgx="${v.id}" aria-label="Remove ${eh(v.t)}">\u00d7</button></span></div>${tgLeg(a,b)}${ctl?`<div class="cvSet">${ctl}</div>`:""}${body}</section>`;
+}
+function tgDraw(t){
+ const box=$("tmGCharts");if(!box)return;
+ const ga=tgGames(t);
+ if(!ga||!ga.length){box.style.display="none";return}
+ box.style.display="";
+ const sch=TM.sch[tmKey(t)].d,nx=(sch.games||[]).find(g=>g.status!=="final"),names=TEAM_NAMES||{};
+ if(TG.t!==t||!TG.b||TG.b===t){TG.t=t;TG.b=(nx&&nx.opp&&nx.opp!==t?nx.opp:null)||Object.keys(names).find(x=>x!==t)||null}
+ const b=TG.b;if(!b){box.style.display="none";return}
+ if(!TM.sch[tmKey(b)]){tmLoadSched(b).then(()=>{if(TM.cur===t&&TM.tab==="schedule")tgDraw(t)});}
+ const gb=tgGames(b),pick=`<div class="cvPick"><label class="rpf">Compare with <select id="tgCmp" aria-label="Compare with another team">${Object.keys(names).filter(x=>x!==t).sort().map(x=>`<option value="${eh(x)}"${x===b?" selected":""}>${eh(names[x]||x)}</option>`).join("")}</select></label></div>`;
+ const chips=TG_VIEWS.map(v=>`<button type="button" class="cvChip${TG.on.includes(v.id)?" on":""}" data-tgt="${v.id}" aria-pressed="${TG.on.includes(v.id)}" title="${eh(v.d)}">${TG.on.includes(v.id)?"\u2713 ":"+ "}${eh(v.t)}</button>`).join("");
+ const head=`<div class="lbl" style="margin-top:0">Game charts <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(t)} (green) vs ${eh(b)} (gold) \u00b7 ${ga.length} games played</small></div>${pick}<div class="cvBar"><div class="cvChips" role="group" aria-label="Choose charts to show">${chips}</div><div class="seg"><button type="button" data-tgl="one" class="${TG.layout==="one"?"on":""}">Stacked</button><button type="button" data-tgl="two" class="${TG.layout==="two"?"on":""}">Side by side</button></div><button type="button" class="lnk" data-tgall="1">Show all</button><button type="button" class="lnk" data-tgall="0">Clear</button></div>`;
+ if(!gb){box.innerHTML=head+`<div class="note">Loading ${eh(b)}\u2019s games\u2026</div>`;return}
+ const ctx={a:t,b,ra:tgRows(ga),rb:tgRows(gb)};
+ const panels=TG.on.map(id=>TG_VIEWS.find(v=>v.id===id)).filter(Boolean).map(v=>tgPanel(v,ctx)).join("");
+ box.innerHTML=head+(panels?`<div class="cvGrid ${TG.layout}">${panels}</div>`:`<div class="note">No charts selected. Tap a chip above to add one.</div>`);
+}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#tmGCharts button");if(!t||!TM.cur)return;const d=t.dataset;
+ if(d.tgt){const i=TG.on.indexOf(d.tgt);if(i<0)TG.on.push(d.tgt);else TG.on.splice(i,1)}
+ else if(d.tgx)TG.on=TG.on.filter(x=>x!==d.tgx);
+ else if(d.tgl)TG.layout=d.tgl;
+ else if(d.tgall!=null)TG.on=d.tgall==="1"?TG_VIEWS.map(v=>v.id):[];
+ else if(d.tgmv){const i=TG.on.indexOf(d.tgp),j=i+ +d.tgmv;if(i<0||j<0||j>=TG.on.length)return;[TG.on[i],TG.on[j]]=[TG.on[j],TG.on[i]]}
+ else if(d.tgp){const c=tgC(d.tgp);if(d.tgw)c.win=+d.tgw;if(d.tgk)c.stat=d.tgk;if(d.tgm)c.metric=d.tgm}
+ else return;
+ tgSave();tgDraw(TM.cur)});
+document.addEventListener("change",e=>{if(e.target.id==="tgCmp"&&TM.cur){TG.b=e.target.value;tgDraw(TM.cur)}});
+window.tgDraw=tgDraw;
 // ---- team page: Stats tab (every team, four measures, sortable, comparable, columns you choose) -----------------------------
 const TS={measure:"base",per:"pg",type:"regular",cmp:"",sort:null,dir:-1,c:{},hide:new Set(),z:false};
 try{TS.z=localStorage.getItem("celticsHub.tsZ")==="1"}catch(e){}
