@@ -458,6 +458,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .cvGrid.two .cvBoxes{grid-template-columns:minmax(0,1fr)}
 .cvLeg{margin:0 0 8px;gap:6px 16px}.cvSw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .scRamp{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);margin-top:6px}.scRamp b{display:flex;height:10px;flex:0 1 200px;border-radius:5px;overflow:hidden}.scRamp b i{flex:1}
+.txday{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px;padding-top:4px;border-top:1px solid var(--line)}.txday:first-child{border-top:0;margin-top:2px}.txrow{display:grid;grid-template-columns:86px 62px 1fr;gap:8px;align-items:start;padding:6px 0;font-size:13.5px;line-height:1.35}.txrow.mine{background:color-mix(in srgb,var(--green) 8%,transparent);border-radius:8px;padding-left:6px;padding-right:6px}.txk{display:inline-block;text-align:center;color:#fff;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;text-transform:uppercase}.txt{white-space:nowrap}.txx a{color:inherit;font-weight:700}.txseg button small{opacity:.7;margin-left:3px}@media(max-width:600px){.txrow{grid-template-columns:76px 1fr}.txx{grid-column:1 / -1}}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -536,7 +537,8 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <p class="note">Sorted by score. Memes and low-signal flairs are hidden.</p></div>
 </section>
 <section id="leagueHomeView" style="display:none">
-<div class="tabs lgtabs" id="lgTabs" role="tablist" aria-label="League sections"><button type="button" role="tab" data-lt="scores">Scores</button><button type="button" role="tab" data-lt="standings">Standings</button><button type="button" role="tab" data-lt="cup">NBA Cup</button><button type="button" role="tab" data-lt="draft">Draft</button></div>
+<div class="tabs lgtabs" id="lgTabs" role="tablist" aria-label="League sections"><button type="button" role="tab" data-lt="scores">Scores</button><button type="button" role="tab" data-lt="standings">Standings</button><button type="button" role="tab" data-lt="cup">NBA Cup</button><button type="button" role="tab" data-lt="draft">Draft</button><button type="button" role="tab" data-lt="transactions">Transactions</button></div>
+<div id="lgTxn" style="display:none"><div class="card" id="lgTxnBody"><div class="note">Loading…</div></div></div>
 <div id="lgDraft" style="display:none"><div class="card" id="lgDraftBody"><div class="note">Loading…</div></div></div>
 <div id="lgStand" style="display:none"><div class="card" id="lgStandBody"><div class="note">Loading…</div></div></div>
 <div id="lgCup" style="display:none"><div id="lgCupBody"><div class="card"><div class="note">Loading…</div></div></div></div>
@@ -3508,7 +3510,7 @@ function syncUrl(){
  try{
   const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?");let base=qi<0?raw:raw.slice(0,qi);
   if(/^shots(-|$)/.test(base))base="shots";            // the view / player / lineup now travel in the query
-  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|league-standings|league-cup|league-draft(-\d{4})?|grid|starred|live)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
+  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|league-standings|league-cup|league-draft(-\d{4})?|league-transactions|grid|starred|live)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
   if(nh!==location.hash)history.replaceState(null,"",location.pathname+location.search+nh);
  }catch(e){}
 }
@@ -4651,14 +4653,15 @@ document.addEventListener("click",e=>{
 // ---- LEAGUE: standings + playoff picture, NBA Cup tracker and history -------------------------------------------
 const LT={tab:"scores",stand:null,standState:"idle",cup:null,cupState:"idle",cupSeason:null,hist:null};
 const LT_MINE=()=>(LG.data&&LG.data.tracked_teams&&LG.data.tracked_teams.length?LG.data.tracked_teams:["BOS"]);
-function lgTabFromHash(){const m=/^#league-(standings|cup|draft)/.exec(location.hash);return m?m[1]:"scores"}
+function lgTabFromHash(){const m=/^#league-(standings|cup|draft|transactions)/.exec(location.hash);return m?m[1]:"scores"}
 function lgTabEnter(){
  LT.tab=lgTabFromHash();
- $("lgTabs").innerHTML=[["scores","Scores"],["standings","Standings"],["cup","NBA Cup"],["draft","Draft"]].map(t=>`<button type="button" role="tab" data-lt="${t[0]}" class="${LT.tab===t[0]?"on":""}" aria-selected="${LT.tab===t[0]}">${t[1]}</button>`).join("");
- $("lgScores").style.display=LT.tab==="scores"?"":"none";$("lgStand").style.display=LT.tab==="standings"?"":"none";$("lgCup").style.display=LT.tab==="cup"?"":"none";$("lgDraft").style.display=LT.tab==="draft"?"":"none";
+ $("lgTabs").innerHTML=[["scores","Scores"],["standings","Standings"],["cup","NBA Cup"],["draft","Draft"],["transactions","Transactions"]].map(t=>`<button type="button" role="tab" data-lt="${t[0]}" class="${LT.tab===t[0]?"on":""}" aria-selected="${LT.tab===t[0]}">${t[1]}</button>`).join("");
+ $("lgScores").style.display=LT.tab==="scores"?"":"none";$("lgStand").style.display=LT.tab==="standings"?"":"none";$("lgCup").style.display=LT.tab==="cup"?"":"none";$("lgDraft").style.display=LT.tab==="draft"?"":"none";$("lgTxn").style.display=LT.tab==="transactions"?"":"none";
  if(LT.tab==="standings")ltLoadStand();
  if(LT.tab==="cup")ltLoadCup();
  if(LT.tab==="draft")drEnter();
+ if(LT.tab==="transactions")txEnter();
 }
 document.addEventListener("click",e=>{
  const t=e.target.closest("#lgTabs button[data-lt]");
@@ -4768,6 +4771,53 @@ function tmRun(t){
  fetch(API+"/team/"+encodeURIComponent(t)+"/playoffs?season="+encodeURIComponent(season)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM.run[key]={series:d.series||[]};draw()}).catch(()=>{TM.run[key]="fail";draw()});
 }
 document.addEventListener("click",e=>{if(e.target.closest("#tmRunRetry")&&TM.cur){const season=TM.season||(TM.seasons&&TM.seasons.cur)||"";delete TM.run[TM.cur+"|"+season];tmRun(TM.cur)}});
+// ---- LEAGUE: Transactions log (#league-transactions) ----------------------------------------------------------------------
+const TX={items:[],state:"idle",kind:"All",team:"",q:"",mine:false,lim:120,fetched:null};
+const TX_KINDS=["Trade","Signing","Waiver","Release","Assignment","Other"],TX_COL={Trade:"--gold",Signing:"--green",Waiver:"--loss",Release:"--loss",Assignment:"--blue,#4a8fe0",Other:"--mute"};
+function txEnter(){if(TX.state==="idle"||TX.state==="fail")txLoad();else txRender()}
+function txLoad(force){
+ if(TX.state==="loading")return;
+ TX.state="loading";txRender();
+ fetch(API+"/league/transactions?limit=1000").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TX.items=d.items||[];TX.fetched=d.fetched;TX.state=TX.items.length?"ok":"empty";txRender()}).catch(()=>{TX.state="fail";txRender()});
+}
+function txLine(x){   // the sentence with the player's name turned into a link to his page
+ let t=eh(x.text);
+ if(x.pid&&x.player){const n=eh(x.player),i=t.indexOf(n);if(i>=0)return t.slice(0,i)+`<a href="#player-${x.pid}">${n}</a>`+t.slice(i+n.length)}
+ return t+(x.pid&&x.player?` <a href="#player-${x.pid}" class="note">${eh(x.player)} \u2192</a>`:"");
+}
+function txRender(){
+ const box=$("lgTxnBody");if(!box||CUR!=="league"||LT.tab!=="transactions")return;
+ const H=`<div class="lbl" style="margin-top:0">League transactions</div>`;
+ if(TX.state==="loading"||TX.state==="idle"){box.innerHTML=H+`<div class="note">Loading transactions\u2026</div>`;return}
+ if(TX.state!=="ok"){box.innerHTML=H+`<div class="note">${TX.state==="empty"?"The NBA site has no transactions to show right now.":"Transactions come from the NBA site and could not be loaded right now."} <button type="button" class="lnk" id="txRetry">Try again</button></div>`;return}
+ const mine=LT_MINE(),teams=[...new Set(TX.items.map(x=>x.team).filter(Boolean))].sort(),q=TX.q.trim().toLowerCase();
+ const pass=(x,ignoreKind)=>(ignoreKind||TX.kind==="All"||x.type===TX.kind)&&(!TX.team||x.team===TX.team)&&(!TX.mine||mine.includes(x.team))&&(!q||(x.text+" "+x.player+" "+x.team).toLowerCase().includes(q));
+ const cnt=k=>TX.items.filter(x=>pass(x,true)&&(k==="All"||x.type===k)).length;
+ const list=TX.items.filter(x=>pass(x));
+ const chips=["All",...TX_KINDS].map(k=>`<button type="button" data-txk="${k}" class="${TX.kind===k?"on":""}">${k}${k==="All"?"":" "}<small>${cnt(k)}</small></button>`).join("");
+ let body="",day="",shown=0;
+ for(const x of list){if(shown>=TX.lim)break;shown++;
+  if(x.date!==day){day=x.date;const d=new Date(x.date+"T12:00:00");body+=`<div class="txday">${isNaN(d)?eh(x.date):d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</div>`}
+  body+=`<div class="txrow${mine.includes(x.team)?" mine":""}"><span class="txk" style="background:var(${TX_COL[x.type]||"--mute"})">${eh(x.type)}</span><span class="txt">${x.team?ltTeam(x.team,18):""}</span><span class="txx">${txLine(x)}</span></div>`}
+ box.innerHTML=H+`<div class="tmfilt"><div class="seg txseg" role="group" aria-label="Type">${chips}</div></div>`
+  +`<div class="tmfilt"><label class="rpf">Team <select id="txTeam" aria-label="Team"><option value="">All teams</option>${teams.map(t=>`<option value="${eh(t)}"${t===TX.team?" selected":""}>${eh(t)}</option>`).join("")}</select></label>`
+  +`<button type="button" class="fbtn${TX.mine?" on":""}" id="txMine" aria-pressed="${TX.mine}">${eh(mine.join(", "))} only</button>`
+  +`<input type="search" id="txQ" placeholder="Search a player or team\u2026" value="${eh(TX.q)}" aria-label="Search transactions" style="flex:1;min-width:160px"></div>`
+  +`<div class="note" style="margin:4px 0 8px">${list.length} of ${TX.items.length} transactions${TX.fetched?" \u00b7 updated "+new Date(TX.fetched*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""}</div>`
+  +(list.length?body:`<div class="note">Nothing matches these filters.</div>`)
+  +(list.length>shown?`<button type="button" class="fbtn" id="txMore" style="margin-top:10px">Show ${Math.min(120,list.length-shown)} more</button>`:"")
+  +`<p class="note">From the NBA\u2019s official player-movement feed: signings, trades, waivers, releases and G League assignments, newest first. Types are worked out from the wording, so an odd entry may land under Other.</p>`;
+}
+document.addEventListener("click",e=>{
+ if(CUR!=="league"||LT.tab!=="transactions")return;
+ const k=e.target.closest("[data-txk]");if(k){TX.kind=k.dataset.txk;TX.lim=120;txRender();return}
+ if(e.target.closest("#txMine")){TX.mine=!TX.mine;TX.lim=120;txRender();return}
+ if(e.target.closest("#txMore")){TX.lim+=120;txRender();return}
+ if(e.target.closest("#txRetry")){TX.state="idle";txLoad(true)}
+});
+document.addEventListener("change",e=>{if(e.target.id==="txTeam"){TX.team=e.target.value;TX.lim=120;txRender()}});
+document.addEventListener("input",e=>{if(e.target.id==="txQ"){TX.q=e.target.value;TX.lim=120;const pos=e.target.selectionStart;txRender();const el=$("txQ");if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}});
+window.txEnter=txEnter;
 // ---- LEAGUE: Draft class tracker (#league-draft[-YYYY]) --------------------------------------------------------
 const DR={year:null,cache:{},state:{},sort:"pick",rnd:0};
 const drCur=()=>{const m=/^(\d{4})/.exec(PF.cur||"");if(m)return+m[1];const d=new Date();return d.getMonth()>=9?d.getFullYear():d.getFullYear()-1};

@@ -1,0 +1,45 @@
+// node smoke_txn.js : League > Transactions tab (endpoint mocked). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+const T = [["2026-12-20", "Signing", "BOS", "Boston Celtics signed guard Jane Doe to a two-way contract.", 111, "Jane Doe"], ["2026-12-19", "Trade", "NYK", "Knicks traded forward Max Roe to Miami for a 2029 second-round pick.", 222, "Max Roe"], ["2026-12-19", "Waiver", "MIA", "Miami Heat waived guard Sam Poe.", 333, "Sam Poe"],
+  ["2026-12-18", "Assignment", "BOS", "Boston Celtics assigned Al Moe to the Maine Celtics.", 444, "Al Moe"], ["2026-12-17", "Release", "CHI", "Chicago Bulls released center Bo Foe.", 555, "Bo Foe"], ["2026-12-16", "Other", "", "League announced a thing.", null, ""]];
+const items = T.map((t, i) => ({ id: String(i), date: t[0], type: t[1], team: t[2], text: t[3], pid: t[4], player: t[5] }));
+for (let i = 0; i < 150; i++) items.push({ id: "b" + i, date: "2026-11-" + String(1 + i % 28).padStart(2, "0"), type: "Signing", team: "LAL", text: "Lakers signed Filler " + i + ".", pid: 9000 + i, player: "Filler " + i });
+(async () => {
+  const b = await chromium.launch(), errs = [], ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await ctx.route("**/stars/sync", r => r.abort());
+  let calls = 0, mode = "ok";
+  await ctx.route("**/league/transactions*", r => { calls++; if (mode === "fail") return r.fulfill({ status: 500, body: "x" }); r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: mode === "empty" ? [] : items, fetched: 1766300000, total: items.length }) }); });
+  await p.goto(BASE + "/#league"); await p.waitForTimeout(1800);
+  check("T1 League has a Transactions tab", await p.evaluate(() => [...document.querySelectorAll("#lgTabs button")].map(x => x.textContent).join() === "Scores,Standings,NBA Cup,Draft,Transactions"));
+  await p.click('#lgTabs button[data-lt="transactions"]'); await p.waitForTimeout(1000);
+  check("T2 opens at #league-transactions and loads once", (await p.evaluate(() => location.hash)) === "#league-transactions" && calls === 1);
+  const t = await p.evaluate(() => ({ rows: document.querySelectorAll("#lgTxnBody .txrow").length, days: [...document.querySelectorAll("#lgTxnBody .txday")].map(x => x.textContent).slice(0, 2), first: document.querySelector("#lgTxnBody .txrow").textContent, link: document.querySelector("#lgTxnBody .txrow a[href^='#player-']") && document.querySelector("#lgTxnBody .txrow a[href^='#player-']").getAttribute("href"), note: document.querySelector("#lgTxnBody .note").textContent }));
+  check("T3 120 rows to start, grouped under day headings, newest first", t.rows === 120 && /Sunday|Saturday|Friday|Monday|Tuesday|Wednesday|Thursday/.test(t.days[0]) && /December 20/.test(t.days[0]), JSON.stringify(t.days));
+  check("T4 the player's name in the sentence links to his page", t.link === "#player-111" && /Jane Doe/.test(t.first), t.link);
+  check("T5 count line: 120 of 156 shown total", /156 transactions/.test(t.note), t.note);
+  await p.click('#lgTxnBody [data-txk="Trade"]'); await p.waitForTimeout(200);
+  check("T6 type chip filters (1 trade) and the other chips show counts", await p.evaluate(() => document.querySelectorAll("#lgTxnBody .txrow").length === 1 && /Max Roe/.test(document.querySelector("#lgTxnBody .txrow").textContent) && /Signing\s*151/.test(document.querySelector(".txseg").textContent.replace(/\s+/g, " "))));
+  await p.click('#lgTxnBody [data-txk="All"]'); await p.selectOption("#txTeam", "BOS"); await p.waitForTimeout(200);
+  check("T7 team filter: Boston has 2", await p.evaluate(() => document.querySelectorAll("#lgTxnBody .txrow").length === 2));
+  await p.selectOption("#txTeam", ""); await p.click("#txMine"); await p.waitForTimeout(200);
+  check("T8 'BOS only' button limits to the tracked team and highlights those rows", await p.evaluate(() => { const m = LT_MINE(), n = TX.items.filter(x => m.includes(x.team)).length; return n >= 2 && document.querySelectorAll("#lgTxnBody .txrow").length === n && document.querySelectorAll("#lgTxnBody .txrow.mine").length === n; }));
+  await p.click("#txMine"); await p.fill("#txQ", "foe"); await p.waitForTimeout(300);
+  check("T9 search finds Bo Foe and keeps focus while typing", await p.evaluate(() => document.querySelectorAll("#lgTxnBody .txrow").length === 1 && document.activeElement && document.activeElement.id === "txQ"));
+  await p.fill("#txQ", "zzzz"); await p.waitForTimeout(200);
+  check("T10 no match says so", await p.evaluate(() => /Nothing matches/.test($("lgTxnBody").textContent)));
+  await p.fill("#txQ", ""); await p.waitForTimeout(200); await p.click("#txMore"); await p.waitForTimeout(200);
+  check("T11 Show more adds the rest", await p.evaluate(() => document.querySelectorAll("#lgTxnBody .txrow").length === 156 && !$("txMore")));
+  mode = "fail"; await p.goto(BASE + "/?x=2#league-transactions"); await p.waitForTimeout(1500);
+  check("T12 a failed load offers Try again", await p.evaluate(() => !!$("txRetry")));
+  mode = "ok"; await p.click("#txRetry"); await p.waitForTimeout(800);
+  check("T13 Try again recovers", await p.evaluate(() => document.querySelectorAll("#lgTxnBody .txrow").length > 100));
+  mode = "empty"; await p.goto(BASE + "/?x=3#league-transactions"); await p.waitForTimeout(1500);
+  check("T14 an empty feed says so", await p.evaluate(() => /no transactions to show/.test($("lgTxnBody").textContent)));
+  mode = "ok"; await p.setViewportSize({ width: 390, height: 800 }); await p.goto(BASE + "/?x=4#league-transactions"); await p.waitForTimeout(1500);
+  check("T15 no page overflow at phone width", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
+  check("T16 no page errors", errs.length === 0, errs.join("|"));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASS"); process.exit(fails ? 1 : 0);
+})();

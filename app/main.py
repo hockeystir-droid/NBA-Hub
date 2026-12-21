@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -120,6 +120,18 @@ def league_draft(year: int | None = Query(None, ge=1947, le=2100)):
     """Every pick of one draft (NBA site, cached; past drafts 30 days); picks == [] when unreachable or not held yet. Default: the draft that opened the current season."""
     cur = int(current_season()[:4])
     return draftmod.get(year or cur, current_year=cur)
+
+@app.get("/league/transactions")
+def league_transactions(team: str | None = Query(None, pattern=r"^[A-Za-z]{3}$"), type: str | None = Query(None, pattern=r"^(Trade|Signing|Waiver|Release|Assignment|Other)$"),
+                        limit: int = Query(300, ge=1, le=1000)):
+    """Recent league transactions from the NBA player-movement feed (cached 30 minutes), newest first; items == [] when unreachable."""
+    d = transactionsmod.get()
+    items = d["items"]
+    if team:
+        items = [x for x in items if x["team"] == team.upper()]
+    if type:
+        items = [x for x in items if x["type"] == type]
+    return {"items": items[:limit], "fetched": d["fetched"], "total": len(d["items"])}
 
 @app.get("/league/team-stats")
 def league_team_stats(season: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"), season_type: str = Query("regular", pattern=r"^(regular|playoffs)$"),

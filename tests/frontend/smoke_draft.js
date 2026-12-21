@@ -12,7 +12,7 @@ const picks = Array.from({ length: 60 }, (_, i) => ({ pid: 7000 + i, name: "Rook
   await p.goto(BASE + "/#league"); await p.waitForTimeout(1800);
   // 40 qualified league players; pids 7000..7039 : higher pick number -> lower scoring, so pick 1 is the best producer
   await p.evaluate(() => { LEAGUE = Array.from({ length: 40 }, (_, i) => ({ pid: 7000 + i, name: "Rookie " + (i + 1), team: i % 2 ? "CHI" : "LAL", gp: 50, min: 1500, pts: 50 * (40 - i), reb: 50 * (3 + (40 - i) % 7), ast: 50 * (2 + (40 - i) % 5), stl: 40 + (i % 4) * 10, blk: 20 + (i % 6) * 5, tov: 100 + (i % 3) * 20, fgm: 400, fga: 900, fg3m: 100, fg3a: 300, ftm: 150, fta: 190 })); _stxC = null; });
-  check("R1 the League page has a Draft tab", await p.evaluate(() => [...document.querySelectorAll("#lgTabs button")].map(x => x.textContent).join() === "Scores,Standings,NBA Cup,Draft"));
+  check("R1 the League page has a Draft tab", await p.evaluate(() => [...document.querySelectorAll("#lgTabs button")].map(x => x.textContent).join() === "Scores,Standings,NBA Cup,Draft,Transactions"));
   await p.click('#lgTabs button[data-lt="draft"]'); await p.waitForTimeout(1200);
   check("R2 opens at #league-draft and asks for the current draft year", (await p.evaluate(() => location.hash)).startsWith("#league-draft") && calls.length === 1 && /^20\d\d$/.test(calls[0]), calls.join());
   const t = await p.evaluate(() => ({ rows: document.querySelectorAll("#lgDraftBody tbody tr").length, first: document.querySelector("#lgDraftBody tbody tr").textContent, tiles: document.querySelector("#lgDraftBody .stats").textContent, sel: document.getElementById("drYear").value }));
