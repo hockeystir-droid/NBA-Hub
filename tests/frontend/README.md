@@ -60,3 +60,4 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_xseason.js` - Compare page "Across seasons" card (player A in one season vs player B in another; profile endpoint mocked).
 - `smoke_draft.js` - League > Draft tab (draft endpoint mocked, league stats injected).
 - `smoke_cmpviz.js` - Compare page chart picker: radar, dot plot, shooting columns, box plots, game dots, rolling line; layout, per-panel settings, memory.
+- `smoke_tsviz.js` - team Stats tab chart picker: ranked bars, distribution + bell, scatter, strengths dot plot, box plots.

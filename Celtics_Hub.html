@@ -5146,11 +5146,13 @@ function tmStats(t){
     const dv=me.v[c.k]-other.v[c.k],good=c.hi?dv>0:dv<0,show=c.kind==="pct"?(dv*100).toFixed(1)+"%":c.kind==="r"?dv.toFixed(3):c.kind==="n0"||(c.kind==="n1"&&per==="tot")?String(Math.round(dv)):dv.toFixed(c.kind==="n2"?2:1);
     return`<tr><td class="pl">${eh(c.label)}</td><td>${eh(tsFmt(c,me.v[c.k],per))}</td><td>${eh(tsFmt(c,other.v[c.k],per))}</td><td class="${Math.abs(dv)<1e-9?"":good?"tsgood":"tsbad"}">${dv>0?"+":""}${eh(show)}</td></tr>`}).join("")}</tbody></table></div>`;
   }
+  h+=`<div id="tsViz"></div>`;
   h+=`<div class="lbl">All ${n} teams \u00b7 sorted by ${eh(sc.label)}</div><div class="twrap"><table class="st tmst tstbl"><thead><tr><th class="pl">#</th><th class="pl">Team</th>${vis.map(c=>`<th data-tssort="${eh(c.k)}" class="srt${c.k===sk?" on":""}" title="Sort by ${eh(c.label)}">${eh(c.label)}${c.k===sk?(TS.dir<0?" \u25be":" \u25b4"):""}</th>`).join("")}${TS.z?`<th title="Average z-score of the columns shown">Avg z</th>`:""}</tr></thead><tbody>`
    +rows.map((x,i)=>`<tr class="${x.abbr===t?"me":x.abbr===TS.cmp?"cmpr":""}"><td class="pl">${i+1}</td><td class="pl"><a href="#team-${eh(x.abbr)}-stats">${teamLogoHtml(x.abbr,16)} ${eh(x.abbr)}</a></td>${vis.map(c=>{const zv=TS.z?tsZv(ZZ,c,x):null;return TS.z&&ZZ[c.k]?`<td class="${tsZcls(zv)}" title="${eh(tsFmt(c,x.v[c.k],per))}${R[c.k]&&R[c.k][x.abbr]?" \u00b7 #"+R[c.k][x.abbr]+" of "+n:""}">${zv==null?"\u2013":zTxt(zv)}</td>`:`<td title="${R[c.k]&&R[c.k][x.abbr]?"#"+R[c.k][x.abbr]+" of "+n:""}">${eh(tsFmt(c,x.v[c.k],per))}</td>`}).join("")}${TS.z?(()=>{const za=tsZavg(ZZ,vis,x);return`<td class="${tsZcls(za)}"><b>${zTxt(za)}</b></td>`})():""}</tr>`).join("")
    +`<tr class="avg"><td class="pl"></td><td class="pl">League avg</td>${vis.map(c=>TS.z&&ZZ[c.k]?`<td>0.0</td>`:`<td>${eh(tsFmt(c,avg[c.k],per))}</td>`).join("")}${TS.z?"<td>0.0</td>":""}</tr></tbody></table></div>`
    +(TS.z?`<p class="note">Z-scores: how many standard deviations a team is above (+) or below (\u2212) the league average of the ${n} teams in that column. Lower-is-better columns (turnovers, defensive rating, losses allowed) are flipped, so + is always good. Hover a cell for the real number and rank.</p>`:"")+`<p class="note">Tap a column heading to sort. Pick a team to compare, and use Columns to choose what shows; your choices are remembered on this device. Source: NBA.com team stats.</p>`;
   box.innerHTML=h;
+  if(window.tsVizDraw)tsVizDraw(d,t);
  };
  if(!API){box.innerHTML=H+`<div class="note">Team stats need the server.</div>`;return}
  if(hit==="loading"||(hit&&hit!=="fail")){draw();return}
@@ -5171,6 +5173,107 @@ document.addEventListener("change",e=>{
  else if(e.target.dataset&&e.target.dataset.tscol){const k=TS.measure+":"+e.target.dataset.tscol;e.target.checked?TS.hide.delete(k):TS.hide.add(k);try{localStorage.setItem("celticsHub.tsHide",JSON.stringify([...TS.hide]))}catch(_){}const keep=document.querySelector("#tmStats details.tscols");tmStats(TM.cur);const nd=document.querySelector("#tmStats details.tscols");if(nd&&keep)nd.open=true}
 });
 window.tmStats=tmStats;
+// ---- team Stats tab: chart picker (ranked bars, distribution + bell, scatter, strengths dot plot, box plots) ----------------
+const TV_VIEWS=[
+ {id:"bars",t:"Ranked bars",d:"All teams in order for one stat, coloured by SD from average"},
+ {id:"dist",t:"Distribution + normal curve",d:"Histogram of the league with the bell curve and where teams sit"},
+ {id:"scatter",t:"Scatter",d:"Two stats against each other, one dot per team"},
+ {id:"prof",t:"Strengths dot plot",d:"Every stat in SD units for the team (and a comparison team)"},
+ {id:"box",t:"Box plots",d:"Spread of every stat across the league, in SD units"}];
+const TV={on:["bars","prof"],layout:"one",cfg:{}};
+try{const v=JSON.parse(localStorage.getItem("celticsHub.tsViews")||"null");if(v&&Array.isArray(v.on)){TV.on=v.on.filter(x=>TV_VIEWS.some(w=>w.id===x));TV.layout=v.layout==="two"?"two":"one";TV.cfg=v.cfg||{}}}catch(e){}
+const tvSave=()=>{try{localStorage.setItem("celticsHub.tsViews",JSON.stringify({on:TV.on,layout:TV.layout,cfg:TV.cfg}))}catch(e){}};
+const tvC=id=>TV.cfg[id]=TV.cfg[id]||{};
+function tvCtx(d,t){   // per-column mean/sd/direction and a z-score that is + when better
+ const cols=d.cols.filter(c=>!TS_NOZ.has(c.k)),st={};
+ cols.forEach(c=>{const vs=d.teams.map(x=>x.v[c.k]).filter(v=>v!=null),sd=STX.sd(vs);if(vs.length>=5&&sd>0)st[c.k]={m:STX.mean(vs),sd,vs:vs.slice().sort((a,b)=>a-b),s:c.hi?1:-1}});
+ cols.splice(0,cols.length,...cols.filter(c=>st[c.k]));
+ const z=(c,x)=>{const q=st[c.k];return q&&x.v[c.k]!=null?(x.v[c.k]-q.m)/q.sd*q.s:null};
+ return{d,t,cols,st,z,me:d.teams.find(x=>x.abbr===t),other:TS.cmp&&TS.cmp!==t?d.teams.find(x=>x.abbr===TS.cmp):null,per:d.per};
+}
+const tvTxt=(x,y,t,c,a,w)=>`<text x="${x}" y="${y}" text-anchor="${a||"start"}" style="fill:var(${c||"--mute"});font:${w||"10px"} system-ui,sans-serif">${t}</text>`;
+const tvCol=(x,ctx)=>x.abbr===ctx.t?"--green":ctx.other&&x.abbr===ctx.other.abbr?"--gold":"--mute";
+function tvSel(id,ctx,key,label,cur){return`<label class="rpf">${label} <select data-tvp="${id}" data-tvk="${key}">${ctx.cols.map(q=>`<option value="${eh(q.k)}"${cur&&q.k===cur.k?" selected":""}>${eh(q.label)}</option>`).join("")}</select></label>`}
+function tvPick(id,ctx,key,dflt){const c=tvC(id);return ctx.cols.find(q=>q.k===c[key])||ctx.cols.find(q=>q.k===dflt)||ctx.cols[0]}
+function tvBars(ctx){
+ const c=tvPick("bars",ctx,"col",TS_SORT[TS.measure]);if(!c)return"";
+ const rows=ctx.d.teams.filter(x=>x.v[c.k]!=null).sort((a,b)=>(b.v[c.k]-a.v[c.k])*(c.hi?1:-1)),n=rows.length,q=ctx.st[c.k],mx=Math.max(...rows.map(x=>Math.abs(x.v[c.k])),1e-9),mn=Math.min(...rows.map(x=>x.v[c.k]));
+ const lo=Math.min(0,mn),span=Math.max(mx,0)-lo||1,W=620,L=44,Rr=560,rh=15,H=n*rh+22,X=v=>L+(v-lo)/span*(Rr-L);
+ let g=rows.map((x,i)=>{const z=ctx.z(c,x),col=tvCol(x,ctx),isH=col!=="--mute",y=i*rh+4,a=Math.min(1,.3+Math.abs(z||0)/2.4)*(isH?1:1);
+  return`${tvTxt(L-6,y+10,eh(x.abbr),isH?col:"--ink",'end',isH?"700 10px":"10px")}<rect x="${X(Math.min(0,x.v[c.k])).toFixed(1)}" y="${y}" width="${Math.max(1,Math.abs(X(x.v[c.k])-X(0))).toFixed(1)}" height="${rh-3}" rx="2" style="fill:${isH?`var(${col})`:z==null?"var(--mute)":z>=0?"var(--green)":"var(--loss)"}" fill-opacity="${isH?1:a.toFixed(2)}"/>${tvTxt(Math.min(Rr+4,X(x.v[c.k])+4).toFixed(1),y+10,eh(tsFmt(c,x.v[c.k],ctx.per)),isH?col:"--mute",'start',isH?"700 10px":"10px")}`}).join("");
+ const ax=X(q.m);g+=`<line x1="${ax.toFixed(1)}" x2="${ax.toFixed(1)}" y1="0" y2="${n*rh+6}" style="stroke:var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`+tvTxt(ax.toFixed(1),n*rh+18,"league avg "+eh(tsFmt(c,q.m,ctx.per)),"--mute","middle");
+ return`<div class="cvSet">${tvSel("bars",ctx,"col","Stat",c)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${eh(c.label)} for every team, ranked" style="width:100%;height:auto;display:block">${g}</svg><p class="note">Best ${c.hi?"(highest)":"(lowest)"} first. Green bars are better than the league average, red worse; deeper colour = further from average.</p>`;
+}
+function tvDist(ctx){
+ const c=tvPick("dist",ctx,"col","pts"),q=ctx.st[c.k];if(!q)return"";
+ const mu=q.m,sd=q.sd,lo=mu-3.2*sd,hi=mu+3.2*sd,W=620,H=240,L=14,Rr=606,T=22,Bt=34,X=v=>L+(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(Rr-L),pdf=x=>Math.exp(-.5*((x-mu)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
+ const bins=10,bw=(hi-lo)/bins,cnt=Array(bins).fill(0);q.vs.forEach(v=>{const i=Math.min(bins-1,Math.max(0,Math.floor((v-lo)/bw)));cnt[i]++});
+ const dens=cnt.map(k=>k/(q.vs.length*bw)),ym=Math.max(pdf(mu),...dens)*1.1,Y=v=>H-Bt-v/ym*(H-Bt-T);
+ const curve=(a,z)=>{let d="";for(let i=0;i<=70;i++){const x=a+(z-a)*i/70;d+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(pdf(x)).toFixed(1)}return d},area=(a,z)=>curve(a,z)+`L${X(z).toFixed(1)} ${Y(0)}L${X(a).toFixed(1)} ${Y(0)}Z`;
+ let g=cnt.map((k,i)=>`<rect x="${X(lo+i*bw).toFixed(1)}" y="${Y(dens[i]).toFixed(1)}" width="${Math.max(1,X(lo+(i+1)*bw)-X(lo+i*bw)-1.5).toFixed(1)}" height="${(Y(0)-Y(dens[i])).toFixed(1)}" style="fill:var(--mute)" fill-opacity=".3"/>`).join("");
+ g+=`<path d="${area(mu-2*sd,mu+2*sd)}" style="fill:var(--blue,#4a8fe0)" fill-opacity=".10"/><path d="${area(mu-sd,mu+sd)}" style="fill:var(--blue,#4a8fe0)" fill-opacity=".18"/><path d="${curve(lo,hi)}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>`;
+ // every team as a dot under the curve, stacked when they land close together
+ const slot={};ctx.d.teams.filter(x=>x.v[c.k]!=null).sort((a,b)=>a.v[c.k]-b.v[c.k]).forEach(x=>{const px=X(x.v[c.k]),k=Math.round(px/9),n=slot[k]=(slot[k]||0)+1,col=tvCol(x,ctx),isH=col!=="--mute";
+  g+=`<circle cx="${px.toFixed(1)}" cy="${(Y(0)-6-(n-1)*9).toFixed(1)}" r="${isH?5:3.6}" style="fill:var(${col});stroke:var(--card)" stroke-width="1" fill-opacity="${isH?1:.7}"><title>${eh(x.abbr)} ${eh(tsFmt(c,x.v[c.k],ctx.per))}</title></circle>`;
+  if(isH)g+=tvTxt(px.toFixed(1),(Y(0)-18-(n-1)*9).toFixed(1),eh(x.abbr)+" "+eh(tsFmt(c,x.v[c.k],ctx.per))+" \u00b7 "+zTxt(ctx.z(c,x))+" SD",col,"middle","700 10px")});
+ g+=[-3,-2,-1,0,1,2,3].map(z=>{const v=mu+z*sd;return tvTxt(X(v).toFixed(1),H-18,eh(tsFmt(c,v,ctx.per)),"--mute","middle")+tvTxt(X(v).toFixed(1),H-6,z===0?"avg":(z>0?"+":"\u2212")+Math.abs(z)+" SD","--mute","middle","9px")}).join("");
+ return`<div class="cvSet">${tvSel("dist",ctx,"col","Stat",c)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Normal curve for ${eh(c.label)}: league average ${mu.toFixed(2)}, standard deviation ${sd.toFixed(2)}" style="width:100%;height:auto;display:block">${g}</svg><p class="note">Grey bars: how the ${q.vs.length} teams actually spread. Black bell: a normal curve with the same average and SD; the blue middle is within 1 SD (about 68%), the lighter band within 2 SD (about 95%). Dots are teams (green = this team${ctx.other?", gold = "+eh(ctx.other.abbr):""}). ${c.hi?"":"Lower is better for this stat, so a negative SD is a higher number than average."}</p>`;
+}
+function tvScatter(ctx){
+ const cx=tvPick("scatter",ctx,"x",ctx.cols.find(c=>c.k==="ortg")?"ortg":"pts"),cy=(()=>{const k=tvC("scatter").y;return ctx.cols.find(q=>q.k===k)||ctx.cols.find(q=>q.k===(ctx.cols.some(c=>c.k==="drtg")?"drtg":"fgp"))||ctx.cols[1]||ctx.cols[0]})();
+ const qx=ctx.st[cx.k],qy=ctx.st[cy.k];if(!qx||!qy)return"";
+ const W=620,H=380,L=44,Rr=600,T=14,Bt=40,fx=cx.hi?1:-1,fy=cy.hi?1:-1;
+ const rng=(q)=>{const a=q.vs[0],b=q.vs[q.vs.length-1],p=(b-a||1)*.08;return[a-p,b+p]},[x0,x1]=rng(qx),[y0,y1]=rng(qy);
+ const X=v=>L+(fx>0?(v-x0)/(x1-x0):(x1-v)/(x1-x0))*(Rr-L),Y=v=>H-Bt-(fy>0?(v-y0)/(y1-y0):(y1-v)/(y1-y0))*(H-Bt-T);
+ let g=`<rect x="${X(qx.m)}" y="${T}" width="${Rr-X(qx.m)}" height="${Y(qy.m)-T}" style="fill:var(--green)" fill-opacity=".07"/><line x1="${X(qx.m).toFixed(1)}" x2="${X(qx.m).toFixed(1)}" y1="${T}" y2="${H-Bt}" style="stroke:var(--mute)" stroke-dasharray="3 3"/><line x1="${L}" x2="${Rr}" y1="${Y(qy.m).toFixed(1)}" y2="${Y(qy.m).toFixed(1)}" style="stroke:var(--mute)" stroke-dasharray="3 3"/>`;
+ g+=tvTxt(Rr-4,T+12,"better on both","--green","end","600 10px");
+ [0,.5,1].forEach(t=>{const vx=fx>0?x0+(x1-x0)*t:x1-(x1-x0)*t,vy=fy>0?y0+(y1-y0)*t:y1-(y1-y0)*t;g+=tvTxt(X(vx).toFixed(1),H-Bt+14,eh(tsFmt(cx,vx,ctx.per)),"--mute","middle")+tvTxt(L-6,(Y(vy)+3).toFixed(1),eh(tsFmt(cy,vy,ctx.per)),"--mute","end")});
+ g+=tvTxt(((L+Rr)/2).toFixed(1),H-8,eh(cx.label)+(fx<0?" (flipped: lower is better, so right is better)":""),"--ink","middle","600 11px")+`<text transform="translate(12 ${((T+H-Bt)/2).toFixed(0)}) rotate(-90)" text-anchor="middle" style="fill:var(--ink);font:600 11px system-ui,sans-serif">${eh(cy.label)}${fy<0?" (flipped)":""}</text>`;
+ const lab=ctx.d.teams.filter(x=>x.v[cx.k]!=null&&x.v[cy.k]!=null);
+ lab.forEach(x=>{const col=tvCol(x,ctx),isH=col!=="--mute";g+=`<circle cx="${X(x.v[cx.k]).toFixed(1)}" cy="${Y(x.v[cy.k]).toFixed(1)}" r="${isH?6:4.4}" style="fill:var(${col});stroke:var(--card)" stroke-width="1.2" fill-opacity="${isH?1:.75}"><title>${eh(x.abbr)}: ${eh(tsFmt(cx,x.v[cx.k],ctx.per))}, ${eh(tsFmt(cy,x.v[cy.k],ctx.per))}</title></circle>`+tvTxt((X(x.v[cx.k])+7).toFixed(1),(Y(x.v[cy.k])+3).toFixed(1),eh(x.abbr),isH?col:"--mute","start",isH?"700 10px":"9px")});
+ return`<div class="cvSet">${tvSel("scatter",ctx,"x","Across",cx)}${tvSel("scatter",ctx,"y","Up",cy)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${eh(cx.label)} against ${eh(cy.label)} for every team" style="width:100%;height:auto;display:block">${g}</svg><p class="note">Axes are set so up and to the right is always better, even for stats where lower is better. Dashed lines are league averages; the green corner is above average on both.</p>`;
+}
+function tvProf(ctx){
+ const me=ctx.me;if(!me)return`<div class="note">This team is not in this season\u2019s list.</div>`;
+ const rows=ctx.cols.map(c=>({c,a:ctx.z(c,me),b:ctx.other?ctx.z(c,ctx.other):null})).filter(r=>r.a!=null).sort((x,y)=>y.a-x.a);
+ const W=620,L=70,Rr=540,rh=22,H=rows.length*rh+34,X=z=>L+(Math.min(3,Math.max(-3,z))+3)/6*(Rr-L);
+ let g=`<rect x="${X(-1)}" y="4" width="${X(1)-X(-1)}" height="${rows.length*rh}" style="fill:var(--blue,#4a8fe0)" fill-opacity=".10"/>`+[-3,-2,-1,0,1,2,3].map(z=>`<line x1="${X(z).toFixed(1)}" x2="${X(z).toFixed(1)}" y1="4" y2="${rows.length*rh+4}" style="stroke:var(--line)" stroke-width="${z===0?1.4:.6}"/>`+tvTxt(X(z).toFixed(1),H-8,z===0?"avg":(z>0?"+":"\u2212")+Math.abs(z),"--mute","middle")).join("");
+ rows.forEach((r,i)=>{const y=i*rh+4+rh/2;g+=tvTxt(L-8,y+3.5,eh(r.c.label),"--ink","end")+`<line x1="${X(0)}" x2="${X(r.a).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(--green)" stroke-width="2" stroke-opacity=".5"/>`
+  +(r.b!=null?`<circle cx="${X(r.b).toFixed(1)}" cy="${y}" r="4.6" style="fill:var(--gold);stroke:var(--card)" stroke-width="1.2"><title>${eh(ctx.other.abbr)} ${zTxt(r.b)} SD</title></circle>`:"")
+  +`<circle cx="${X(r.a).toFixed(1)}" cy="${y}" r="5.4" style="fill:var(--green);stroke:var(--card)" stroke-width="1.4"><title>${eh(ctx.t)} ${eh(tsFmt(r.c,me.v[r.c.k],ctx.per))} \u00b7 ${zTxt(r.a)} SD</title></circle>`+tvTxt(Rr+10,y+3.5,zTxt(r.a)+" SD","--green","start","700 10px")});
+ return`<div class="cvKey"><span style="color:var(--green)">\u25cf ${eh(ctx.t)}</span>${ctx.other?`<span style="color:var(--gold)">\u25cf ${eh(ctx.other.abbr)}</span>`:""}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${eh(ctx.t)} strengths and weaknesses in standard deviations" style="width:100%;height:auto;display:block">${g}</svg><p class="note">Each row is a stat in SD units from the league average, best at the top; right of the centre line is better than average (lower-is-better stats are flipped). The blue band is within 1 SD of average. Pick a team in Compare with to add its dots.</p>`;
+}
+function tvBox(ctx){
+ const rows=ctx.cols.map(c=>{const zs=ctx.d.teams.map(x=>ctx.z(c,x)).filter(z=>z!=null).sort((a,b)=>a-b),b=CQ.box(zs);return b?{c,b,me:ctx.me?ctx.z(c,ctx.me):null,ot:ctx.other?ctx.z(c,ctx.other):null}:null}).filter(Boolean);
+ if(!rows.length)return"";
+ const W=620,L=70,Rr=580,rh=24,H=rows.length*rh+30,X=z=>L+(Math.min(3.6,Math.max(-3.6,z))+3.6)/7.2*(Rr-L);
+ let g=[-3,-2,-1,0,1,2,3].map(z=>`<line x1="${X(z).toFixed(1)}" x2="${X(z).toFixed(1)}" y1="2" y2="${rows.length*rh+2}" style="stroke:var(--line)" stroke-width="${z===0?1.4:.6}" stroke-dasharray="${z===0?"":"2 4"}"/>`+tvTxt(X(z).toFixed(1),H-8,z===0?"avg":(z>0?"+":"\u2212")+Math.abs(z),"--mute","middle")).join("");
+ rows.forEach((r,i)=>{const y=i*rh+2+rh/2,b=r.b;g+=tvTxt(L-8,y+3.5,eh(r.c.label),"--ink","end")+`<line x1="${X(b.wl).toFixed(1)}" x2="${X(b.wh).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(--mute)" stroke-width="1.4"/><rect x="${X(b.q1).toFixed(1)}" y="${y-7}" width="${Math.max(1.5,X(b.q3)-X(b.q1)).toFixed(1)}" height="14" rx="2" style="fill:var(--mute)" fill-opacity=".3"/><line x1="${X(b.md).toFixed(1)}" x2="${X(b.md).toFixed(1)}" y1="${y-7}" y2="${y+7}" style="stroke:var(--ink)" stroke-width="2"/>`
+  +b.out.map(o=>`<circle cx="${X(o).toFixed(1)}" cy="${y}" r="2.8" fill="none" style="stroke:var(--mute)" stroke-width="1.3"/>`).join("")
+  +(r.ot!=null?`<circle cx="${X(r.ot).toFixed(1)}" cy="${y}" r="4.2" style="fill:var(--gold);stroke:var(--card)" stroke-width="1.1"/>`:"")+(r.me!=null?`<circle cx="${X(r.me).toFixed(1)}" cy="${y}" r="5" style="fill:var(--green);stroke:var(--card)" stroke-width="1.3"><title>${eh(ctx.t)} ${zTxt(r.me)} SD</title></circle>`:"")});
+ return`<div class="cvKey"><span style="color:var(--green)">\u25cf ${eh(ctx.t)}</span>${ctx.other?`<span style="color:var(--gold)">\u25cf ${eh(ctx.other.abbr)}</span>`:""}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Box plots of every stat across the league in standard deviation units" style="width:100%;height:auto;display:block">${g}</svg><p class="note">One box per stat, all in SD units so they can share an axis: box = middle half of teams, black line = median, whiskers = typical range, grey circles = outlier teams. Where the team\u2019s dot sits tells you how it compares; a median left or right of zero means a few teams are pulling the average.</p>`;
+}
+function tsVizDraw(d,t){
+ const box=$("tsViz");if(!box)return;
+ const ctx=tvCtx(d,t);if(ctx.cols.length<2){box.innerHTML="";return}
+ const fns={bars:tvBars,dist:tvDist,scatter:tvScatter,prof:tvProf,box:tvBox};
+ const chips=TV_VIEWS.map(v=>`<button type="button" class="cvChip${TV.on.includes(v.id)?" on":""}" data-tvt="${v.id}" aria-pressed="${TV.on.includes(v.id)}" title="${eh(v.d)}">${TV.on.includes(v.id)?"\u2713 ":"+ "}${eh(v.t)}</button>`).join("");
+ const panels=TV.on.map(id=>TV_VIEWS.find(v=>v.id===id)).filter(Boolean).map(v=>{const i=TV.on.indexOf(v.id);
+  return`<section class="cvPanel" data-tvid="${v.id}"><div class="cvHd"><b>${eh(v.t)}</b><span class="cvAct"><button type="button" class="lnk" data-tvmv="-1" data-tvp="${v.id}" ${i===0?"disabled":""} aria-label="Move ${eh(v.t)} up">\u2191</button><button type="button" class="lnk" data-tvmv="1" data-tvp="${v.id}" ${i===TV.on.length-1?"disabled":""} aria-label="Move ${eh(v.t)} down">\u2193</button><button type="button" class="lnk" data-tvx="${v.id}" aria-label="Remove ${eh(v.t)}">\u00d7</button></span></div>${fns[v.id](ctx)}</section>`}).join("");
+ box.innerHTML=`<div class="lbl">Charts <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(ctx.t)} (green)${ctx.other?" vs "+eh(ctx.other.abbr)+" (gold)":""} against all ${d.teams.length} teams</small></div><div class="cvBar"><div class="cvChips" role="group" aria-label="Choose charts to show">${chips}</div><div class="seg"><button type="button" data-tvl="one" class="${TV.layout==="one"?"on":""}">Stacked</button><button type="button" data-tvl="two" class="${TV.layout==="two"?"on":""}">Side by side</button></div><button type="button" class="lnk" data-tvall="1">Show all</button><button type="button" class="lnk" data-tvall="0">Clear</button></div>`
+  +(panels?`<div class="cvGrid ${TV.layout}">${panels}</div>`:`<div class="note">No charts selected. Tap a chip above to add one.</div>`);
+}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#tsViz button");if(!t||!TM.cur)return;const d=t.dataset;
+ if(d.tvt){const i=TV.on.indexOf(d.tvt);if(i<0)TV.on.push(d.tvt);else TV.on.splice(i,1)}
+ else if(d.tvx)TV.on=TV.on.filter(x=>x!==d.tvx);
+ else if(d.tvl)TV.layout=d.tvl;
+ else if(d.tvall!=null)TV.on=d.tvall==="1"?TV_VIEWS.map(v=>v.id):[];
+ else if(d.tvmv){const i=TV.on.indexOf(d.tvp),j=i+ +d.tvmv;if(i<0||j<0||j>=TV.on.length)return;[TV.on[i],TV.on[j]]=[TV.on[j],TV.on[i]]}
+ else return;
+ tvSave();tsVizRedraw()});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.tvp||!t.closest("#tsViz"))return;const c=tvC(t.dataset.tvp);c[t.dataset.tvk]=t.value;tvSave();tsVizRedraw()});
+function tsVizRedraw(){const season=TM.season||(TM.seasons&&TM.seasons.cur)||"",d=TS.c[[season,TS.type,TS.measure,TS.per].join("|")];if(d&&d!=="fail"&&d!=="loading"&&d.teams&&d.teams.length)tsVizDraw(d,TM.cur)}
+window.tsVizDraw=tsVizDraw;
 // ---- NBA Almanac (free, by Niku Mistry): open the reader's OWN downloaded copy at a team's preview ---------------------------
 const ALM={s:null,tried:false,src:"https://nbaalmanac.gumroad.com/l/NBAAlmanac2026"};
 async function almLoad(){
