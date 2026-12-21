@@ -526,7 +526,8 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <p class="note">Sorted by score. Memes and low-signal flairs are hidden.</p></div>
 </section>
 <section id="leagueHomeView" style="display:none">
-<div class="tabs lgtabs" id="lgTabs" role="tablist" aria-label="League sections"><button type="button" role="tab" data-lt="scores">Scores</button><button type="button" role="tab" data-lt="standings">Standings</button><button type="button" role="tab" data-lt="cup">NBA Cup</button></div>
+<div class="tabs lgtabs" id="lgTabs" role="tablist" aria-label="League sections"><button type="button" role="tab" data-lt="scores">Scores</button><button type="button" role="tab" data-lt="standings">Standings</button><button type="button" role="tab" data-lt="cup">NBA Cup</button><button type="button" role="tab" data-lt="draft">Draft</button></div>
+<div id="lgDraft" style="display:none"><div class="card" id="lgDraftBody"><div class="note">Loading…</div></div></div>
 <div id="lgStand" style="display:none"><div class="card" id="lgStandBody"><div class="note">Loading…</div></div></div>
 <div id="lgCup" style="display:none"><div id="lgCupBody"><div class="card"><div class="note">Loading…</div></div></div></div>
 <div id="lgScores">
@@ -3495,7 +3496,7 @@ function syncUrl(){
  try{
   const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?");let base=qi<0?raw:raw.slice(0,qi);
   if(/^shots(-|$)/.test(base))base="shots";            // the view / player / lineup now travel in the query
-  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|league-standings|league-cup|grid|starred|live)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
+  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|league-standings|league-cup|league-draft(-\d{4})?|grid|starred|live)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
   if(nh!==location.hash)history.replaceState(null,"",location.pathname+location.search+nh);
  }catch(e){}
 }
@@ -4638,13 +4639,14 @@ document.addEventListener("click",e=>{
 // ---- LEAGUE: standings + playoff picture, NBA Cup tracker and history -------------------------------------------
 const LT={tab:"scores",stand:null,standState:"idle",cup:null,cupState:"idle",cupSeason:null,hist:null};
 const LT_MINE=()=>(LG.data&&LG.data.tracked_teams&&LG.data.tracked_teams.length?LG.data.tracked_teams:["BOS"]);
-function lgTabFromHash(){const m=/^#league-(standings|cup)/.exec(location.hash);return m?m[1]:"scores"}
+function lgTabFromHash(){const m=/^#league-(standings|cup|draft)/.exec(location.hash);return m?m[1]:"scores"}
 function lgTabEnter(){
  LT.tab=lgTabFromHash();
- $("lgTabs").innerHTML=[["scores","Scores"],["standings","Standings"],["cup","NBA Cup"]].map(t=>`<button type="button" role="tab" data-lt="${t[0]}" class="${LT.tab===t[0]?"on":""}" aria-selected="${LT.tab===t[0]}">${t[1]}</button>`).join("");
- $("lgScores").style.display=LT.tab==="scores"?"":"none";$("lgStand").style.display=LT.tab==="standings"?"":"none";$("lgCup").style.display=LT.tab==="cup"?"":"none";
+ $("lgTabs").innerHTML=[["scores","Scores"],["standings","Standings"],["cup","NBA Cup"],["draft","Draft"]].map(t=>`<button type="button" role="tab" data-lt="${t[0]}" class="${LT.tab===t[0]?"on":""}" aria-selected="${LT.tab===t[0]}">${t[1]}</button>`).join("");
+ $("lgScores").style.display=LT.tab==="scores"?"":"none";$("lgStand").style.display=LT.tab==="standings"?"":"none";$("lgCup").style.display=LT.tab==="cup"?"":"none";$("lgDraft").style.display=LT.tab==="draft"?"":"none";
  if(LT.tab==="standings")ltLoadStand();
  if(LT.tab==="cup")ltLoadCup();
+ if(LT.tab==="draft")drEnter();
 }
 document.addEventListener("click",e=>{
  const t=e.target.closest("#lgTabs button[data-lt]");
@@ -4754,6 +4756,60 @@ function tmRun(t){
  fetch(API+"/team/"+encodeURIComponent(t)+"/playoffs?season="+encodeURIComponent(season)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM.run[key]={series:d.series||[]};draw()}).catch(()=>{TM.run[key]="fail";draw()});
 }
 document.addEventListener("click",e=>{if(e.target.closest("#tmRunRetry")&&TM.cur){const season=TM.season||(TM.seasons&&TM.seasons.cur)||"";delete TM.run[TM.cur+"|"+season];tmRun(TM.cur)}});
+// ---- LEAGUE: Draft class tracker (#league-draft[-YYYY]) --------------------------------------------------------
+const DR={year:null,cache:{},state:{},sort:"pick",rnd:0};
+const drCur=()=>{const m=/^(\d{4})/.exec(PF.cur||"");if(m)return+m[1];const d=new Date();return d.getMonth()>=9?d.getFullYear():d.getFullYear()-1};
+function drYearFromHash(){const m=/^#league-draft-(\d{4})/.exec(location.hash);return m?+m[1]:null}
+function drEnter(){
+ DR.year=drYearFromHash()||DR.year||drCur();
+ drLoad(DR.year);
+}
+function drLoad(y,force){
+ if(DR.state[y]==="loading")return drRender();
+ if(DR.cache[y]&&!force&&DR.state[y]==="ok")return drRender();
+ DR.state[y]="loading";drRender();
+ fetch(API+"/league/draft?year="+y).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DR.cache[y]=d.picks||[];DR.state[y]=DR.cache[y].length?"ok":"empty";drRender()}).catch(()=>{DR.state[y]="fail";drRender()});
+}
+function drRows(y){
+ const pool=window.stxPool?stxPool():null;
+ return(DR.cache[y]||[]).map(pk=>{
+  const a=LEAGUE.find(x=>String(x.pid)===String(pk.pid))||null;
+  let z=null;if(a&&a.gp&&pool&&window.stxProfile){const pr=stxProfile(a,pool);z=stxComposite(pr)}
+  return{pk,a,z,played:!!(a&&a.gp)};
+ });
+}
+function drRender(){
+ const box=$("lgDraftBody");if(!box||CUR!=="league"||LT.tab!=="draft")return;
+ const y=DR.year,st=DR.state[y],cy=drCur();
+ const yrs=[];for(let i=cy;i>=cy-30;i--)yrs.push(i);
+ const sel=`<div class="tmfilt"><label>Draft year <select id="drYear" aria-label="Draft year">${yrs.map(v=>`<option value="${v}"${v===y?" selected":""}>${v}</option>`).join("")}</select></label>`
+  +`<div class="seg"><button type="button" data-drrnd="0" class="${DR.rnd?"":"on"}">All</button><button type="button" data-drrnd="1" class="${DR.rnd===1?"on":""}">Round 1</button><button type="button" data-drrnd="2" class="${DR.rnd===2?"on":""}">Round 2</button></div>`
+  +`<div class="seg"><button type="button" data-drsort="pick" class="${DR.sort==="pick"?"on":""}">By pick</button><button type="button" data-drsort="z" class="${DR.sort==="z"?"on":""}">By production</button></div></div>`;
+ const H=`<div class="lbl" style="margin-top:0">${y} draft class</div>`+sel;
+ if(st==="loading"||!st){box.innerHTML=H+`<div class="note">Loading the ${y} draft\u2026</div>`;return}
+ if(st!=="ok"){box.innerHTML=H+`<div class="note">${st==="empty"?`The NBA site has no picks for ${y} (the draft may not have been held yet).`:"The draft board comes from the NBA site and could not be loaded right now."} <button type="button" class="lnk" id="drRetry">Try again</button></div>`;return}
+ let rows=drRows(y);if(DR.rnd)rows=rows.filter(r=>r.pk.round===DR.rnd);
+ const all=drRows(y),played=all.filter(r=>r.played),zs=played.map(r=>r.z).filter(z=>z!=null);
+ const lot=zs.length?all.filter(r=>r.pk.pick<=14&&r.z!=null).map(r=>r.z):[],rest=all.filter(r=>r.pk.pick>14&&r.z!=null).map(r=>r.z);
+ const best=all.filter(r=>r.z!=null).sort((a,b)=>b.z-a.z)[0];
+ const stat=(l,v,s)=>`<div><b>${v}</b><small>${l}</small>${s?`<em>${s}</em>`:""}</div>`;
+ const tiles=`<div class="stats">${stat("Picks",all.length,all.filter(r=>r.pk.round===1).length+" in round 1")}${stat("Played this season",played.length,all.length?Math.round(100*played.length/all.length)+"% of the class":"")}`
+  +(best?stat("Top producer",eh(best.pk.name),zTxt(best.z)+" SD overall"):"")
+  +(lot.length&&rest.length?stat("Lottery vs rest",zTxt(STX.mean(lot))+" / "+zTxt(STX.mean(rest)),"avg overall SD, picks 1\u201314 vs 15+"):"")+`</div>`;
+ if(DR.sort==="z")rows=rows.slice().sort((a,b)=>(b.z==null?-99:b.z)-(a.z==null?-99:a.z)||a.pk.pick-b.pk.pick);
+ const f=(v,d=1)=>v==null||!isFinite(v)?"\u2013":v.toFixed(d);
+ const body=rows.map(r=>{const a=r.a,g=a&&a.gp;return`<tr><td>${r.pk.pick}</td><td class="pl"><a href="#player-${eh(r.pk.pid)}">${eh(r.pk.name)}</a>${r.pk.from?`<small style="display:block;color:var(--mute)">${eh(r.pk.from)}</small>`:""}</td><td>${r.pk.team?ltTeam(r.pk.team,18):""}</td>`
+  +`<td>${a&&a.team?ltTeam(a.team,18):"\u2013"}</td><td>${g?a.gp:"\u2013"}</td><td>${g?f(a.min/a.gp):"\u2013"}</td><td>${g?f(a.pts/a.gp):"\u2013"}</td><td>${g?f(a.reb/a.gp):"\u2013"}</td><td>${g?f(a.ast/a.gp):"\u2013"}</td><td class="${r.z!=null?(r.z>=1?"tsgood":r.z<=-1?"tsbad":""):""}">${r.z!=null?zTxt(r.z):"\u2013"}</td></tr>`}).join("");
+ box.innerHTML=H+tiles+`<div class="twrap"><table class="stdt"><thead><tr><th>#</th><th class="pl">Player</th><th>Drafted by</th><th>Now</th><th>GP</th><th>MPG</th><th>PTS</th><th>REB</th><th>AST</th><th title="Average z-score of points, rebounds, assists, steals, blocks, turnovers and true shooting against qualified players this season">Overall SD</th></tr></thead><tbody>${body}</tbody></table></div>`
+  +`<p class="note">Production is this season\u2019s per-game line for players with enough minutes; a dash means the player has not played this season (or is below the minutes cut-off for the SD column). Overall SD is the average of seven z-scores against qualified NBA players, so + means better than the typical rotation player, whatever the pick number.</p>`;
+}
+document.addEventListener("change",e=>{if(e.target.id==="drYear"){DR.year=+e.target.value;location.hash="league-draft-"+DR.year}});
+document.addEventListener("click",e=>{
+ const r=e.target.closest("[data-drrnd]");if(r&&CUR==="league"){DR.rnd=+r.dataset.drrnd;drRender();return}
+ const q=e.target.closest("[data-drsort]");if(q&&CUR==="league"){DR.sort=q.dataset.drsort;drRender();return}
+ if(e.target.closest("#drRetry")){drLoad(DR.year,true)}
+});
+window.drEnter=drEnter;
 // ---- STATISTICS: z-scores, standard deviations, intervals, similarity -----------------------------------------------------------
 const STX={
  mean:a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,

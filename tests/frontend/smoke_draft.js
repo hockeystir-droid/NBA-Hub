@@ -1,0 +1,45 @@
+// node smoke_draft.js : League > Draft tab (endpoint mocked, league stats injected). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+const picks = Array.from({ length: 60 }, (_, i) => ({ pid: 7000 + i, name: "Rookie " + (i + 1), pick: i + 1, round: i < 30 ? 1 : 2, rpick: (i % 30) + 1, team: ["BOS", "NYK", "MIA"][i % 3], from: i % 2 ? "Duke" : "", type: "" }));
+(async () => {
+  const b = await chromium.launch(), errs = [], ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await ctx.route("**/stars/sync", r => r.abort());
+  let calls = [], mode = "ok";
+  await ctx.route("**/league/draft*", r => { const y = new URL(r.request().url()).searchParams.get("year"); calls.push(y); if (mode === "fail") return r.fulfill({ status: 500, body: "x" }); r.fulfill({ contentType: "application/json", body: JSON.stringify({ year: +y, picks: mode === "empty" ? [] : picks }) }); });
+  await p.goto(BASE + "/#league"); await p.waitForTimeout(1800);
+  // 40 qualified league players; pids 7000..7039 : higher pick number -> lower scoring, so pick 1 is the best producer
+  await p.evaluate(() => { LEAGUE = Array.from({ length: 40 }, (_, i) => ({ pid: 7000 + i, name: "Rookie " + (i + 1), team: i % 2 ? "CHI" : "LAL", gp: 50, min: 1500, pts: 50 * (40 - i), reb: 50 * (3 + (40 - i) % 7), ast: 50 * (2 + (40 - i) % 5), stl: 40 + (i % 4) * 10, blk: 20 + (i % 6) * 5, tov: 100 + (i % 3) * 20, fgm: 400, fga: 900, fg3m: 100, fg3a: 300, ftm: 150, fta: 190 })); _stxC = null; });
+  check("R1 the League page has a Draft tab", await p.evaluate(() => [...document.querySelectorAll("#lgTabs button")].map(x => x.textContent).join() === "Scores,Standings,NBA Cup,Draft"));
+  await p.click('#lgTabs button[data-lt="draft"]'); await p.waitForTimeout(1200);
+  check("R2 opens at #league-draft and asks for the current draft year", (await p.evaluate(() => location.hash)).startsWith("#league-draft") && calls.length === 1 && /^20\d\d$/.test(calls[0]), calls.join());
+  const t = await p.evaluate(() => ({ rows: document.querySelectorAll("#lgDraftBody tbody tr").length, first: document.querySelector("#lgDraftBody tbody tr").textContent, tiles: document.querySelector("#lgDraftBody .stats").textContent, sel: document.getElementById("drYear").value }));
+  check("R3 all 60 picks are listed in pick order and the first row links the player", t.rows === 60 && /^1Rookie1/.test(t.first.replace(/\s+/g, "")) && await p.evaluate(() => document.querySelector("#lgDraftBody tbody a").getAttribute("href") === "#player-7000"));
+  check("R4 current-season line is joined by player id (GP 50, PTS 40.0 for pick 1) and unplayed picks show dashes", /50/.test(t.first) && /40\.0/.test(t.first) && await p.evaluate(() => /\u2013/.test(document.querySelectorAll("#lgDraftBody tbody tr")[50].textContent)));
+  check("R5 summary: 60 picks, 30 in round 1, 40 played, a top producer is named", /60/.test(t.tiles) && /30 in round 1/.test(t.tiles) && /40/.test(t.tiles) && /Rookie \d+Top producer/.test(t.tiles), t.tiles);
+  const zs = await p.evaluate(() => [...document.querySelectorAll("#lgDraftBody tbody tr")].slice(0, 40).map(r => r.lastElementChild.textContent));
+  check("R6 Overall SD is positive for the best scorer and negative for the worst", /^\+/.test(zs[0]) && /^\u2212/.test(zs[39]), zs[0] + " " + zs[39]);
+  await p.click('#lgDraftBody [data-drrnd="2"]'); await p.waitForTimeout(200);
+  check("R7 Round 2 filter shows 30 picks", await p.evaluate(() => document.querySelectorAll("#lgDraftBody tbody tr").length === 30));
+  await p.click('#lgDraftBody [data-drrnd="0"]'); await p.click('#lgDraftBody [data-drsort="z"]'); await p.waitForTimeout(200);
+  const so = await p.evaluate(() => { const tr = [...document.querySelectorAll("#lgDraftBody tbody tr")], z = r => { const v = r.lastElementChild.textContent.replace("\u2212", "-"); return v === "\u2013" ? -99 : parseFloat(v) }; const zz = tr.map(z); return { sorted: zz.every((v, i) => i === 0 || zz[i - 1] >= v), lastDash: zz[zz.length - 1] === -99, top: document.querySelector("#lgDraftBody .stats").textContent.includes(tr[0].children[1].textContent.trim().split("\n")[0].slice(0, 8)) }; });
+  check("R8 sorting by production orders the SD column high to low, unplayed last, best producer first", so.sorted && so.lastDash && so.top, JSON.stringify(so));
+  const y0 = +t.sel; calls.length = 0;
+  await p.selectOption("#drYear", String(y0 - 2)); await p.waitForTimeout(1000);
+  check("R9 choosing a year fetches it and updates the link", calls.join() === String(y0 - 2) && (await p.evaluate(() => location.hash)) === "#league-draft-" + (y0 - 2));
+  await p.selectOption("#drYear", String(y0)); await p.waitForTimeout(600); const n = calls.length;
+  await p.selectOption("#drYear", String(y0 - 2)); await p.waitForTimeout(600);
+  check("R10 a year already loaded is not fetched again", calls.length === n + 0 || calls.length === n);
+  mode = "empty"; await p.goto(BASE + "/?x=2#league-draft-" + (y0 + 1)); await p.waitForTimeout(1500);
+  check("R11 a draft that has not happened says so", await p.evaluate(() => /no picks for/.test($("lgDraftBody").textContent)));
+  mode = "fail"; await p.goto(BASE + "/?x=3#league-draft-2010"); await p.waitForTimeout(1500);
+  check("R12 a failed load offers Try again", await p.evaluate(() => !!$("drRetry")));
+  mode = "ok"; await p.click("#drRetry"); await p.waitForTimeout(1000);
+  check("R13 Try again recovers", await p.evaluate(() => document.querySelectorAll("#lgDraftBody tbody tr").length === 60));
+  await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
+  check("R14 no page overflow at phone width", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
+  check("R15 no page errors", errs.length === 0, errs.join("|"));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASS"); process.exit(fails ? 1 : 0);
+})();
