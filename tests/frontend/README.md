@@ -34,6 +34,7 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_teamtabs.js` (port 8765): team pages: team colors (light and dark), Overview / Schedule / History tabs, schedule filters, Finals timeline, phone width.
 - `smoke_teamseasons.js` (port 8765, NBA endpoints mocked): season picker on team pages, past-season view, season-by-season history.
 - `smoke_stars.js` (port 8765): starred players (stats filter, Compare picker, player and team pages, storage safety).
+- `smoke_standings.js` (port 8765): League Standings and NBA Cup tabs (endpoints mocked).
 - `smoke_foreign.js` (port 8765): full player page for players outside the tracked teams (game log and shots endpoint mocked).
 - `smoke_starred.js` (port 8765): the Starred tab and cross-device sync (server mocked).
 - `smoke_leaderlink.js` (port 8765): team-page leaders and rosters open the player page.
@@ -45,3 +46,6 @@ Game-view replay (Watch this game, running scoreboard, Game Flow playhead and cl
 - `smoke_news.js` (port 8765): News box on Home (team left, NBA right) and League page; escaping, safe links, hidden when empty. Backend: `PYTHONPATH=. python -m tests.test_news`.
 - `smoke_team.js` (port 8765): team landing pages (#team-XXX), logo links from Home/League/team pages, standings, history, back button. Backend: `PYTHONPATH=. python -m tests.test_teams`.
 - `smoke_picker.js` (port 8765): Compare picker lists the other player's roster first, then all NBA players A to Z, with search.
+- `smoke_pseason.js` — season picker on player pages (past-season render, isolation, retry).
+- `smoke_teamrun.js` — playoff run card on team History tab.
+- `smoke_live.js` — Game night page: scoreboard, play feed, nav dot, big screen (endpoints mocked).

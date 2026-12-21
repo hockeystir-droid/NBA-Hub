@@ -1,0 +1,51 @@
+// node smoke_live.js : Game night page (endpoints mocked). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+const J = o => ({ contentType: "application/json", body: JSON.stringify(o) });
+const LIVE = { game_id: "0022600999", status: 2, home: "BOS", away: "MIA", home_score: 54, away_score: 50, period: 2, clock: "PT03M21.00S" };
+const BOX = { id: "0022600999", team: "BOS", opp: "MIA", home: true, us: 54, them: 50, status: "Live", live: true, quarters: [28, 26, 0, 0, 24, 26, 0, 0],
+  teamStats: [{ label: "Field Goal %", bos: "48.0%", opp: "42.0%", pct: 53 }], players: [{ id: 1628369, name: "J. Tatum", min: 18, pts: 22, reb: 6, ast: 3, pm: "+7" }] };
+const PL = [{ action_number: 1, period: 1, clock: "PT11M30.00S", team: "BOS", player: "J. Tatum", description: "Tatum 26' 3PT (3 PTS)", action_type: "3pt", score_home: 3, score_away: 0 },
+  { action_number: 2, period: 1, clock: "PT11M10.00S", team: "MIA", player: "B. Adebayo", description: "MISS Adebayo 5' Jump Shot", action_type: "2pt", score_home: 3, score_away: 0 }];
+(async () => {
+  const b = await chromium.launch(), errs = [], ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  let mode = "live";
+  await ctx.route("**/stars/sync", r => r.abort());
+  await ctx.route(/\/home(\?.*)?$/, r => r.fulfill(J(mode === "live" ? { latest: [LIVE], leaders: {}, recent: [], upcoming: [], reddit: [], mvp: null } : mode === "none" ? { latest: [], leaders: {}, recent: [], upcoming: [{ game_id: "x", status: 1, home: "BOS", away: "NYK", start_utc: new Date(Date.now() + 90061000).toISOString() }], reddit: [], mvp: null } : { latest: [{ ...LIVE, status: 3 }], leaders: {}, recent: [], upcoming: [], reddit: [], mvp: null })));
+  await ctx.route("**/games/0022600999/boxscore", r => r.fulfill(J(BOX)));
+  await ctx.route("**/games/0022600999/plays*", r => r.fulfill(J(PL)));
+  await ctx.route("**/games/0022600999/stream", r => r.fulfill({ contentType: "text/event-stream", body: ": hi\n\n" }));
+  await p.goto(BASE + "/#live"); await p.waitForTimeout(2500);
+  const T = () => p.evaluate(() => document.getElementById("liveView").textContent.replace(/\s+/g, " "));
+  let t = await T();
+  check("V1 #live shows the page and the Live nav tab is highlighted", await p.evaluate(() => getComputedStyle(document.getElementById("liveView")).display !== "none" && document.querySelector('#nav button[data-r="live"]').classList.contains("on")));
+  check("V2 scoreboard: LIVE, quarter and clock, both scores", /LIVE/.test(t) && /Q2 3:21/.test(t) && await p.evaluate(() => [...document.querySelectorAll(".lvsc")].map(e => e.textContent).join() === "54,50"));
+  check("V3 line score by quarter", await p.evaluate(() => document.querySelectorAll(".lvq tr").length === 3 && /28/.test(document.querySelector(".lvq").textContent)));
+  check("V4 play feed newest first, scoring play marked", await p.evaluate(() => { const r = document.querySelectorAll(".lvplay"); return r.length === 2 && /Adebayo/.test(r[0].textContent) && r[1].classList.contains("sc"); }));
+  check("V5 team comparison and top performer link to the player", /Field Goal %/.test(t) && await p.evaluate(() => !!document.querySelector('#lvBody a[href="#player-1628369"]')));
+  check("V6 nav shows the red live dot", await p.evaluate(() => getComputedStyle(document.getElementById("navLiveDot")).display !== "none"));
+  await p.evaluate(() => lvAddPlays([{ n: 3, per: 2, clk: "PT03M00.00S", tm: "BOS", pl: "x", d: "Brown 2' Layup (12 PTS)", sh: 56, sa: 50, t: "2pt" }]) || lvRender());
+  check("V7 a streamed play appears at the top", await p.evaluate(() => /Brown/.test(document.querySelector(".lvplay").textContent)));
+  await p.click("#lvBig");
+  check("V8 Big screen toggles", await p.evaluate(() => document.getElementById("liveView").classList.contains("big") && document.getElementById("lvBig").getAttribute("aria-pressed") === "true"));
+  await p.click("#lvAwake"); await p.waitForTimeout(200);
+  check("V9 keep-awake button never throws when unsupported", errs.length === 0);
+  mode = "none"; await p.evaluate(() => { LV.g = null; LV.live = false; LV.plays = []; return lvPoll(false); }); await p.waitForTimeout(1500);
+  t = await T();
+  check("V10 no game: next game and a countdown", /Next: NYK @ BOS/.test(t) && /1d 1h/.test(t), t.slice(0, 160));
+  mode = "final"; await p.evaluate(() => lvPoll(true)); await p.waitForTimeout(1500);
+  check("V11 finished game shows FINAL", /FINAL/.test(await T()));
+  await p.goto(BASE + "/?x=2#home"); await p.waitForTimeout(800);
+  check("V12 leaving the page stops the timers", await p.evaluate(() => LV.tm === null && LV.es === null));
+  const ph = await (await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true })).newPage();
+  ph.on("pageerror", e => errs.push(e.message)); mode = "live";
+  await ph.route("**/stars/sync", r => r.abort());
+  await ph.route(/\/home(\?.*)?$/, r => r.fulfill(J({ latest: [LIVE], leaders: {}, recent: [], upcoming: [], reddit: [], mvp: null })));
+  await ph.route("**/games/0022600999/boxscore", r => r.fulfill(J(BOX))); await ph.route("**/games/0022600999/plays*", r => r.fulfill(J(PL))); await ph.route("**/games/0022600999/stream", r => r.fulfill({ contentType: "text/event-stream", body: ": hi\n\n" }));
+  await ph.goto(BASE + "/#live"); await ph.waitForTimeout(2500);
+  check("V13 no sideways scroll on a phone", await ph.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  check("V14 no page errors", errs.length === 0, errs.join("|").slice(0, 200));
+  await b.close(); process.exit(fails ? 1 : 0);
+})();
