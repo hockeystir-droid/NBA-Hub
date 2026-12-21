@@ -20,7 +20,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("V6 API calls are not answered from the cache (they fail offline instead of going stale)", live === "failed", live);
   await ctx.setOffline(false);
   await p.goto(BASE + "/health"); await p.waitForTimeout(800);
-  check("V7 other pages (like /health) do not replace the cached app page", await p.evaluate(async () => { const r = await (await caches.open("hub-v1")).match("/"); const t = r ? await r.text() : ""; return /Celtics Hub/.test(t) && /^<!DOCTYPE html>/i.test(t) }));
+  check("V7 other pages (like /health) do not replace the cached app page", await p.evaluate(async () => { const r = await (await caches.open("hub-v2")).match("/"); const t = r ? await r.text() : ""; return /Celtics Hub/.test(t) && /^<!DOCTYPE html>/i.test(t) }));
   const pi = await b.newContext({ viewport: { width: 390, height: 800 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1" }), ph = await pi.newPage();
   ph.on("pageerror", e => errs.push(e.message));
   await ph.goto(BASE + "/?pw=3#games"); await ph.waitForTimeout(1500);

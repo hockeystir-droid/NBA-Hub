@@ -1,6 +1,6 @@
 // Celtics Hub service worker: keeps the page shell and the small images so the app opens instantly and still opens with no connection.
 // Data is never cached here: every request to the API goes straight to the server, so you never see stale scores or stale sync data.
-const V = "hub-v1", IMG = "hub-img-v1", IMG_MAX = 400;
+const V = "hub-v2", IMG = "hub-img-v2", IMG_MAX = 400;
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.add("/")).catch(() => {}).then(() => self.skipWaiting()));
 });
