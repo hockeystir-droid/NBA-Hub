@@ -237,3 +237,7 @@ Home, the team page Overview tab and the game page each have a Customize button 
 
 ## New court views
 Shot charts now has **Lasso** (draw a region on the court, or use a preset, for FGA, FG%, eFG%, points per shot vs league average and top shooters; two regions can be compared), **Clutch** (clutch shots vs the rest on two courts plus a zone-by-zone table; clutch = last 5:00 of the 4th or overtime with the score within 5) and, under Graphs, **Quality vs making** (each shooter placed by shot quality and shot making; tap a dot for the numbers). Clutch needs the server: `/shots?with_clutch=1` marks each shot.
+
+## Pair synergy and Game flow
+- **Pair synergy** (Lineups page): a grid of every two-player combination's net rating while both are on the floor. Modes: Net together, Synergy (together minus each player's own on-floor net), Minutes. Pairs under the minimum minutes stay gray. Tap a square for the numbers and a Compare link. Follows the games filter.
+- **Game flow** (team page, Schedule tab): every finished game's lead line on one chart (`GET /team/{abbr}/flows`, 60 points per game). Filter wins/losses/home/away, hover or tap a line to highlight it, with chips for the biggest comebacks and blown leads. Tests: `python -m tests.test_flows`, `tests/frontend/smoke_psyn.js`, `smoke_flows.js`.

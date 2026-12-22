@@ -103,3 +103,43 @@ def schedule(team, season=None, season_type="regular"):
     out.sort(key=lambda x: (x["start_utc"] or "", x["id"]))
     return {"team": team, "season": season, "season_type": season_type, "games": out, "played": len(fin), "remaining": len(out) - len(fin)}
 
+
+
+def flows(team, season=None, season_type="regular", points=60):
+    """Lead-over-time line for each finished game of the team (its score minus the opponent's), downsampled to
+    `points` evenly spaced moments. Returns {games:[{id,date,opp,home,win,us,them,min,max,series:[lead,...],secs}]}."""
+    from .stints import _elapsed
+    season = season or current_season()
+    out = []
+    fin = [g for g in _finals(season, season_type) if team in (g["home"], g["away"])]
+    with conn() as c:
+        for g in fin:
+            rows = c.execute("SELECT period,clock,score_home,score_away FROM plays WHERE game_id=? AND score_home IS NOT NULL AND score_away IS NOT NULL ORDER BY action_number", (g["game_id"],)).fetchall()
+            pts = [(0.0, 0)]
+            for r in rows:
+                t = _elapsed(r["period"], r["clock"])
+                if t is None:
+                    continue
+                try:
+                    h, a = int(r["score_home"]), int(r["score_away"])
+                except (TypeError, ValueError):
+                    continue
+                pts.append((float(t), (h - a) if g["home"] == team else (a - h)))
+            if len(pts) < 3:
+                continue
+            pts.sort(key=lambda x: x[0])
+            total = pts[-1][0]
+            if total <= 0:
+                continue
+            series, j = [], 0
+            for i in range(points + 1):
+                t = total * i / points
+                while j + 1 < len(pts) and pts[j + 1][0] <= t:
+                    j += 1
+                series.append(pts[j][1])
+            home = g["home"] == team
+            us, them = (g["home_score"], g["away_score"]) if home else (g["away_score"], g["home_score"])
+            out.append({"id": g["game_id"], "date": g["date"], "opp": g["away"] if home else g["home"], "home": home, "win": us > them,
+                        "us": us, "them": them, "min": min(p[1] for p in pts), "max": max(p[1] for p in pts), "series": series, "secs": total})
+    out.sort(key=lambda x: (x["date"], x["id"]))
+    return {"team": team, "season": season, "season_type": season_type, "points": points, "games": out}

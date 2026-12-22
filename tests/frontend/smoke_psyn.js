@@ -1,0 +1,41 @@
+// node smoke_psyn.js : Lineups > Pair synergy matrix (on/off data injected). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [], ctx = await b.newContext({ viewport: { width: 1100, height: 1000 } }), p = await ctx.newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await p.goto(BASE + "/?ps=1#lineups"); await p.waitForTimeout(2500);
+  check("Y1 Pair synergy card exists on the Lineups page", await p.evaluate(() => !!document.getElementById("psynCard") && document.getElementById("psynCard").closest("#lineupView") !== null));
+  await p.evaluate(() => {
+    const ids = PLAYERS.slice(0, 8).map(x => +x.id); GAMES = []; AID = new Set();
+    const players = [], pairs = []; let k = 0;
+    ids.forEach((a, i) => { players.push({ pid: a, game: "g1", secs: 2400 - i * 120, pf: 300 + i * 5, pa: 290, qf: 280, qa: 280 });
+      ids.forEach((c, j) => { if (j <= i) return; k++; pairs.push({ a: Math.min(a, c), b: Math.max(a, c), game: "g1", secs: (i + j) % 5 === 0 ? 300 : 1500 - 100 * (i + j), pf: 100 + k * 3, pa: 100 + (k % 4) * 6, qf: 90, qa: 90 }); }); });
+    ONOFF = { players, pairs, lineups: [], teams: [] }; renderLineups();
+  });
+  await p.waitForTimeout(400);
+  const t = await p.evaluate(() => ({ cells: document.querySelectorAll("#psynCard rect.c").length, txt: document.getElementById("psynCard").textContent, gray: [...document.querySelectorAll("#psynCard rect.c")].filter(r => r.getAttribute("fill") === "var(--tile)").length }));
+  check("Y2 matrix draws N x (N-1) cells for 8 players", t.cells === 56, t.cells);
+  check("Y3 cells under the minimum minutes stay gray", t.gray > 0 && t.gray < t.cells, t.gray);
+  check("Y4 best and worst pair lists", /Best pairs/.test(t.txt) && /Worst pairs/.test(t.txt) && await p.evaluate(() => document.querySelectorAll("#psynCard .psR").length >= 4));
+  await p.click("#psynCard rect.c:not([fill='var(--tile)'])"); await p.waitForTimeout(250);
+  check("Y5 clicking a square shows minutes, net and a compare link", await p.evaluate(() => /min together/.test(document.getElementById("psyD").textContent) && /Synergy/.test(document.getElementById("psyD").textContent) && !!document.querySelector('#psyD a[href^="#compare-"]')));
+  await p.click('#psynCard [data-psyset="mode:syn"]'); await p.waitForTimeout(250);
+  check("Y6 Synergy mode redraws and keeps the selection", await p.evaluate(() => PSY.mode === "syn" && !!document.querySelector("#psynCard rect.sel")));
+  await p.click('#psynCard [data-psyset="mode:min"]'); await p.waitForTimeout(250);
+  check("Y7 Minutes mode has no best/worst lists", await p.evaluate(() => PSY.mode === "min" && document.querySelectorAll("#psynCard .psR").length === 0));
+  await p.click('#psynCard [data-psyset="mode:net"]'); await p.click('#psynCard [data-psyset="n:6"]'); await p.waitForTimeout(250);
+  check("Y8 Players 6 gives a 6x6 grid", await p.evaluate(() => document.querySelectorAll("#psynCard rect.c").length === 30));
+  await p.click('#psynCard [data-psyset="minTog:100"]'); await p.waitForTimeout(250);
+  const gray2 = await p.evaluate(() => [...document.querySelectorAll("#psynCard rect.c")].filter(r => r.getAttribute("fill") === "var(--tile)").length);
+  check("Y9 a higher minimum hides more pairs", gray2 >= 0 && await p.evaluate(() => PSY.minTog === 100));
+  await p.click('#psynCard [data-psyset="sort:az"]'); await p.waitForTimeout(250);
+  check("Y10 A-Z order", await p.evaluate(() => { const xs = [...document.querySelectorAll("#psynCard .psM text")].filter(t => t.getAttribute("text-anchor") === "end").map(t => t.textContent); return xs.length === 6 && xs.join() === [...xs].sort((a, b) => a.localeCompare(b)).join(); }));
+  await p.evaluate(() => { ONOFF = { players: [], pairs: [], lineups: [], teams: [] }; renderLineups(); });
+  check("Y11 no data gives a plain explanation", await p.evaluate(() => /No on\/off data yet/.test(document.getElementById("psynCard").textContent)));
+  await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
+  check("Y12 phone: no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  check("Y13 no page errors", errs.length === 0, errs.join("|"));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
+})();

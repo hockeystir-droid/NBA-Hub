@@ -540,6 +540,10 @@ body.home #homeView{max-width:var(--hw)}
 .clT{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}.clT th,.clT td{padding:5px 6px;text-align:right;border-top:1px solid var(--line)}.clT th{color:var(--mute);font-size:10px;text-transform:uppercase}.clT .zn{text-align:left}.clT .dim{opacity:.5}
 .qvD{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px;min-height:44px}
 .qvS circle{cursor:pointer;transition:r .12s}.qvS circle:hover{stroke:#fff;stroke-width:2}
+
+.psC .lasBar{margin-bottom:6px}.psM{width:100%;height:auto;display:block}.psM text{fill:var(--ink);font-size:11px}.psM .ax{fill:var(--mute);font-size:10px}.psM rect.c{cursor:pointer;stroke:var(--card);stroke-width:1}.psM rect.c:hover{stroke:var(--ink);stroke-width:2}.psM rect.sel{stroke:#fff;stroke-width:3}
+.psL{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:8px}@media (max-width:640px){.psL{grid-template-columns:1fr}}.psR{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:2px 0}.psR i{display:block;height:10px;border-radius:3px}.psR:hover{background:var(--tile)}.psR span:first-child{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgS{width:100%;height:auto;display:block;touch-action:manipulation}.sgS path.g{fill:none;stroke-width:1.4;cursor:pointer;stroke-linejoin:round}.sgS path.g.w{stroke:#2fb36a}.sgS path.g.l{stroke:#d9534f}.sgS.hasHi path.g{opacity:.1}.sgS.hasHi path.g.hi{opacity:1;stroke-width:3.2}.sgS path.hit{fill:none;stroke:transparent;stroke-width:9;cursor:pointer}.sgS text{fill:var(--mute);font-size:10px}.sgS .zero{stroke:var(--ink);stroke-opacity:.5}.sgS .grid{stroke:var(--line)}.sgD{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--tile);font-size:13px;min-height:20px}.sgChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sgChips button{font-size:12px;padding:3px 9px}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -694,7 +698,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card"><div class="twrap" id="tmPlayers"></div><p class="note" id="tmPNote"></p></div>
 <div class="tm2"><div class="card"><div class="lbl" style="margin-top:0" id="tmStHd">Standings</div><div id="tmStand"></div></div><div class="card" id="tmHist"></div></div>
 </div>
-<div id="tmSc" style="display:none"><div class="card" id="tmGCharts" style="display:none"></div><div class="card" id="tmSched"></div></div>
+<div id="tmSc" style="display:none"><div class="card" id="tmGCharts" style="display:none"></div><div class="card" id="tmFlow" style="display:none"></div><div class="card" id="tmSched"></div></div>
 <div id="tmPv" style="display:none">
 <div class="card" id="pvHead"></div>
 <div class="card" id="pvStats"></div>
@@ -709,6 +713,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </section>
 <section id="lineupView" style="display:none">
 <div class="card"><div class="lbl">Lineups · shots taken while the five were on the floor</div><div class="twrap" id="lnTbl"></div><p class="note">MIN, NET, ORtg and DRtg come from play-by-play (points per 100 possessions, estimated). FGA through Ast% are shots taken by the lineup. Tap a lineup to open its shot chart. The Games selector above applies.</p></div>
+<div class="card" id="psynCard"></div>
 <div class="card" id="wwCard"><div class="lbl">On/off combinations · pick up to 4 players</div><div class="wwTray" id="wwTray"></div><div class="twrap" id="wwTbl" style="margin-top:10px"></div><p class="note">Each row is one combination of your picks: a dimmed face with OFF means that player was sitting. Big numbers are points per 100 possessions; the small number under it is the change from the team's average over the same games (green = better, red = worse; for DRtg lower is better). NET is highlighted. Faint rows are under 10 minutes, so treat them lightly. The Games selector above applies.</p></div>
 <div class="card"><div class="lbl">With / without a teammate</div><select id="wowyPick" aria-label="Player"></select><div class="twrap" id="wowyTbl" style="margin-top:10px"></div><p class="note">NET = points per 100 possessions (scored minus allowed) while both players are on the floor, and while one plays without the other. eFG% is the team on shots taken together. Small samples swing a lot, so check the minutes.</p></div>
 </section>
@@ -4272,6 +4277,7 @@ function renderTmSched(t){
   +(list.length?h:`<div class="note" style="padding:10px 0">${all.length?"No games match this filter.":"No games stored for this team yet. The schedule fills in as your server loads the league calendar."}</div>`)
   +`<p class="note">Played games show the final score and the team's record after that game. Tap a played game for its box score.</p>`;
  if(window.tgDraw)tgDraw(t);
+ if(window.sgDraw)sgDraw(t);
 }
 function tmYearsHtml(t,H){
  const Y=tmYears(t);if(!Y.length)return"";
@@ -6301,6 +6307,95 @@ document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest("#psBox [data-qvmin]");if(b){QV.min=+b.dataset.qvmin;QV.sel=null;GXS.env&&GXS.env.draw()}});
 window.gxQvm=gxQvm;
 
+
+// ---- lineups page > Pair synergy: a matrix of every two-man combination's net rating ---------------------------------------------
+const PSY={n:10,minTog:20,mode:"net",sort:"min",sel:null};
+const psyNet=a=>a.qf>0?100*(a.pf-a.pa)/a.qf:null;
+function psyData(){
+ const solo={},tog={};
+ (ONOFF.players||[]).filter(inG).forEach(r=>{const k=String(r.pid),a=solo[k]=solo[k]||{secs:0,pf:0,pa:0,qf:0,qa:0};a.secs+=r.secs;a.pf+=r.pf;a.pa+=r.pa;a.qf+=r.qf;a.qa+=r.qa});
+ (ONOFF.pairs||[]).filter(inG).forEach(r=>{const k=Math.min(r.a,r.b)+"|"+Math.max(r.a,r.b),a=tog[k]=tog[k]||{secs:0,pf:0,pa:0,qf:0,qa:0};a.secs+=r.secs;a.pf+=r.pf;a.pa+=r.pa;a.qf+=r.qf;a.qa+=r.qa});
+ return{solo,tog}}
+function psyVal(D,a,b){const t=D.tog[Math.min(a,b)+"|"+Math.max(a,b)];if(!t||t.secs<PSY.minTog*60)return null;const n=psyNet(t);if(n==null)return null;
+ if(PSY.mode==="min")return t.secs/60;
+ if(PSY.mode==="syn"){const na=psyNet(D.solo[a]||{qf:0}),nb=psyNet(D.solo[b]||{qf:0});return na==null||nb==null?null:n-(na+nb)/2}
+ return n}
+function psyColor(v){if(v==null)return"var(--tile)";if(PSY.mode==="min")return`color-mix(in srgb,var(--green) ${Math.round(100*Math.min(1,v/200))}%,var(--tile))`;
+ const sc=PSY.mode==="syn"?12:18,t=Math.max(-1,Math.min(1,v/sc));return t>=0?`color-mix(in srgb,#2fb36a ${Math.round(t*100)}%,var(--tile))`:`color-mix(in srgb,#d9534f ${Math.round(-t*100)}%,var(--tile))`}
+function psynDraw(){
+ const box=$("psynCard");if(!box)return;
+ const D=psyData(),ids=Object.keys(D.solo).filter(k=>D.solo[k].secs>0);
+ const head=`<div class="lbl" style="margin-top:0">Pair synergy · how every two players do together</div>`;
+ if(!ids.length){box.innerHTML=head+`<div class="note">No on/off data yet. It builds from play-by-play of finished games on your server.</div>`;return}
+ const tot=k=>D.solo[k].secs;let order=ids.sort((a,b)=>tot(b)-tot(a)).slice(0,PSY.n);
+ const nm=id=>psNm(id),last=id=>psSh(id);
+ const avgSyn=id=>{let t=0,c=0;order.forEach(o=>{if(o===id)return;const v=psyVal({...D},+id,+o);if(v!=null){t+=v;c++}});return c?t/c:-99};
+ if(PSY.sort==="az")order.sort((a,b)=>last(a).localeCompare(last(b)));else if(PSY.sort==="best")order.sort((a,b)=>avgSyn(b)-avgSyn(a));
+ const N=order.length,LW=84,TW=70,W=600,cell=Math.floor((W-LW)/N),H=TW+N*cell+6;
+ let o="";
+ order.forEach((id,j)=>{o+=`<text class="ax" transform="translate(${LW+j*cell+cell/2},${TW-6}) rotate(-45)" text-anchor="start">${eh(last(id))}</text>`});
+ order.forEach((a,i)=>{o+=`<text x="${LW-6}" y="${TW+i*cell+cell/2+4}" text-anchor="end">${eh(last(a))}</text>`;
+  order.forEach((b,j)=>{const x=LW+j*cell,y=TW+i*cell;if(a===b){o+=`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="var(--line)" opacity=".5"/>`;return}
+   const v=psyVal(D,+a,+b),sel=PSY.sel&&((PSY.sel[0]==a&&PSY.sel[1]==b)||(PSY.sel[0]==b&&PSY.sel[1]==a));
+   o+=`<rect class="c${sel?" sel":""}" data-psy="${a}|${b}" x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${psyColor(v)}"><title>${eh(nm(a))} + ${eh(nm(b))}: ${v==null?"under "+PSY.minTog+" min together":PSY.mode==="min"?v.toFixed(0)+" min":(v>=0?"+":"")+v.toFixed(1)}</title></rect>`;
+   if(v!=null&&cell>=34)o+=`<text x="${x+cell/2}" y="${y+cell/2+4}" text-anchor="middle" style="font-size:10px;pointer-events:none">${PSY.mode==="min"?v.toFixed(0):(v>=0?"+":"")+v.toFixed(0)}</text>`})});
+ // best and worst pairs
+ const pairs=[];order.forEach((a,i)=>order.slice(i+1).forEach(b=>{const v=psyVal(D,+a,+b);if(v!=null&&PSY.mode!=="min")pairs.push({a,b,v})}));pairs.sort((x,y)=>y.v-x.v);
+ const mxv=Math.max(1,...pairs.map(p=>Math.abs(p.v))),row=p=>`<div class="psR" data-psy="${p.a}|${p.b}"><span>${eh(last(p.a))} + ${eh(last(p.b))}</span><i style="width:${Math.max(3,Math.abs(p.v)/mxv*90)}px;background:${p.v>=0?"var(--green)":"#d9534f"}"></i><b>${p.v>=0?"+":""}${p.v.toFixed(1)}</b></div>`;
+ const best=pairs.slice(0,5),worst=pairs.slice(-5).reverse().filter(p=>!best.includes(p));
+ let det=`<div class="qvD" id="psyD">Tap a square or a pair below to see the numbers.</div>`;
+ if(PSY.sel){const[a,b]=PSY.sel,t=D.tog[Math.min(a,b)+"|"+Math.max(a,b)],sa=D.solo[a],sb=D.solo[b];
+  if(t){const n=psyNet(t),f=(v,d=1)=>v==null?"\u2013":(v>=0?"+":"")+v.toFixed(d),ort=t.qf?100*t.pf/t.qf:null,drt=t.qa?100*t.pa/t.qa:null;
+   det=`<div class="qvD" id="psyD"><b>${eh(nm(a))} + ${eh(nm(b))}</b> \u00b7 <a href="#compare-${a}-${b}" style="color:var(--green)">compare them</a><br>${(t.secs/60).toFixed(0)} min together \u00b7 net ${f(n)} per 100 (offense ${ort==null?"\u2013":ort.toFixed(1)}, defense ${drt==null?"\u2013":drt.toFixed(1)})<br>${eh(last(a))} on the floor overall: net ${f(psyNet(sa))} \u00b7 ${eh(last(b))}: net ${f(psyNet(sb))}<br>Synergy ${f(psyVal({...D},a,b)==null?null:(psyNet(t)-(psyNet(sa)+psyNet(sb))/2))} (together minus their usual)</div>`}}
+ box.innerHTML=head+`<div class="psC"><div class="lasBar"><span>Show</span>${[["net","Net together"],["syn","Synergy"],["min","Minutes"]].map(([k,l])=>`<button type="button" class="${PSY.mode===k?"on":""}" data-psyset="mode:${k}">${l}</button>`).join("")}<span style="flex:0 0 8px"></span><span>Players</span>${[6,8,10,12].map(k=>`<button type="button" class="${PSY.n===k?"on":""}" data-psyset="n:${k}">${k}</button>`).join("")}<span style="flex:0 0 8px"></span><span>Min together</span>${[10,20,50,100].map(k=>`<button type="button" class="${PSY.minTog===k?"on":""}" data-psyset="minTog:${k}">${k}</button>`).join("")}<span style="flex:0 0 8px"></span><span>Order</span>${[["min","Minutes"],["az","A\u2013Z"],["best","Best partners"]].map(([k,l])=>`<button type="button" class="${PSY.sort===k?"on":""}" data-psyset="sort:${k}">${l}</button>`).join("")}</div>
+ <svg class="psM" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pair synergy matrix">${o}</svg>${det}
+ ${pairs.length?`<div class="psL"><div><b style="font-size:12px">Best pairs</b>${best.map(row).join("")}</div><div><b style="font-size:12px">Worst pairs</b>${worst.map(row).join("")||'<div class="note">\u2013</div>'}</div></div>`:""}
+ <p class="note">Net = points scored minus allowed per 100 possessions while both were on the floor (green good, red bad). Synergy = that net minus the average of each player\u2019s own on-floor net, so it shows who is better together than their usual. Squares stay gray under ${PSY.minTog} minutes together. Follows the games filter above.</p></div>`}
+document.addEventListener("click",e=>{
+ const st=e.target.closest&&e.target.closest("#psynCard [data-psyset]");if(st){const[k,v]=st.dataset.psyset.split(":");PSY[k]=k==="mode"||k==="sort"?v:+v;psynDraw();return}
+ const c=e.target.closest&&e.target.closest("#psynCard [data-psy]");if(c){const[a,b]=c.dataset.psy.split("|").map(Number);PSY.sel=[a,b];psynDraw()}});
+(function(){const _r=renderLineups;renderLineups=function(){_r.apply(this,arguments);try{psynDraw()}catch(e){console.error(e)}}})();
+
+
+// ---- team page: game-flow spaghetti (every game's lead line on one chart)
+const SGF={cache:{},hi:null,f:"all",t:null};
+function sgKey(t){return t+"|"+(TM.season||"")}
+function sgLoad(t){const k=sgKey(t);if(SGF.cache[k]||!API)return;SGF.cache[k]={loading:true};
+ fetch(API+"/team/"+t+"/flows"+(TM.season?"?season="+encodeURIComponent(TM.season):"")).then(r=>r.ok?r.json():null).then(j=>{SGF.cache[k]=j||{games:[]};if(TM.cur===t&&TM.tab==="schedule")sgDraw(t)}).catch(()=>{SGF.cache[k]={games:[]};if(TM.cur===t)sgDraw(t)})}
+function sgGames(t){const c=SGF.cache[sgKey(t)];if(!c||c.loading)return null;const g=c.games||[];
+ return SGF.f==="w"?g.filter(x=>x.win):SGF.f==="l"?g.filter(x=>!x.win):SGF.f==="home"?g.filter(x=>x.home):SGF.f==="away"?g.filter(x=>!x.home):g}
+function sgDraw(t){
+ const box=$("tmFlow");if(!box)return;
+ if(TM.tab!=="schedule"){return}
+ if(SGF.t!==t){SGF.t=t;SGF.hi=null}
+ const c=SGF.cache[sgKey(t)];
+ if(!c){sgLoad(t);box.style.display="";box.innerHTML=`<div class="lbl" style="margin-top:0">Game flow</div><div class="note">Loading\u2026</div>`;return}
+ if(c.loading){box.style.display="";return}
+ const all=c.games||[];
+ if(!all.length){box.style.display="none";return}
+ box.style.display="";
+ const gs=sgGames(t)||[],W=720,H=300,L=34,R=8,T=10,B=22,N=(c.points||60),
+  lim=Math.max(10,Math.min(45,Math.ceil(Math.max(...all.map(g=>Math.max(g.max,-g.min)))/5)*5)),
+  X=i=>L+(W-L-R)*i/N,Y=v=>T+(H-T-B)*(1-(Math.max(-lim,Math.min(lim,v))+lim)/(2*lim));
+ const d=g=>g.series.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+ let o=`<svg class="sgS${SGF.hi&&gs.some(g=>g.id===SGF.hi)?" hasHi":""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lead over time for each game">`;
+ const stp=lim>=30?20:10;for(let v=-Math.floor(lim/stp)*stp;v<=lim;v+=stp)o+=`<line class="${v===0?"zero":"grid"}" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${v>0?"+"+v:v}</text>`;
+ [["Q1",0],["Q2",.25],["Q3",.5],["Q4",.75]].forEach(([q,f])=>{o+=`<line class="grid" x1="${X(N*f)}" x2="${X(N*f)}" y1="${T}" y2="${H-B}"/><text x="${X(N*f)+4}" y="${H-8}">${q}</text>`});
+ gs.filter(g=>g.id!==SGF.hi).concat(gs.filter(g=>g.id===SGF.hi)).forEach(g=>{o+=`<path class="g ${g.win?"w":"l"}${g.id===SGF.hi?" hi":""}" data-sg="${eh(g.id)}" d="${d(g)}"><title>${eh(g.date)} ${g.home?"vs":"@"} ${eh(g.opp)} ${g.us}-${g.them}</title></path>`});
+ o+="</svg>";
+ const best=all.filter(g=>g.win&&g.min<=-10).sort((a,b)=>a.min-b.min).slice(0,3),blown=all.filter(g=>!g.win&&g.max>=10).sort((a,b)=>b.max-a.max).slice(0,3);
+ const chip=(g,txt)=>`<button type="button" class="lnk" data-sgpick="${eh(g.id)}">${eh(g.opp)} ${eh(g.date.slice(5))} (${txt})</button>`;
+ const sel=SGF.hi&&all.find(g=>g.id===SGF.hi);
+ const det=sel?`<b>${eh(sel.date)} ${sel.home?"vs":"@"} ${eh(sel.opp)}</b> \u00b7 ${sel.win?"W":"L"} ${sel.us}-${sel.them} \u00b7 best lead ${sel.max>0?"+"+sel.max:sel.max} \u00b7 worst deficit ${sel.min}${/^\d/.test(sel.id)?` \u00b7 <a href="#game-${eh(sel.id)}" style="color:var(--green)">open game</a>`:""}`:"Tap or hover a line to pick one game. Green = win, red = loss.";
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Game flow <small style="text-transform:none;letter-spacing:0">\u00b7 ${gs.length} of ${all.length} games \u00b7 lead (${eh(t)} minus opponent) through the game</small></div>
+ <div class="lasBar">${[["all","All"],["w","Wins"],["l","Losses"],["home","Home"],["away","Away"]].map(([k,l])=>`<button type="button" class="${SGF.f===k?"on":""}" data-sgf="${k}">${l}</button>`).join("")}</div>${o}<div class="sgD" id="sgD">${det}</div>
+ ${best.length?`<div class="sgChips"><small>Comebacks:</small>${best.map(g=>chip(g,"from "+g.min)).join("")}</div>`:""}${blown.length?`<div class="sgChips"><small>Blown leads:</small>${blown.map(g=>chip(g,"up "+g.max)).join("")}</div>`:""}
+ <p class="note">Each line is one game: above the middle line your team led, below it trailed. Quarters are marked along the bottom.</p>`}
+document.addEventListener("click",e=>{const t=TM.cur;if(!t)return;
+ const f=e.target.closest&&e.target.closest("#tmFlow [data-sgf]");if(f){SGF.f=f.dataset.sgf;sgDraw(t);return}
+ const p=e.target.closest&&e.target.closest("#tmFlow [data-sgpick]");if(p){SGF.hi=p.dataset.sgpick;sgDraw(t);return}
+ const g=e.target.closest&&e.target.closest("#tmFlow path[data-sg]");if(g){SGF.hi=SGF.hi===g.dataset.sg?null:g.dataset.sg;sgDraw(t)}});
+document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest("#tmFlow path[data-sg]");if(!g||!TM.cur||SGF.hi===g.dataset.sg)return;SGF.hi=g.dataset.sg;sgDraw(TM.cur)});
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};

@@ -419,6 +419,12 @@ def team_schedule(abbr: str, season: str | None = SeasonQ, season_type: str = Ty
     t = _team(abbr)
     return teamsmod.schedule(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
 
+@app.get("/team/{abbr}/flows")
+def team_flows(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Every finished game's lead line (team score minus opponent), downsampled to 60 points, for the Game-flow spaghetti chart."""
+    t = _team(abbr)
+    return teamsmod.flows(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
+
 @app.get("/pool/slate")
 def pool_slate(dates: str = Query("", max_length=300)):
     """Games on each ET date (comma separated, up to 20) for the prediction pool: {date: [games]}."""
