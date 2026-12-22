@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
+await p.goto('http://localhost:8765/#stats');await p.waitForTimeout(2500);
+ok('F1 admin button in header',await p.locator('#nav button[data-r=admin]').isVisible());
+ok('F2 bar visible on stats with 5 groups',await p.locator('#fxBar .fxg').count()===5);
+await p.click('#fxBar [data-fx=mode][data-v="Per 36"]');await p.waitForTimeout(400);
+ok('F3 mode applies',await p.evaluate(()=>ST2.mode==='Per 36'));
+await p.click('#fxBar [data-fx=pos][data-v=G]');await p.waitForTimeout(400);
+ok('F4 position applies',await p.evaluate(()=>ST2.pos==='G'));
+ok('F5 old duplicate removed from stats page',await p.locator('#stCtl [data-s=pos]').count()===0);
+await p.goto('http://localhost:8765/?x=2#compare');await p.waitForTimeout(2000);
+ok('F6 bar on compare shows mode only',await p.locator('#fxBar .fxg').count()===1);
+await p.goto('http://localhost:8765/?x=3#shots');await p.waitForTimeout(2000);
+ok('F7 bar hidden on shot charts',!(await p.locator('#fxBar').isVisible()));
+await p.click('#nav button[data-r=admin]');await p.waitForTimeout(800);
+ok('F8 admin page opens',await p.evaluate(()=>location.hash==='#admin'&&getComputedStyle(document.getElementById('adminView')).display!=='none'));
+// avatar colors
+await p.goto('http://localhost:8765/?x=4#stats');await p.waitForTimeout(2500);
+const cols=await p.evaluate(async()=>{document.body.insertAdjacentHTML('beforeend',avatarHtml(109,'Jones',40)+avatarHtml(1,'Player A',40));await new Promise(r=>setTimeout(r,300));return [...document.querySelectorAll('.av2[data-atc]')].map(e=>e.dataset.apid+':'+e.dataset.atc+':'+e.style.getPropertyValue('--ac1'))});
+ok('A1 avatars take their own team colors',cols.some(c=>c.startsWith('109:MIA:#98002E'))&&cols.some(c=>c.startsWith('1:BOS')),JSON.stringify(cols.slice(-4)));
+ok('no page errors '+errs.join('|'),errs.length===0);
+await b.close();process.exit(f?1:0)})();

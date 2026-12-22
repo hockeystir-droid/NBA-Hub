@@ -34,13 +34,13 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await p.click('#stTbl th[data-k="pts"]'); await p.waitForTimeout(300);
   check("G13 pinned stat stays when the sort changes", /^AST/.test(await lbl()));
   await p.selectOption("#stGraph select[data-sgm]", "auto"); await p.waitForTimeout(200);
-  await p.click('#stCtl button[data-s="mode"][data-v="Per 36"]'); await p.waitForTimeout(400);
+  await p.click('#fxBar button[data-fx="mode"][data-v="Per 36"]'); await p.waitForTimeout(400);
   check("G14 changing Per game to Per 36 redraws the graph", /per 36/.test(await lbl()));
-  await p.click('#stCtl button[data-s="mode"][data-v="Per game"]');
-  await p.evaluate(() => { document.querySelector("#stCtl details").open = true }); await p.click('button[data-s="pos"][data-v="G"]'); await p.waitForTimeout(400);
+  await p.click('#fxBar button[data-fx="mode"][data-v="Per game"]');
+  await p.evaluate(() => { document.querySelector("#stCtl details").open = true }); await p.click('#fxBar button[data-fx="pos"][data-v="G"]'); await p.waitForTimeout(400);
   const g = (await rows()).length;
   check("G15 position filter changes the graph with the table", g < n0 && (await bars()).length === g);
-  await p.click('button[data-s="pos"][data-v="All"]'); await p.waitForTimeout(200);
+  await p.click('#fxBar button[data-fx="pos"][data-v="All"]'); await p.waitForTimeout(200);
   await p.click('#stGraph text[data-open]', { force: true }); await p.waitForTimeout(400);
   check("G16 clicking a player's name in the graph opens that player", await p.evaluate(() => /player-/.test(location.hash)));
   await p.goto(BASE + "/#stats?sgm=ast&soff=" + first); await p.waitForTimeout(1500);

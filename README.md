@@ -277,3 +277,13 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 - Stats > Charts: Treemap, Dumbbell, Slope chart, Percentile pizza.
 - Lineups page: on/off bars, lineup bubbles, chord diagram of who plays together.
 - Team page: Four factors (Stats tab), season calendar (Schedule tab). Game page: margin waterfall.
+
+## Interactive charts and boxes
+- Hover or tap any dot, bubble, bar or slice for an info card (player, stat values); click to pin it, with a link to the player page. Esc closes.
+- Stats page: the player tick boxes now drive the scatter, graph, charts and views. Each has a "Show all players / Use my selection" button.
+- Most boxes have a thin bar to collapse, move (drag or arrows), set width (100/75/50%) and resize height. Layout is remembered per browser (`celticsHub.cardUi`).
+
+## Shared filters, Admin in the header, team-colored avatars
+- A Filters bar under the Stats / Shot charts / Lineups / Head to head tabs holds Show as, Position, Show (starred), Min MPG and My selection / Show all. Head to head and player pages show Show as only; Shot charts and Lineups hide it for now.
+- Admin is a gear button at the right end of the top bar.
+- Player avatars use their own team's colors (looked up from the league, opponent and roster lists).

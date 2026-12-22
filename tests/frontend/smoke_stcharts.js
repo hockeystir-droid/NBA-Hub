@@ -27,7 +27,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("S7 a panel's own stat changes only that panel (lower-is-better TOV says so)", await p.evaluate(() => /Lower is better/.test(document.querySelector('#stCharts [data-scid="lead"]').textContent) && document.querySelector('#stCharts [data-scid="dist"] select').value === "pts"));
   await p.selectOption('#stCharts [data-scid="lead"] select[data-sck="n"]', "10"); await p.waitForTimeout(300);
   check("S8 top 10 shows 10 dots", await p.evaluate(() => document.querySelectorAll('#stCharts [data-scid="lead"] svg circle').length === 10));
-  await p.click('#stCtl [data-s="mode"][data-v="Per 36"]'); await p.waitForTimeout(400);
+  await p.click('#fxBar [data-fx="mode"][data-v="Per 36"]'); await p.waitForTimeout(400);
   check("S9 the page's Per game / Per 36 chips drive the charts", await p.evaluate(() => /shown per 36/.test(document.getElementById("stCharts").textContent)));
   await p.click('#stCharts [data-scl="two"]'); await p.click('#stCharts [data-scx="tbox"]'); await p.click('#stCharts [data-scmv="1"][data-scp="lead"]'); await p.waitForTimeout(300);
   check("S10 layout, remove and move", await p.evaluate(() => document.querySelector("#stCharts .cvGrid").classList.contains("two") && [...document.querySelectorAll("#stCharts .cvPanel")].map(x => x.dataset.scid).join() === "dist,lead,bubble"));

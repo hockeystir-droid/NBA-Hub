@@ -11,15 +11,15 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
 
   // ---- Stats: tabs and inline options
   check("L1 Stats opens on the Table tab", await vis("#stTblCard") && !(await vis("#stScatter")), (await txt("#stTabs button")).join("|"));
-  check("L2 Show as and Columns sit on the page (not in the Filters sheet)", await vis('#statsView button[data-s="mode"]') && await vis('#statsView button[data-s="preset"]') && !(await p.$("#fsheet #stCtl")));
+  check("L2 Show as and Columns sit on the page (not in the Filters sheet)", await vis('#fxBar button[data-fx="mode"]') && await vis('#statsView button[data-s="preset"]') && !(await p.$("#fsheet #stCtl")));
   check("L3 Filters sheet for Stats has no Table tab", await p.evaluate(() => { CUR = "stats"; fShow("games"); const n = document.querySelectorAll("#fTabs button").length; return n === 0 }));
-  await p.click('#statsView button[data-s="mode"][data-v="Per 75"]'); await p.waitForTimeout(200);
+  await p.click('#fxBar button[data-fx="mode"][data-v="Per 75"]'); await p.waitForTimeout(200);
   check("L4 Show as changes the table", (await txt("#stNote"))[0].length > 0 && await p.evaluate(() => ST2.mode === "Per 75"));
   await p.click("summary:has-text('More options')"); await p.waitForTimeout(150);
-  await p.click('#statsView button[data-s="pos"][data-v="G"]'); await p.waitForTimeout(200);
+  await p.click('#fxBar button[data-fx="pos"][data-v="G"]'); await p.waitForTimeout(200);
   check("L5 More options stays open after choosing something", await p.evaluate(() => document.querySelector("details.stmore").open));
   check("L6 position filter applies (guards only)", await p.evaluate(() => [...document.querySelectorAll("#stTbl tbody tr small")].every(s => s.textContent.trim() === "G")));
-  await p.click('#statsView button[data-s="pos"][data-v="All"]');
+  await p.click('#fxBar button[data-fx="pos"][data-v="All"]');
   await p.click('#stTabs button[data-st="Scatter"]'); await p.waitForTimeout(300);
   check("L7 Scatter tab shows the chart and hides the table", await vis("#stScatter") && !(await vis("#stTblCard")) && await p.evaluate(() => document.querySelectorAll("#stScatter circle").length > 10));
   check("L8 Columns and shading options are hidden on Scatter", !(await vis('#statsView button[data-s="preset"]')));

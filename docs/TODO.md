@@ -1,9 +1,9 @@
 # To do (added Dec 22)
 
 ## Next up
-- [ ] Clean up and organize filters and selection tools using docs/SITEMAP.md (shared Filters bar, one lineup builder, one options block).
-- [ ] Add the Admin hub to a header or page (for example under Teams or a gear icon).
-- [ ] Player backgrounds (avatars, cards, headers) use the colors of the player's current team, not Celtics green.
+- [x] (first pass done) Clean up and organize filters and selection tools using docs/SITEMAP.md (shared Filters bar, one lineup builder, one options block).
+- [x] Add the Admin hub to a header or page (for example under Teams or a gear icon).
+- [x] Player backgrounds (avatars, cards, headers) use the colors of the player's current team, not Celtics green.
 - [ ] Growth videos: animate a stat or chart building up as a game progresses, with a slider like Shot replay, and export as a video or GIF.
 
 ## Later

@@ -64,7 +64,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await go("Impact", "lineups");
   check("V22 lineup bubbles", await p.evaluate(() => document.querySelectorAll("#vLnSvg circle[data-ln]").length >= 1));
   // filters carry through
-  await p.click("#stCtl details summary"); await p.click('button[data-s="pos"][data-v="G"]'); await p.waitForTimeout(300);
+  await p.click("#stCtl details summary"); await p.click('#fxBar button[data-fx="pos"][data-v="G"]'); await p.waitForTimeout(300);
   await go("Compare", "heat");
   const gr = await p.evaluate(() => document.querySelectorAll("#vHeatTbl tbody tr").length);
   check("V23 position filter narrows the heat grid", gr < hr && gr > 0, gr + " vs " + hr);

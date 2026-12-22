@@ -15,12 +15,12 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("R2 tapping a star saves it, lights it, and does not open the player", (await stars()).join() === rows[2] && await p.evaluate(r => document.querySelector(`#stTbl tr[data-pid="${r}"] button.star`).classList.contains("on") && !/player-/.test(location.hash), rows[2]));
   await p.click(`#stTbl tr[data-pid="${rows[4]}"] button.star`); await p.waitForTimeout(250);
   check("R3 two stars kept", (await stars()).length === 2);
-  await p.click("#stCtl details summary"); await p.click('button[data-s="star"][data-v="Starred"]'); await p.waitForTimeout(350);
+  await p.click("#stCtl details summary"); await p.click('#fxBar button[data-fx="star"][data-v="Starred"]'); await p.waitForTimeout(350);
   check("R4 Starred only shows just those players, in the graph too", await p.evaluate(r => JSON.stringify([...document.querySelectorAll("#stTbl tbody tr")].map(x => x.dataset.pid).sort()) === JSON.stringify(r.sort()) && document.querySelectorAll("#stGraph g[data-pid]").length === 2, [rows[2], rows[4]]));
   check("R5 the filter is in the address and the summary", await p.evaluate(() => /sstar=1/.test(location.hash) && /\u2605 only/.test(document.querySelector("#stCtl details summary").textContent)));
   await p.click(`#stTbl tr[data-pid="${rows[2]}"] button.star`); await p.waitForTimeout(350);
   check("R6 unstarring inside the filter drops the row", await p.evaluate(() => document.querySelectorAll("#stTbl tbody tr").length === 1));
-  await p.click('button[data-s="star"][data-v="All"]'); await p.waitForTimeout(300);
+  await p.click('#fxBar button[data-fx="star"][data-v="All"]'); await p.waitForTimeout(300);
   // persists across reload
   await p.goto(BASE + "/?r=1#compare"); await p.waitForTimeout(1800);
   check("R7 stars survive a reload", (await stars()).join() === rows[4]);
