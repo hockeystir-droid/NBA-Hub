@@ -263,3 +263,11 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 - **Court:** Heat map, Zones and Distance now use a flat top-down court that fills the card, with a one-line key instead of the big legend. The heat map draws hexagon tiles (color = potency, size and opacity = how often shots are taken there) instead of scattered dots. On screens under 1360 px the stat tiles sit above the court so it gets the full width.
 - **Views are grouped by question:** Where (Heat map, Zones, Topographic, Radial, Lasso, Distance, Defense), How well (Efficiency, Curve, Quality vs making, Spread, Clutch), When (Quarters, Clock, Rolling, By game, Hot hand, Replay), Who (Shooters, Passes). Old links such as `#shots?view=clutch` still work.
 - **Stats tabs are grouped:** Players (Table, Roster), Side by side (Compare, Scatter), Over time (Trends, Charts), Impact. The sub-navigation item formerly called Compare is now Head to head so there is only one Compare.
+
+## Heat map blend, lineup builder, hot hand, dashboard, pies
+- Heat map: Blend slider (0 = tiles, up to smooth), Frequency color mode, Zone % labels.
+- Topographic court lines have a dark halo and brighter strokes.
+- Lineup builder (team, then five players) on Shot charts > Lineup and in Lineup difference.
+- Hot hand: S/M/L strips, 5/8/16/All players, scrollable, click a block or a name for details.
+- Shot charts: Dashboard and Share (pie) views. Head to head: Shot mix pies. Player page: pies under Shot diet. Stats > Charts: Team share (pie).
+- Click a comparison chart to open it large (zoom/pan with the gear).

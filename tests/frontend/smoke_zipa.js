@@ -24,12 +24,11 @@ if c.execute("select count(*) from shots where team!='BOS'").fetchone()[0]==0:
   check("Z2 Defense map shows opponent shots, two courts and a zone table", /opp FGA/.test(d.t) && d.minis === 2 && d.rows >= 3, JSON.stringify([d.minis, d.rows]));
   check("Z3 both new views are in the view picker", await p.evaluate(() => /Defense/.test(document.body.innerText) ));
   await p.goto(BASE + "/?z=3#lineups"); await p.waitForTimeout(3500);
-  const l = await p.evaluate(() => ({ sel: document.querySelectorAll("#ldCard select").length, minis: document.querySelectorAll("#ldCard .ldG svg").length, rows: document.querySelectorAll("#ldCard .clT tbody tr").length, t: document.getElementById("ldCard").textContent }));
+  const l = await p.evaluate(() => ({ sel: document.querySelectorAll("#ldCard select.lbT").length, minis: document.querySelectorAll("#ldCard .ldG svg").length, rows: document.querySelectorAll("#ldCard .clT tbody tr").length, t: document.getElementById("ldCard").textContent }));
   check("Z4 Lineup difference has two pickers, two courts and a table", l.sel === 2 && l.minis === 2 && l.rows >= 3, JSON.stringify([l.sel, l.minis, l.rows]));
-  const before = await p.evaluate(() => document.getElementById("ldB").value);
-  const nb = await p.evaluate(() => [...document.querySelectorAll("#ldB option")].map(o => o.value).find(o => o !== document.getElementById("ldB").value && o !== document.getElementById("ldA").value));
-  if (nb) { await p.selectOption("#ldB", nb); await p.waitForTimeout(250); }
-  check("Z5 changing B redraws with the new lineup", !nb || (await p.evaluate(() => document.getElementById("ldB").value)) === nb);
+  const nb = await p.evaluate(() => { const c = document.querySelector("#lb_ldB .lbC"), cur = LBS.ldB.ids.join("-"); const o = [...c.options].map(x => x.value).find(v => v && v !== cur && v !== LBS.ldA.ids.join("-")); if (o) { c.value = o; c.dispatchEvent(new Event("change", { bubbles: true })) } return o });
+  await p.waitForTimeout(250);
+  check("Z5 changing B redraws with the new lineup", !nb || (await p.evaluate(nb => LBS.ldB.ids.join("-") === nb && /B \u00b7/.test(document.getElementById("ldOut").textContent), nb)));
   await p.goto(BASE + "/?z=4#team-BOS-schedule"); await p.waitForTimeout(4500);
   await p.evaluate(() => document.querySelector("#tmFlow path.g").dispatchEvent(new MouseEvent("click", { bubbles: true }))); await p.waitForTimeout(400);
   const k = await p.evaluate(() => ({ dim: document.querySelectorAll("#tmRuns g.dimg").length, tot: document.querySelectorAll("#tmRuns svg g[data-lkg]").length, sel: document.querySelectorAll("#tmQtr circle.selg").length }));

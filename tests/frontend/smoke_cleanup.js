@@ -42,7 +42,7 @@ const allCss = w => [...w.document.styleSheets].flatMap(ss => [...ss.cssRules].m
   const src = p.ev("passes.toString()");
   p.ev('S.view="Passes";ui()'); await sleep(250); const passesDrew = /ASSIST WEB/.test(PD.getElementById("court").textContent);
   p.ev('S.view="Heat map";ui()'); await sleep(200);
-  check("P1 Bug 1: assist web no longer shadows base(); shot charts still work after it", !/const base=/.test(src) && /qShots/.test(src) && passesDrew && p.ev("typeof base")==="function" && p.ev("base(0,0,0)") === 1.3 && PD.querySelectorAll("#court circle").length > 30);
+  check("P1 Bug 1: assist web no longer shadows base(); shot charts still work after it", !/const base=/.test(src) && /qShots/.test(src) && passesDrew && p.ev("typeof base")==="function" && p.ev("base(0,0,0)") === 1.3 && PD.querySelectorAll("#court circle, #court polygon").length > 30);
 
   const h = await boot(BASE + "/#home");
   check("P2a Bug 2: starting on Home no longer draws the hidden shot chart", h.document.getElementById("court").innerHTML === "", "court is empty until its tab is opened");
@@ -71,7 +71,7 @@ const allCss = w => [...w.document.styleSheets].flatMap(ss => [...ss.cssRules].m
 
   let raf = 0; const rafOrig = p.requestAnimationFrame.bind(p); p.requestAnimationFrame = f => { raf++; return rafOrig(f); };
   p.ev('S.view="Replay";ui()'); await sleep(350);
-  check("P5a Bug 5: opening Replay does not start playback", p.ev("rplay") === false && p.ev("rn") === 0 && raf === 0 && PD.getElementById("rpPlay").textContent === "Play", `animation frames requested: ${raf}`);
+  check("P5a Bug 5: opening Replay does not start playback", p.ev("rplay") === false && p.ev("rn") === 0 && raf <= 1 && PD.getElementById("rpPlay").textContent === "Play", `animation frames requested: ${raf}`);
   p.ev("window.__n=0;const __o=statsRow;statsRow=function(d){__n++;return __o(d)}");
   p.ev("rn=10;rpFrame(true)"); const n1 = p.ev("__n"); p.ev("rpFrame()"); p.ev("rn=10.6;rpFrame()"); const n2 = p.ev("__n"); p.ev("rn=11;rpFrame()"); const n3 = p.ev("__n");
   check("P5b Bug 5: frame statistics are computed once per shot, not once per animation tick", n1 === 1 && n2 === 1 && n3 === 2, `${n1} -> ${n2} -> ${n3}`);

@@ -14,7 +14,7 @@ const mk = (measure, per, type) => ({ season: "2026-27", type, measure, per, per
   await ctx.route("**/stars/sync", r => r.abort());
   await ctx.route("**/league/team-stats*", r => { const u = new URL(r.request().url()); calls.push(u.search); const q = u.searchParams; mode === "fail" ? r.fulfill({ status: 500, body: "x" }) : mode === "empty" ? r.fulfill({ contentType: "application/json", body: JSON.stringify({ ...mk("base", "pg", "regular"), teams: [] }) }) : r.fulfill({ contentType: "application/json", body: JSON.stringify(mk(q.get("measure"), q.get("per"), q.get("season_type"))) }); });
   await p.goto(BASE + "/#team-BOS"); await p.waitForTimeout(1800);
-  check("S1 tabs: Overview, Preview, Stats, Schedule, History, Clutch", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Preview,Stats,Schedule,History,Clutch"));
+  check("S1 team tabs", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Preview,Stats,Schedule,Contracts,History,Clutch"));
   check("S2 Overview does not fetch team stats", calls.length === 0);
   await p.click('#tmTabs button[data-tmtab="stats"]'); await p.waitForTimeout(1200);
   check("S3 Stats opens at #team-BOS-stats and asks for base / per game / regular", (await p.evaluate(() => location.hash)).startsWith("#team-BOS-stats") && calls.length === 1 && /measure=base/.test(calls[0]) && /per=pg/.test(calls[0]) && /season_type=regular/.test(calls[0]), calls.join());

@@ -24,7 +24,7 @@ const SHOTS = { total: { fga: 1000, fgm: 470, tpa: 400, tpm: 150 }, bins: [[10, 
   await R("**/team/*/shotmap*", "sm", () => SHOTS);
   await R("**/league/team-stats*", "ts", u => u.searchParams.get("measure") === "adv" ? feed("adv", ADV_COLS) : feed("base", BASE_COLS));
   await p.goto(BASE + "/#team-BOS"); await p.waitForTimeout(1800);
-  check("V1 tabs: Overview, Preview, Stats, Schedule, History, Clutch", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Preview,Stats,Schedule,History,Clutch"));
+  { const tt = await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join()); check("V1 team tabs in order", tt === "Overview,Preview,Stats,Schedule,Contracts,History,Clutch", tt); }
   check("V2 Overview does not load preview data", calls.filter(u => /roster|shotmap|team-stats/.test(u)).length === 0);
   await p.click('#tmTabs button[data-tmtab="preview"]'); await p.waitForTimeout(2200);
   const t = await p.evaluate(() => ({ head: document.getElementById("pvHead").textContent.replace(/\s+/g, " "), stats: document.getElementById("pvStats").textContent.replace(/\s+/g, " "), ro: document.getElementById("pvRoster").textContent.replace(/\s+/g, " "), sh: document.getElementById("pvShots").textContent.replace(/\s+/g, " "), hash: location.hash }));
