@@ -494,6 +494,14 @@ body:not(.game) #gCharts{display:none!important}body.game #gCharts{grid-column:1
 #stDigest td.l,#stDigest th.l{text-align:left}
 #stDigest tr[data-href]{cursor:pointer}
 #stDigest .hot{color:var(--green);font-weight:700}#stDigest .cold{color:#d9534f;font-weight:700}
+
+.plD{margin:14px 0 6px;font-weight:700}.plG{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.plC{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}.plC .plT{display:flex;gap:6px}
+.plC button.pt{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.plC button.pt.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,transparent)}.plC button.pt:disabled{cursor:default;opacity:.85}
+.plC .ok{color:var(--green)}.plC .bad{color:#d9534f}.plC small{display:block;color:var(--mute);margin-top:5px;font-size:11px}
+.plS{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}.plS div{text-align:center}.plS b{display:block;font-size:22px}.plS small{color:var(--mute);font-size:11px}
+.otY{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.otY .y{font-weight:800;width:46px}.otY a{color:inherit}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -5489,7 +5497,7 @@ const gmDayPrev=day=>{const d=new Date(day+"T12:00:00Z");d.setUTCDate(d.getUTCDa
 const gmDK=(id,day)=>id+"|"+day;
 const gmRec=(id,day)=>GM.st.d[gmDK(id,day||gmDay())];
 function gmSet(id,obj){obj.u=Date.now();GM.st.d[gmDK(id,gmDay())]=obj;
- const keep=Object.keys(GM.st.d).sort().slice(-60);Object.keys(GM.st.d).forEach(k=>{if(!keep.includes(k))delete GM.st.d[k]});gmSave()}
+ const keep=Object.keys(GM.st.d).filter(k=>!k.startsWith("picks|")).sort().slice(-60);Object.keys(GM.st.d).forEach(k=>{if(!k.startsWith("picks|")&&!keep.includes(k))delete GM.st.d[k]});gmSave()}
 function gmFinish(id,win,score){   // daily results move the streak; practice only counts plays
  const s=gmStat(id);s.u=Date.now();s.played++;if(win)s.wins++;if(score>s.bestScore)s.bestScore=score;
  if(GM.mode==="daily"){const day=gmDay();if(s.last!==day){s.streak=s.last===gmDayPrev(day)?s.streak+1:1;s.last=day;if(s.streak>s.best)s.best=s.streak}}
@@ -5502,7 +5510,7 @@ const gmPG=(a,k)=>a[k]/a.gp;
 function gmModeBar(id){const s=gmStat(id),done=gmRec(id);return`<div class="gmTop"><a class="lnk" href="#games" style="text-decoration:none">\u2190 Games</a><span class="seg" role="group" aria-label="Mode"><button type="button" data-gmmode="daily" class="${GM.mode==="daily"?"on":""}">Daily</button><button type="button" data-gmmode="practice" class="${GM.mode==="practice"?"on":""}">Practice</button></span><span class="note" style="margin:0">${GM.mode==="daily"?(done&&done.done?"Done today \u00b7 ":"")+"streak "+s.streak+" (best "+s.best+")":"not counted toward streaks"}</span></div>`}
 // ---------- hub
 function gmHub(){
- const day=gmDay(),cards=GM_LIST.map(g=>{const s=gmStat(g.id),r=gmRec(g.id,day);return`<a class="gmCard" href="#games-${g.id}"><span class="gmIc" aria-hidden="true">${g.i}</span><span><b>${eh(g.t)}</b><small>${eh(g.d)}</small><em>${r&&r.done?"\u2714 done today":"new today"} \u00b7 streak ${s.streak} \u00b7 best ${s.best}</em></span></a>`}).join("");
+ const day=gmDay(),cards=GM_LIST.map(g=>{const s=gmStat(g.id),r=gmRec(g.id,day);return`<a class="gmCard" href="#games-${g.id}"><span class="gmIc" aria-hidden="true">${g.i}</span><span><b>${eh(g.t)}</b><small>${eh(g.d)}</small><em>${g.em?g.em():(r&&r.done?"\u2714 done today":"new today")+" \u00b7 streak "+s.streak+" \u00b7 best "+s.best}</em></span></a>`}).join("");
  $("gmBody").innerHTML=`<div class="card"><div class="lbl" style="margin-top:0">Games</div><p class="note" style="margin:0 0 10px">A new daily puzzle for each game at 6:00 AM ET, plus unlimited practice. Streaks and results are saved on this device.</p><div class="gmGrid">${cards}<a class="gmCard" href="#grid"><span class="gmIc" aria-hidden="true">\u{1F9E9}</span><span><b>Immaculate Grid</b><small>The daily 3 by 3 player grid.</small><em>opens the Grid page</em></span></a></div></div>${typeof pwaCard==="function"?pwaCard():""}`}
 // ---------- Cryptoquip
 const CQ_FACTS=["WILT CHAMBERLAIN SCORED 100 POINTS IN A SINGLE GAME ON MARCH 2 1962","THE BOSTON CELTICS WON EIGHT STRAIGHT NBA TITLES FROM 1959 TO 1966","BILL RUSSELL WON ELEVEN NBA CHAMPIONSHIPS IN THIRTEEN SEASONS","THE SHOT CLOCK IS TWENTY FOUR SECONDS LONG","MICHAEL JORDAN WON SIX FINALS MVP AWARDS IN SIX FINALS APPEARANCES","STEPHEN CURRY HAS MADE MORE THREE POINTERS THAN ANYONE IN NBA HISTORY","THE LARRY OBRIEN TROPHY IS AWARDED TO THE NBA CHAMPIONS","THE BOSTON CELTICS WON THEIR EIGHTEENTH CHAMPIONSHIP IN 2024","EVERY NBA TEAM PLAYS EIGHTY TWO REGULAR SEASON GAMES","THE NBA WAS FOUNDED IN 1946 AS THE BASKETBALL ASSOCIATION OF AMERICA","JAMES NAISMITH INVENTED BASKETBALL IN 1891 USING PEACH BASKETS","A BASKETBALL HOOP IS TEN FEET ABOVE THE FLOOR","THE THREE POINT LINE CAME TO THE NBA IN 1979","MAGIC JOHNSON WON A TITLE AS A ROOKIE AND WAS NAMED FINALS MVP","DIRK NOWITZKI LED DALLAS TO ITS FIRST NBA TITLE IN 2011","BOB COUSY WAS KNOWN AS THE HOUDINI OF THE HARDWOOD","LARRY BIRD WON THREE STRAIGHT MVP AWARDS FROM 1984 TO 1986","THE CELTICS BEAT THE LAKERS IN SIX GAMES IN THE 2008 NBA FINALS","KOBE BRYANT SCORED 81 POINTS AGAINST THE RAPTORS IN 2006","THE DREAM TEAM WON OLYMPIC GOLD IN BARCELONA IN 1992","RUSSELL WESTBROOK AVERAGED A TRIPLE DOUBLE FOR THE WHOLE 2016 17 SEASON","THE TORONTO RAPTORS WON THEIR FIRST NBA TITLE IN 2019","TIM DUNCAN WON FIVE CHAMPIONSHIPS WITH THE SAN ANTONIO SPURS","DENNIS RODMAN LED THE NBA IN REBOUNDING SEVEN SEASONS IN A ROW","OVERTIME PERIODS IN THE NBA LAST FIVE MINUTES","AN NBA GAME HAS FOUR QUARTERS OF TWELVE MINUTES EACH","THE NBA COURT IS NINETY FOUR FEET LONG AND FIFTY FEET WIDE","THE MILWAUKEE BUCKS WON THE NBA TITLE IN 2021 LED BY GIANNIS ANTETOKOUNMPO","THE FAMOUS CELTICS PARQUET FLOOR IS MADE FROM SMALL PIECES OF OAK","JOHN STOCKTON RETIRED AS THE ALL TIME LEADER IN ASSISTS AND STEALS","WILT CHAMBERLAIN AVERAGED MORE THAN FIFTY POINTS PER GAME IN THE 1961 62 SEASON","THE FIRST NBA DRAFT WAS HELD IN 1947"];
@@ -5916,6 +5924,57 @@ document.addEventListener("click",e=>{
  if(e.target.id==="dgRef"){dgDraw(true);return}
  const r=e.target.closest("#stDigest [data-href]");if(r&&!e.target.closest("a")){location.hash=r.dataset.href.slice(1)}});
 (function(){const _rs=renderStarred;renderStarred=function(){_rs.apply(this,arguments);if(!DG.drawn||DG.n!==STAR.size){DG.drawn=1;DG.n=STAR.size;dgDraw()}else dgPaint()}})();
+
+
+// ---- games > Prediction pool (pick winners, scored against final scores) and On this day ------------------------------------------
+const PL={slate:{},hist:{},state:"idle"};
+const plToday=()=>gmDay(),plNext=d=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)};
+const plRec=d=>GM.st.d["picks|"+d];
+function plPick(d,gid,ab){const k="picks|"+d,r=GM.st.d[k]||(GM.st.d[k]={p:{}});r.p=r.p||{};r.p[gid]=ab;r.u=Date.now();
+ const ks=Object.keys(GM.st.d).filter(x=>x.startsWith("picks|")).sort();while(ks.length>45)delete GM.st.d[ks.shift()];gmSave()}
+const plWin=g=>g.status===3&&g.home_score!=null&&g.away_score!=null&&g.home_score!==g.away_score?(g.home_score>g.away_score?g.home:g.away):"";
+function plTally(){
+ let n=0,c=0,streak=0,best=0,run=0;const all=[];
+ Object.keys(GM.st.d).filter(k=>k.startsWith("picks|")).forEach(k=>{const d=k.slice(6),r=GM.st.d[k];(PL.slate[d]||[]).forEach(g=>{const w=plWin(g),pk=r.p&&r.p[g.game_id];if(w&&pk)all.push({t:g.start_utc||d,ok:pk===w})})});
+ all.sort((a,b)=>String(a.t).localeCompare(String(b.t)));all.forEach(x=>{n++;if(x.ok){c++;run++;if(run>best)best=run}else run=0});streak=run;
+ return{n,c,streak,best}}
+async function plLoad(){
+ PL.state="busy";const t=plToday(),dates=new Set([t,plNext(t)]);
+ Object.keys(GM.st.d).filter(k=>k.startsWith("picks|")).forEach(k=>dates.add(k.slice(6)));
+ const ds=[...dates].sort().slice(-20);
+ try{const r=await fetch(API+"/pool/slate?dates="+ds.join(","));if(!r.ok)throw 0;const m=await r.json();Object.assign(PL.slate,m);PL.state="ok"}catch(e){PL.state="fail"}
+ if(CUR==="games"&&GM.game==="pool")plRender();else if(CUR==="games"&&!GM.game)gmHub()}
+function plCard(d,g){
+ const rec=plRec(d),pk=rec&&rec.p&&rec.p[g.game_id],w=plWin(g),locked=g.status!==1||(g.start_utc&&Date.parse(g.start_utc)<=Date.now());
+ const btn=ab=>`<button type="button" class="pt${pk===ab?" on":""}" data-plpick="${eh(ab)}" data-pld="${eh(d)}" data-plg="${eh(g.game_id)}" ${locked?"disabled":""}>${typeof teamLogoHtml==="function"?teamLogoHtml(ab,22):""} ${eh(ab)}</button>`;
+ const tm=g.start_utc?new Date(g.start_utc).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
+ let note=w?`Final ${eh(g.away)} ${g.away_score}, ${eh(g.home)} ${g.home_score} \u00b7 `+(pk?(pk===w?'<span class="ok">\u2714 correct</span>':'<span class="bad">\u2716 missed</span>'):"no pick"):g.status===2?"Live now \u00b7 picks locked":locked?"Picks locked":(pk?"Pick saved \u00b7 locks at tip-off "+tm:"Tap a team \u00b7 locks at tip-off "+tm);
+ return`<div class="plC"><div class="plT">${btn(g.away)}${btn(g.home)}</div><small>${note}</small></div>`}
+function plRender(){
+ const t=plToday(),tn=plNext(t),tal=plTally(),sec=(d,l)=>{const gs=PL.slate[d]||[];return`<div class="plD">${l} <small style="font-weight:400;color:var(--mute)">${eh(d)}</small></div>`+(gs.length?`<div class="plG">${gs.map(g=>plCard(d,g)).join("")}</div>`:`<div class="note">No games stored for this day yet. The league slate fills in as your server loads it.</div>`)};
+ const past=Object.keys(GM.st.d).filter(k=>k.startsWith("picks|")&&k.slice(6)<t).sort().reverse().slice(0,5).map(k=>k.slice(6));
+ $("gmBody").innerHTML=`<div class="card"><div class="gmTop"><a class="lnk" href="#games" style="text-decoration:none">\u2190 Games</a></div><div class="lbl" style="margin-top:0">\u{1F52E} Prediction pool</div><p class="note" style="margin:0 0 6px">Pick the winner of every game before tip-off. Results are scored from the final scores, and picks sync across your devices.</p>
+ <div class="plS"><div><b>${tal.n?Math.round(100*tal.c/tal.n)+"%":"\u2013"}</b><small>accuracy</small></div><div><b>${tal.c}/${tal.n}</b><small>correct</small></div><div><b>${tal.streak}</b><small>current streak</small></div><div><b>${tal.best}</b><small>best streak</small></div></div>
+ ${PL.state==="fail"?'<div class="note">Could not load the slate from the server.</div>':PL.state==="busy"&&!PL.slate[t]?'<div class="note">Loading\u2026</div>':""}
+ ${sec(t,"Today")}${sec(tn,"Tomorrow")}${past.map(d=>PL.slate[d]&&PL.slate[d].length?sec(d,"Earlier"):"").join("")}</div>`}
+// On this day
+const OT={md:"",d:null,state:"idle"};
+const otToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+function otShift(md,n){const d=new Date("2024-"+md+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(5,10)}
+async function otLoad(){
+ OT.state="busy";otRender();
+ try{const r=await fetch(API+"/onthisday?md="+OT.md+"&today="+otToday());if(!r.ok)throw 0;OT.d=await r.json();OT.state="ok"}catch(e){OT.state="fail"}
+ if(CUR==="games"&&GM.game==="today")otRender()}
+function otRender(){
+ const mo=["January","February","March","April","May","June","July","August","September","October","November","December"],[m,dd]=OT.md.split("-").map(Number),gs=(OT.d&&OT.d.games)||[];
+ $("gmBody").innerHTML=`<div class="card"><div class="gmTop"><a class="lnk" href="#games" style="text-decoration:none">\u2190 Games</a></div><div class="lbl" style="margin-top:0">\u{1F4C5} On this day</div>
+ <div class="gmBtns" style="margin:4px 0 8px"><button type="button" class="fbtn" data-otgo="-1">\u2190</button><b style="min-width:120px;text-align:center">${mo[m-1]} ${dd}</b><button type="button" class="fbtn" data-otgo="1">\u2192</button><button type="button" class="fbtn alt" data-otgo="0">Today</button></div>`
+ +(OT.state==="busy"?'<div class="note">Loading\u2026</div>':OT.state==="fail"?'<div class="note">Could not load from the server.</div>':!gs.length?'<div class="note">No finished games stored for this date in earlier years. This list covers the seasons your own database holds.</div>':gs.map(g=>`<div class="otY"><span class="y">${eh(g.date.slice(0,4))}</span><span>${typeof teamLogoHtml==="function"?teamLogoHtml(g.away,18):""} <a href="#game-${eh(g.game_id)}"><b>${eh(g.away)}</b> ${g.away_score} @ <b>${eh(g.home)}</b> ${g.home_score}</a></span>${g.top?`<small style="color:var(--mute)">top: <a href="#player-${eh(g.top.person_id)}">${eh(g.top.player)}</a> ${g.top.pts} pts, ${g.top.reb} reb, ${g.top.ast} ast</small>`:""}</div>`).join(""))+`</div>`}
+document.addEventListener("click",e=>{
+ const pk=e.target.closest&&e.target.closest("#gamesView button[data-plpick]");if(pk&&!pk.disabled){plPick(pk.dataset.pld,pk.dataset.plg,pk.dataset.plpick);plRender();return}
+ const o=e.target.closest&&e.target.closest("#gamesView button[data-otgo]");if(o){const n=+o.dataset.otgo;OT.md=n?otShift(OT.md,n):otToday().slice(5);otLoad()}});
+GM_LIST.push({id:"pool",t:"Prediction pool",i:"\u{1F52E}",d:"Pick the winner of each game before tip-off and track your record.",em:()=>{if(PL.state==="idle"&&API)setTimeout(plLoad,0);const a=plTally();return a.n?a.c+" of "+a.n+" correct \u00b7 streak "+a.streak:"make your picks"}},{id:"today",t:"On this day",i:"\u{1F4C5}",d:"Games played on today\u2019s date in earlier seasons.",em:()=>"from your stored games"});
+Object.assign(GM_ENTER,{pool:()=>{plRender();plLoad()},today:()=>{if(!OT.md)OT.md=otToday().slice(5);otLoad()}});
 
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];

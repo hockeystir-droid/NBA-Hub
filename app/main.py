@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -406,6 +406,18 @@ def team_schedule(abbr: str, season: str | None = SeasonQ, season_type: str = Ty
     """The team's whole season: played games (score, running record) and the games still to come."""
     t = _team(abbr)
     return teamsmod.schedule(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
+
+@app.get("/pool/slate")
+def pool_slate(dates: str = Query("", max_length=300)):
+    """Games on each ET date (comma separated, up to 20) for the prediction pool: {date: [games]}."""
+    return otdmod.slate([x.strip() for x in dates.split(",") if x.strip()])
+
+@app.get("/onthisday")
+def on_this_day(md: str | None = Query(None, pattern=r"^\d{2}-\d{2}$"), today: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """Finished games stored for this month-day (default: today, ET) in earlier years, with each game's top scorer when its box score is stored."""
+    from .league import et_today
+    t = today or et_today()
+    return otdmod.on_this_day(md or t[5:], t)
 
 @app.get("/news")
 async def news(team: str | None = None):

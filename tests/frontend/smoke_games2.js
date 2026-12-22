@@ -12,7 +12,7 @@ const IDX = Array.from({ length: 500 }, (_, i) => ({ id: 1000 + i, name: "Hoop S
   await p.route("**/static/data/grid_index.json", r => r.fulfill(J(IDX)));
   const N = s => p.evaluate(s => document.querySelectorAll(s).length, s);
   await p.goto(BASE + "/?g2=1#games"); await p.waitForTimeout(1500);
-  check("A1 hub has 8 games plus the Grid", await N("#gmBody .gmCard") === 9);
+  check("A1 hub has 10 cards plus the Grid", await N("#gmBody .gmCard") === 11);
   // Career path
   await p.goto(BASE + "/?g2=2#games-career"); await p.waitForTimeout(1500);
   check("B1 team trail of the mystery player is shown", await N("#gmBody .cpAns .cpT") >= 2);

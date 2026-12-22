@@ -219,3 +219,6 @@ The page can be added to a phone's home screen (full screen, own icon) and opens
 - **Mac or PC (Chrome / Edge):** the install icon in the address bar, or menu, Install app. Safari on a Mac: File, Add to Dock.
 
 Offline mode needs https (your ngrok address) or localhost; over plain `http://192.168...` the app still installs but opens only with the server reachable. The pieces are `static/pwa/` (icons and `sw.js`) and the `/manifest.webmanifest` and `/sw.js` routes in `app/main.py`. Game and score alerts are not part of this yet.
+
+## Prediction pool and On this day
+Both live in the Games tab. `/pool/slate?dates=` returns each ET date's games; `/onthisday?md=MM-DD` returns earlier finished games for that date from your own database. Picks are saved with the Games progress and sync through `/gamesync`.

@@ -75,3 +75,4 @@ node smoke_pcharts.js / smoke_tgcharts.js : player-page and team-schedule chart 
 - `smoke_passcode.js` - the passcode bar (start the server WITH `SYNC_PASSCODE=test-pass` on a fresh DB first).
 - `smoke_pwa.js` - install as an app: manifest, service worker, offline shell (server must serve the real page).
 - smoke_digest.js: Starred > Daily digest (D1–D9).
+- smoke_pool.js: Games > Prediction pool and On this day (P1–P11, O1–O3).
