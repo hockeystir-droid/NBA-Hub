@@ -506,6 +506,9 @@ body:not(.game) #gCharts{display:none!important}body.game #gCharts{grid-column:1
 .adG{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.adK{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}.adK:first-of-type{border-top:0}.adK span:last-child{font-weight:700;text-align:right;word-break:break-word}
 .adW{border:1px solid #d9534f;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;background:color-mix(in srgb,#d9534f 12%,transparent)}.adO{border:1px solid var(--green);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;background:color-mix(in srgb,var(--green) 12%,transparent)}
 .adP{white-space:pre-wrap;font:12px ui-monospace,monospace;margin:6px 0 0;opacity:.85}
+
+.ctB{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.ctB i{display:block;height:14px;border-radius:4px;background:var(--green)}.ctB span:first-child{width:56px;color:var(--mute)}
+.ctT{width:100%;border-collapse:collapse;font-size:13px}.ctT th,.ctT td{padding:6px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}.ctT th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.ctT .l{text-align:left}.ctT sup{font-size:9px;color:var(--gold);font-weight:700;margin-left:2px}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -669,6 +672,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <p class="note">Built from NBA.com data: standings, team stats, rosters and shot locations. Season picker above applies.</p>
 </div>
 <div id="tmSt" style="display:none"><div class="card" id="tmStats"></div></div>
+<div id="tmCt" style="display:none"><div class="card" id="tmContracts"></div></div>
 <div id="tmCl" style="display:none"><div class="card" id="tmClutch"></div></div>
 <div id="tmHi" style="display:none"><div class="card" id="tmRun" style="margin-bottom:10px"></div><div class="card" id="tmTimeline"></div></div>
 </section>
@@ -4152,7 +4156,7 @@ const tcText=h=>_lum(h)>.4?"#111111":"#ffffff";
 // each team page wears its own colors: the page's green and gold are swapped for the team's, adjusted so they stay readable in light and dark
 function tmTheme(t){const c=TEAM_COLORS[t]||TEAM_COLORS.BOS,st=$("teamView").style;
  [["l",0],["d",1]].forEach(([k,dk])=>{const p=tcFit(c[0],!!dk),g=tcFit(c[1],!!dk);st.setProperty("--tc"+k,p);st.setProperty("--tg"+k,g);st.setProperty("--tt"+k,tcText(p))})}
-const TM_TABS=[["overview","Overview"],["preview","Preview"],["stats","Stats"],["schedule","Schedule"],["history","History"],["clutch","Clutch"]];
+const TM_TABS=[["overview","Overview"],["preview","Preview"],["stats","Stats"],["schedule","Schedule"],["contracts","Contracts"],["history","History"],["clutch","Clutch"]];
 function tmTabFromHash(){const seg=location.hash.replace(/^#/,"").split("?")[0].split("-");return TM_TABS.some(x=>x[0]===seg[2])?seg[2]:"overview"}
 function tmSeasonFromHash(){const q=location.hash.indexOf("?");if(q<0)return"";const v=new URLSearchParams(location.hash.slice(q+1)).get("ts")||"";return/^\d{4}-\d{2}$/.test(v)?v:""}
 const tmHash=(t,tab,season)=>"team-"+t+(tab&&tab!=="overview"?"-"+tab:"")+(season?"?ts="+season:"");
@@ -4190,9 +4194,9 @@ function tmSeasonSel(t){
 function renderTeam(t){
  tmTheme(t);
  $("tmTabs").innerHTML=TM_TABS.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===TM.tab}" class="${k===TM.tab?"on":""}" data-tmtab="${k}">${l}</button>`).join("")+tmSeasonSel(t);
- $("tmOv").style.display=TM.tab==="overview"?"":"none";$("tmSc").style.display=TM.tab==="schedule"?"":"none";$("tmHi").style.display=TM.tab==="history"?"":"none";if($("tmCl"))$("tmCl").style.display=TM.tab==="clutch"?"":"none";if($("tmSt"))$("tmSt").style.display=TM.tab==="stats"?"":"none";if($("tmPv"))$("tmPv").style.display=TM.tab==="preview"?"":"none";
+ $("tmOv").style.display=TM.tab==="overview"?"":"none";$("tmSc").style.display=TM.tab==="schedule"?"":"none";$("tmHi").style.display=TM.tab==="history"?"":"none";if($("tmCl"))$("tmCl").style.display=TM.tab==="clutch"?"":"none";if($("tmCt"))$("tmCt").style.display=TM.tab==="contracts"?"":"none";if($("tmSt"))$("tmSt").style.display=TM.tab==="stats"?"":"none";if($("tmPv"))$("tmPv").style.display=TM.tab==="preview"?"":"none";
  if(window.almLoad){TM.tab==="overview"?almLoad():0;almPaint()}
- if(TM.tab==="clutch"&&window.tmClutch)tmClutch(t);if(TM.tab==="stats"&&window.tmStats)tmStats(t);if(TM.tab==="preview"&&window.tmPreview)tmPreview(t);if(TM.tab==="schedule")renderTmSched(t);if(TM.tab==="history"){renderTmTimeline(t);if(window.tmRun)tmRun(t)}
+ if(TM.tab==="clutch"&&window.tmClutch)tmClutch(t);if(TM.tab==="contracts"&&window.tmContracts)tmContracts(t);if(TM.tab==="stats"&&window.tmStats)tmStats(t);if(TM.tab==="preview"&&window.tmPreview)tmPreview(t);if(TM.tab==="schedule")renderTmSched(t);if(TM.tab==="history"){renderTmTimeline(t);if(window.tmRun)tmRun(t)}
  const d0=TM.cache[tmKey(t)]&&TM.cache[tmKey(t)].d,H=(d0&&d0.history)||(tmDefD(t)&&tmDefD(t).history),yr=TM.season?tmYears(t).find(y=>y.season===TM.season):null,past=!!TM.season;
  const d=d0&&(!past||d0.record.w+d0.record.l>0)?d0:(d0?Object.assign({},d0,{results:[],upcoming:[]}):d0),r=d&&d.record,full=(H&&H.name)||NICK[t]||t;
  const tiles=r&&r.ppg!=null?[["PPG",r.ppg],["OPP PPG",r.opp_ppg],["NET",(r.net>0?"+":"")+r.net],["HOME",r.home],["AWAY",r.away]]:[];
@@ -6032,6 +6036,29 @@ document.addEventListener("click",async e=>{
   const r2=await fetch(API+"/admin/status");if(r2.ok)AD.d=await r2.json()}catch(err){AD.msg.reddit="That did not work: "+err.message}
  if(CUR==="admin")adRender()});
 window.adminEnter=adminEnter;
+
+
+// ---- team page > Contracts (Basketball-Reference, fetched on demand by the server and cached a day) ---------------------------------
+const CT={c:{}};
+const ctM=v=>v==null?"\u2013":"$"+(v/1e6).toFixed(1)+"M";
+function ctFindId(name){const k=gmName(name);const l=(typeof LEAGUE!=="undefined"?LEAGUE:[]).find(a=>gmName(a.name)===k);if(l)return l.pid;const p=(typeof PLAYERS!=="undefined"?PLAYERS:[]).find(x=>gmName(x.n)===k);return p?p.id:null}
+async function tmContracts(t){
+ const box=$("tmContracts");if(!box)return;t=String(t).toUpperCase();
+ let c=CT.c[t];
+ if(!c){box.innerHTML='<div class="note">Loading contracts\u2026</div>';
+  try{CT.p=CT.p||{};const pr=CT.p[t]||(CT.p[t]=fetch(API+"/team/"+t+"/contracts").then(r=>{if(!r.ok)throw 0;return r.json()}));c=CT.c[t]=await pr}catch(e){c=CT.c[t]={team:t,error:"could not reach your server"}}finally{if(CT.p)delete CT.p[t]}
+  if(TM.cur!==t||TM.tab!=="contracts")return}
+ const link=`<a class="lnk" target="_blank" rel="noopener" href="https://www.basketball-reference.com/contracts/${({BKN:"BRK",CHA:"CHO",PHX:"PHO"})[t]||t}.html">Open on Basketball-Reference</a>`;
+ if(!c.players||!c.players.length){delete CT.c[t];box.innerHTML=`<div class="lbl" style="margin-top:0">Contracts</div><div class="note">Contracts are not available right now${c.error?": "+eh(c.error):""}. ${link}. The server tries again in about 15 minutes.</div><div style="margin-top:8px"><button type="button" class="fbtn" data-ctretry="1">Try again</button></div>`;return}
+ const mx=Math.max(...c.totals,1);
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Contracts <small style="text-transform:none;letter-spacing:0">\u00b7 committed salary by season</small></div>
+ ${c.seasons.map((y,j)=>`<div class="ctB"><span>${eh(y)}</span><i style="width:${Math.max(2,Math.round(c.totals[j]/mx*60))}%"></i><b>${ctM(c.totals[j])}</b></div>`).join("")}
+ <div class="twrap" style="margin-top:10px"><table class="ctT"><thead><tr><th class="l">Player</th><th>Age</th>${c.seasons.map(y=>`<th>${eh(y)}</th>`).join("")}<th>Guaranteed</th></tr></thead><tbody>
+ ${c.players.map(p=>{const id=ctFindId(p.name);return`<tr><td class="l">${id?`<a href="#player-${eh(id)}" style="color:inherit;font-weight:700;text-decoration:none">${eh(p.name)}</a>`:`<b>${eh(p.name)}</b>`}</td><td>${p.age==null?"\u2013":p.age}</td>${p.salaries.map((v,j)=>`<td>${ctM(v)}${p.options[j]?`<sup title="${({PO:"Player option",TO:"Team option",ETO:"Early termination option"})[p.options[j]]}">${p.options[j]}</sup>`:""}</td>`).join("")}<td>${ctM(p.guaranteed)}</td></tr>`}).join("")}
+ </tbody></table></div>
+ <p class="note" style="margin-bottom:0">PO = player option, TO = team option, ETO = early termination option. Totals add the players listed here. Source: Basketball-Reference, ${link}. Fetched ${c.fetched?new Date(c.fetched*1000).toLocaleDateString():"just now"} and cached for a day.</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-ctretry]");if(b&&CUR==="team"){delete CT.c[TM.cur];tmContracts(TM.cur)}});
+window.tmContracts=tmContracts;
 
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];

@@ -228,3 +228,6 @@ Open `#admin` (also linked at the bottom of the Games tab). It shows uptime, dat
 
 ### Reddit sign-in from the admin page
 The admin page has a Reddit block: paste the client id and secret of a Reddit "script" app (reddit.com/prefs/apps). They are written to the git-ignored `.env`, switched on without a restart, and tested with a real sign-in. The server now reads those two lines from `.env` itself at start. Only the id and secret are used; a Reddit username and password are not needed for reading posts and are not stored.
+
+## Contracts tab
+Team pages have a Contracts tab (salary by season, options, guaranteed money, commitments chart) read from Basketball-Reference's team contracts page. The server fetches one page only when the tab is opened, no faster than one request every 4 seconds, keeps it 24 hours (memory and `contracts_XXX.json`), and pauses for hours after any 403 or 429. To confirm it can read the site from your computer: `python -m scripts.check_contracts BOS`. Clear caches on the admin page removes the saved copies.

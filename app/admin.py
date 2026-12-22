@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 STARTED = time.time()
 DB = Path(str(config.DB_PATH))
 TABLES = ("games", "plays", "shots", "player_games", "players", "stints", "stars", "notes", "gamesync", "grid_scores")
-CACHE_PREFIXES = ("pseason_", "player_", "team_years_", "tm_po_", "teamstats_", "draft_")
+CACHE_PREFIXES = ("pseason_", "player_", "team_years_", "tm_po_", "teamstats_", "draft_", "contracts_")
 CACHE_FILES = ("transactions.json",)
-CACHE_MODULES = ("draft", "leagueavg", "onoff", "playerbio", "playerseason", "standings", "stats", "teamplayoffs", "teampreview", "teamstats", "teamyears", "transactions", "news", "reddit")
+CACHE_MODULES = ("draft", "leagueavg", "onoff", "playerbio", "playerseason", "standings", "stats", "teamplayoffs", "teampreview", "teamstats", "teamyears", "transactions", "contracts", "news", "reddit")
 
 
 def guard(request: Request):

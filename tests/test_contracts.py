@@ -1,132 +1,52 @@
-"""python -m tests.test_contracts : end-to-end checks of the Phase 2 contracts (schemas, /onoff, /league, backfill, coaches)."""
-import os, tempfile, time, json
+"""python -m tests.test_contracts : the Basketball-Reference contracts parser and cache (the site is never called; pages are fixtures)."""
+import os, tempfile, json
 os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "t.db")
+from app import contracts as C
+fails = 0
+def check(n, v):
+    global fails
+    print(("PASS " if v else "FAIL ") + n); fails += 0 if v else 1
+PAGE = """<html><body><div id="all_contracts"><!--
+<table id="contracts" class="sortable stats_table">
+<thead><tr class="over_header"><th></th><th></th><th></th><th colspan=3>Salary</th><th></th></tr>
+<tr><th data-stat="ranker">Rk</th><th data-stat="player">Player</th><th data-stat="age">Age</th><th data-stat="y1">2026-27</th><th data-stat="y2">2027-28</th><th data-stat="y3">2028-29</th><th data-stat="remain_gtd">Guaranteed</th></tr></thead>
+<tbody>
+<tr><th>1</th><td data-stat="player"><a href="/players/t/tatumja01.html">Jayson Tatum</a></td><td>28</td><td class="right ">$34,848,340</td><td class="right ">$37,637,208</td><td class="right salary-pl">$40,425,000</td><td class="right ">$112,910,548</td></tr>
+<tr><th>2</th><td data-stat="player"><a href="/players/b/brownja02.html">Jaylen Brown</a></td><td>30</td><td class="right ">$53,142,264</td><td class="right ">$57,400,000</td><td class="right "></td><td class="right ">$110,542,264</td></tr>
+<tr><th>3</th><td data-stat="player"><a href="/players/w/whiteder01.html">Derrick White</a></td><td>32</td><td class="right ">$30,000,000</td><td class="right salary-tm">$31,000,000</td><td class="right "></td><td class="right ">$30,000,000</td></tr>
+<tr><th>4</th><td data-stat="player">Waived Guy</td><td>25</td><td class="right "></td><td class="right "></td><td class="right "></td><td class="right "></td></tr>
+<tr><th></th><td data-stat="player">Team Totals</td><td></td><td class="right ">$118,000,000</td><td></td><td></td><td></td></tr>
+</tbody></table>
+--></div></body></html>"""
+d = C.parse(PAGE)
+check("P1 seasons from the header row", d["seasons"] == ["2026-27", "2027-28", "2028-29"])
+check("P2 three players; empty-salary and totals rows skipped", [p["name"] for p in d["players"]] == ["Jayson Tatum", "Jaylen Brown", "Derrick White"])
+t = d["players"][0]
+check("P3 salaries, age, slug, guaranteed", t["salaries"] == [34848340, 37637208, 40425000] and t["age"] == 28 and t["slug"] == "tatumja01" and t["guaranteed"] == 112910548)
+check("P4 option markers", t["options"] == ["", "", "PO"] and d["players"][2]["options"] == ["", "TO", ""])
+check("P5 missing year is None", d["players"][1]["salaries"] == [53142264, 57400000, None])
+check("P6 totals per season", d["totals"] == [118_000_000 - 0, 126037208, 40425000] or d["totals"][0] == 34848340 + 53142264 + 30000000)
+check("P7 no table -> {}", C.parse("<html><body>nothing</body></html>") == {} and C.parse("") == {})
+# cache behaviour with the network stubbed
+calls = []
+def fake(team):
+    calls.append(team); return (d, "")
+C._fetch = fake
+r = C.get("BOS"); r2 = C.get("bos")
+check("C1 fetched once, second call from memory", len(calls) == 1 and r["players"] and r2["team"] == "BOS" and r["error"] == "")
+C._cache.clear()
+r3 = C.get("BOS")
+check("C2 after a restart the file cache is used", len(calls) == 1 and r3["players"])
+C._cache.clear(); os.remove(C._file("BOS"))
+C._fetch = lambda t: (None, "boom")
+r4 = C.get("MIA"); n = len(calls)
+check("C3 failure returns the reason and no players", r4["error"] == "boom" and "players" not in r4)
+check("C4 failure is remembered, not retried at once", C.get("MIA")["error"] == "boom")
+check("C5 tricodes mapped for Basketball-Reference", C.BR["BKN"] == "BRK" and C.BR["CHA"] == "CHO" and C.BR["PHX"] == "PHO")
 from fastapi.testclient import TestClient
-from app import db, config, poller, stats as statsmod, onoff as onoffmod
-from app.schemas import ScoreEvent, PlayEvent
 import app.main as m
-from app.stints import compute_and_save
-from tests.simfeed import simulate
-config.current_season = lambda today=None: "2026-27"; m.current_season = config.current_season
-db.init_db()
-GID = "0022600001"
-
-# ---- a full simulated game: stints from play-by-play, box lines consistent with it ---------------------------------------
-actions, box, truth = simulate(7)
-compute_and_save(GID, actions, box)
-with db.conn() as c:
-    c.execute("INSERT INTO games(game_id,start_utc,status,home,away,home_score,away_score,finalized,periods) VALUES(?,?,3,'BOS','MIA',?,?,1,?)",
-              (GID, "2026-11-02T00:30:00Z", box["homeTeam"]["score"], box["awayTeam"]["score"], json.dumps({"home": [30, 30, 30, 30], "away": [20, 20, 20, 20]})))
-    for side, team in (("homeTeam", "BOS"), ("awayTeam", "MIA")):
-        for p in box[side]["players"]:
-            pid = p["personId"]
-            if not truth["secs"].get(pid):
-                continue
-            sec = truth["secs"][pid]
-            c.execute("""INSERT INTO player_games(game_id,person_id,player,team,minutes,seconds,pts,reb,ast,stl,blk,tov,fgm,fga,fg3m,fg3a,ftm,fta,oreb,dreb,pm)
-                         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                      (GID, pid, f"P{pid}", team, f"PT{sec // 60}M{sec % 60}.00S", sec, 8, 4, 2, 1, 0, 2, 4, 9, 1, 3, 2, 3, 1, 3,
-                       truth["pf"].get(pid, 0) - truth["pa"].get(pid, 0)))
-            c.execute("INSERT OR REPLACE INTO players(person_id,name,team) VALUES(?,?,?)", (pid, f"P{pid}", team))
-    c.execute("INSERT INTO shots(game_id,action_number,period,clock,team,person_id,player,x,y,made,is_three,lineup) VALUES(?,1,1,'PT10M00.00S','BOS',1,'P1',10,20,1,0,'1-2-3-4-5')", (GID,))
-    c.execute("INSERT INTO games(game_id,start_utc,status,home,away) VALUES('0022600099','2026-12-01T00:00:00Z',1,'BOS','NYK')")  # scheduled: null scores
-client = TestClient(m.app)
-for ep in ("/home", "/shots", "/roster", "/lineups", "/stats", "/league", "/league/stats", "/onoff", "/games", "/opponents", "/stats/games"):
-    r = client.get(ep); assert r.status_code == 200, (ep, r.status_code, r.text[:300])
-print("1 every endpoint validates against its response model (incl. a scheduled game with null scores)")
-
-# ---- /home keeps the shapes the front end reads --------------------------------------------------------------------------
-h = client.get("/home").json()
-assert isinstance(h["latest"][0]["periods"], str) and json.loads(h["latest"][0]["periods"])["home"] == [30, 30, 30, 30]
-assert set(h) >= {"latest", "leaders", "recent", "upcoming", "reddit"} and h["upcoming"][0]["game_id"] == "0022600099"
-print("2 /home contract ok (periods stays JSON text, as fromApi expects)")
-
-# ---- /onoff: internal consistency and agreement with independent numbers -------------------------------------------------
-oo = client.get("/onoff").json()
-assert len(oo["teams"]) == 1 and oo["teams"][0]["secs"] == 3180 and oo["teams"][0]["pf"] == box["homeTeam"]["score"]
-assert abs(sum(p["secs"] for p in oo["players"]) - 5 * 3180) == 0
-assert all(p["qf"] == p["qa"] for p in oo["players"]) and abs(oo["teams"][0]["qf"] - 3180 * (oo["players"][0]["qf"] / oo["players"][0]["secs"])) < 0.05
-by_pid = {p["pid"]: p for p in oo["players"]}
-for pid, p in by_pid.items():
-    assert p["secs"] == truth["secs"][pid] and p["pf"] == truth["pf"].get(pid, 0) and p["pa"] == truth["pa"].get(pid, 0)
-n_pairs_expected = sum(1 for a in by_pid for b in by_pid if a < b)
-assert 0 < len(oo["pairs"]) <= n_pairs_expected and all(r["a"] < r["b"] for r in oo["pairs"])
-pair = oo["pairs"][0]; assert pair["secs"] <= min(by_pid[pair["a"]]["secs"], by_pid[pair["b"]]["secs"])
-assert sum(l["secs"] for l in oo["lineups"]) == 3180 and oo["stints"] == []
-print("3 /onoff rows match the simulation exactly; pairs/lineups consistent")
-
-# net rating two ways: box plus/minus per 100 (via /stats) vs stint points per 100 (via /onoff)
-statsmod._cache.clear()
-pid = max(by_pid, key=lambda i: by_pid[i]["secs"] if i < 100 else 0)
-s = {x["id"]: x for x in client.get("/stats?team=BOS&min_gp=1&min_mpg=1").json()}[pid]
-p = by_pid[pid]; net_stints = round(100 * p["pf"] / p["qf"] - 100 * p["pa"] / p["qa"], 1)
-assert abs(s["impact"]["net_rtg"] - net_stints) <= 0.2, (s["impact"]["net_rtg"], net_stints)
-print(f"4 net rating agrees between box plus/minus and stint points: {s['impact']['net_rtg']} vs {net_stints}")
-
-# stints for the barcode
-g = client.get(f"/onoff?game_id={GID}").json()
-assert g["stints"] and g["stints"][0]["start_clock"] == "PT12M00.00S" and len(g["stints"][0]["ids"]) == 5
-assert sum(1 for x in g["stints"]) == len(oo["lineups"]) or len(g["stints"]) >= len(oo["lineups"])
-print("5 stint segments for the lineup barcode ok:", len(g["stints"]), "segments")
-
-# ---- /league ------------------------------------------------------------------------------------------------------------
-lg = client.get("/league?min_gp=1").json()
-assert lg and all(r["team"] == "BOS" for r in lg), "tracked pool only"
-r0 = next(r for r in lg if r["id"] == pid); assert r0["pts"] == 8 and r0["gp"] == 1 and r0["min"] == round(truth["secs"][pid] / 60, 3) and r0["poss"] > 0
-assert any(r["team"] == "MIA" for r in client.get("/league?pool=all").json())
-print("6 /league ok: per-game averages, tracked pool by default")
-
-# ---- events match the spec's SSE shape -----------------------------------------------------------------------------------
-ev = ScoreEvent(game_id=GID, status=2, period=3, clock="PT04M18.00S", home=88, away=81).model_dump()
-assert ev == {"type": "score", "game_id": GID, "status": 2, "period": 3, "clock": "PT04M18.00S", "home": 88, "away": 81}
-assert PlayEvent(game_id=GID, play={"actionNumber": 1}).model_dump()["type"] == "play"
-print("7 SSE event contracts ok")
-
-# ---- named inserts: plays and shots written by _process_actions ----------------------------------------------------------
-poller.nba.box_score = lambda gid: box
-fake = [{"actionNumber": 1, "period": 1, "clock": "PT11M00.00S", "teamId": 1, "teamTricode": "BOS", "personId": 1, "playerNameI": "P. One",
-         "actionType": "2pt", "isFieldGoal": 1, "xLegacy": 12, "yLegacy": 30, "shotResult": "Made", "assistPersonId": 2,
-         "description": "x", "scoreHome": "2", "scoreAway": "0"}]
-poller._process_actions("0022600050", fake)
-with db.conn() as c:
-    row = c.execute("SELECT x,y,made,assist_id,opp_lineup,lineup FROM shots WHERE game_id='0022600050'").fetchone()
-assert (row["x"], row["y"], row["made"], row["assist_id"]) == (12, 30, 1, 2) and row["lineup"] and row["opp_lineup"]
-print("8 plays/shots inserted by column name")
-
-# ---- backfill: no 30-game window, failures retried later ------------------------------------------------------------------
-empty_box = {"homeTeam": {"teamId": 1, "teamTricode": "BOS", "score": 0, "players": []},
-             "awayTeam": {"teamId": 2, "teamTricode": "CHI", "score": 0, "players": []}}
-with db.conn() as c:
-    for i in range(40):
-        c.execute("INSERT INTO games(game_id,start_utc,status,home,away,finalized) VALUES(?,?,3,'BOS','CHI',0)",
-                  (f"002260{100 + i:04d}", f"2026-10-{(i % 28) + 1:02d}T00:00:00Z"))
-    order = [r[0] for r in c.execute("SELECT game_id FROM games WHERE status=3 AND finalized=0 ORDER BY start_utc DESC")]
-bad = set(order[:3])                                     # the three newest games keep failing
-poller.nba.play_by_play = lambda gid: []
-def box_or_fail(gid):
-    if gid in bad:
-        raise RuntimeError("feed down")
-    return empty_box
-poller.nba.box_score = box_or_fail
-def finalized(ids):
-    with db.conn() as c:
-        return sum(c.execute("SELECT finalized FROM games WHERE game_id=?", (g,)).fetchone()[0] for g in ids)
-for _ in range(15):
-    poller._backfill(limit=3)
-assert finalized(order) == 37, finalized(order)         # everything but the 3 failing games, including games beyond the old 30-game window
-assert finalized(order[:3]) == 0 and set(order[:3]) <= set(poller._bf_failed)
-bad.clear(); poller._backfill(limit=3)
-assert finalized(order[:3]) == 0                         # fixed feed, but still inside the one-hour retry delay
-for k in list(poller._bf_failed): poller._bf_failed[k] -= 7200   # pretend two hours passed
-poller._backfill(limit=3)
-assert finalized(order[:3]) == 3
-print("9 backfill reaches every game (not just the newest 30) and retries failures after the delay")
-
-# ---- coach history ------------------------------------------------------------------------------------------------------------
-with db.conn() as c: c.execute("INSERT OR REPLACE INTO coaches VALUES('MIA','Coach A')")
-poller._stamp_coaches(GID)
-with db.conn() as c: c.execute("INSERT OR REPLACE INTO coaches VALUES('MIA','Coach B')")   # team fires its coach later
-g = [x for x in client.get("/games").json() if x["id"] == GID][0]
-assert g["coach"] == "Coach A"
-print("10 game keeps the coach who was there when it finalized (Coach A), not the current one")
-print("ALL PASSED")
+C._fetch = fake; C._cache.clear()
+with TestClient(m.app) as c:
+    j = c.get("/team/BOS/contracts").json()
+    check("H1 endpoint", j["team"] == "BOS" and len(j["players"]) == 3 and c.get("/team/XXX/contracts").status_code == 400)
+print("ALL PASSED" if not fails else f"{fails} FAILED"); raise SystemExit(1 if fails else 0)

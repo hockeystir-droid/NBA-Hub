@@ -8,7 +8,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   p.on("pageerror", e => errs.push(e.message));
   const vis = id => p.evaluate(i => document.getElementById(i).style.display !== "none", id);
   await p.goto(BASE + "/?t=1#team-MIA"); await p.waitForTimeout(1800);
-  check("C1 five tabs, Overview first and showing", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Preview,Stats,Schedule,History,Clutch" && document.querySelector("#tmTabs button.on").textContent === "Overview") && await vis("tmOv") && !(await vis("tmSc")) && !(await vis("tmHi")));
+  check("C1 seven tabs, Overview first and showing", await p.evaluate(() => [...document.querySelectorAll("#tmTabs button")].map(b => b.textContent).join() === "Overview,Preview,Stats,Schedule,Contracts,History,Clutch" && document.querySelector("#tmTabs button.on").textContent === "Overview") && await vis("tmOv") && !(await vis("tmSc")) && !(await vis("tmHi")));
   const col = await p.evaluate(() => getComputedStyle(document.getElementById("teamView")).getPropertyValue("--green").trim());
   const colBos = await (async () => { await p.goto(BASE + "/?t=2#team-BOS"); await p.waitForTimeout(1200); return p.evaluate(() => getComputedStyle(document.getElementById("teamView")).getPropertyValue("--green").trim()) })();
   await p.goto(BASE + "/?t=3#team-MIA"); await p.waitForTimeout(1200);
