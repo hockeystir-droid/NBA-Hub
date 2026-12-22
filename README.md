@@ -271,3 +271,9 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 - Hot hand: S/M/L strips, 5/8/16/All players, scrollable, click a block or a name for details.
 - Shot charts: Dashboard and Share (pie) views. Head to head: Shot mix pies. Player page: pies under Shot diet. Stats > Charts: Team share (pie).
 - Click a comparison chart to open it large (zoom/pan with the gear).
+
+## More chart types
+- Shot charts: Ridgeline, Beeswarm, Assist flow (Sankey), Shot quality heat map metric.
+- Stats > Charts: Treemap, Dumbbell, Slope chart, Percentile pizza.
+- Lineups page: on/off bars, lineup bubbles, chord diagram of who plays together.
+- Team page: Four factors (Stats tab), season calendar (Schedule tab). Game page: margin waterfall.
