@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod, admin as adminmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -505,6 +505,23 @@ def stars_get():
 @app.post("/stars/sync", dependencies=[Depends(passcodemod.require)])
 def stars_sync(p: starsmod.StarSync):
     return starsmod.sync(p)
+
+# ---- admin page (see app/admin.py) -------------------------------------
+@app.get("/admin/status", dependencies=[Depends(adminmod.guard)])
+def admin_status():
+    return adminmod.status()
+
+@app.post("/admin/integrity", dependencies=[Depends(adminmod.guard)])
+def admin_integrity():
+    return adminmod.integrity()
+
+@app.post("/admin/clear-caches", dependencies=[Depends(adminmod.guard)])
+def admin_clear_caches():
+    return adminmod.clear_caches()
+
+@app.post("/admin/backup", dependencies=[Depends(adminmod.guard)])
+def admin_backup():
+    return adminmod.backup()
 
 @app.get("/health")
 def health():

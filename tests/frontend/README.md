@@ -76,3 +76,4 @@ node smoke_pcharts.js / smoke_tgcharts.js : player-page and team-schedule chart 
 - `smoke_pwa.js` - install as an app: manifest, service worker, offline shell (server must serve the real page).
 - smoke_digest.js: Starred > Daily digest (D1–D9).
 - smoke_pool.js: Games > Prediction pool and On this day (P1–P11, O1–O3).
+- smoke_admin.js: Server admin page (A1–A15); tests/test_admin.py: admin endpoints.

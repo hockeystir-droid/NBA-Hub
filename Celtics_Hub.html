@@ -502,6 +502,10 @@ body:not(.game) #gCharts{display:none!important}body.game #gCharts{grid-column:1
 .plC .ok{color:var(--green)}.plC .bad{color:#d9534f}.plC small{display:block;color:var(--mute);margin-top:5px;font-size:11px}
 .plS{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}.plS div{text-align:center}.plS b{display:block;font-size:22px}.plS small{color:var(--mute);font-size:11px}
 .otY{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.otY .y{font-weight:800;width:46px}.otY a{color:inherit}
+
+.adG{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.adK{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}.adK:first-of-type{border-top:0}.adK span:last-child{font-weight:700;text-align:right;word-break:break-word}
+.adW{border:1px solid #d9534f;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;background:color-mix(in srgb,#d9534f 12%,transparent)}.adO{border:1px solid var(--green);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;background:color-mix(in srgb,var(--green) 12%,transparent)}
+.adP{white-space:pre-wrap;font:12px ui-monospace,monospace;margin:6px 0 0;opacity:.85}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -599,6 +603,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card lgplay"><div><b>Daily Immaculate Grid</b><div class="note" style="margin:2px 0 0">Nine squares, eleven guesses, no repeats.</div></div><button type="button" class="fbtn" data-go="grid">Play</button></div>
 </div>
 </section>
+<section id="adminView" style="display:none"><div id="adBody"></div></section>
 <section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
@@ -717,7 +722,7 @@ const API=window.CELTICS_API||"";
 // Sync passcode: the server can lock /stars, /notes and /gamesync behind one passcode (SYNC_PASSCODE in .env). Every request to them carries
 // the one saved on this device; when the server says no, a small bar asks for it once.
 (function(){
- const PRIV=/^\/(stars|notes|gamesync)(\/|$)/,KEY="celticsHub.pass",_f=window.fetch.bind(window);
+ const PRIV=/^\/(stars|notes|gamesync|admin)(\/|$)/,KEY="celticsHub.pass",_f=window.fetch.bind(window);
  const get=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return""}};
  function bar(status){
   if(!document.body)return;let b=document.getElementById("passBar");
@@ -3048,13 +3053,13 @@ function pxRoute(r){
 function route(){
  const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?"),h=qi<0?raw:raw.slice(0,qi),seg=h.split("-"),s0=seg[0];
  const nq=qi>=0?applyQuery(raw.slice(qi+1)):0;
- let r=s0==="shots"?"shots":s0==="starred"?"starred":s0==="live"?"live":s0==="league"?"league":s0==="grid"?"grid":s0==="games"?"games":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
+ let r=s0==="shots"?"shots":s0==="starred"?"starred":s0==="live"?"live":s0==="league"?"league":s0==="grid"?"grid":s0==="games"?"games":s0==="admin"?"admin":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
  // a link like #home?view=passes&... carries chart settings: send it to the chart page they belong to
  if(r==="home"&&nq>0&&(s0===""||s0==="home")){r="shots";history.replaceState(null,"",location.pathname+location.search+"#shots?"+raw.slice(qi+1))}
  CUR=r;
  const gid=r==="game"?decodeURIComponent(h.slice(5)):null,pid=r==="player"?decodeURIComponent(h.slice(7)):null;
- GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid"||r==="games"||r==="starred"||r==="live");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
- const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",games:"gamesView",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView",starred:"starredView",live:"liveView"};
+ GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid"||r==="games"||r==="admin"||r==="starred"||r==="live");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
+ const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",games:"gamesView",admin:"adminView",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView",starred:"starredView",live:"liveView"};
  Object.keys(V).forEach(k=>$(V[k]).style.display=r===k?"":"none");
  $("chartView").style.display=(r==="shots"||r==="game")?"":"none";
  fClose();$("fbar").style.display=(r==="shots"||r==="stats"||r==="lineups"||r==="compare"||r==="game")?"":"none";
@@ -3063,6 +3068,7 @@ function route(){
  if(r==="league"&&window.leagueEnter)leagueEnter();
  if(r==="grid"&&window.gridEnter)gridEnter();
  if(r==="games"&&window.gamesEnter)gamesEnter(seg[1]||"");
+ if(r==="admin"&&window.adminEnter)adminEnter();
  if(r==="starred"&&window.renderStarred)renderStarred();
  if(r!=="live"&&window.lvStop)lvStop();
  if(r==="live"&&window.liveEnter)liveEnter();
@@ -5511,7 +5517,7 @@ function gmModeBar(id){const s=gmStat(id),done=gmRec(id);return`<div class="gmTo
 // ---------- hub
 function gmHub(){
  const day=gmDay(),cards=GM_LIST.map(g=>{const s=gmStat(g.id),r=gmRec(g.id,day);return`<a class="gmCard" href="#games-${g.id}"><span class="gmIc" aria-hidden="true">${g.i}</span><span><b>${eh(g.t)}</b><small>${eh(g.d)}</small><em>${g.em?g.em():(r&&r.done?"\u2714 done today":"new today")+" \u00b7 streak "+s.streak+" \u00b7 best "+s.best}</em></span></a>`}).join("");
- $("gmBody").innerHTML=`<div class="card"><div class="lbl" style="margin-top:0">Games</div><p class="note" style="margin:0 0 10px">A new daily puzzle for each game at 6:00 AM ET, plus unlimited practice. Streaks and results are saved on this device.</p><div class="gmGrid">${cards}<a class="gmCard" href="#grid"><span class="gmIc" aria-hidden="true">\u{1F9E9}</span><span><b>Immaculate Grid</b><small>The daily 3 by 3 player grid.</small><em>opens the Grid page</em></span></a></div></div>${typeof pwaCard==="function"?pwaCard():""}`}
+ $("gmBody").innerHTML=`<div class="card"><div class="lbl" style="margin-top:0">Games</div><p class="note" style="margin:0 0 10px">A new daily puzzle for each game at 6:00 AM ET, plus unlimited practice. Streaks and results are saved on this device.</p><div class="gmGrid">${cards}<a class="gmCard" href="#grid"><span class="gmIc" aria-hidden="true">\u{1F9E9}</span><span><b>Immaculate Grid</b><small>The daily 3 by 3 player grid.</small><em>opens the Grid page</em></span></a></div></div>${typeof pwaCard==="function"?pwaCard():""}<p class="note" style="text-align:center;margin:14px 0 4px"><a class="lnk" href="#admin">Server admin</a></p>`}
 // ---------- Cryptoquip
 const CQ_FACTS=["WILT CHAMBERLAIN SCORED 100 POINTS IN A SINGLE GAME ON MARCH 2 1962","THE BOSTON CELTICS WON EIGHT STRAIGHT NBA TITLES FROM 1959 TO 1966","BILL RUSSELL WON ELEVEN NBA CHAMPIONSHIPS IN THIRTEEN SEASONS","THE SHOT CLOCK IS TWENTY FOUR SECONDS LONG","MICHAEL JORDAN WON SIX FINALS MVP AWARDS IN SIX FINALS APPEARANCES","STEPHEN CURRY HAS MADE MORE THREE POINTERS THAN ANYONE IN NBA HISTORY","THE LARRY OBRIEN TROPHY IS AWARDED TO THE NBA CHAMPIONS","THE BOSTON CELTICS WON THEIR EIGHTEENTH CHAMPIONSHIP IN 2024","EVERY NBA TEAM PLAYS EIGHTY TWO REGULAR SEASON GAMES","THE NBA WAS FOUNDED IN 1946 AS THE BASKETBALL ASSOCIATION OF AMERICA","JAMES NAISMITH INVENTED BASKETBALL IN 1891 USING PEACH BASKETS","A BASKETBALL HOOP IS TEN FEET ABOVE THE FLOOR","THE THREE POINT LINE CAME TO THE NBA IN 1979","MAGIC JOHNSON WON A TITLE AS A ROOKIE AND WAS NAMED FINALS MVP","DIRK NOWITZKI LED DALLAS TO ITS FIRST NBA TITLE IN 2011","BOB COUSY WAS KNOWN AS THE HOUDINI OF THE HARDWOOD","LARRY BIRD WON THREE STRAIGHT MVP AWARDS FROM 1984 TO 1986","THE CELTICS BEAT THE LAKERS IN SIX GAMES IN THE 2008 NBA FINALS","KOBE BRYANT SCORED 81 POINTS AGAINST THE RAPTORS IN 2006","THE DREAM TEAM WON OLYMPIC GOLD IN BARCELONA IN 1992","RUSSELL WESTBROOK AVERAGED A TRIPLE DOUBLE FOR THE WHOLE 2016 17 SEASON","THE TORONTO RAPTORS WON THEIR FIRST NBA TITLE IN 2019","TIM DUNCAN WON FIVE CHAMPIONSHIPS WITH THE SAN ANTONIO SPURS","DENNIS RODMAN LED THE NBA IN REBOUNDING SEVEN SEASONS IN A ROW","OVERTIME PERIODS IN THE NBA LAST FIVE MINUTES","AN NBA GAME HAS FOUR QUARTERS OF TWELVE MINUTES EACH","THE NBA COURT IS NINETY FOUR FEET LONG AND FIFTY FEET WIDE","THE MILWAUKEE BUCKS WON THE NBA TITLE IN 2021 LED BY GIANNIS ANTETOKOUNMPO","THE FAMOUS CELTICS PARQUET FLOOR IS MADE FROM SMALL PIECES OF OAK","JOHN STOCKTON RETIRED AS THE ALL TIME LEADER IN ASSISTS AND STEALS","WILT CHAMBERLAIN AVERAGED MORE THAN FIFTY POINTS PER GAME IN THE 1961 62 SEASON","THE FIRST NBA DRAFT WAS HELD IN 1947"];
 const CRQ={plain:"",map:{},guess:{},sel:null,hints:0,done:false,msg:"",key:""};
@@ -5975,6 +5981,46 @@ document.addEventListener("click",e=>{
  const o=e.target.closest&&e.target.closest("#gamesView button[data-otgo]");if(o){const n=+o.dataset.otgo;OT.md=n?otShift(OT.md,n):otToday().slice(5);otLoad()}});
 GM_LIST.push({id:"pool",t:"Prediction pool",i:"\u{1F52E}",d:"Pick the winner of each game before tip-off and track your record.",em:()=>{if(PL.state==="idle"&&API)setTimeout(plLoad,0);const a=plTally();return a.n?a.c+" of "+a.n+" correct \u00b7 streak "+a.streak:"make your picks"}},{id:"today",t:"On this day",i:"\u{1F4C5}",d:"Games played on today\u2019s date in earlier seasons.",em:()=>"from your stored games"});
 Object.assign(GM_ENTER,{pool:()=>{plRender();plLoad()},today:()=>{if(!OT.md)OT.md=otToday().slice(5);otLoad()}});
+
+
+// ---- admin page: server health and a few safe maintenance actions (server side in app/admin.py) -----------------------------------
+const AD={d:null,state:"idle",msg:{},arm:"",armT:0};
+const adFmt=s=>{s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+"d "+h+"h":h?h+"h "+m+"m":m+"m"};
+async function adminEnter(){
+ AD.state="busy";adRender();
+ try{const r=await fetch(API+"/admin/status");if(r.status===401||r.status===429){AD.state="locked";adRender();return}if(r.status===403){AD.state="closed";AD.why=(await r.json().catch(()=>({}))).detail||"";adRender();return}
+  if(!r.ok)throw 0;AD.d=await r.json();AD.state="ok"}catch(e){AD.state="fail"}
+ if(CUR==="admin")adRender()}
+function adRender(){
+ const b=$("adBody");if(!b)return;
+ const head=`<div class="card"><div class="gmTop"><a class="lnk" href="#home" style="text-decoration:none">\u2190 Home</a></div><div class="lbl" style="margin-top:0">\u2699 Server admin</div>`;
+ if(AD.state==="busy"&&!AD.d){b.innerHTML=head+`<div class="note">Loading\u2026</div></div>`;return}
+ if(AD.state==="locked"){b.innerHTML=head+`<div class="note">Enter the passcode in the bar at the bottom of the page, then reload.</div></div>`;return}
+ if(AD.state==="closed"){b.innerHTML=head+`<div class="adW">${eh(AD.why||"Admin is not available from here.")}</div></div>`;return}
+ if(AD.state==="fail"||!AD.d){b.innerHTML=head+`<div class="note">Could not reach the server.</div></div>`;return}
+ const d=AD.d,db=d.db,k=(a,v)=>`<div class="adK"><span>${a}</span><span>${v}</span></div>`,bk=d.backup;
+ const bkMsg=!bk.repo?`<div class="adW">No backup folder found. See the README, "Back up the database", to set up the private backup repo.</div>`:!bk.count?`<div class="adW">The backup folder has no snapshots yet.</div>`:bk.age_hours>36?`<div class="adW">Last backup is ${bk.age_hours} hours old.</div>`:`<div class="adO">Backups look current.</div>`;
+ const msg=k=>AD.msg[k]?`<div class="adP">${eh(AD.msg[k])}</div>`:"";
+ const btn=(id,label)=>`<button type="button" class="fbtn${AD.arm===id?" alt":""}" data-adact="${id}">${AD.arm===id?"Tap again to confirm":label}</button>`;
+ const fs=Object.entries(d.feeds.reddit||{}).concat(Object.entries(d.feeds.news||{}));
+ b.innerHTML=head+`<div class="adG">
+ <div class="card" style="margin:0"><b>Server</b>${k("Uptime",adFmt(d.uptime_s))}${k("Season",eh(d.season||"?"))}${k("Default team",eh(d.team))}${k("Tracked teams",d.tracked_teams.length>8?d.tracked_teams.length+" teams":eh(d.tracked_teams.join(", ")))}${k("Almanac PDF",d.almanac_pdf?"present":"not found")}</div>
+ <div class="card" style="margin:0"><b>Security</b>${d.security.passcode_set?`<div class="adO">Sync passcode is set.</div>`:`<div class="adW">No SYNC_PASSCODE: starred players, notes and game progress are open to anyone who can reach the server.</div>`}${k("Reddit sign-in",d.security.reddit_oauth?"OAuth on":"anonymous (often blocked)")}${k("Allowed origins",eh(d.security.allowed_origins.join(", ")))}</div>
+ <div class="card" style="margin:0"><b>Database</b>${k("File",eh(db.path)+" \u00b7 "+db.mb+" MB")}${k("Write-ahead log",db.wal_mb+" MB")}${k("Games stored",db.tables.games)}${k("Finished / live / upcoming",(db.games_by_status["3"]||0)+" / "+(db.games_by_status["2"]||0)+" / "+(db.games_by_status["1"]||0))}${k("Oldest game",eh((db.oldest_game||"\u2013").slice(0,10)))}${k("Newest final",db.newest_final?eh(db.newest_final.away+" @ "+db.newest_final.home+" "+(db.newest_final.start_utc||"").slice(0,10)):"\u2013")}
+ <div style="margin-top:8px">${btn("integrity","Check integrity")}</div>${msg("integrity")}</div>
+ <div class="card" style="margin:0"><b>Rows</b>${Object.entries(db.tables).map(([t,n])=>k(eh(t),n==null?"\u2013":n.toLocaleString())).join("")}</div>
+ <div class="card" style="margin:0"><b>Backups</b>${bkMsg}${bk.latest?k("Latest",eh(bk.latest)+" \u00b7 "+bk.size_mb+" MB"):""}${bk.count?k("Snapshots kept",bk.count):""}<div style="margin-top:8px">${btn("backup","Back up now")}</div>${msg("backup")}</div>
+ <div class="card" style="margin:0"><b>Caches</b>${k("Cache files",d.caches.files+" \u00b7 "+d.caches.mb+" MB")}<p class="note" style="margin:6px 0">Clearing forgets saved NBA and news responses so they are fetched fresh. Games, stars, notes and streaks are not touched.</p>${btn("clear-caches","Clear caches")}${msg("clear-caches")}</div>
+ <div class="card" style="margin:0"><b>Feeds</b>${fs.length?fs.map(([a,v])=>k(eh(a),eh(v))).join(""):'<div class="note">No feed status yet.</div>'}</div></div></div>`}
+document.addEventListener("click",async e=>{
+ const t=e.target.closest&&e.target.closest("#adminView button[data-adact]");if(!t)return;const id=t.dataset.adact;
+ if(AD.arm!==id){AD.arm=id;clearTimeout(AD.armT);AD.armT=setTimeout(()=>{AD.arm="";adRender()},4000);adRender();return}
+ AD.arm="";clearTimeout(AD.armT);AD.msg[id]="Working\u2026";adRender();
+ try{const r=await fetch(API+"/admin/"+id,{method:"POST"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
+  AD.msg[id]=id==="integrity"?"Integrity check: "+j.result+" ("+j.pages+" pages)":id==="clear-caches"?"Cleared "+j.memory_entries+" saved responses and "+j.files_removed+" cache files.":(j.ok?"Done.\n":"Failed.\n")+(j.output||"");
+  if(id!=="integrity"){const r2=await fetch(API+"/admin/status");if(r2.ok)AD.d=await r2.json()}}catch(err){AD.msg[id]="That did not work ("+err.message+")."}
+ if(CUR==="admin")adRender()});
+window.adminEnter=adminEnter;
 
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];

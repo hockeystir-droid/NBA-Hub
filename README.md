@@ -222,3 +222,6 @@ Offline mode needs https (your ngrok address) or localhost; over plain `http://1
 
 ## Prediction pool and On this day
 Both live in the Games tab. `/pool/slate?dates=` returns each ET date's games; `/onthisday?md=MM-DD` returns earlier finished games for that date from your own database. Picks are saved with the Games progress and sync through `/gamesync`.
+
+## Server admin
+Open `#admin` (also linked at the bottom of the Games tab). It shows uptime, database size and row counts, backup age, cache size, passcode status and feed status, with confirm-twice buttons for: integrity check, back up now (runs `scripts.backup_db`), and clear caches. With `SYNC_PASSCODE` set it needs the passcode; with none set it only works on the server machine itself, never through the tunnel. It never shows secret values.
