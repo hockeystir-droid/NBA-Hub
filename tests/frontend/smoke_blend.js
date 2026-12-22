@@ -49,13 +49,19 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   // hot hand
   await p.goto(BASE + "/?bl=3#shots"); await p.waitForTimeout(2500);
   await set("Hot hand"); await p.waitForTimeout(500);
-  check("H1 strips are scrollable and bigger", await p.evaluate(() => { const w = document.querySelector(".hhWrap"); const r = document.querySelector(".hhC"); return !!w && getComputedStyle(w).overflowX === "auto" && !!r && +r.getAttribute("height") >= 28 }));
+  check("H1 the featured strip is big (wraps, full width, tall cells)", await p.evaluate(() => { const v = document.querySelector(".hhBig"), r = document.querySelector(".hhBig .hhC"); if (!v || !r) return false; const w = v.getBoundingClientRect().width, h = v.getBoundingClientRect().height, cr = r.getBoundingClientRect(); return w > 500 && h > 100 && cr.height > 14 && cr.width > 8 }));
+  check("H1b other players are thin overview strips", await p.evaluate(() => document.querySelectorAll(".hhFeat").length >= 1));
   await p.evaluate(() => document.querySelector('[data-hhs="size"][data-v="L"]').click()); await p.waitForTimeout(300);
-  check("H2 size L widens cells", await p.evaluate(() => HH.size === "L" && +document.querySelector(".hhC").getAttribute("height") === 44));
+  check("H2 size L makes cells bigger", await p.evaluate(() => HH.size === "L" && +document.querySelector(".hhBig .hhC").getAttribute("height") === 40));
+  check("H2b top streaks: highlight boxes and chips (hot and cold)", await p.evaluate(() => document.querySelectorAll(".hhBig rect[stroke='#ffd43b']").length >= 1 && document.querySelectorAll(".hhBig rect[stroke='#6ecbff']").length >= 1 && document.querySelectorAll(".hhKb.hot").length >= 1 && document.querySelectorAll(".hhKb.cold").length >= 1));
+  await p.evaluate(() => document.querySelector(".hhKb").click()); await p.waitForTimeout(300);
+  check("H2c clicking a streak chip selects its first shot", await p.evaluate(() => !!document.querySelector(".hhC.sel") && /Last 10 shots/.test(document.querySelector(".hhDet").textContent)));
   await p.evaluate(() => document.querySelector(".hhC").dispatchEvent(new MouseEvent("click", { bubbles: true }))); await p.waitForTimeout(300);
   check("H3 click a block shows shot details", await p.evaluate(() => !!document.querySelector(".hhDet") && /Last 10 shots/.test(document.querySelector(".hhDet").textContent) && !!document.querySelector(".hhC.sel")));
-  await p.evaluate(() => document.querySelector(".hhN").click()); await p.waitForTimeout(300);
-  check("H4 click a name shows strip summary", await p.evaluate(() => /strip summary/.test(document.body.textContent) && /Longest make streak/.test(document.querySelector(".hhDet:last-of-type").textContent)));
+  check("H4 strip summary shown for the featured player", await p.evaluate(() => /strip summary/.test(document.body.textContent) && /Longest make streak/.test(document.body.textContent)));
+  const f1 = await p.evaluate(() => { const h = document.querySelector(".hhFeat"); const id = h && h.dataset.hhn; if (h) h.dispatchEvent(new MouseEvent("click", { bubbles: true })); return id });
+  await p.waitForTimeout(300);
+  check("H5 clicking an overview strip features that player", await p.evaluate(id => String(HH.pid) === String(id) && document.querySelectorAll(".hhBig").length === 1, f1));
   await p.screenshot({ path: "/tmp/claude-0/s/522987828929/scratchpad/hot.png" });
   // dashboard
   await set("Dashboard"); await p.waitForTimeout(500);
