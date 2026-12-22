@@ -511,23 +511,23 @@ body:not(.game) #gCharts{display:none!important}body.game #gCharts{grid-column:1
 .ctT{width:100%;border-collapse:collapse;font-size:13px}.ctT th,.ctT td{padding:6px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}.ctT th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.ctT .l{text-align:left}.ctT sup{font-size:9px;color:var(--gold);font-weight:700;margin-left:2px}
 
 /* customizable home */
-#homeView{--hw:760px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:14px;align-content:start}
+.lkRoot{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:14px;align-content:start}#homeView{--hw:760px}
 body.home #homeView{max-width:var(--hw)}
-#homeView>*{grid-column:1/-1}
-#homeView>.hsec{grid-column:span var(--hs,12);min-width:0;position:relative}
-@media (max-width:759px){#homeView>.hsec{grid-column:1/-1}}
-#homeView>.hsec.hsEmpty{display:none}
+.lkRoot>*{grid-column:1/-1}
+.lkRoot>.hsec{grid-column:span var(--hs,12);min-width:0;position:relative}
+@media (max-width:759px){.lkRoot>.hsec{grid-column:1/-1}}
+.lkRoot>.hsec.hsEmpty{display:none}
 .hsin{min-width:0}.hsec[data-h="S"]>.hsin{max-height:220px;overflow:auto}.hsec[data-h="M"]>.hsin{max-height:380px;overflow:auto}.hsec[data-h="L"]>.hsin{max-height:600px;overflow:auto}
-#hsHead{display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
-#hsHead button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer}
-#hsHead .on{border-color:var(--green)}
-#hsTray{display:none;margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:12px;font-size:13px}
-body.hsEdit #hsTray{display:block}
-#hsTray button{margin:3px 4px 3px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer}
+.hsHead{display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.hsHead button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer}
+.hsHead .on{border-color:var(--green)}
+.hsTray{display:none;margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:12px;font-size:13px}
+.hsEditing>.hsTray{display:block}
+.hsTray button{margin:3px 4px 3px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer}
 .hsbar{display:none}
-body.hsEdit .hsec{outline:2px dashed color-mix(in srgb,var(--green) 55%,transparent);outline-offset:4px;border-radius:12px;margin-top:14px}
-body.hsEdit .hsec.hsDrag{opacity:.55}
-body.hsEdit .hsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--tile);border-radius:10px;padding:5px 6px;margin-bottom:6px;font-size:12px}
+.hsEditing>.hsec{outline:2px dashed color-mix(in srgb,var(--green) 55%,transparent);outline-offset:4px;border-radius:12px;margin-top:14px}
+.hsEditing>.hsec.hsDrag{opacity:.55}
+.hsEditing>.hsec>.hsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--tile);border-radius:10px;padding:5px 6px;margin-bottom:6px;font-size:12px}
 .hsbar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer;min-width:28px}
 .hsbar button.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,transparent)}
 .hsbar .hg{cursor:grab;touch-action:none;font-size:15px;line-height:1}.hsbar b{margin-right:4px}.hsbar .sp{flex:1}
@@ -6085,74 +6085,78 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 window.tmContracts=tmContracts;
 
 
-// ---- customizable home: move, resize, hide and add sections (saved on this device) -----------------------------------------------
-const HS_DEF=[["latest","Latest game"],["leaders","Stat leaders"],["shots","Shot charts"],["recent","Recent games"],["upcoming","Upcoming games"],["news","News"],["reddit","Reddit"]];
+// ---- customizable pages (Home, team Overview, game page): move, resize, hide and add sections (saved on this device) --------------------
 const HS_W=[[12,"Full"],[8,"\u2154"],[6,"\u00bd"],[4,"\u2153"]],HS_H=[["auto","Auto"],["S","S"],["M","M"],["L","L"]],HS_PAGE=[["S","Standard","760px"],["M","Wide","1120px"],["L","Full","1440px"]];
 const HS_CH=[["net","Margin"],["pts","Points"],["win","Win %"],["roll","Trend"]];
-const HSL={ord:[],w:{},h:{},hide:[],page:"S",charts:{},nc:0,edit:false,drag:null};
-const hsKey="celticsHub.homeLayout";
-function hsLoad(){try{const v=JSON.parse(localStorage.getItem(hsKey)||"null");if(v&&typeof v==="object"){["ord","hide"].forEach(k=>{if(Array.isArray(v[k]))HSL[k]=v[k].filter(x=>typeof x==="string")});["w","h","charts"].forEach(k=>{if(v[k]&&typeof v[k]==="object")HSL[k]=v[k]});if(HS_PAGE.some(x=>x[0]===v.page))HSL.page=v.page;HSL.nc=+v.nc||0}}catch(e){}}
-const hsSave=()=>{try{localStorage.setItem(hsKey,JSON.stringify({ord:HSL.ord,w:HSL.w,h:HSL.h,hide:HSL.hide,page:HSL.page,charts:HSL.charts,nc:HSL.nc}))}catch(e){}};
-const hsName=id=>(HS_DEF.find(x=>x[0]===id)||[0,"Chart"])[1];
-const hsEl=id=>document.querySelector('#homeView>.hsec[data-hs="'+id+'"]');
-function hsWrap(){
- const hv=$("homeView");if(!hv||hv.dataset.hsInit)return;hv.dataset.hsInit="1";
- const kids=[...hv.children],mk=(id,els)=>{const d=document.createElement("div");d.className="hsec";d.dataset.hs=id;const bar=document.createElement("div");bar.className="hsbar";const inn=document.createElement("div");inn.className="hsin";els.forEach(e=>inn.appendChild(e));d.append(bar,inn);return d};
- const take=(a,b)=>kids.slice(a,b);
- const idx=sel=>kids.indexOf(hv.querySelector(sel));
- const parts={latest:take(idx("#hero")-1,idx("#mvpBanner")+1),leaders:take(idx("#leaders")?kids.indexOf($("leaders").closest(".card"))-1:0,kids.indexOf($("leaders").closest(".card"))+1),
-  shots:null,recent:[kids[kids.indexOf($("recentW"))-1],$("recentW")],upcoming:[kids[kids.indexOf($("next"))-1],$("next")],news:[$("newsH"),$("newsCard")],reddit:[$("redditH"),$("redditCard")]};
- const shotsCard=kids.find(k=>k.classList&&k.classList.contains("card")&&k.querySelector("[data-go^='shots-view']"));parts.shots=[kids[kids.indexOf(shotsCard)-1],shotsCard];
- const head=document.createElement("div");head.id="hsHead";head.innerHTML='<button type="button" id="hsEditBtn">\u2699 Customize</button>';
- const tray=document.createElement("div");tray.id="hsTray";
- hv.append(head,tray);
- HS_DEF.forEach(([id])=>{const els=(parts[id]||[]).filter(Boolean);if(!els.length)return;hv.appendChild(mk(id,els))});
- try{new MutationObserver(()=>hsEmpty()).observe(hv,{subtree:true,attributes:true,attributeFilter:["style"]})}catch(e){}
+const LK={inst:{},drag:null};
+function lkMake(cfg){
+ const S={cfg,ord:[],w:{},h:{},hide:[],page:"S",charts:{},nc:0,edit:false,init:false};
+ const key=cfg.store||("celticsHub.layout."+cfg.key);
+ const root=()=>document.getElementById(cfg.root);
+ const name=id=>(cfg.def.find(x=>x[0]===id)||[0,"Chart"])[1];
+ const el=id=>[...root().children].find(x=>x.classList.contains("hsec")&&x.dataset.hs===id)||null;
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify({ord:S.ord,w:S.w,h:S.h,hide:S.hide,page:S.page,charts:S.charts,nc:S.nc}))}catch(e){}};
+ try{const v=JSON.parse(localStorage.getItem(key)||"null");if(v&&typeof v==="object"){["ord","hide"].forEach(k=>{if(Array.isArray(v[k]))S[k]=v[k].filter(x=>typeof x==="string")});["w","h"].forEach(k=>{if(v[k]&&typeof v[k]==="object")S[k]=v[k]});if(cfg.charts&&v.charts&&typeof v.charts==="object")S.charts=v.charts;if(cfg.page&&HS_PAGE.some(x=>x[0]===v.page))S.page=v.page;S.nc=+v.nc||0}}catch(e){}
+ S.wrap=()=>{
+  const hv=root();if(!hv||S.init)return;S.init=true;hv.classList.add("lkRoot");hv.dataset.lk=cfg.key;
+  const parts=cfg.parts();
+  const mk=(id,els)=>{const d=document.createElement("div");d.className="hsec";d.dataset.hs=id;const bar=document.createElement("div");bar.className="hsbar";const inn=document.createElement("div");inn.className="hsin";els.forEach(e=>inn.appendChild(e));d.append(bar,inn);return d};
+  const head=document.createElement("div");head.className="hsHead";head.innerHTML='<button type="button" class="hsEditBtn">\u2699 Customize</button>';
+  const tray=document.createElement("div");tray.className="hsTray";
+  const secs=cfg.def.map(([id])=>{const els=(parts[id]||[]).filter(Boolean);return els.length?mk(id,els):null}).filter(Boolean);
+  const first=[...hv.children][0];
+  hv.insertBefore(head,first&&first.parentNode===hv?first:null);hv.insertBefore(tray,first&&first.parentNode===hv?first:null);
+  secs.forEach(d=>hv.appendChild(d));
+  try{new MutationObserver(()=>S.empty()).observe(hv,{subtree:true,attributes:true,attributeFilter:["style"]})}catch(e){}
+ };
+ S.chartSec=id=>{let d=el(id);if(d)return d;d=document.createElement("div");d.className="hsec";d.dataset.hs=id;d.innerHTML='<div class="hsbar"></div><div class="hsin"><div class="note">Loading chart\u2026</div></div>';root().appendChild(d);return d};
+ S.apply=()=>{
+  const hv=root();if(!hv||!S.init)return;
+  const ids=[...cfg.def.filter(x=>el(x[0])).map(x=>x[0]),...Object.keys(S.charts)];
+  const order=S.ord.filter(x=>ids.includes(x));ids.forEach(x=>{if(!order.includes(x))order.push(x)});S.ord=order;
+  Object.keys(S.charts).forEach(id=>S.chartSec(id));
+  order.forEach(id=>{const d=el(id);if(d)hv.appendChild(d)});
+  if(cfg.page)hv.style.setProperty("--hw",(HS_PAGE.find(x=>x[0]===S.page)||HS_PAGE[0])[2]);
+  order.forEach(id=>{const d=el(id);if(!d)return;
+   d.style.setProperty("--hs",S.w[id]||12);d.dataset.h=S.h[id]||"auto";d.style.display=S.hide.includes(id)?"none":"";
+   d.querySelector(".hsbar").innerHTML=`<span class="hg" data-hsdrag="${id}" title="Drag to move" aria-label="Drag to move ${eh(name(id))}">\u2830</span><b>${eh(name(id))}</b><button type="button" data-hsmv="-1:${id}" aria-label="Move up">\u2191</button><button type="button" data-hsmv="1:${id}" aria-label="Move down">\u2193</button><span class="sp"></span>`
+    +"Width "+HS_W.map(([v,l])=>`<button type="button" class="${(S.w[id]||12)===v?"on":""}" data-hsw="${v}:${id}">${l}</button>`).join("")+" Height "+HS_H.map(([v,l])=>`<button type="button" class="${(S.h[id]||"auto")===v?"on":""}" data-hsh="${v}:${id}">${l}</button>`).join("")
+    +(id.startsWith("chart")?`<button type="button" data-hsrm="${id}">Remove</button>`:`<button type="button" data-hshide="${id}">Hide</button>`)});
+  const tray=hv.querySelector(".hsTray");if(tray){tray.innerHTML=(cfg.page?`<b>Page width</b> ${HS_PAGE.map(([v,l])=>`<button type="button" class="${S.page===v?"on":""}" data-hspage="${v}">${l}</button>`).join("")}`:"")+`<div style="margin-top:6px">${cfg.charts?`<b>Add</b> <button type="button" data-hsadd="1">+ Chart section</button> `:""}<button type="button" data-hsreset="1">Reset layout</button></div>`
+   +(S.hide.length?`<div style="margin-top:6px"><b>Hidden</b> ${S.hide.map(id=>`<button type="button" data-hsshow="${id}">+ ${eh(name(id))}</button>`).join("")}</div>`:"")+`<div class="note">Drag the \u2830 handle, or use \u2191 \u2193, to reorder. Put what matters most at the top. Saved on this device.</div>`}
+  const b=hv.querySelector(".hsEditBtn");if(b){b.textContent=S.edit?"\u2714 Done":"\u2699 Customize";b.classList.toggle("on",S.edit)}
+  hv.classList.toggle("hsEditing",S.edit);document.body.classList.toggle("hsEdit",!!document.querySelector(".lkRoot.hsEditing"));
+  S.empty();if(cfg.charts)hsCharts(S)};
+ S.empty=()=>{const hv=root();if(!hv)return;[...hv.children].filter(d=>d.classList.contains("hsec")).forEach(d=>{if(d.dataset.hs.startsWith("chart")){d.classList.remove("hsEmpty");return}const any=[...d.querySelectorAll(".hsin>*")].some(e=>e.style.display!=="none");d.classList.toggle("hsEmpty",!any&&!S.edit)})};
+ S.mv=(id,dir)=>{const vis=S.ord.filter(x=>!S.hide.includes(x)),j=vis.indexOf(id)+dir;if(j<0||j>=vis.length)return;const oi=S.ord.indexOf(vis[j]),i=S.ord.indexOf(id);S.ord.splice(i,1);S.ord.splice(oi,0,id);save();S.apply();const d=el(id);if(d&&d.scrollIntoView)d.scrollIntoView({block:"nearest"})};
+ S.act=(d,t)=>{
+  if(t.classList.contains("hsEditBtn")){S.edit=!S.edit;S.apply();return}
+  if(d.hsmv){const[a,id]=d.hsmv.split(":");S.mv(id,+a);return}
+  if(d.hsw){const[v,id]=d.hsw.split(":");S.w[id]=+v;save();S.apply();return}
+  if(d.hsh){const[v,id]=d.hsh.split(":");S.h[id]=v;save();S.apply();return}
+  if(d.hshide){S.hide.push(d.hshide);save();S.apply();return}
+  if(d.hsshow){S.hide=S.hide.filter(x=>x!==d.hsshow);save();S.apply();return}
+  if(d.hsrm){delete S.charts[d.hsrm];const e=el(d.hsrm);if(e)e.remove();S.ord=S.ord.filter(x=>x!==d.hsrm);save();S.apply();return}
+  if(d.hspage){S.page=d.hspage;save();S.apply();return}
+  if(d.hsadd){const id="chart"+(++S.nc);S.charts[id]={view:"net"};S.ord.unshift(id);S.w[id]=6;save();S.apply();return}
+  if(d.hsreset){S.ord=[];S.w={};S.h={};S.hide=[];S.page="S";Object.keys(S.charts).forEach(id=>{const e=el(id);if(e)e.remove()});S.charts={};save();S.apply();return}
+  if(d.hcv){const[id,v]=d.hcv.split(":");if(S.charts[id]){S.charts[id].view=v;save();hsCharts(S)}return}
+ };
+ S.el=el;S.root=root;S.save=save;LK.inst[cfg.key]=S;
+ return S;
 }
-function hsChartSec(id){let d=hsEl(id);if(d)return d;d=document.createElement("div");d.className="hsec";d.dataset.hs=id;d.innerHTML='<div class="hsbar"></div><div class="hsin"><div class="note">Loading chart\u2026</div></div>';$("homeView").appendChild(d);return d}
-function hsApply(){
- const hv=$("homeView");if(!hv||!hv.dataset.hsInit)return;
- const ids=[...HS_DEF.map(x=>x[0]),...Object.keys(HSL.charts)];
- const order=HSL.ord.filter(x=>ids.includes(x));ids.forEach(x=>{if(!order.includes(x))order.push(x)});HSL.ord=order;
- Object.keys(HSL.charts).forEach(id=>hsChartSec(id));
- order.forEach(id=>{const d=hsEl(id);if(d)hv.appendChild(d)});
- hv.style.setProperty("--hw",(HS_PAGE.find(x=>x[0]===HSL.page)||HS_PAGE[0])[2]);
- order.forEach((id,i)=>{const d=hsEl(id);if(!d)return;
-  d.style.setProperty("--hs",HSL.w[id]||12);d.dataset.h=HSL.h[id]||"auto";d.style.display=HSL.hide.includes(id)?"none":"";
-  d.querySelector(".hsbar").innerHTML=`<span class="hg" data-hsdrag="${id}" title="Drag to move" aria-label="Drag to move ${eh(hsName(id))}">\u2830</span><b>${eh(hsName(id))}</b><button type="button" data-hsmv="-1:${id}" aria-label="Move up">\u2191</button><button type="button" data-hsmv="1:${id}" aria-label="Move down">\u2193</button><span class="sp"></span>`
-   +"Width "+HS_W.map(([v,l])=>`<button type="button" class="${(HSL.w[id]||12)===v?"on":""}" data-hsw="${v}:${id}">${l}</button>`).join("")+" Height "+HS_H.map(([v,l])=>`<button type="button" class="${(HSL.h[id]||"auto")===v?"on":""}" data-hsh="${v}:${id}">${l}</button>`).join("")
-   +(id.startsWith("chart")?`<button type="button" data-hsrm="${id}">Remove</button>`:`<button type="button" data-hshide="${id}">Hide</button>`)});
- const tray=$("hsTray");if(tray){tray.innerHTML=`<b>Page width</b> ${HS_PAGE.map(([v,l])=>`<button type="button" class="${HSL.page===v?"on":""}" data-hspage="${v}">${l}</button>`).join("")}<div style="margin-top:6px"><b>Add</b> <button type="button" data-hsadd="1">+ Chart section</button> <button type="button" data-hsreset="1">Reset layout</button></div>`
-  +(HSL.hide.length?`<div style="margin-top:6px"><b>Hidden</b> ${HSL.hide.map(id=>`<button type="button" data-hsshow="${id}">+ ${eh(hsName(id))}</button>`).join("")}</div>`:"")+`<div class="note">Drag the \u2830 handle, or use \u2191 \u2193, to reorder. Put what matters most at the top. Saved on this device.</div>`}
- const b=$("hsEditBtn");if(b){b.textContent=HSL.edit?"\u2714 Done":"\u2699 Customize";b.classList.toggle("on",HSL.edit)}
- document.body.classList.toggle("hsEdit",HSL.edit);
- hsEmpty();hsCharts()}
-function hsEmpty(){document.querySelectorAll("#homeView>.hsec").forEach(d=>{if(d.dataset.hs.startsWith("chart")){d.classList.remove("hsEmpty");return}const any=[...d.querySelectorAll(".hsin>*")].some(e=>e.style.display!=="none");d.classList.toggle("hsEmpty",!any&&!HSL.edit)})}
-const hsMv=(id,dir)=>{const i=HSL.ord.indexOf(id),vis=HSL.ord.filter(x=>!HSL.hide.includes(x)),j=vis.indexOf(id)+dir;if(j<0||j>=vis.length)return;const other=vis[j],oi=HSL.ord.indexOf(other);HSL.ord.splice(i,1);HSL.ord.splice(oi,0,id);hsSave();hsApply();const d=hsEl(id);if(d&&d.scrollIntoView)d.scrollIntoView({block:"nearest"})};
-document.addEventListener("click",e=>{
- const t=e.target.closest&&e.target.closest("#homeView button");if(!t)return;const d=t.dataset;
- if(t.id==="hsEditBtn"){HSL.edit=!HSL.edit;hsApply();return}
- if(d.hsmv){const[a,id]=d.hsmv.split(":");hsMv(id,+a);return}
- if(d.hsw){const[v,id]=d.hsw.split(":");HSL.w[id]=+v;hsSave();hsApply();return}
- if(d.hsh){const[v,id]=d.hsh.split(":");HSL.h[id]=v;hsSave();hsApply();return}
- if(d.hshide){HSL.hide.push(d.hshide);hsSave();hsApply();return}
- if(d.hsshow){HSL.hide=HSL.hide.filter(x=>x!==d.hsshow);hsSave();hsApply();return}
- if(d.hsrm){delete HSL.charts[d.hsrm];const el=hsEl(d.hsrm);if(el)el.remove();HSL.ord=HSL.ord.filter(x=>x!==d.hsrm);hsSave();hsApply();return}
- if(d.hspage){HSL.page=d.hspage;hsSave();hsApply();return}
- if(d.hsadd){const id="chart"+(++HSL.nc);HSL.charts[id]={view:"net"};HSL.ord.unshift(id);HSL.w[id]=6;hsSave();hsApply();return}
- if(d.hsreset){HSL.ord=[];HSL.w={};HSL.h={};HSL.hide=[];HSL.page="S";Object.keys(HSL.charts).forEach(id=>{const el=hsEl(id);if(el)el.remove()});HSL.charts={};hsSave();hsApply();return}
- if(d.hcv){const[id,v]=d.hcv.split(":");if(HSL.charts[id]){HSL.charts[id].view=v;hsSave();hsCharts()}return}
-});
+const lkOf=t=>{const r=t.closest&&t.closest(".lkRoot");return r?LK.inst[r.dataset.lk]:null};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".lkRoot button");if(!t)return;const S=lkOf(t);if(S)S.act(t.dataset,t)});
 // drag to reorder: grab the handle, move over another section
-document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("[data-hsdrag]");if(!g||!HSL.edit)return;e.preventDefault();HSL.drag=g.dataset.hsdrag;const d=hsEl(HSL.drag);if(d)d.classList.add("hsDrag");try{g.setPointerCapture(e.pointerId)}catch(x){}});
-document.addEventListener("pointermove",e=>{if(!HSL.drag)return;const me=hsEl(HSL.drag);if(!me)return;
- const secs=[...document.querySelectorAll("#homeView>.hsec")].filter(x=>x!==me&&x.style.display!=="none"&&!x.classList.contains("hsEmpty"));
+document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("[data-hsdrag]");if(!g)return;const S=lkOf(g);if(!S||!S.edit)return;e.preventDefault();LK.drag={S,id:g.dataset.hsdrag};const d=S.el(LK.drag.id);if(d)d.classList.add("hsDrag");try{g.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener("pointermove",e=>{if(!LK.drag)return;const{S,id}=LK.drag,me=S.el(id);if(!me)return;
+ const secs=[...S.root().children].filter(x=>x.classList.contains("hsec")&&x!==me&&x.style.display!=="none"&&!x.classList.contains("hsEmpty"));
  const over=secs.find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});if(!over)return;
  const r=over.getBoundingClientRect(),m0=me.getBoundingClientRect(),sameRow=Math.abs(r.top-m0.top)<20,after=sameRow?(e.clientX-r.left)/r.width>.5:(e.clientY-r.top)/r.height>.5;
- const next=after?over.nextElementSibling:over;if(next!==me&&me.nextElementSibling!==next)$("homeView").insertBefore(me,next)});
-const hsDragEnd=()=>{if(!HSL.drag)return;const d=hsEl(HSL.drag);if(d)d.classList.remove("hsDrag");HSL.drag=null;HSL.ord=[...document.querySelectorAll("#homeView>.hsec")].map(x=>x.dataset.hs);hsSave();hsApply()};
-document.addEventListener("pointerup",hsDragEnd);document.addEventListener("pointercancel",hsDragEnd);
-// chart sections: from the team's finished games
+ const next=after?over.nextElementSibling:over;if(next!==me&&me.nextElementSibling!==next)S.root().insertBefore(me,next)});
+const lkDragEnd=()=>{if(!LK.drag)return;const{S,id}=LK.drag;LK.drag=null;const d=S.el(id);if(d)d.classList.remove("hsDrag");S.ord=[...S.root().children].filter(x=>x.classList.contains("hsec")).map(x=>x.dataset.hs);S.save();S.apply()};
+document.addEventListener("pointerup",lkDragEnd);document.addEventListener("pointercancel",lkDragEnd);
+// chart sections (home): from the team's finished games
 const HC={games:null,busy:false};
 async function hsGames(){
  if(HC.games)return HC.games;if(HC.busy)return null;HC.busy=true;
@@ -6174,14 +6178,27 @@ function hcSvg(view,gs,H){
   out=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`+T(P.l-4,y(mx)+4,"+"+Math.round(mx))+T(P.l-4,y(-mx)+4,"-"+Math.round(mx))+line(r.map(y),"var(--green)")+`<text x="${P.l+4}" y="${P.t+10}" text-anchor="start">average margin, last 5 games</text>`}
  out+=T(P.l,H-4,eh(gs[0].date.slice(5)),"start")+T(W-P.r,H-4,eh(gs[n-1].date.slice(5)),"end");
  return`<svg class="hcS" viewBox="0 0 ${W} ${H}" role="img" aria-label="Season chart" style="height:${H}px" preserveAspectRatio="none">${out}</svg>`}
-async function hsCharts(){
- const ids=Object.keys(HSL.charts);if(!ids.length)return;
+async function hsCharts(S){
+ const ids=Object.keys(S.charts);if(!ids.length)return;
  const gs=await hsGames();if(!gs)return;
- ids.forEach(id=>{const d=hsEl(id);if(!d)return;const inn=d.querySelector(".hsin"),v=HSL.charts[id].view,H=HC_H[HSL.h[id]||"auto"];
+ ids.forEach(id=>{const d=S.el(id);if(!d)return;const inn=d.querySelector(".hsin"),v=S.charts[id].view,H=HC_H[S.h[id]||"auto"];
   inn.style.maxHeight="none";inn.style.overflow="visible";
   inn.innerHTML=`<h2>Season charts</h2><div class="card"><div class="hcW">${HS_CH.map(([k,l])=>`<button type="button" class="${k===v?"on":""}" data-hcv="${id}:${k}">${l}</button>`).join("")}</div>${hcSvg(v,gs,H)}<p class="note">${({net:"Final margin of each game, green for wins.",pts:"Points scored and allowed, game by game.",win:"Win percentage after each game.",roll:"Average margin over the last five games."})[v]} Celtics games from your server.</p></div>`})}
-hsLoad();hsWrap();hsApply();
-window.hsApply=hsApply;window.HSL=HSL;
+// the three pages
+const HSL=lkMake({key:"home",store:"celticsHub.homeLayout",root:"homeView",page:true,charts:true,
+ def:[["latest","Latest game"],["leaders","Stat leaders"],["shots","Shot charts"],["recent","Recent games"],["upcoming","Upcoming games"],["news","News"],["reddit","Reddit"]],
+ parts:()=>{const hv=$("homeView"),kids=[...hv.children],ix=e=>kids.indexOf(e),pre=e=>kids[ix(e)-1];
+  const lc=$("leaders").closest(".card"),shotsCard=kids.find(k=>k.classList&&k.classList.contains("card")&&k.querySelector("[data-go^='shots-view']"));
+  return{latest:kids.slice(ix($("hero"))-1,ix($("mvpBanner"))+1),leaders:[pre(lc),lc],shots:[pre(shotsCard),shotsCard],recent:[pre($("recentW")),$("recentW")],upcoming:[pre($("next")),$("next")],news:[$("newsH"),$("newsCard")],reddit:[$("redditH"),$("redditCard")]}}});
+const TML=lkMake({key:"team",root:"tmOv",
+ def:[["almanac","Almanac"],["leaders","Leaders"],["results","Results and next games"],["news","News"],["players","Players"],["standings","Standings and history"]],
+ parts:()=>{const hv=$("tmOv"),kids=[...hv.children],ix=e=>kids.indexOf(e),tm2=kids.filter(k=>k.classList.contains("tm2")),pl=$("tmPlayers").closest(".card");
+  return{almanac:[$("tmAlm")],leaders:[$("tmLead")],results:[tm2[0]],news:[$("tmNewsH"),$("tmNewsCard")],players:[kids[ix(pl)-1],pl],standings:[tm2[1]]}}});
+const GML=lkMake({key:"game",root:"gameView",
+ def:[["head","Game header"],["flow","Game flow"],["box","Box score"]],
+ parts:()=>({head:[$("gHead")],flow:[$("gFlow")],box:[$("gBox")]})});
+[HSL,TML,GML].forEach(S=>{try{S.wrap();S.apply()}catch(e){console.error("layout "+S.cfg.key,e)}});
+window.hsApply=HSL.apply;window.HSL=HSL;window.LK=LK;
 
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock"];
