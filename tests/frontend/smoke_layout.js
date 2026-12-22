@@ -44,12 +44,12 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("L17 Where group shows nine views", (await txt("#view button")).join("|") === "Heat map|Zones|Topographic|Radial|Lasso|Distance|Dashboard|Share|Defense");
   await p.click('#view button:has-text("Topographic")'); await p.waitForTimeout(500);
   await p.click('#vgroup button:has-text("When")'); await p.waitForTimeout(400);
-  check("L18 When shows its six views and selects the first", (await txt("#view button")).join("|") === "Quarters|Clock|Rolling|By game|Hot hand|Replay" && await p.evaluate(() => S.view === "Quarters"));
+  check("L18 When shows its seven views and selects the first", (await txt("#view button")).join("|") === "Quarters|Clock|Rolling|By game|Hot hand|Heat check|Replay" && await p.evaluate(() => S.view === "Quarters"));
   await p.click('#vgroup button:has-text("Where")'); await p.waitForTimeout(500);
   check("L19 going back to Where remembers Topographic", await p.evaluate(() => S.view === "Topographic"));
   const seen = [];
   for (const g of ["Where", "When", "Who"]) { await p.click(`#vgroup button:has-text("${g}")`); for (const v of await txt("#view button")) { await p.click(`#view button:has-text("${v}")`); await p.waitForTimeout(250); seen.push(await p.evaluate(() => S.view)); } }
-  check("L20 every view in the three groups is reachable", new Set(seen).size === 20, seen.join(","));
+  check("L20 every view in the three groups is reachable", new Set(seen).size === 21, seen.join(","));
   check("L21 the group follows a deep link to a hidden view", await p.evaluate(() => { S.view = "Passes"; ui(); return [...document.querySelectorAll("#vgroup button.on")].map(b => b.textContent).join() === "Who" }));
   await p.evaluate(() => { S.view = "Heat map"; ui() });
 

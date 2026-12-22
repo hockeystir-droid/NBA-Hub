@@ -562,6 +562,8 @@ body.home #homeView{max-width:var(--hw)}
 body.shots.gxv .split{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"court" "stats" "ext"!important}body.shots.gxv #stats{grid-template-columns:repeat(5,1fr)}
 body.shots.gxv #courtCard{max-width:none!important}
 .stAllB{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}.stAllB.on{background:var(--green);border-color:var(--green);color:#fff}.stAllS{margin:0 0 18px}.stAllS+.stAllS{border-top:1px solid var(--line);padding-top:14px}
+.hcGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}.hcCard{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}.hcCard.lv5{border-color:#ff5a1f;box-shadow:0 0 18px rgba(255,90,31,.35)}.hcCard.lv4{border-color:#ff7a18;box-shadow:0 0 12px rgba(255,122,24,.25)}.hcCard.lv3{border-color:#ffa733}.hcCard.lvc{border-color:#6ecbff}.hcFl{width:62px;flex:none}.hcF{width:62px;height:78px;display:block}.hcBody{flex:1;min-width:0}.hcN{font-size:14px}.hcTag{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-left:4px}.hcSc{font-size:12.5px;font-weight:700;margin:2px 0}.hcDots{display:flex;gap:2px;margin:4px 0;flex-wrap:wrap}.hcD{width:9px;height:9px;border-radius:50%;display:inline-block}.hcD.m{background:#2fb36a}.hcD.x{background:#e0524d;opacity:.55}.hcBody small{color:var(--mute);font-size:11px;line-height:1.35;display:block}.hcPie{text-align:center;flex:none}.hcPie small{display:block;font-size:9px;color:var(--mute);max-width:70px;line-height:1.2}
+@keyframes hcFlick{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.96,1.05) skewX(1.5deg)}50%{transform:scale(1.03,.97) skewX(-1deg)}75%{transform:scale(.98,1.04) skewX(1deg)}}@keyframes hcSpark{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-14px);opacity:0}}.flame{animation:hcFlick 1.3s ease-in-out infinite}.hcS{animation:hcSpark 1.6s ease-out infinite}.hcS1{animation-delay:.4s}.hcS2{animation-delay:.8s}.hcS3{animation-delay:1.2s}@media(prefers-reduced-motion:reduce){.flame,.hcS{animation:none}}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -850,7 +852,7 @@ const S={view:"Heat map",scope:"Team",pick:null,metric:"Points vs avg",blend:0,z
 let SHOTS=[],SEL_SIG="";
 const $=id=>document.getElementById(id);
 const QS=["All","Q1","Q2","Q3","Q4"];
-const VGROUPS=[["Where",["Heat map","Zones","Topographic","Radial","Lasso","Distance","Dashboard","Share","Defense"],"Where on the floor they shoot"],["How well",["Efficiency","Curve","Quality vs making","Spread","Clutch"],"How efficient the shots are"],["When",["Quarters","Clock","Rolling","By game","Hot hand","Replay"],"How it changes through a game and a season"],["Who",["Shooters","Passes","Ridgeline","Beeswarm","Assist flow"],"Who takes the shots and who sets them up"]];
+const VGROUPS=[["Where",["Heat map","Zones","Topographic","Radial","Lasso","Distance","Dashboard","Share","Defense"],"Where on the floor they shoot"],["How well",["Efficiency","Curve","Quality vs making","Spread","Clutch"],"How efficient the shots are"],["When",["Quarters","Clock","Rolling","By game","Hot hand","Heat check","Replay"],"How it changes through a game and a season"],["Who",["Shooters","Passes","Ridgeline","Beeswarm","Assist flow"],"Who takes the shots and who sets them up"]];
 const LASTV={};
 function tabs(el,items,cur,fn){
  $(el).innerHTML=items.map(t=>`<button class="${t===cur?"on":""}">${t}</button>`).join("");
@@ -3292,7 +3294,7 @@ function route(){
  if(r==="live"&&window.liveEnter)liveEnter();
  if(r!=="shots"&&r!=="game")rplay=false;
  if(r==="shots"){
-  const VW={ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
+  const VW={heatcheck:"Heat check",ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
   for(let i=1;i<seg.length;){
    if(seg[i]==="team"){S.scope="Team";S.pick=null;i++;continue}
    const k=seg[i],v=seg[i+1];i+=2;
@@ -3759,8 +3761,8 @@ function vizChanged(){applyViz();vizSave();vizSyncUi();syncUrl();if(vzRaf)cancel
 })();
 
 // ---- DEEP LINKS: filters, table, chart and style settings live in the URL hash (#shots?view=topo&last=10&margin=close)
-const VIEW_ALIAS={ridgeline:"Ridgeline",ridge:"Ridgeline",beeswarm:"Beeswarm",swarm:"Beeswarm",assistflow:"Assist flow",sankey:"Assist flow",share:"Share",pie:"Share",pies:"Share",dashboard:"Dashboard",dash:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
-const VIEW_SHORT=Object.fromEntries(Object.entries({ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"}).map(([k,v])=>[v,k]));
+const VIEW_ALIAS={heatcheck:"Heat check",flames:"Heat check",fire:"Heat check",ridgeline:"Ridgeline",ridge:"Ridgeline",beeswarm:"Beeswarm",swarm:"Beeswarm",assistflow:"Assist flow",sankey:"Assist flow",share:"Share",pie:"Share",pies:"Share",dashboard:"Dashboard",dash:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
+const VIEW_SHORT=Object.fromEntries(Object.entries({heatcheck:"Heat check",ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"}).map(([k,v])=>[v,k]));
 const ENUM=(map,get,set)=>({get:()=>{const v=get();return v===map.def?null:(map.enc[v]||v)},set:raw=>{const v=map.dec[String(raw).toLowerCase()];if(v==null)return false;set(v);return true}});
 const mkMap=(def,pairs)=>({def,enc:Object.fromEntries(pairs.map(([s,l])=>[l,s])),dec:Object.fromEntries([...pairs.flatMap(([s,l])=>[[s,l],[l.toLowerCase(),l]]),[def.toLowerCase(),def]])});
 const DL={
@@ -6854,6 +6856,38 @@ function gxFlow(d){
  S1.forEach(i=>{const n=B2[i];o+=`<rect x="${xb}" y="${n.y.toFixed(1)}" width="${nw}" height="${n.h.toFixed(1)}" rx="3" fill="var(--mute)"/>`+T_(xb+nw+8,n.y+n.h/2+4,psSh(i)+" "+ts(i),"start")});
  o+=T_(xa,8,"ASSISTS BY","start","var(--mute)")+T_(xb+nw,8,"BASKETS SCORED","end","var(--mute)");
  return gxSvg(H,"Assist flow",o,W)}
+// ---- HEAT CHECK: a flame per shooter that burns brighter the hotter he is (recent form vs his own season)
+var HCK={win:15};
+const HCK_NAMES=["Ice cold","Cold","Cool","Warm","Hot","On fire"];
+function hcFlame(level,cold,k){ // level 0..5; cold draws an ice crystal
+ const sc=.55+level*.16,cx=40,cy=84;
+ if(cold){const n=Math.max(1,3-level),col=level===0?"#6ecbff":"#9bd8f5";let o="";for(let i=0;i<6;i++){const a=i*Math.PI/3;o+=`<line x1="${cx}" y1="${cy-30}" x2="${(cx+34*Math.cos(a)).toFixed(1)}" y2="${(cy-30+34*Math.sin(a)).toFixed(1)}" stroke="${col}" stroke-width="${3+n}" stroke-linecap="round"/>`+`<line x1="${(cx+18*Math.cos(a)).toFixed(1)}" y1="${(cy-30+18*Math.sin(a)).toFixed(1)}" x2="${(cx+18*Math.cos(a)+9*Math.cos(a+1)).toFixed(1)}" y2="${(cy-30+18*Math.sin(a)+9*Math.sin(a+1)).toFixed(1)}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`}
+  return`<svg viewBox="0 0 80 100" class="hcF" role="img" aria-label="${HCK_NAMES[level]}"><g opacity="${.55+.15*(2-level)}">${o}</g></svg>`}
+ const g=["#ff9a2a","#ff7a18","#ff5a1f","#ff3d1f","#e8231a","#c4120f"][level],mid=["#ffd43b","#ffc83a","#ffb938","#ffa733","#ff9630","#ff8a2b"][level],core=["#fff3b0","#fff3b0","#fff6c8","#fffbe0","#ffffff","#ffffff"][level];
+ const flame=(s,col,dy)=>`<path transform="translate(${cx},${cy}) scale(${s}) translate(-40,-84)" d="M40 6 C46 24 66 38 66 62 C66 80 54 92 40 92 C26 92 14 80 14 62 C14 48 22 40 28 32 C30 42 34 46 38 46 C34 34 36 18 40 6Z" fill="${col}"/>`;
+ const glow=level>=3?`<circle cx="${cx}" cy="${cy-28}" r="${30+level*5}" fill="#ff7a18" opacity="${.08+.04*level}"/>`:"";
+ const sparks=level>=4?[[14,26],[66,34],[22,10],[60,14]].slice(0,level-2).map(([x,y],i)=>`<circle class="hcS hcS${i}" cx="${x}" cy="${y}" r="2" fill="${mid}"/>`).join(""):"";
+ return`<svg viewBox="0 0 80 100" class="hcF" role="img" aria-label="${HCK_NAMES[level]}">${glow}<g class="flame" style="transform-origin:40px 90px;animation-duration:${(1.7-level*.18).toFixed(2)}s">${flame(sc,g)}${flame(sc*.72,mid)}${flame(sc*.42,core)}</g>${sparks}</svg>`}
+function hcDonut(sl){const t=sl.reduce((a,x)=>a+x.v,0);if(!t)return"";let a0=-Math.PI/2,o="";const cx=34,cy=34,R=30,r=18,P=(a,rr)=>[(cx+rr*Math.cos(a)).toFixed(1),(cy+rr*Math.sin(a)).toFixed(1)];
+ sl.filter(x=>x.v>0).forEach(x=>{const f=x.v/t,tip=`<title>${eh(x.l)}: ${x.v} shots (${(100*f).toFixed(0)}%), ${x.fg}</title>`;if(f>.9999){o+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${x.c}" stroke-width="${R-r}">${tip}</circle>`;return}const a1=a0+f*2*Math.PI,lg=f>.5?1:0;o+=`<path d="M${P(a0,R)} A${R} ${R} 0 ${lg} 1 ${P(a1,R)} L${P(a1,r)} A${r} ${r} 0 ${lg} 0 ${P(a0,r)}Z" fill="${x.c}" stroke="var(--card)" stroke-width="1">${tip}</path>`;a0=a1});
+ return`<svg viewBox="0 0 68 68" width="68" height="68" role="img" aria-label="Shots after a make, a miss, or first of the game">${o}</svg>`}
+function gxHeat(d,env){
+ $("legNote").textContent="Heat check compares each shooter\u2019s last few shots with his own season average. It measures recent form, not a promise about the next shot: research finds real hot hands are small, so treat the flames as a mood read.";
+ const P=gxTopP(d,15,8);if(!P.length)return`<div class="note" style="padding:12px">Needs a shooter with at least 15 shots in this selection.</div>`;
+ const W=HCK.win,seg=`<span class="seg" style="display:inline-flex;vertical-align:middle">${[10,15,25].map(n=>`<button type="button" data-hcw="${n}" class="${W===n?"on":""}">${n}</button>`).join("")}</span>`;
+ const rows=P.map(([pid,a])=>{a=a.slice().sort((x,y)=>String(x.game).localeCompare(String(y.game))||(x.period||0)-(y.period||0)||hhSecs(y.clock)-hhSecs(x.clock)||x.seq-y.seq);
+  const pp=a.reduce((t,s)=>t+s.made*(s.three?3:2),0)/a.length,ef=100*(a.reduce((t,s)=>t+s.made*(s.three?1.5:1),0)/a.length),rc=a.slice(-W),rm=rc.filter(s=>s.made).length,
+   rpp=rc.reduce((t,s)=>t+s.made*(s.three?3:2),0)/rc.length,rfg=100*rm/rc.length,sfg=100*a.filter(s=>s.made).length/a.length,k=6,shr=(rc.reduce((t,s)=>t+s.made*(s.three?3:2),0)+k*pp)/(rc.length+k),score=(shr-pp)/pp*100; // % change in points per shot, shrunk toward his normal
+  let streak=0;for(let i=a.length-1;i>=0&&a[i].made===a[a.length-1].made;i--)streak++;
+  const cold=score<-4,level=cold?(score<-14?0:1):Math.max(2,Math.min(5,2+Math.floor((score+4)/9))),nm=cold?(score<-14?HCK_NAMES[0]:HCK_NAMES[1]):HCK_NAMES[level];
+  let am=0,amn=0,ax=0,axn=0,first=0,fn=0;a.forEach((s,i)=>{const p=a[i-1];if(!p||p.game!==s.game){first+=s.made;fn++}else if(p.made){am+=s.made;amn++}else{ax+=s.made;axn++}});
+  const f=(m,n)=>n?(100*m/n).toFixed(0)+"% FG":"-";
+  const dn=hcDonut([{l:"After a make",v:amn,c:"#2fb36a",fg:f(am,amn)},{l:"After a miss",v:axn,c:"#e0524d",fg:f(ax,axn)},{l:"First shot of a game",v:fn,c:"#8a949c",fg:f(first,fn)}]);
+  const dots=rc.map(s=>`<i class="hcD ${s.made?"m":"x"}"></i>`).join("");
+  return{pid,score,html:`<div class="hcCard lv${cold?"c":level}"><div class="hcFl">${hcFlame(cold?(score<-14?0:1):level,cold)}</div><div class="hcBody"><b class="hcN">${eh(psNm(pid))}</b> <span class="hcTag">${nm}</span><div class="hcSc">${score>=0?"+":""}${score.toFixed(0)}% points per shot vs his norm</div><div class="hcDots" aria-label="Last ${rc.length} shots">${dots}</div><small>Last ${rc.length}: ${rm}/${rc.length} (${rfg.toFixed(0)}%), ${rpp.toFixed(2)} pts/shot vs ${pp.toFixed(2)} on the season (${sfg.toFixed(0)}% FG, ${ef.toFixed(0)}% eFG)${streak>=3?` \u00b7 <b>${streak} ${a[a.length-1].made?"makes":"misses"} in a row</b>`:""}</small></div><div class="hcPie" title="Where his shots come from, in game order">${dn}<small>after make / miss / first</small></div></div>`}}).sort((x,y)=>y.score-x.score);
+ return`<div class="hhCtl"><label>Window ${seg} <small>shots</small></label></div><div class="hcGrid">${rows.map(r=>r.html).join("")}</div><p class="note">Ranked hottest first. Flame size, color and flicker rise with the score; an ice crystal means he is below his usual. The score is the change in points per shot over the window, pulled toward his season norm so a tiny sample cannot spike it. The donut splits his shots by what came right before: after a make, after a miss, or the first shot of a game.</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-hcw]");if(b){HCK.win=+b.dataset.hcw;try{localStorage.setItem("celticsHub.hcw",HCK.win)}catch(x){}draw()}});
+try{const w=+localStorage.getItem("celticsHub.hcw");if([10,15,25].includes(w))HCK.win=w}catch(e){}
 function gxDash(d,env){
  $("legNote").textContent="Four views of the same shots: every attempt (blue made, red missed), FG% by hex, shots and FG% by distance, and shots and FG% by minute of the game. Bar and hex color = FG% (cool low, warm high).";
  const fgT=(m,n)=>PAL[Math.max(0,Math.min(19,Math.round(((m/n-.2)/.5)*19)))],shown=d.filter(s=>s.y<=YMAX&&s.y>=-52.5);
@@ -7028,7 +7062,7 @@ const chUp=e=>{CHP.ptrs.delete(e.pointerId);if(!CHP.ptrs.size){window.ZM_BUSY=fa
 document.addEventListener("pointerup",chUp);document.addEventListener("pointercancel",chUp);
 setTimeout(chSched,300);
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
-window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making","Defense","Hot hand","Dashboard","Share","Ridgeline","Beeswarm","Assist flow"];
+window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making","Defense","Hot hand","Heat check","Dashboard","Share","Ridgeline","Beeswarm","Assist flow"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};
 try{const v=JSON.parse(localStorage.getItem("celticsHub.gxSet")||"null");if(v){GXS.metric=v.metric||"fg";GXS.win=+v.win||20;GXS.by=v.by||"fg"}}catch(e){}
 const gxSave=()=>{try{localStorage.setItem("celticsHub.gxSet",JSON.stringify({metric:GXS.metric,win:GXS.win,by:GXS.by}))}catch(e){}};
@@ -7108,7 +7142,7 @@ function gxClock(d){
  return gxSvg(H,"Shots and FG% by time left in the quarter",g,640)+`<p class="note">All quarters together, split into 2-minute slices from the start of the quarter (left) to the buzzer (right). Gold columns are shots taken; the green line is FG%. The dashed line is the overall FG%.</p>`}
 function gxView(d,env){
  GXS.env=env;const box=$("psBox");if(!box)return;box.style.display="block";
- const v=env.S.view,pick={Efficiency:gxEff,Curve:gxCurve,Rolling:gxRoll,"By game":gxGame,Shooters:gxShoot,Spread:gxSpread,Clock:gxClock,Clutch:gxClutch,"Quality vs making":gxQvm,Defense:gxDef,"Hot hand":gxHot,Dashboard:gxDash,Share:gxShare,Ridgeline:gxRidge,Beeswarm:gxSwarm,"Assist flow":gxFlow}[v];
+ const v=env.S.view,pick={Efficiency:gxEff,Curve:gxCurve,Rolling:gxRoll,"By game":gxGame,Shooters:gxShoot,Spread:gxSpread,Clock:gxClock,Clutch:gxClutch,"Quality vs making":gxQvm,Defense:gxDef,"Hot hand":gxHot,Dashboard:gxDash,Share:gxShare,"Heat check":gxHeat,Ridgeline:gxRidge,Beeswarm:gxSwarm,"Assist flow":gxFlow}[v];
  box.innerHTML=!d.length?`<div class="note" style="padding:12px">No shots for this selection.</div>`:`<div class="gxBox">${pick(d,env)}</div>`;if(v==="Quality vs making")qvmAfter();
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#psBox [data-gx]");if(!b||!GXS.env)return;const k=b.dataset.gx,v=b.dataset.v;if(k==="metric")GXS.metric=v;else if(k==="win")GXS.win=+v;else if(k==="by")GXS.by=v;else return;gxSave();GXS.env.draw()});

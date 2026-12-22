@@ -14,6 +14,9 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await view("Assist flow"); check("C3 assist flow: ribbons and nodes", await p.evaluate(() => document.querySelectorAll("#psBox svg path").length >= 3 && document.querySelectorAll("#psBox svg rect").length >= 4));
   await view("Heat map"); await p.evaluate(() => { S.metric = "Shot quality"; ui() }); await p.waitForTimeout(300);
   check("C4 heat map Shot quality metric", await p.evaluate(() => S.metric === "Shot quality" && document.querySelectorAll("#court polygon").length > 10));
+  await view("Heat check"); check("C4b heat check: a flame or ice card per shooter, window control works", await p.evaluate(() => document.querySelectorAll(".hcCard").length >= 3 && document.querySelectorAll(".hcCard svg.hcF").length >= 3));
+  await p.evaluate(() => document.querySelector('[data-hcw="25"]').click()); await p.waitForTimeout(300);
+  check("C4c window 25 applies", await p.evaluate(() => HCK.win === 25 && /Last 25/.test(document.querySelector(".hcCard").textContent)));
   // stats extras
   await p.goto(BASE + "/?mc=2#stats"); await p.waitForTimeout(2500);
   await p.evaluate(() => { document.querySelector('[data-st="Charts"]').click(); SC.on = ["tree", "dumb", "slope", "pizza"]; document.querySelector('[data-st="Table"]').click(); document.querySelector('[data-st="Charts"]').click() }); await p.waitForTimeout(800);
