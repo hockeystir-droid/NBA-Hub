@@ -247,3 +247,10 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 - **Leverage-weighted scoring** (team page, Clutch tab, `/team/{abbr}/leverage`): each basket weighted by how close and late the game was; index 1.00 is a typical basket.
 - **Player map** (League tab): every player with 15+ minutes a game as a dot, colored by role (rules on per-36 stats), with a volume-versus-efficiency view, team and role filters.
 - Tests: `python -m tests.test_analytics`, `tests/frontend/smoke_analytics.js`.
+
+## Analytics batch 2A
+- **Hot hand** (Shot charts > Graphs): each top shooter's shots in time order as green/red strips, gold outline on runs of 3+ makes, and FG% after a make versus after a miss.
+- **Defense** (Shot charts > Court): the opponents' shots against you (`GET /shots?against=BOS`), drawn beside your own, with a zone table showing where opponents shoot better than you.
+- **Lineup difference** (Lineups page): pick two lineups and compare shot share and eFG% by zone, with a mini court for each.
+- **Linked picks** (team Schedule tab): picking a game in Game flow, the Run detector or the Quarter fingerprint highlights it in all three.
+- Tests: `python -m tests.test_against`, `tests/frontend/smoke_zipa.js`.

@@ -230,12 +230,17 @@ async def stream(game_id: str):
 @app.get("/shots", response_model=list[Shot])
 def shots(player_id: int | None = None, lineup: str | None = None,
           game_id: str | None = None, team: str | None = None,
-          period: int | None = None, season: str | None = SeasonQ, season_type: str = TypeQ, with_clutch: int = Query(0, ge=0, le=1)):
+          period: int | None = None, season: str | None = SeasonQ, season_type: str = TypeQ, with_clutch: int = Query(0, ge=0, le=1),
+          against: str | None = None):
     """lineup = five person_ids joined by '-' (any order), or a lineup id as returned by /lineups.
     team defaults to BOS, except when player_id or game_id is given (then all teams, as before).
-    team=ALL = no team filter. A game_id ignores season/season_type (a game belongs to one season)."""
+    team=ALL = no team filter. against=XXX = shots by opponents in that team's games. A game_id ignores season/season_type (a game belongs to one season)."""
     where, args = [], []
-    if team or not (player_id or game_id):
+    if against:   # shots taken against this team: other teams' shots in the team's games (the defense map)
+        a = _team(against)
+        where.append("team!=?"); args.append(a)
+        where.append("game_id IN (SELECT game_id FROM games WHERE home=? OR away=?)"); args += [a, a]
+    elif team or not (player_id or game_id):
         t = _team(team, allow_all=True)
         if t != "ALL": where.append("team=?"); args.append(t)
     if player_id: where.append("person_id=?"); args.append(player_id)

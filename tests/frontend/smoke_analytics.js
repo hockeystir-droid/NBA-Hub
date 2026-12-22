@@ -16,7 +16,7 @@ if c.execute("select count(*) from plays where game_id='0022600003'").fetchone()
   p.on("pageerror", e => errs.push(e.message));
   await p.goto(BASE + "/?an=1#team-BOS-schedule"); await p.waitForTimeout(4500);
   const v = await p.evaluate(() => ({ rest: getComputedStyle(document.getElementById("tmRest")).display, restBars: document.querySelectorAll("#tmRest .anBar").length,
-    q: document.querySelectorAll("#tmQtr rect").length, qt: document.getElementById("tmQtr").textContent, runs: document.querySelectorAll("#tmRuns svg a").length, chips: document.querySelectorAll("#tmRuns .anList a").length, rt: document.getElementById("tmRuns").textContent }));
+    q: document.querySelectorAll("#tmQtr rect").length, qt: document.getElementById("tmQtr").textContent, runs: document.querySelectorAll("#tmRuns svg g[data-lkg]").length, chips: document.querySelectorAll("#tmRuns .anList a").length, rt: document.getElementById("tmRuns").textContent }));
   check("H1 rest card lists at least one rest bucket", v.rest !== "none" && v.restBars >= 1, JSON.stringify([v.rest, v.restBars]));
   check("H2 quarter fingerprint draws 4 bars with labels", v.q >= 4 && /Q1/.test(v.qt) && /Q4/.test(v.qt), v.q);
   check("H3 run detector draws a bar pair per game", v.runs >= 6, v.runs);
