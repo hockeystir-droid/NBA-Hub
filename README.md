@@ -234,3 +234,6 @@ Team pages have a Contracts tab (salary by season, options, guaranteed money, co
 
 ## Customizing pages
 Home, the team page Overview tab and the game page each have a Customize button (each page keeps its own layout on the device). Tap it: drag the handle (or use the up/down arrows) to reorder sections, pick each one's width (full, two-thirds, half, third) and height (auto, S, M, L), hide sections and bring them back from the tray, choose the page width (Standard, Wide, Full), and (on Home) add season chart sections (margin, points, win %, trend) from the Celtics schedule. The layout is saved on the device; Reset layout restores the default.
+
+## New court views
+Shot charts now has **Lasso** (draw a region on the court, or use a preset, for FGA, FG%, eFG%, points per shot vs league average and top shooters; two regions can be compared), **Clutch** (clutch shots vs the rest on two courts plus a zone-by-zone table; clutch = last 5:00 of the 4th or overtime with the score within 5) and, under Graphs, **Quality vs making** (each shooter placed by shot quality and shot making; tap a dot for the numbers). Clutch needs the server: `/shots?with_clutch=1` marks each shot.

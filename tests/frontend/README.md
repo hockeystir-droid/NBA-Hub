@@ -79,3 +79,4 @@ node smoke_pcharts.js / smoke_tgcharts.js : player-page and team-schedule chart 
 - smoke_admin.js: Server admin page (A1–A15); tests/test_admin.py: admin endpoints.
 - smoke_contracts.js: team Contracts tab (C1–C10); tests/test_contracts.py: parser and cache.
 - smoke_homelayout.js: customizable Home, team Overview and game page (L1–L30).
+- smoke_courtviews.js: Lasso, Clutch, Quality vs making (W1–W16); tests/test_clutch_shots.py: /shots?with_clutch=1.

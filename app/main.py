@@ -229,7 +229,7 @@ async def stream(game_id: str):
 @app.get("/shots", response_model=list[Shot])
 def shots(player_id: int | None = None, lineup: str | None = None,
           game_id: str | None = None, team: str | None = None,
-          period: int | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):
+          period: int | None = None, season: str | None = SeasonQ, season_type: str = TypeQ, with_clutch: int = Query(0, ge=0, le=1)):
     """lineup = five person_ids joined by '-' (any order), or a lineup id as returned by /lineups.
     team defaults to BOS, except when player_id or game_id is given (then all teams, as before).
     team=ALL = no team filter. A game_id ignores season/season_type (a game belongs to one season)."""
@@ -247,9 +247,15 @@ def shots(player_id: int | None = None, lineup: str | None = None,
     else:
         sc, sa = _scope(season, season_type); where.append(sc); args += sa
     if period: where.append("period=?"); args.append(period)
-    sql = "SELECT x,y,made,is_three,player,person_id,assist_id,opp_lineup,period,clock,game_id,lineup FROM shots"
+    sql = "SELECT x,y,made,is_three,player,person_id,assist_id,opp_lineup,period,clock,game_id,lineup,action_number FROM shots"
     if where: sql += " WHERE " + " AND ".join(where)
-    return rows(sql, args)
+    out = rows(sql, args)
+    if with_clutch and out:
+        with conn() as c:
+            keys = clutchmod.clutch_shot_keys(c, sorted({r["game_id"] for r in out}))
+        for r in out:
+            r["clutch"] = 1 if r.get("action_number") in keys.get(r["game_id"], ()) else 0
+    return out
 
 @app.get("/roster", response_model=list[RosterPlayer])
 def roster(team: str | None = None, season: str | None = SeasonQ, season_type: str = TypeQ):

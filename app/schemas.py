@@ -68,6 +68,7 @@ class Shot(_Open):
     opp_lineup: str | None = None
     period: int | None = None
     clock: str | None = None
+    clutch: int | None = None          # 1 = taken in clutch time (last 5:00 of the 4th or overtime, score within 5); only with with_clutch=1
 
 class RosterPlayer(_Open):
     id: int

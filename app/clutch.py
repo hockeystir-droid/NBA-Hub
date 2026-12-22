@@ -86,3 +86,27 @@ def summarize(games, plays_by_game, team):
     tm["net"] = tm["pf"] - tm["pa"]
     players = sorted(P.values(), key=lambda r: (-r["pts"], -r["fga"], r["name"]))
     return {"team": tm, "players": players}
+
+
+_shot_cache: dict = {}
+
+def clutch_shot_keys(c, game_ids):
+    """{game_id: set(action_number)} of plays that happen in clutch time, for the given games (sqlite connection c). Finished games are cached."""
+    out, todo = {}, []
+    for g in game_ids:
+        if g in _shot_cache:
+            out[g] = _shot_cache[g]
+        else:
+            todo.append(g)
+    for i in range(0, len(todo), 200):
+        chunk = todo[i:i + 200]
+        q = ",".join("?" * len(chunk))
+        by = {g: [] for g in chunk}
+        for r in c.execute(f"SELECT game_id,action_number,period,clock,score_home,score_away FROM plays WHERE game_id IN ({q}) ORDER BY game_id, action_number", chunk):
+            by[r["game_id"]].append(dict(r))
+        fin = {r["game_id"] for r in c.execute(f"SELECT game_id FROM games WHERE status=3 AND game_id IN ({q})", chunk)}
+        for g, pl in by.items():
+            out[g] = {p["action_number"] for p in clutch_for_game(pl)}
+            if g in fin:
+                _shot_cache[g] = out[g]
+    return out
