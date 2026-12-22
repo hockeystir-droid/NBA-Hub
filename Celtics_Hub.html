@@ -43,7 +43,7 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
 
 
 h1{font-size:20px;margin:0}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:24px 0 8px}
-.hero{background:linear-gradient(135deg,#00552a,#007a33);color:#fff;border:0}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--green) 60%,#000),var(--green));color:#fff;border:0}
 .hero .glbl{font-size:12px;opacity:.85;display:flex;justify-content:space-between}
 .score{display:flex;justify-content:space-around;align-items:center;margin:10px 0 4px;text-align:center}
 .score b{font-size:40px;display:block;line-height:1}.score span{font-size:13px;opacity:.9}
@@ -61,7 +61,7 @@ h1{font-size:20px;margin:0}h2{font-size:13px;letter-spacing:.08em;text-transform
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .tlogo[data-team],.tmasc[data-team]{cursor:pointer}button .tlogo,#immaculateGrid .tlogo,.fpanel .tlogo,select .tlogo{cursor:inherit}
 .tm2>.card{min-width:0}.tm2{display:grid;grid-template-columns:1fr;gap:0}@media (min-width:760px){.tm2{grid-template-columns:1fr 1fr;gap:14px}}
-#teamView{--green:var(--tcl,#007a33);--gold:var(--tgl,#ba9653)}:root[data-theme="dark"] #teamView{--green:var(--tcd,#2bb673);--gold:var(--tgd,#d8b46a)}
+#teamView{--green:var(--tcl,#007a33);--gold:var(--tgl,#ba9653)}:root[data-theme="dark"] #teamView{--green:var(--tcd,#2bb673);--gold:var(--tgd,#d8b46a)}#gameView,#playerView{--green:var(--tcl,#007a33);--gold:var(--tgl,#ba9653)}:root[data-theme="dark"] #gameView,:root[data-theme="dark"] #playerView{--green:var(--tcd,#2bb673);--gold:var(--tgd,#d8b46a)}
 #teamView .tabs button.on{background:var(--green);border-color:var(--green);color:var(--ttl,#fff)}:root[data-theme="dark"] #teamView .tabs button.on{color:var(--ttd,#fff)}
 #tmHead{border-top:6px solid var(--green);background:linear-gradient(180deg,color-mix(in srgb,var(--green) 9%,var(--card)),var(--card) 70%)}.tmtabs{margin:2px 0 6px}
 .tmtabs{align-items:center}.tmtabs .tmsel{margin-left:auto;max-width:210px;flex:none}
@@ -174,7 +174,7 @@ button.lnk{border:0;background:none;color:var(--green);font-size:12px;font-weigh
 .gscore b{display:block;font-size:38px;line-height:1}.gscore span{font-size:13px;color:var(--mute);font-weight:700}
 .cmp{margin:7px 0;font-size:12px}.cmpl{display:flex;justify-content:space-between;font-weight:700;margin-bottom:3px}
 .cbar{height:7px;border-radius:9px;background:var(--line);overflow:hidden}.cbar i{display:block;height:100%;background:var(--green)}
-.pav{width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#007a33,#00471b);border:2px solid var(--gold);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex-shrink:0}
+.pav{width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,var(--green),color-mix(in srgb,var(--green) 52%,#000));border:2px solid var(--gold);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex-shrink:0}
 .st tr.sh td{background:var(--bg);color:var(--mute);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:left}
 .cmpsel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
 .cmpsel select{margin-top:0}
@@ -568,6 +568,7 @@ body.shots.gxv #courtCard{max-width:none!important}
 .ignBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:0 0 8px}.ignBar .vtbtn.on{background:var(--green);color:#fff}
 .cardBar{display:flex;align-items:center;gap:8px;margin:12px 2px -6px;font-size:11.5px;color:var(--mute);user-select:none}.cardBar.col{margin-bottom:6px;padding:6px 10px;border:1px dashed var(--line);border-radius:10px}.cbDrag{cursor:grab;font-size:15px;letter-spacing:-2px}.cbT{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px}.cbBtns{display:flex;gap:2px;opacity:.55;transition:opacity .15s}.cardBar:hover .cbBtns,.cardBar:focus-within .cbBtns,.cardBar.col .cbBtns{opacity:1}.cbBtns button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:11px;padding:3px 6px;border-radius:6px}.cbBtns button:hover{background:var(--line);color:var(--ink)}.cbBtns button.on{color:var(--green)}.cardBar.over{box-shadow:0 -3px 0 var(--green)}.cardBar.drag{opacity:.5}.card.cardCol{display:none!important}.card.cardRz{resize:vertical;overflow:auto;min-height:90px}
 .fxBar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 2px 2px}.fxg{display:flex;align-items:center;gap:6px}.fxg>span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+details.noteD{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card) 92%,var(--line));font-size:12.5px}details.noteD>summary{cursor:pointer;padding:7px 12px;font-weight:700;color:var(--mute);list-style:none;display:flex;gap:6px;align-items:center}details.noteD>summary::before{content:"\24D8";color:var(--green)}details.noteD>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s}details.noteD[open]>summary::after{transform:rotate(180deg)}details.noteD>summary::-webkit-details-marker{display:none}details.noteD .noteB,details.noteD .noteX{padding:0 12px 8px}details.noteD .noteB .note{margin:0}details.noteD .noteX{color:var(--mute);line-height:1.45}details.noteD .noteX b{color:var(--ink)}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -2719,6 +2720,7 @@ function renderGame(b){
  renderFlowCard(b);
  try{gWaterDraw(b)}catch(e){}
  const q=b.quarters,win=b.us>b.them,opp=eh(b.opp),tm=b.team||"BOS",tmH=eh(tm);
+ if(window.tmThemeEl)tmThemeEl($("gameView"),tm);
  $("gHead").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><span class="note" style="margin:0">${eh(b.date||"")} · ${b.home?"Home":"Away"} · ${eh(b.status||"")}</span></div>
   <div class="gscore"><div>${teamLogoHtml(tm,36)}<span>${tmH}</span><b>${b.us}</b></div><div><span>${tm==="BOS"?(win?"WIN":"LOSS"):eh(b.status||"")}</span></div><div>${teamLogoHtml(b.opp,36)}<span>${opp}</span><b>${b.them}</b></div></div>`
   +(SHOTS.some(x=>x.game===b.id)?`<div class="grbtns" style="margin:8px 0 0"><button type="button" class="fbtn" id="gWatch">▶ Watch this game</button><span class="note" style="margin:0;align-self:center">Replays this game’s shots with the running score and a playhead on the Game Flow chart.</span></div>`:"")
@@ -3071,6 +3073,7 @@ function renderPlayer(pid){
  renderPlayerCore(pid,false);
 }
 function renderPlayerCore(pid,past){
+ if(window.tmThemeEl)tmThemeEl($("playerView"),(window.ptTeam&&ptTeam(pid))||"BOS");
  const _fx=past||!PLAYERS.some(p=>String(p.id)===String(pid)),_l=!past&&_fx&&!(PX[pid]&&PX[pid].state==="ok")?LEAGUE.find(a=>String(a.pid)===String(pid)):null;
  if(_fx&&!past)pxLoad(pid);
  const _own=["pBlurb","pRadar","pStat","pDiet","pWA"].map($).concat([$("pLog").parentNode,$("pSplits").parentNode]);
@@ -4387,6 +4390,7 @@ function tcFit(h,dark){let x=h,n=0;if(dark)while(_lum(x)<.16&&n++<24)x=_mix(x,25
 const tcText=h=>_lum(h)>.4?"#111111":"#ffffff";
 // each team page wears its own colors: the page's green and gold are swapped for the team's, adjusted so they stay readable in light and dark
 window.TEAM_COLORS=TEAM_COLORS;
+window.tmThemeEl=function(el,t){if(!el)return;const c=TEAM_COLORS[t]||TEAM_COLORS.BOS,st=el.style;[["l",0],["d",1]].forEach(([k,dk])=>{const p=tcFit(c[0],!!dk),g=tcFit(c[1],!!dk);st.setProperty("--tc"+k,p);st.setProperty("--tg"+k,g);st.setProperty("--tt"+k,tcText(p))})};
 function tmTheme(t){const c=TEAM_COLORS[t]||TEAM_COLORS.BOS,st=$("teamView").style;
  [["l",0],["d",1]].forEach(([k,dk])=>{const p=tcFit(c[0],!!dk),g=tcFit(c[1],!!dk);st.setProperty("--tc"+k,p);st.setProperty("--tg"+k,g);st.setProperty("--tt"+k,tcText(p))})}
 const TM_TABS=[["overview","Overview"],["preview","Preview"],["stats","Stats"],["schedule","Schedule"],["contracts","Contracts"],["history","History"],["clutch","Clutch"]];
@@ -6918,6 +6922,75 @@ try{const w=+localStorage.getItem("celticsHub.hcw");if([10,15,25].includes(w))HC
  // keep it in step with navigation and with the old filter sheet
  const hook=()=>{if(window.navSync&&!navSync._fx){const o=navSync;window.navSync=function(r){const x=o.apply(this,arguments);render();return x};navSync._fx=1}};
  hook();setInterval(render,1500);
+})();
+// ---- COLLAPSIBLE "ABOUT THIS" NOTES with a plain-English basketball explanation under every chart, table and data set
+(function(){
+ const KEY="celticsHub.notesOpen";let open=false;try{open=localStorage.getItem(KEY)==="1"}catch(e){}
+ // [pattern tested against the box title + the first words of its note, name, what it measures, what it means in basketball terms]
+ const G=[
+  [/hot hand/,"Hot hand","Each shot in order as a make or a miss, so streaks of makes and misses show up as runs of one color.","Players often feel \"hot\", but real streaks are usually smaller than they look. Long runs of makes can mean a player is finding a rhythm, or just that he was getting open looks. Use it to spot who really runs hot and who goes cold."],
+  [/heat check|flame/,"Heat check","How a player's last few shots compare with his own season norm, shrunk toward that norm so a tiny sample cannot spike it.","A bigger flame means he is scoring more per shot than he usually does right now. It is a form guide, not a promise: hot players cool off, and defenses adjust."],
+  [/topograph/,"Topographic map","Shot value across the floor drawn as contour lines, like hills on a map.","Peaks are spots where shots score a lot more than average (the rim, the corner three). Valleys are spots where the team wastes possessions, like long twos. Good offenses live on the peaks."],
+  [/heat map|hex|blend/,"Heat map","Where shots are taken (dot size) and how well they score there (color), compared with the league-average shot from the same spot.","Hot colors mean extra points per shot. It shows shot selection and shot making at once: a big dot in a cold color is a habit worth breaking."],
+  [/zone|diet/,"Shot zones and shot diet","The share of shots from each area (rim, paint, mid-range, corner three, above-the-break three) and the efficiency there.","Modern offense chases rim shots and threes because they are worth the most per attempt. A heavy mid-range diet usually means a lower ceiling unless the player is elite from there."],
+  [/radial|wedge/,"Radial chart","Shots grouped by angle and distance from the basket.","It shows which side of the floor a player prefers and how far out he is comfortable. Lopsided wedges mean defenses can load up on one side."],
+  [/lasso/,"Lasso","The shots inside an area you draw, summarized as one set of totals.","Use it to answer a specific question, like how a team shoots on the left wing or in the short corner."],
+  [/quality vs making|shot quality|quality/,"Shot quality vs making","Shot quality is how good the looks were (expected points from where and how they were taken). Making is how many of them actually went in.","High quality but low makes is bad luck or poor finishing and tends to improve. Low quality but high makes is often a hot streak that cools down."],
+  [/clutch/,"Clutch","Results in the final five minutes with the score within five points.","These are the possessions that decide close games. Samples are small, so treat clutch numbers as hints about who gets the ball and how he handles pressure, not as a fixed skill."],
+  [/rest|back-to-back/,"Rest","Performance by days of rest before the game.","Tired legs show up as fewer makes and more turnovers. Teams that hold up on back-to-backs are deep or well managed."],
+  [/quarter/,"Quarters","Scoring or shooting split by quarter.","Slow starts or fourth-quarter fades point to rotation or conditioning problems. Strong third quarters often reflect halftime adjustments."],
+  [/run detector|run /,"Runs","Stretches where one team outscores the other by a wide margin without a reply.","Runs decide games. Long runs for the opponent mean a lineup, a mismatch or a rhythm problem; coaches call a timeout to stop them."],
+  [/leverage/,"Leverage","How much each possession could swing the chance of winning.","High-leverage moments come late in close games. A player who produces there helps the team more than the same stats in a blowout."],
+  [/game flow|worm|win prob/,"Game flow","The score margin (or win chance) through the game.","It shows when a game was won: a fast start, a third-quarter run, or a late comeback."],
+  [/pair synergy|synergy|together/,"Pair synergy","How the team scores and defends while two players share the floor, compared with expectations.","It separates pairs that make each other better from pairs who just play a lot of minutes together."],
+  [/on.?off|net rating|\bnet\b|ortg|drtg/,"Net rating and on/off","Net rating is points scored minus points allowed per 100 possessions. On/off compares the team with a player on the floor versus the bench.","Positive means the team outscores opponents when he plays. On/off is noisy over small samples and depends on who else is on the floor, so read it with minutes in mind."],
+  [/lineup/,"Lineups","How five-man groups perform together, by net rating and minutes.","Lineups with lots of minutes are the real rotation. A great net rating on a handful of minutes can be luck."],
+  [/wowy|with.*without|without/,"With or without","The team's results with a player on the floor versus without him.","It shows how much a player is missed, but it also reflects the quality of his replacement and the opponents."],
+  [/true shooting|ts%/,"True shooting (TS%)","Points per shot attempt counting free throws and threes: points ÷ (2 × (field goal attempts + 0.44 × free throw attempts)).","The best single number for scoring efficiency. League average is around 57 to 58 percent; 60 or more is very good."],
+  [/efg|effective/,"Effective field goal % (eFG%)","Field goal percentage that gives a three-pointer 1.5 times the credit of a two.","A player who shoots 40 percent on threes is as efficient as one who shoots 60 percent on twos. It makes shooters of different styles comparable."],
+  [/usage/,"Usage rate","The share of team possessions a player ends with a shot, free throw trip or turnover while he is on the floor.","High usage means the offense runs through him. High usage with high efficiency is the mark of a star; high usage with low efficiency hurts the team."],
+  [/per 36|per 75|per 100|per game|totals/,"Per-game, per-36, per-75, per-100","The same stats scaled to a common basis: per game, per 36 minutes, or per 75 or 100 possessions.","Per game rewards playing time. Per 36 and per 75 or 100 level the playing field so a bench player and a starter can be compared fairly."],
+  [/percentile|pizza|radar|rank/,"Percentiles","Where a player ranks among qualified players: 90 means better than 90 percent of them.","Percentiles make different stats comparable on one scale. Turnovers are reversed so a high percentile is always good."],
+  [/assist|passes|pass/,"Passing","Who passes to whom and where the resulting shots come from.","It reveals the real playmakers and the connections that create easy shots, not just who gets the assist credit."],
+  [/rebound|boards/,"Rebounding","Rebounds, usually split into offensive and defensive.","Offensive rebounds give a team extra possessions; defensive rebounds end the opponent's. Rebounding is one of the four factors of winning."],
+  [/four factors|\bff\b/,"Four factors","Shooting (eFG%), turnovers, rebounding and free throws, for the team and the opponent.","These four things explain most of why teams win. Compare each pair of bars to see where a team gains or loses."],
+  [/pace/,"Pace","Possessions per 48 minutes.","Fast teams play in transition and take shots early; slow teams run the clock. Pace is style, not quality, which is why many stats are scaled per possession."],
+  [/standing|seed|record/,"Standings","Wins, losses and where the team sits in its conference.","The top six seeds go straight to the playoffs; seeds seven to ten go through the play-in."],
+  [/schedule|calendar/,"Schedule","Games by date, with results and the record after each game.","Streaks, home stands and road trips explain a lot of ups and downs."],
+  [/contract|salary|cap/,"Contracts","Salary by season and years left.","The cap and the tax limit what a team can add. Expiring deals are trade chips; big long deals reduce flexibility."],
+  [/history|titles|finals/,"Franchise history","Season results, playoff finishes and titles over the years.","It puts today's team in context against its own past."],
+  [/scatter|bubble/,"Scatter and bubble charts","Each dot is a player, placed by two stats; bubble size or color adds a third.","Look for dots far from the pack. Up and to the right is usually good; outliers are the stars, the specialists and the lucky."],
+  [/treemap/,"Treemap","Box size shows one stat, box color shows how efficient it was.","Big boxes are who carries the load; the color tells you whether the load is efficient."],
+  [/dumbbell|slope|compare stats|leaders/,"Rankings and comparisons","Players lined up on one or two stats, or the change in rank between stats.","Use them to see who leads, how big the gap is, and who ranks high in one stat but low in another."],
+  [/distribution|box plot|bell|ridgeline|swarm/,"Distributions","The spread of a stat across players or games, not just the average.","Two players with the same average can differ a lot: a narrow spread means steady, a wide one means boom or bust."],
+  [/pie|share/,"Shares","How a total splits into parts, such as each player's share of team points.","A big slice shows reliance. Healthy teams spread their scoring; top-heavy ones are easier to defend."],
+  [/rolling|trend|log/,"Trends","A stat over time, often with a rolling average to smooth out noise.","One game proves nothing; a rolling line shows whether a player is really improving or fading."],
+  [/draft/,"Draft","The class of players picked in each year's NBA draft.","Draft position says how much teams expected from a player; compare it with what he has delivered."],
+  [/transaction|trade/,"Transactions","Signings, trades and waivers.","Moves show a team's direction: buying for a title run, or selling for the future."],
+  [/defen/,"Defense","How opponents shoot against this team or player.","Defense is harder to measure than offense. Look at where opponents score and how efficiently."],
+  [/replay|clock/,"Timing","Shots or events in the order and at the time they happened.","It shows how a game unfolded and when a team shot well or badly."]
+ ];
+ const heading=el=>{const c=el.closest(".cvPanel,.card")||el.parentElement;if(!c)return"";const h=c.querySelector(".lbl,h2,h3,.cvT,summary,b");return(h?h.textContent:"")+" "+(c.id||"")};
+ const gloss=(el,txt)=>{const t=(heading(el)+" "+(typeof S!=="undefined"&&S&&document.getElementById("chartView")&&document.getElementById("chartView").contains(el)?S.view:"")+" "+txt.slice(0,160)).toLowerCase();return G.find(g=>g[0].test(t))};
+ const wrap=n=>{
+  if(n.dataset.noteD||n.closest("details.noteD,#fsheet,#lbOv,.cardBar,.lbPanel,.fpane,#adminView,#tmOv .note.tmx"))return;
+  const txt=n.textContent.trim();if(txt.length<60)return;
+  if(!n.closest("#statsView,#lineupView,#compareView,#chartView,#playerView,#teamView,#leagueHomeView,#gamesView,#gameView,#liveView,#starredView,#homeView"))return;
+  if(/^(Headlines link|Hot posts|Sorted by score|Loading|Build it once|Drop )/.test(txt))return;
+  n.dataset.noteD="1";
+  const g=gloss(n,txt),d=document.createElement("details");d.className="noteD";d.open=open;
+  const extra=g?`<div class="noteX"><b>What it measures.</b> ${g[2]}</div><div class="noteX"><b>In basketball terms.</b> ${g[3]}</div>`:"";
+  d.innerHTML=`<summary>${g?"About: "+g[1]:"About this"}</summary><div class="noteB"></div>${extra}`;
+  n.parentNode.insertBefore(d,n);d.querySelector(".noteB").appendChild(n);
+  d.addEventListener("toggle",()=>{open=d.open;try{localStorage.setItem(KEY,open?"1":"0")}catch(e){}document.querySelectorAll("details.noteD").forEach(x=>{if(x!==d&&x.open!==open)x.open=open})})};
+ const bare=c=>{if(c.dataset.noteG||c.querySelector("details.noteD")||!c.querySelector("svg"))return;
+  if(!c.closest("#statsView,#lineupView,#compareView,#chartView,#playerView,#teamView,#leagueHomeView,#gameView"))return;
+  const h=c.querySelector(".lbl,h2,h3,.cvT");if(!h)return;const g=G.find(x=>x[0].test((h.textContent+" "+c.id).toLowerCase()));if(!g)return;c.dataset.noteG="1";
+  const d=document.createElement("details");d.className="noteD";d.open=open;d.innerHTML=`<summary>About: ${g[1]}</summary><div class="noteX"><b>What it measures.</b> ${g[2]}</div><div class="noteX"><b>In basketball terms.</b> ${g[3]}</div>`;c.appendChild(d);
+  d.addEventListener("toggle",()=>{open=d.open;try{localStorage.setItem(KEY,open?"1":"0")}catch(e){}document.querySelectorAll("details.noteD").forEach(x=>{if(x!==d&&x.open!==open)x.open=open})})};
+ const scan=()=>{document.querySelectorAll(".note").forEach(wrap);document.querySelectorAll(".cvPanel").forEach(bare)};
+ let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;scan()})}).observe(document.body,{subtree:true,childList:true});
+ window.notesScan=scan;scan();
 })();
 // ---- team colors behind every player avatar: look up the player's team and paint it
 (function(){

@@ -287,3 +287,7 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 - A Filters bar under the Stats / Shot charts / Lineups / Head to head tabs holds Show as, Position, Show (starred), Min MPG and My selection / Show all. Head to head and player pages show Show as only; Shot charts and Lineups hide it for now.
 - Admin is a gear button at the right end of the top bar.
 - Player avatars use their own team's colors (looked up from the league, opponent and roster lists).
+
+## About notes and team colors
+- The explanation under every chart, table and data set now sits in a collapsible "About" box (closed by default; open one and they all open, remembered in your browser). Most carry "What it measures" and "In basketball terms" text.
+- Player pages and the post-game page take the colors of the team involved.
