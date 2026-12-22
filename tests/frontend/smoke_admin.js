@@ -12,6 +12,7 @@ const status = { uptime_s: 93784, season: "2026-27", team: "BOS", tracked_teams:
     await ctx.route("**/admin/**", r => { const u = new URL(r.request().url()).pathname; calls.push(r.request().method() + " " + u);
       if (mode === "locked") return r.fulfill({ status: 401, contentType: "application/json", body: '{"detail":"Passcode needed"}' });
       if (mode === "closed") return r.fulfill({ status: 403, contentType: "application/json", body: '{"detail":"Admin is only open from the server itself until SYNC_PASSCODE is set in .env"}' });
+      if (u.endsWith("/admin/reddit")) { calls.push("BODY " + r.request().postData()); return r.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, message: "Saved. Reddit accepted the sign-in." }) }); }
       const body = u.endsWith("/status") ? status : u.endsWith("/integrity") ? { result: "ok", pages: 1000 } : u.endsWith("/clear-caches") ? { memory_entries: 5, files_removed: 12 } : { ok: true, output: "snapshot saved: x" };
       r.fulfill({ contentType: "application/json", body: JSON.stringify(body) }); });
     return [ctx, p, calls]; };
@@ -34,6 +35,12 @@ const status = { uptime_s: 93784, season: "2026-27", team: "BOS", tracked_teams:
   check("A10 integrity result", /Integrity check: ok/.test(await p.evaluate(() => document.getElementById("adBody").textContent)));
   await p.click('button[data-adact="backup"]'); await p.waitForTimeout(100); await p.click('button[data-adact="backup"]'); await p.waitForTimeout(500);
   check("A11 backup output shown", /snapshot saved/.test(await p.evaluate(() => document.getElementById("adBody").textContent)));
+  check("A16 reddit block present, secret field masked, no secret shown", await p.evaluate(() => document.getElementById("adRsec").type === "password" && /Reddit sign-in/.test(document.getElementById("adBody").textContent)));
+  await p.click('button[data-adred="save"]'); await p.waitForTimeout(200);
+  check("A17 empty save asks for both", /Enter both/.test(await p.evaluate(() => document.getElementById("adBody").textContent)));
+  await p.fill("#adRid", "abcdefgh12"); await p.fill("#adRsec", "sssss-1234"); await p.click('button[data-adred="save"]'); await p.waitForTimeout(600);
+  check("A18 save POSTs both values and shows the result", calls.some(c => /BODY .*abcdefgh12.*sssss-1234/.test(c)) && /Reddit accepted/.test(await p.evaluate(() => document.getElementById("adBody").textContent)));
+  check("A19 the secret is not left on the page", await p.evaluate(() => !document.getElementById("adBody").innerHTML.includes("sssss-1234") || document.getElementById("adRsec").value === ""));
   await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
   check("A12 no sideways scroll on a phone", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await ctx.close();

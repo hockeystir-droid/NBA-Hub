@@ -1,6 +1,7 @@
 import asyncio, json, re
 from contextlib import asynccontextmanager
 from pathlib import Path
+from pydantic import BaseModel, Field
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
@@ -518,6 +519,18 @@ def admin_integrity():
 @app.post("/admin/clear-caches", dependencies=[Depends(adminmod.guard)])
 def admin_clear_caches():
     return adminmod.clear_caches()
+
+class RedditCreds(BaseModel):
+    client_id: str = Field(max_length=100)
+    client_secret: str = Field(max_length=100)
+
+@app.post("/admin/reddit", dependencies=[Depends(adminmod.guard)])
+async def admin_reddit(p: RedditCreds):
+    return await adminmod.reddit_save(p.client_id.strip(), p.client_secret.strip())
+
+@app.post("/admin/reddit/clear", dependencies=[Depends(adminmod.guard)])
+def admin_reddit_clear():
+    return adminmod.reddit_clear()
 
 @app.post("/admin/backup", dependencies=[Depends(adminmod.guard)])
 def admin_backup():

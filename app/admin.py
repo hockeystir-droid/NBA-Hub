@@ -98,3 +98,43 @@ def backup() -> dict:
     p = subprocess.run([sys.executable, "-m", "scripts.backup_db"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
     tail = "\n".join((p.stdout + p.stderr).strip().splitlines()[-6:])
     return {"ok": p.returncode == 0, "output": tail}
+
+
+import re
+_CRED = re.compile(r"^[A-Za-z0-9_-]{8,80}$")
+
+
+def _write_env(updates: dict):
+    """Set or remove KEY=value lines in .env (value None removes), keeping every other line, and keep the file private."""
+    f = passcode.ENV_FILE
+    lines = f.read_text(encoding="utf-8").splitlines() if f.exists() else []
+    keep = [ln for ln in lines if not any(ln.strip().startswith(k + "=") for k in updates)]
+    keep += [f"{k}={v}" for k, v in updates.items() if v is not None]
+    tmp = f.with_name(f.name + ".tmp")
+    tmp.write_text("\n".join(keep) + "\n", encoding="utf-8")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, f)
+
+
+async def reddit_save(cid: str, secret: str) -> dict:
+    """Store the Reddit app credentials in .env, switch to them, and test them with a real sign-in. The secret is never returned."""
+    import httpx
+    if not _CRED.match(cid or "") or not _CRED.match(secret or ""):
+        raise HTTPException(400, "Those do not look like a Reddit client id and secret (letters, digits, - and _ only).")
+    _write_env({"REDDIT_CLIENT_ID": cid, "REDDIT_CLIENT_SECRET": secret})
+    reddit.set_credentials(cid, secret)
+    try:
+        async with httpx.AsyncClient(timeout=15, headers={"User-Agent": config.REDDIT_UA}) as c:
+            await reddit._token(c)
+        return {"ok": True, "message": "Saved. Reddit accepted the sign-in."}
+    except Exception as e:
+        return {"ok": False, "message": f"Saved, but Reddit did not accept the sign-in ({type(e).__name__}). Check the id and secret."}
+
+
+def reddit_clear() -> dict:
+    _write_env({"REDDIT_CLIENT_ID": None, "REDDIT_CLIENT_SECRET": None})
+    reddit.set_credentials("", "")
+    return {"ok": True, "message": "Reddit sign-in removed. The anonymous feed is used again."}

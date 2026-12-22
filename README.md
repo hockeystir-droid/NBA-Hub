@@ -225,3 +225,6 @@ Both live in the Games tab. `/pool/slate?dates=` returns each ET date's games; `
 
 ## Server admin
 Open `#admin` (also linked at the bottom of the Games tab). It shows uptime, database size and row counts, backup age, cache size, passcode status and feed status, with confirm-twice buttons for: integrity check, back up now (runs `scripts.backup_db`), and clear caches. With `SYNC_PASSCODE` set it needs the passcode; with none set it only works on the server machine itself, never through the tunnel. It never shows secret values.
+
+### Reddit sign-in from the admin page
+The admin page has a Reddit block: paste the client id and secret of a Reddit "script" app (reddit.com/prefs/apps). They are written to the git-ignored `.env`, switched on without a restart, and tested with a real sign-in. The server now reads those two lines from `.env` itself at start. Only the id and secret are used; a Reddit username and password are not needed for reading posts and are not stored.

@@ -6011,6 +6011,7 @@ function adRender(){
  <div class="card" style="margin:0"><b>Rows</b>${Object.entries(db.tables).map(([t,n])=>k(eh(t),n==null?"\u2013":n.toLocaleString())).join("")}</div>
  <div class="card" style="margin:0"><b>Backups</b>${bkMsg}${bk.latest?k("Latest",eh(bk.latest)+" \u00b7 "+bk.size_mb+" MB"):""}${bk.count?k("Snapshots kept",bk.count):""}<div style="margin-top:8px">${btn("backup","Back up now")}</div>${msg("backup")}</div>
  <div class="card" style="margin:0"><b>Caches</b>${k("Cache files",d.caches.files+" \u00b7 "+d.caches.mb+" MB")}<p class="note" style="margin:6px 0">Clearing forgets saved NBA and news responses so they are fetched fresh. Games, stars, notes and streaks are not touched.</p>${btn("clear-caches","Clear caches")}${msg("clear-caches")}</div>
+ <div class="card" style="margin:0"><b>Reddit sign-in</b>${d.security.reddit_oauth?`<div class="adO">Reddit credentials are set.</div>`:`<div class="adW">Not set. Reddit often blocks the anonymous feed.</div>`}<p class="note" style="margin:6px 0">Create a "script" app at reddit.com/prefs/apps, then paste its client id (under the app name) and secret. Only these two are needed to read posts. Your Reddit username and password are not used. They are saved in the server's private .env file, never shown again.</p><input id="adRid" autocomplete="off" spellcheck="false" placeholder="Client id" aria-label="Reddit client id" style="width:100%;box-sizing:border-box;padding:8px;margin:2px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif"><input id="adRsec" type="password" autocomplete="new-password" placeholder="Client secret" aria-label="Reddit client secret" style="width:100%;box-sizing:border-box;padding:8px;margin:2px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif"><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="fbtn" data-adred="save">Save and test</button>${d.security.reddit_oauth?`<button type="button" class="fbtn alt" data-adred="clear">Remove</button>`:""}</div>${msg("reddit")}</div>
  <div class="card" style="margin:0"><b>Feeds</b>${fs.length?fs.map(([a,v])=>k(eh(a),eh(v))).join(""):'<div class="note">No feed status yet.</div>'}</div></div></div>`}
 document.addEventListener("click",async e=>{
  const t=e.target.closest&&e.target.closest("#adminView button[data-adact]");if(!t)return;const id=t.dataset.adact;
@@ -6019,6 +6020,16 @@ document.addEventListener("click",async e=>{
  try{const r=await fetch(API+"/admin/"+id,{method:"POST"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
   AD.msg[id]=id==="integrity"?"Integrity check: "+j.result+" ("+j.pages+" pages)":id==="clear-caches"?"Cleared "+j.memory_entries+" saved responses and "+j.files_removed+" cache files.":(j.ok?"Done.\n":"Failed.\n")+(j.output||"");
   if(id!=="integrity"){const r2=await fetch(API+"/admin/status");if(r2.ok)AD.d=await r2.json()}}catch(err){AD.msg[id]="That did not work ("+err.message+")."}
+ if(CUR==="admin")adRender()});
+
+document.addEventListener("click",async e=>{
+ const t=e.target.closest&&e.target.closest("#adminView button[data-adred]");if(!t)return;
+ const clear=t.dataset.adred==="clear",cid=($("adRid")||{}).value||"",sec=($("adRsec")||{}).value||"";
+ if(!clear&&(!cid.trim()||!sec.trim())){AD.msg.reddit="Enter both the client id and the secret.";adRender();return}
+ AD.msg.reddit="Working\u2026";adRender();
+ try{const r=await fetch(API+"/admin/reddit"+(clear?"/clear":""),{method:"POST",headers:{"Content-Type":"application/json"},body:clear?"{}":JSON.stringify({client_id:cid.trim(),client_secret:sec.trim()})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||"HTTP "+r.status);AD.msg.reddit=j.message||"Done.";
+  const r2=await fetch(API+"/admin/status");if(r2.ok)AD.d=await r2.json()}catch(err){AD.msg.reddit="That did not work: "+err.message}
  if(CUR==="admin")adRender()});
 window.adminEnter=adminEnter;
 

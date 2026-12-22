@@ -4,8 +4,29 @@ import os
 from . import config as _cfg
 from .config import LEAGUE_SUBREDDIT, TEAM_SUBREDDITS, TRACKED_TEAMS, REDDIT_UA, HIDDEN_FLAIRS, REDDIT_REFRESH_SECONDS, REDDIT_LISTING
 # Older copies of config.py have no Reddit sign-in settings; fall back to the environment (.env) instead of failing to start.
-REDDIT_CLIENT_ID = (getattr(_cfg, "REDDIT_CLIENT_ID", None) or os.getenv("REDDIT_CLIENT_ID", "")).strip()
-REDDIT_CLIENT_SECRET = (getattr(_cfg, "REDDIT_CLIENT_SECRET", None) or os.getenv("REDDIT_CLIENT_SECRET", "")).strip()
+from pathlib import Path
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+
+def _env_file(key: str) -> str:
+    """The server does not load .env by itself, so read these two lines from it directly (the last one wins)."""
+    val = ""
+    try:
+        for line in ENV_FILE.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.strip().startswith(key + "="):
+                val = line.split("=", 1)[1].strip().strip("\"'").strip()
+    except OSError:
+        pass
+    return val
+
+REDDIT_CLIENT_ID = (getattr(_cfg, "REDDIT_CLIENT_ID", None) or os.getenv("REDDIT_CLIENT_ID", "") or _env_file("REDDIT_CLIENT_ID")).strip()
+REDDIT_CLIENT_SECRET = (getattr(_cfg, "REDDIT_CLIENT_SECRET", None) or os.getenv("REDDIT_CLIENT_SECRET", "") or _env_file("REDDIT_CLIENT_SECRET")).strip()
+
+def set_credentials(cid: str, secret: str):
+    """Use these credentials from now on (admin page) and forget the cached token and feeds."""
+    global REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
+    REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET = cid.strip(), secret.strip()
+    _tok.update(v=None, exp=0.0)
+    _cache.clear()
 
 _tok = {"v": None, "exp": 0.0}
 
