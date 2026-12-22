@@ -241,3 +241,9 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 ## Pair synergy and Game flow
 - **Pair synergy** (Lineups page): a grid of every two-player combination's net rating while both are on the floor. Modes: Net together, Synergy (together minus each player's own on-floor net), Minutes. Pairs under the minimum minutes stay gray. Tap a square for the numbers and a Compare link. Follows the games filter.
 - **Game flow** (team page, Schedule tab): every finished game's lead line on one chart (`GET /team/{abbr}/flows`, 60 points per game). Filter wins/losses/home/away, hover or tap a line to highlight it, with chips for the biggest comebacks and blown leads. Tests: `python -m tests.test_flows`, `tests/frontend/smoke_psyn.js`, `smoke_flows.js`.
+
+## Analytics batch 1
+- **Rest and results**, **Quarter fingerprint**, **Run detector** (team page, Schedule tab): average margin by days off; average margin per quarter with a dot per game; the biggest unanswered run for and against in each game (`/team/{abbr}/runs`, `/quarters`).
+- **Leverage-weighted scoring** (team page, Clutch tab, `/team/{abbr}/leverage`): each basket weighted by how close and late the game was; index 1.00 is a typical basket.
+- **Player map** (League tab): every player with 15+ minutes a game as a dot, colored by role (rules on per-36 stats), with a volume-versus-efficiency view, team and role filters.
+- Tests: `python -m tests.test_analytics`, `tests/frontend/smoke_analytics.js`.

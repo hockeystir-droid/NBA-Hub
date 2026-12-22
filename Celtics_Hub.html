@@ -544,6 +544,7 @@ body.home #homeView{max-width:var(--hw)}
 .psC .lasBar{margin-bottom:6px}.psM{width:100%;height:auto;display:block}.psM text{fill:var(--ink);font-size:11px}.psM .ax{fill:var(--mute);font-size:10px}.psM rect.c{cursor:pointer;stroke:var(--card);stroke-width:1}.psM rect.c:hover{stroke:var(--ink);stroke-width:2}.psM rect.sel{stroke:#fff;stroke-width:3}
 .psL{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:8px}@media (max-width:640px){.psL{grid-template-columns:1fr}}.psR{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:2px 0}.psR i{display:block;height:10px;border-radius:3px}.psR:hover{background:var(--tile)}.psR span:first-child{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgS{width:100%;height:auto;display:block;touch-action:manipulation}.sgS path.g{fill:none;stroke-width:1.4;cursor:pointer;stroke-linejoin:round}.sgS path.g.w{stroke:#2fb36a}.sgS path.g.l{stroke:#d9534f}.sgS.hasHi path.g{opacity:.1}.sgS.hasHi path.g.hi{opacity:1;stroke-width:3.2}.sgS path.hit{fill:none;stroke:transparent;stroke-width:9;cursor:pointer}.sgS text{fill:var(--mute);font-size:10px}.sgS .zero{stroke:var(--ink);stroke-opacity:.5}.sgS .grid{stroke:var(--line)}.sgD{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--tile);font-size:13px;min-height:20px}.sgChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sgChips button{font-size:12px;padding:3px 9px}
+.anBar{display:grid;grid-template-columns:96px 1fr 70px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.anTrk{position:relative;height:16px;background:var(--tile);border-radius:4px}.anFill{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green)}.anFill.neg{background:#d9534f}.anMid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink);opacity:.5}.anSvg{width:100%;height:auto;display:block}.anSvg text{fill:var(--mute);font-size:10px}.anSvg .t2{fill:var(--ink);font-size:11px}.anSvg .grid{stroke:var(--line)}.anList{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.anList a{font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none}.anList a.f{border-color:#2fb36a}.anList a.a{border-color:#d9534f}.arSvg{width:100%;height:auto;display:block;touch-action:manipulation}.arSvg text{fill:var(--mute);font-size:10px}.arSvg circle{cursor:pointer;stroke:var(--card);stroke-width:.8}.arSvg circle.bos{stroke:var(--ink);stroke-width:2}.arLeg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.arLeg button{font-size:12px;padding:3px 9px;display:inline-flex;gap:5px;align-items:center}.arLeg i{width:10px;height:10px;border-radius:50%;display:inline-block}.arSel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -633,7 +634,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card" id="leagueGames"><div class="note">Loading…</div></div>
 <h2>League leaders</h2>
 <div class="card"><div class="lgstrip" id="leagueLeaders"></div><p class="note">Per-game averages from stored box scores (at least three games). Tap a player for their page.</p></div>
-<div class="card lgtrivia" id="leagueTriviaCard" style="display:none"></div>
+<div class="card lgtrivia" id="leagueTriviaCard" style="display:none"></div><h2>Player map</h2><div class="card" id="archCard"></div>
 <h2 id="lgNewsH" style="display:none">NBA headlines</h2>
 <div class="card" id="lgNewsCard" style="display:none"><div class="newscols"><div class="ncol"><div id="lgNewsA"></div></div><div class="ncol"><div id="lgNewsB"></div></div></div><p class="note">Headlines link to the publisher. Refreshed every 20 minutes.</p></div>
 <h2>From r/nba</h2>
@@ -698,7 +699,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card"><div class="twrap" id="tmPlayers"></div><p class="note" id="tmPNote"></p></div>
 <div class="tm2"><div class="card"><div class="lbl" style="margin-top:0" id="tmStHd">Standings</div><div id="tmStand"></div></div><div class="card" id="tmHist"></div></div>
 </div>
-<div id="tmSc" style="display:none"><div class="card" id="tmGCharts" style="display:none"></div><div class="card" id="tmFlow" style="display:none"></div><div class="card" id="tmSched"></div></div>
+<div id="tmSc" style="display:none"><div class="card" id="tmGCharts" style="display:none"></div><div class="card" id="tmFlow" style="display:none"></div><div class="card" id="tmRest" style="display:none"></div><div class="card" id="tmQtr" style="display:none"></div><div class="card" id="tmRuns" style="display:none"></div><div class="card" id="tmSched"></div></div>
 <div id="tmPv" style="display:none">
 <div class="card" id="pvHead"></div>
 <div class="card" id="pvStats"></div>
@@ -708,7 +709,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </div>
 <div id="tmSt" style="display:none"><div class="card" id="tmStats"></div></div>
 <div id="tmCt" style="display:none"><div class="card" id="tmContracts"></div></div>
-<div id="tmCl" style="display:none"><div class="card" id="tmClutch"></div></div>
+<div id="tmCl" style="display:none"><div class="card" id="tmClutch"></div><div class="card" id="tmLev" style="display:none"></div></div>
 <div id="tmHi" style="display:none"><div class="card" id="tmRun" style="margin-bottom:10px"></div><div class="card" id="tmTimeline"></div></div>
 </section>
 <section id="lineupView" style="display:none">
@@ -3891,7 +3892,7 @@ function renderLeague(){
  const d=LG.data,note=$("leagueNote");
  if(!d){$("leagueGames").innerHTML=`<div class="note">${LG.err?"Could not load the league slate. Retrying shortly.":"Loading…"}</div>`;return}
  note.textContent=d.demo?"Sample data: open the hub from the backend to see every NBA game, league leaders and r/nba.":"";note.style.display=d.demo?"":"none";
- renderLeagueGames(d);renderLeagueLeaders(d.leaders);renderTrivia(d.trivia);renderLeaguePosts(d.reddit);lgFollow();
+ renderLeagueGames(d);renderLeagueLeaders(d.leaders);if(window.archDraw)archDraw();renderTrivia(d.trivia);renderLeaguePosts(d.reddit);lgFollow();
 }
 // live badges: one SSE stream per live game (capped), plus a slow refresh as the fallback
 function lgStop(){LG.es.forEach(e=>{try{e.close()}catch(x){}});LG.es=[];if(LG.timer){clearInterval(LG.timer);LG.timer=null}}
@@ -4278,6 +4279,7 @@ function renderTmSched(t){
   +`<p class="note">Played games show the final score and the team's record after that game. Tap a played game for its box score.</p>`;
  if(window.tgDraw)tgDraw(t);
  if(window.sgDraw)sgDraw(t);
+ if(window.anDraw)anDraw(t);
 }
 function tmYearsHtml(t,H){
  const Y=tmYears(t);if(!Y.length)return"";
@@ -6396,6 +6398,83 @@ document.addEventListener("click",e=>{const t=TM.cur;if(!t)return;
  const p=e.target.closest&&e.target.closest("#tmFlow [data-sgpick]");if(p){SGF.hi=p.dataset.sgpick;sgDraw(t);return}
  const g=e.target.closest&&e.target.closest("#tmFlow path[data-sg]");if(g){SGF.hi=SGF.hi===g.dataset.sg?null:g.dataset.sg;sgDraw(t)}});
 document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest("#tmFlow path[data-sg]");if(!g||!TM.cur||SGF.hi===g.dataset.sg)return;SGF.hi=g.dataset.sg;sgDraw(TM.cur)});
+
+// ---- team analytics: rest curve, quarter fingerprint, run detector, leverage scoring; league player map
+const AN={c:{},lev:{}};
+function anQS(){return TM.season?"?season="+encodeURIComponent(TM.season):""}
+function anKey(t,k){return k+"|"+t+"|"+(TM.season||"")}
+function anFetch(t,kind,store,after){const k=anKey(t,kind),S=store||AN.c;if(S[k]||!API)return S[k];S[k]={loading:true};
+ fetch(API+"/team/"+t+"/"+kind+anQS()).then(r=>r.ok?r.json():null).then(j=>{S[k]=j||{fail:true};after()}).catch(()=>{S[k]={fail:true};after()});return S[k]}
+function anClk(secs){const p=secs<2880?Math.floor(secs/720)+1:5+Math.floor((secs-2880)/300),end=p<=4?720*p:2880+300*(p-4),rem=Math.max(0,end-secs),m=Math.floor(rem/60),s=Math.round(rem%60);return(p<=4?"Q"+p:"OT"+(p>5?p-4:""))+" "+m+":"+String(s).padStart(2,"0")}
+function anRest(t){
+ const box=$("tmRest"),sc=TM.sch[tmKey(t)],gs=sc&&sc.d&&(sc.d.games||[]).filter(g=>g.status==="final"&&g.us!=null).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+ if(!gs||gs.length<5){box.style.display="none";return}
+ const day=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5,B=[["Back-to-back",0],["1 day off",1],["2 days off",2],["3+ days off",3]].map(([l,k])=>({l,k,w:0,n:0,m:0,hw:0,hn:0}));
+ gs.forEach((g,i)=>{if(!i||!g.date||!gs[i-1].date)return;const r=Math.min(3,Math.max(0,day(g.date)-day(gs[i-1].date)-1)),b=B[r];b.n++;b.w+=g.win?1:0;b.m+=g.us-g.them;if(g.home){b.hn++;b.hw+=g.win?1:0}});
+ const rows=B.filter(b=>b.n),mx=Math.max(10,...rows.map(b=>Math.abs(b.m/b.n)));
+ box.style.display="";
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Rest and results <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(t)} by days off before the game</small></div>`+rows.map(b=>{const a=b.m/b.n,w=Math.min(50,50*Math.abs(a)/mx);return`<div class="anBar"><span>${b.l}</span><span class="anTrk"><span class="anMid"></span><span class="anFill${a<0?" neg":""}" style="${a<0?"right":"left"}:50%;width:${w}%"></span></span><span><b>${(a>0?"+":"")+a.toFixed(1)}</b> <small>${b.w}-${b.n-b.w}</small></span></div>`}).join("")+`<p class="note">Average margin by rest, with the win-loss record in each case. Small samples (a few back-to-backs) swing a lot, so read the games count before the bar.</p>`}
+function anQtr(t){
+ const box=$("tmQtr"),d=anFetch(t,"quarters",null,()=>{if(TM.cur===t&&TM.tab==="schedule")anQtr(t)});
+ if(!d||d.loading||d.fail||!(d.quarters||[]).length){box.style.display="none";return}
+ const Q=d.quarters,W=720,H=250,L=36,mx=Math.max(6,Math.ceil(Math.max(...Q.map(q=>Math.abs(q.margin)),...d.games.flatMap(g=>Object.values(g.q).map(Math.abs)).map(x=>x/2))/2)*2),
+  Y=v=>20+(H-60)*(1-(Math.max(-mx*2,Math.min(mx*2,v))+mx*2)/(4*mx)),bw=(W-L-10)/Q.length;
+ let o=`<svg class="anSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average margin by quarter">`;
+ for(let v=-mx*2;v<=mx*2;v+=mx)o+=`<line class="grid" x1="${L}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${v>0?"+"+v:v}</text>`;
+ Q.forEach((q,i)=>{const cx=L+bw*i+bw/2,y0=Y(0),y1=Y(q.margin);
+  d.games.forEach((g,j)=>{if(g.q[q.q]==null)return;o+=`<circle cx="${(cx-bw*.3+bw*.6*((j*37%100)/100)).toFixed(1)}" cy="${Y(g.q[q.q]).toFixed(1)}" r="2.2" fill="${g.q[q.q]>=0?"#2fb36a":"#d9534f"}" opacity=".35"/>`});
+  o+=`<rect x="${cx-bw*.18}" width="${bw*.36}" y="${Math.min(y0,y1)}" height="${Math.max(2,Math.abs(y1-y0))}" fill="${q.margin>=0?"#2fb36a":"#d9534f"}" rx="3"/>`
+   +`<text class="t2" x="${cx}" y="${q.margin>=0?y1-5:y1+13}" text-anchor="middle" font-weight="700">${q.margin>0?"+":""}${q.margin}</text><text class="t2" x="${cx}" y="${H-24}" text-anchor="middle">${q.q}</text><text x="${cx}" y="${H-10}" text-anchor="middle">${q.for} - ${q.against}</text>`});
+ o+="</svg>";box.style.display="";
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Quarter fingerprint <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(t)} \u00b7 ${d.games.length} games</small></div>${o}<p class="note">Bars = average margin in that quarter alone. Dots = each game. Under each quarter: average points scored - allowed. A strong Q3 and weak Q1, for example, means a team that starts slow and wins on adjustments.</p>`}
+function anRuns(t){
+ const box=$("tmRuns"),d=anFetch(t,"runs",null,()=>{if(TM.cur===t&&TM.tab==="schedule")anRuns(t)});
+ if(!d||d.loading||d.fail||!(d.games||[]).length){box.style.display="none";return}
+ const G=d.games,W=720,H=170,L=30,mx=Math.max(10,...G.map(g=>Math.max((g.for||{pts:0}).pts,(g.against||{pts:0}).pts))),bw=(W-L-6)/G.length,Y=v=>H/2-(H/2-18)*v/mx;
+ let o=`<svg class="anSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biggest run in each game"><line class="grid" x1="${L}" x2="${W-6}" y1="${H/2}" y2="${H/2}"/><text x="${L-4}" y="${Y(mx)+3}" text-anchor="end">${mx}</text><text x="${L-4}" y="${Y(-mx)+3}" text-anchor="end">${mx}</text>`;
+ G.forEach((g,i)=>{const x=L+bw*i+bw*.15,w=Math.max(1.5,bw*.7),f=(g.for||{pts:0}).pts,a=(g.against||{pts:0}).pts;
+  o+=`<a href="#game-${eh(g.id)}"><rect x="${x.toFixed(1)}" y="${Y(f)}" width="${w.toFixed(1)}" height="${(H/2-Y(f)).toFixed(1)}" fill="#2fb36a"><title>${eh(g.date)} ${g.home?"vs":"@"} ${eh(g.opp)}: your best run ${f}-0</title></rect><rect x="${x.toFixed(1)}" y="${H/2}" width="${w.toFixed(1)}" height="${(Y(-a)-H/2).toFixed(1)}" fill="#d9534f"><title>${eh(g.date)} ${g.home?"vs":"@"} ${eh(g.opp)}: their best run ${a}-0</title></rect></a>`});
+ o+="</svg>";
+ const chip=(r,k)=>`<a class="${k}" href="#game-${eh(r.id)}">${r.pts}-0 \u00b7 ${eh(anClk(r.end))} \u00b7 ${r.home?"vs":"@"} ${eh(r.opp)} ${eh((r.date||"").slice(5))}</a>`;
+ box.style.display="";
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Run detector <small style="text-transform:none;letter-spacing:0">\u00b7 ${eh(t)} \u00b7 biggest unanswered run in each game</small></div>${o}
+ <div class="note" style="margin:4px 0">Green up = ${eh(t)}\u2019s biggest run, red down = the opponent\u2019s. Average best run: <b>${d.avg_for}</b> for, <b>${d.avg_against}</b> against.</div>
+ <small>Biggest runs for</small><div class="anList">${d.top_for.slice(0,4).map(r=>chip(r,"f")).join("")}</div><small>Biggest runs against</small><div class="anList">${d.top_against.slice(0,4).map(r=>chip(r,"a")).join("")}</div>`}
+function anDraw(t){if(TM.tab!=="schedule")return;anRest(t);anQtr(t);anRuns(t)}
+function levDraw(t){
+ const box=$("tmLev");if(!box)return;
+ const d=anFetch(t,"leverage",AN.lev,()=>{if(TM.cur===t&&TM.tab==="clutch")levDraw(t)});
+ if(!d||d.loading||d.fail||!(d.players||[]).length){box.style.display="none";return}
+ const P=d.players.slice(0,10),mx=Math.max(1.5,...P.map(p=>p.index));
+ box.style.display="";
+ box.innerHTML=`<div class="lbl" style="margin-top:0">Leverage-weighted scoring <small style="text-transform:none;letter-spacing:0">\u00b7 whose points came when it mattered</small></div>`+P.map(p=>{const w=50*(p.index-1)/(mx-1||1),pos=p.index>=1;return`<div class="anBar" style="grid-template-columns:120px 1fr 120px"><a href="#player-${eh(p.pid)}" style="color:var(--ink)">${eh(p.name)}</a><span class="anTrk"><span class="anMid"></span><span class="anFill${pos?"":" neg"}" style="${pos?"left":"right"}:50%;width:${Math.min(50,Math.abs(w)).toFixed(1)}%"></span></span><span><b>${p.index.toFixed(2)}</b> <small>${p.pts} pts \u2192 ${p.wpts}</small></span></div>`}).join("")+`<p class="note">Every basket is weighted by how close the game was and how late it was. 1.00 is a typical basket for this team; above 1 means more of a player\u2019s points came in close, late moments. Garbage-time scoring pulls a player below 1.</p>`}
+// league player map: role rules on per-36 numbers
+const AR={sel:"All",team:"All",min:15,x:"role",hov:null};
+const AR_K=[["Playmaker","#3b82f6"],["Big","#a855f7"],["Scorer","#f59e0b"],["3&D wing","#14b8a6"],["Glue wing","#94a3b8"]];
+function arRole(f){return f.a>=6.5?"Playmaker":(f.r>=9||f.b>=1.6)?"Big":f.v>=.55&&f.p<18?"3&D wing":f.p>=22?"Scorer":"Glue wing"}
+function arRows(){return NBA_ALL.filter(a=>a.gp>=10&&a.min/a.gp>=AR.min).map(a=>{const k=36/a.min,f={p:a.pts*k,r:a.reb*k,a:a.ast*k,s:a.stl*k,b:a.blk*k,v:a.fga?a.fg3a/a.fga:0,u:(a.fga+.44*a.fta+a.tov)*k,ts:a.fga+.44*a.fta?a.pts/(2*(a.fga+.44*a.fta)):0};return{a,f,role:arRole(f)}})}
+function archDraw(){
+ const box=$("archCard");if(!box)return;
+ const R=arRows();
+ if(R.length<20){box.innerHTML=`<div class="note">The player map needs league stats from your server (at least 20 players with 10 games).</div>`;return}
+ const teams=[...new Set(R.map(r=>String(r.a.team).toUpperCase()))].filter(Boolean).sort(),W=720,H=420,L=40,B=34,T=10,
+  X={role:{k:r=>r.f.r+r.f.b*2-r.f.a*.5,l:"Guard-like \u2192 Big-like",d:"rebounds + blocks versus assists"},eff:{k:r=>r.f.u,l:"Shot volume per 36",d:""}}[AR.x],
+  xs=R.map(r=>X.k(r)),x0=Math.min(...xs),x1=Math.max(...xs),ys=R.map(r=>AR.x==="eff"?r.f.ts*100:r.f.p),y0=Math.min(...ys),y1=Math.max(...ys),
+  px=v=>L+(W-L-10)*(v-x0)/((x1-x0)||1),py=v=>T+(H-T-B)*(1-(v-y0)/((y1-y0)||1));
+ const yl=AR.x==="eff"?"True shooting %":"Points per 36";
+ let o=`<svg class="arSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Player map"><text x="${L}" y="${H-6}">${eh(X.l)}</text><text x="6" y="${T+8}">${eh(yl)}</text>`;
+ R.forEach((r,i)=>{const dim=(AR.sel!=="All"&&r.role!==AR.sel)||(AR.team!=="All"&&String(r.a.team).toUpperCase()!==AR.team),col=(AR_K.find(k=>k[0]===r.role)||[0,"#94a3b8"])[1],isB=String(r.a.team).toUpperCase()==="BOS";
+  o+=`<circle data-arp="${eh(r.a.pid)}" cx="${px(X.k(r)).toFixed(1)}" cy="${py(ys[i]).toFixed(1)}" r="${isB?6:4.2}" fill="${col}" opacity="${dim?.08:.85}" class="${isB?"bos":""}"><title>${eh(r.a.name)} (${eh(r.a.team)}) \u00b7 ${r.role} \u00b7 ${r.f.p.toFixed(0)} pts, ${r.f.r.toFixed(0)} reb, ${r.f.a.toFixed(0)} ast per 36</title></circle>`});
+ o+="</svg>";
+ box.innerHTML=`<div class="arSel"><span class="note" style="margin:0">Map</span><span class="seg">${[["role","Role map"],["eff","Volume vs efficiency"]].map(([k,l])=>`<button type="button" class="${AR.x===k?"on":""}" data-arx="${k}">${l}</button>`).join("")}</span>
+ <label class="rpf">Team <select id="arTeam"><option>All</option>${teams.map(t=>`<option${t===AR.team?" selected":""}>${eh(t)}</option>`).join("")}</select></label></div>
+ <div class="arLeg">${AR_K.map(([k,c])=>`<button type="button" class="${AR.sel===k?"on":""}" data-arrole="${eh(k)}"><i style="background:${c}"></i>${eh(k)} (${R.filter(r=>r.role===k).length})</button>`).join("")}<button type="button" data-arrole="All">All</button></div>${o}
+ <p class="note">${R.length} players, 15+ minutes a game. Colors are rules of thumb on per-36 numbers (Playmaker 6.5+ assists, Big 9+ rebounds or 1.6+ blocks, Scorer 22+ points, 3&D wing mostly threes with under 18 points). Celtics have a dark outline. Tap a dot for the player page.</p>`}
+document.addEventListener("click",e=>{
+ const r=e.target.closest&&e.target.closest("[data-arrole]");if(r){AR.sel=r.dataset.arrole;archDraw();return}
+ const x=e.target.closest&&e.target.closest("[data-arx]");if(x){AR.x=x.dataset.arx;archDraw();return}
+ const p=e.target.closest&&e.target.closest("#archCard circle[data-arp]");if(p)location.hash="#player-"+p.dataset.arp});
+document.addEventListener("change",e=>{if(e.target.id==="arTeam"){AR.team=e.target.value;archDraw()}});
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};
@@ -7033,6 +7112,7 @@ window.gpLoad=gpLoad;
 TM.cl=TM.cl||{};
 function tmClutch(t){
  const box=$("tmClutch");if(!box)return;
+ if(window.levDraw)levDraw(t);
  const season=TM.season||(TM.seasons&&TM.seasons.cur)||"",key=t+"|"+season,hit=TM.cl[key];
  const H=`<div class="lbl" style="margin-top:0">Clutch time${season?" \u00b7 "+eh(season):""}</div>`;
  const draw=()=>{

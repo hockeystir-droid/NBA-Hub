@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
+from . import analytics as analyticsmod
 from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod, admin as adminmod, contracts as contractsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
@@ -418,6 +419,24 @@ def team_schedule(abbr: str, season: str | None = SeasonQ, season_type: str = Ty
     """The team's whole season: played games (score, running record) and the games still to come."""
     t = _team(abbr)
     return teamsmod.schedule(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
+
+@app.get("/team/{abbr}/runs")
+def team_runs(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Runs analytics from stored play-by-play for the team's finished games."""
+    t = _team(abbr)
+    return analyticsmod.runs(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
+
+@app.get("/team/{abbr}/quarters")
+def team_quarters(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Quarters analytics from stored play-by-play for the team's finished games."""
+    t = _team(abbr)
+    return analyticsmod.quarters(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
+
+@app.get("/team/{abbr}/leverage")
+def team_leverage(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
+    """Leverage analytics from stored play-by-play for the team's finished games."""
+    t = _team(abbr)
+    return analyticsmod.leverage(t, season if season and season != "all" else current_season(), season_type if season_type != "all" else "regular")
 
 @app.get("/team/{abbr}/flows")
 def team_flows(abbr: str, season: str | None = SeasonQ, season_type: str = TypeQ):
