@@ -24,7 +24,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await ev(() => { vizSet("zoneShade", true); vizChanged() }); await wait(400);
   const sh = await ev(() => document.querySelectorAll('#court path[opacity=".2"]').length);
   check("C4 zone shading adds one tinted region per zone under the dots", base === 0 && sh >= 6 && sh <= 10, base + " -> " + sh);
-  check("C5 the shading sits beneath the dots", await ev(() => { const k = [...document.querySelectorAll("#court > *")]; let iS = -1, iC = -1; k.forEach((x, i) => { if (x.getAttribute("opacity") === ".2") iS = i; if (x.tagName === "circle") iC = i }); return iS >= 0 && iC > iS }));
+  check("C5 the shading sits beneath the dots", await ev(() => { const k = [...document.querySelectorAll("#court > *")]; let iS = -1, iC = -1; k.forEach((x, i) => { if (x.getAttribute("opacity") === ".2") iS = i; if (x.tagName === "polygon") iC = i }); return iS >= 0 && iC > iS }));
   // zones view, merged
   await ev(() => { S.view = "Zones"; draw() }); await wait(300);
   const full = await ev(() => document.querySelectorAll("#court path[data-z]").length);

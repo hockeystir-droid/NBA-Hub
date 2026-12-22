@@ -7,7 +7,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   const ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), p = await ctx.newPage();
   p.on("pageerror", e => errs.push(e.message));
   await p.goto(BASE + "/?gx=1#shots"); await p.waitForTimeout(2500);
-  check("K1 Graphs group exists with 9 views", await p.evaluate(() => { const g = VGROUPS.find(x => x[0] === "Graphs"); return !!g && g[1].length === 9 }));
+  check("K1 every graph view is reachable from the question groups", await p.evaluate(() => { const all = VGROUPS.flatMap(g => g[1]); return ["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making","Hot hand"].every(v => all.includes(v)) }));
   const V = ["Efficiency", "Curve", "Rolling", "By game", "Shooters", "Spread", "Clock"];
   for (const v of V) {
     await p.evaluate(v => { S.scope = "Team"; S.pick = null; S.view = v; ui() }, v); await p.waitForTimeout(300);

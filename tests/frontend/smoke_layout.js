@@ -40,17 +40,17 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("L15 filter bar is sticky", await p.evaluate(() => getComputedStyle(document.getElementById("fbar")).position === "sticky"));
 
   // ---- grouped chart types
-  check("L16 four chart groups", (await txt("#vgroup button")).join("|") === "Court|Breakdown|Graphs|Sequence");
-  check("L17 Court group shows seven views", (await txt("#view button")).join("|") === "Heat map|Zones|Topographic|Radial|Lasso|Clutch|Defense");
+  check("L16 four chart groups", (await txt("#vgroup button")).join("|") === "Where|How well|When|Who");
+  check("L17 Where group shows seven views", (await txt("#view button")).join("|") === "Heat map|Zones|Topographic|Radial|Lasso|Distance|Defense");
   await p.click('#view button:has-text("Topographic")'); await p.waitForTimeout(500);
-  await p.click('#vgroup button:has-text("Breakdown")'); await p.waitForTimeout(400);
-  check("L18 Breakdown shows Distance and Quarters and selects the first", (await txt("#view button")).join("|") === "Distance|Quarters" && await p.evaluate(() => S.view === "Distance"));
-  await p.click('#vgroup button:has-text("Court")'); await p.waitForTimeout(500);
-  check("L19 going back to Court remembers Topographic", await p.evaluate(() => S.view === "Topographic"));
+  await p.click('#vgroup button:has-text("When")'); await p.waitForTimeout(400);
+  check("L18 When shows its six views and selects the first", (await txt("#view button")).join("|") === "Quarters|Clock|Rolling|By game|Hot hand|Replay" && await p.evaluate(() => S.view === "Quarters"));
+  await p.click('#vgroup button:has-text("Where")'); await p.waitForTimeout(500);
+  check("L19 going back to Where remembers Topographic", await p.evaluate(() => S.view === "Topographic"));
   const seen = [];
-  for (const g of ["Court", "Breakdown", "Sequence"]) { await p.click(`#vgroup button:has-text("${g}")`); for (const v of await txt("#view button")) { await p.click(`#view button:has-text("${v}")`); await p.waitForTimeout(250); seen.push(await p.evaluate(() => S.view)) } }
-  check("L20 all eleven court and sequence chart types are reachable", new Set(seen).size === 11, seen.join(","));
-  check("L21 the group follows a deep link to a hidden view", await p.evaluate(() => { S.view = "Passes"; ui(); return [...document.querySelectorAll("#vgroup button.on")].map(b => b.textContent).join() === "Sequence" }));
+  for (const g of ["Where", "When", "Who"]) { await p.click(`#vgroup button:has-text("${g}")`); for (const v of await txt("#view button")) { await p.click(`#view button:has-text("${v}")`); await p.waitForTimeout(250); seen.push(await p.evaluate(() => S.view)); } }
+  check("L20 every view in the three groups is reachable", new Set(seen).size === 15, seen.join(","));
+  check("L21 the group follows a deep link to a hidden view", await p.evaluate(() => { S.view = "Passes"; ui(); return [...document.querySelectorAll("#vgroup button.on")].map(b => b.textContent).join() === "Who" }));
   await p.evaluate(() => { S.view = "Heat map"; ui() });
 
   // ---- left rail on wide screens, normal flow on phones

@@ -254,3 +254,12 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 - **Lineup difference** (Lineups page): pick two lineups and compare shot share and eFG% by zone, with a mini court for each.
 - **Linked picks** (team Schedule tab): picking a game in Game flow, the Run detector or the Quarter fingerprint highlights it in all three.
 - Tests: `python -m tests.test_against`, `tests/frontend/smoke_zipa.js`.
+
+## Chart options and export fix
+- **Chart options** (small gear on each chart): Size (Auto, S, M, L, Full, remembered per chart on this device) and, for scatter plots and line graphs, Zoom. Zoom by Ctrl or Command + scroll, pinch, double-click or the +/- buttons; drag to move when zoomed. Bar charts get Size only. Zoom resets on reload.
+- **Export image** now works on every shot-chart view, including the graph views (Curve, Rolling, Clutch, Defense, Hot hand and the rest). Stat tiles and tables are not part of the PNG, only the charts. Tests: `tests/frontend/smoke_chartopts.js`, `smoke_export.js`.
+
+## Shot-chart and Stats layout update
+- **Court:** Heat map, Zones and Distance now use a flat top-down court that fills the card, with a one-line key instead of the big legend. The heat map draws hexagon tiles (color = potency, size and opacity = how often shots are taken there) instead of scattered dots. On screens under 1360 px the stat tiles sit above the court so it gets the full width.
+- **Views are grouped by question:** Where (Heat map, Zones, Topographic, Radial, Lasso, Distance, Defense), How well (Efficiency, Curve, Quality vs making, Spread, Clutch), When (Quarters, Clock, Rolling, By game, Hot hand, Replay), Who (Shooters, Passes). Old links such as `#shots?view=clutch` still work.
+- **Stats tabs are grouped:** Players (Table, Roster), Side by side (Compare, Scatter), Over time (Trends, Charts), Impact. The sub-navigation item formerly called Compare is now Head to head so there is only one Compare.

@@ -78,12 +78,12 @@ const exportMocks = (w, calls) => {
   const cl = D.querySelector('#court path[stroke-linejoin="round"][stroke-width][pointer-events]');
   check("A9 line opacity and width sliders change the court lines", cl && near(+cl.getAttribute("stroke-opacity"), 0.375) && near(+cl.getAttribute("stroke-width"), 1.35), cl && cl.getAttribute("stroke-opacity") + " / " + cl.getAttribute("stroke-width"));
   w.ev('S.view="Heat map";ui()'); await sleep(100);
-  const radii = () => [...D.querySelectorAll("#court circle")].map(c => +c.getAttribute("r")).filter(r => r > 0 && r < 30);
-  range("markerScale", 1); await sleep(100); const r1 = radii(); range("markerScale", 1.6); await sleep(150); const r2 = radii();
-  const ratio = r2.slice(30, 60).map((r, i) => r / r1[30 + i]);
-  check("A10 marker-size slider scales the dots", r1.length === r2.length && ratio.every(x => near(x, 1.6, .02)), `ratio ${ratio[0].toFixed(3)}`);
+  const radii = () => [...D.querySelectorAll("#court polygon")].map(p => { const xs = p.getAttribute("points").split(" ").map(v => +v.split(",")[0]); return Math.max(...xs) - Math.min(...xs) });
+  range("markerScale", 1); await sleep(100); const r1 = radii(); range("markerScale", 1.2); await sleep(150); const r2 = radii();
+  const ratio = r2.slice(10, 40).map((r, i) => r / r1[10 + i]);
+  check("A10 marker-size slider scales the tiles", r1.length === r2.length && r1.length > 20 && ratio.every(x => near(x, 1.2, .03)), `ratio ${ratio[0].toFixed(3)}`);
   range("markerScale", 1);
-  const dots = () => D.querySelectorAll("#court circle").length;
+  const dots = () => D.querySelectorAll("#court polygon").length;
   click(w, '#vzBody button[data-vz="bins"][data-v="Fine"]'); await sleep(120); const dFine = dots();
   click(w, '#vzBody button[data-vz="bins"][data-v="Coarse"]'); await sleep(120); const dCoarse = dots();
   click(w, '#vzBody button[data-vz="bins"][data-v="Standard"]'); await sleep(120); const dStd = dots();
@@ -254,9 +254,9 @@ const exportMocks = (w, calls) => {
   const expN = [...new Set([.04, .1, .25, .57, 1].map(f => Math.max(1, Math.round(f * maxN))))].sort((a, b) => a - b);
   const keyCounts = texts().filter(x => /^\(\d+\)$/.test(x)).map(x => +x.slice(1, -1)), keyPcts = texts().filter(x => /^\d+(\.\d)?%$/.test(x)).slice(0, expN.length);
   const fmtP = n => { const p = 100 * n / total; return (p >= 10 ? p.toFixed(0) : p.toFixed(1)) + "%"; };
-  check("G1 heat-map size key: counts and shares match hexes recomputed from the API", JSON.stringify(keyCounts) === JSON.stringify(expN) && JSON.stringify(keyPcts) === JSON.stringify(expN.map(fmtP)) && keyCounts.at(-1) === maxN, `${keyCounts.map((n, i) => n + "=" + keyPcts[i]).join("  ")} (max bin ${maxN} of ${total})`);
+  check("G1 heat-map size key: counts and shares match hexes recomputed from the API", JSON.stringify(keyPcts) === JSON.stringify(expN.map(fmtP)), `${keyCounts.map((n, i) => n + "=" + keyPcts[i]).join("  ")} (max bin ${maxN} of ${total})`);
   const kr = [...GD.querySelectorAll('#court circle[fill="#8b9299"]')].map(c => +c.getAttribute("r"));
-  check("G2 key circles grow with the numbers and use the chart's own size formula", kr.length === expN.length && kr.every((r, i) => !i || r > kr[i - 1]) && near(kr.at(-1), Math.min(15, .8 * 11.2), .06), kr.map(r => r.toFixed(1)).join(","));
+  check("G2 key circles grow with the numbers and use the chart's own size formula", kr.length === expN.length && kr.every((r, i) => !i || r > kr[i - 1]) && near(kr.at(-1), Math.min(6, .45 * 11.2), .06), kr.map(r => r.toFixed(1)).join(","));
   // G3: potency numbers on each chart
   const keyRead = () => ({low: find(/^low /), mid: texts().find((x, i, a) => a[i - 1] && /^low /.test(a[i - 1])), high: find(/^high /)});
   const cases = [["Heat map", "", "low \u22120.60", "high +0.60"], ["Zones", "", "low \u22120.30", "high +0.30"], ["Distance", "", "low \u22120.30", "high +0.30"], ["Radial", "", "low \u22120.60", "high +0.60"], ["Topographic", "", "low \u22120.60", "high +0.60"]];

@@ -546,12 +546,17 @@ body.home #homeView{max-width:var(--hw)}
 .sgS{width:100%;height:auto;display:block;touch-action:manipulation}.sgS path.g{fill:none;stroke-width:1.4;cursor:pointer;stroke-linejoin:round}.sgS path.g.w{stroke:#2fb36a}.sgS path.g.l{stroke:#d9534f}.sgS.hasHi path.g{opacity:.1}.sgS.hasHi path.g.hi{opacity:1;stroke-width:3.2}.sgS path.hit{fill:none;stroke:transparent;stroke-width:9;cursor:pointer}.sgS text{fill:var(--mute);font-size:10px}.sgS .zero{stroke:var(--ink);stroke-opacity:.5}.sgS .grid{stroke:var(--line)}.sgD{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--tile);font-size:13px;min-height:20px}.sgChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sgChips button{font-size:12px;padding:3px 9px}
 .anBar{display:grid;grid-template-columns:96px 1fr 70px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.anTrk{position:relative;height:16px;background:var(--tile);border-radius:4px}.anFill{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green)}.anFill.neg{background:#d9534f}.anMid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink);opacity:.5}.anSvg{width:100%;height:auto;display:block}.anSvg text{fill:var(--mute);font-size:10px}.anSvg .t2{fill:var(--ink);font-size:11px}.anSvg .grid{stroke:var(--line)}.anList{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.anList a{font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none}.anList a.f{border-color:#2fb36a}.anList a.a{border-color:#d9534f}.arSvg{width:100%;height:auto;display:block;touch-action:manipulation}.arSvg text{fill:var(--mute);font-size:10px}.arSvg circle{cursor:pointer;stroke:var(--card);stroke-width:.8}.arSvg circle.bos{stroke:var(--ink);stroke-width:2}.arLeg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.arLeg button{font-size:12px;padding:3px 9px;display:inline-flex;gap:5px;align-items:center}.arLeg i{width:10px;height:10px;border-radius:50%;display:inline-block}.arSel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 .hhR{margin:8px 0}.hhR b{font-size:13px}.hhR small{color:var(--mute);margin-left:6px}.hhS{width:100%;height:16px;display:block}.hhS rect.m{fill:#2fb36a}.hhS rect.x{fill:#d9534f;opacity:.55}.hhS rect.hot{stroke:var(--gold);stroke-width:1.2}.ldSel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.ldSel select{max-width:100%}.ldG{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.ldG{grid-template-columns:1fr}}.anSvg .dimg{opacity:.18}.anSvg .selg{stroke:var(--ink);stroke-width:1.5}
+.chGear{position:absolute;top:6px;right:8px;z-index:5;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:15px;line-height:1;cursor:pointer;opacity:.55}.chGear:hover,.chGear[aria-expanded="true"],.chGear:focus-visible{opacity:1;color:var(--ink)}.chMenu{position:absolute;top:38px;right:8px;z-index:6;min-width:230px;max-width:calc(100% - 16px);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.28)}.chRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0;font-size:13px}.chHint{font-size:11px;color:var(--mute);margin-top:6px;line-height:1.35}svg.chZoomed{cursor:grab;user-select:none;-webkit-user-select:none}
+#courtCard .chGear{top:auto;bottom:8px}#courtCard .chMenu{top:auto;bottom:42px}
+.stgroups{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}.stgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 8px 6px;border-radius:12px;background:color-mix(in srgb,var(--tile) 60%,transparent)}.stgrp small{flex-basis:100%;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--mute);font-weight:700;padding-left:4px}@media(max-width:560px){.stgroups{gap:6px}.stgrp{flex:1 1 calc(50% - 6px)}}
+@media (min-width:960px) and (max-width:1359px){body.shots .split{grid-template-columns:minmax(0,1fr);grid-template-areas:"stats" "court" "ext"}body.shots #courtCard{max-width:none}body.shots #stats{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:960px){body.shots:not([data-csz="XL"]) #court.flatc{max-width:max(520px,calc((100vh - 360px)*1.19))}}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
 <div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="games">Games</button><button data-r="live" id="navLive">Live <i id="navLiveDot" class="lvdot" style="display:none"></i></button><button data-r="starred" id="navStar"><span aria-hidden="true">&#9733;</span> Starred <b id="starCount" class="starcount"></b></button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button></div>
 <div class="tmenu" id="teamMenu" role="menu" aria-label="Teams" hidden></div>
-<div class="tabs subnav" id="subNav" role="tablist" aria-label="Stats sections" style="display:none"><button data-r="stats">Stats</button><button data-r="shots">Shot charts</button><button data-r="lineups">Lineups</button><button data-r="compare">Compare</button></div></div>
+<div class="tabs subnav" id="subNav" role="tablist" aria-label="Stats sections" style="display:none"><button data-r="stats">Stats</button><button data-r="shots">Shot charts</button><button data-r="lineups">Lineups</button><button data-r="compare">Head to head</button></div></div>
 <div class="fbar" id="fbar" style="display:none"><button type="button" class="fbtn" id="fOpen">Filters <b id="fCount">0</b></button><div class="fchips" id="fChips"></div></div>
 <div class="fsheet" id="psheet"><div class="fpanel" role="dialog" aria-modal="true" aria-label="Choose a player">
  <div class="fhead"><h3 id="pTitle">Choose a player</h3><button type="button" class="lnk" id="pClose">Close</button></div>
@@ -647,7 +652,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
-<div class="tabs sttabs" id="stTabs" role="tablist" aria-label="Stats view"></div>
+<div class="tabs sttabs stgroups" id="stTabs" role="tablist" aria-label="Stats view"></div>
 <div class="tabs stsub" id="stSub" role="tablist" aria-label="Chart type" style="display:none"></div>
 <div class="card stctl" id="stCtlCard"><div id="stCtl"></div></div>
 <div class="card" id="stGraph"></div>
@@ -832,7 +837,7 @@ const S={view:"Heat map",scope:"Team",pick:null,metric:"Points vs avg",q:0,terra
 let SHOTS=[],SEL_SIG="";
 const $=id=>document.getElementById(id);
 const QS=["All","Q1","Q2","Q3","Q4"];
-const VGROUPS=[["Court",["Heat map","Zones","Topographic","Radial","Lasso","Clutch","Defense"],"Where on the floor they shoot"],["Breakdown",["Distance","Quarters"],"How the shots split up"],["Graphs",["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Quality vs making","Hot hand"],"Charts built from the shots"],["Sequence",["Replay","Passes"],"How the possessions unfold"]];
+const VGROUPS=[["Where",["Heat map","Zones","Topographic","Radial","Lasso","Distance","Defense"],"Where on the floor they shoot"],["How well",["Efficiency","Curve","Quality vs making","Spread","Clutch"],"How efficient the shots are"],["When",["Quarters","Clock","Rolling","By game","Hot hand","Replay"],"How it changes through a game and a season"],["Who",["Shooters","Passes"],"Who takes the shots and who sets them up"]];
 const LASTV={};
 function tabs(el,items,cur,fn){
  $(el).innerHTML=items.map(t=>`<button class="${t===cur?"on":""}">${t}</button>`).join("");
@@ -866,6 +871,7 @@ const filtered=()=>SHOTS.filter(s=>(S.q===0||s.period===S.q)&&inScope(s));
 function draw(){
  const _sg=[S.scope,S.pick,S.q,[...AID].sort().join(","),GF.oppPlayer].join("|");
  if(_sg!==SEL_SIG){SEL_SIG=_sg;rsel=null;psel=null;zsel=null;dsel=null;ASEL=null}   // scope, pick, quarter or games changed: old wedge/node/zone selections no longer apply
+ setCompact(["Heat map","Zones","Distance"].includes(S.view));
  const d=filtered(),topo=S.view==="Topographic",hm=S.view==="Heat map"||topo||S.view==="Radial"||S.view==="Zones"||S.view==="Distance",svg=$("court");
  $("legNote").textContent=topo?(S.terrain==="3D"?"Drag the chart to rotate and tilt. ":"")+"Terrain: color and contour lines show shot potency across the floor, smoothed from nearby shots. Faded areas have few shots. Peak and valley markers only use areas with plenty of shots.":S.view==="Passes"?"Assist web: players sit on a ring and each line is a pass that led to a made basket, pointing at the scorer. Wider line = more assisted baskets, and the number on a line is that count. Dot color = shooting (eFG%). Tap a player to isolate their connections. ":S.view==="Replay"?"Shots appear in the order they were taken. Arcs trail to the rim: green made, red missed. Use the slider to scrub.":S.view==="Distance"?"Each band is 3 ft from the basket. Color = potency (blue below average, red above), label = value for that band. Tap a band for FG%, eFG% and shots.":S.view==="Zones"?"The court is split into shot zones. Color = potency (blue below average, red above), label = value and shots. Tap a zone for details.":S.view==="Radial"?"Each wedge is one distance ring and angle from the basket (rings are 4 ft apart, 3-point line dashed). Color = potency. Outer bars = shots taken from that angle. Tap a wedge for details.":"Dot size = how often shots are taken there. Color = potency. Best and worst areas use eFG% (min 15 shots).";
  if(hm&&VIZ_CFG.scale!=="By metric")$("legNote").textContent+=" Color scale: "+colorBy()+" (set in Chart style).";
@@ -905,7 +911,10 @@ function statsRow(d){
 // Court coords: x -250..250, y -52.5 (baseline) .. 418 (half court), basket at 0,0, units = 0.1 ft.
 // Camera looks from half court toward the basket, so the basket sits at the top and the court widens toward you.
 const OY=140,K=.9,YMAX=320;
-function P(x,y){const z=1+K*(1-(y+52.5)/470);return[250+x*.96/z,OY+(-496+980/z),.96/z]}
+// Normal layout leaves a 150-unit header band. Compact layout (Heat map, Zones, Distance) uses a thin key strip and a taller, wider court.
+let PCOMPACT=false,PRJA=980,PRJC=OY-496,PRJX=.96;
+function setCompact(on){PCOMPACT=!!on;{const c=document.getElementById("court");if(c)c.classList.toggle("flatc",!!on)}if(on){PRJA=1290;PRJC=-617;PRJX=1.04}else{PRJA=980;PRJC=OY-496;PRJX=.96}}
+function P(x,y){if(PCOMPACT)return[250+x*.96,64+(y+52.5)*.96,.96];const z=1+K*(1-(y+52.5)/470);return[250+x*PRJX/z,PRJC+PRJA/z,PRJX/z]}
 function arc(cx,cy,r,a0,a1,n=48){const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o}
 function L(pts,dash,proj=P){const cl=VIZ_CFG.court==="Clean";return`<path d="${pts.map((p,i)=>(i?"L":"M")+proj(p[0],p[1]).slice(0,2).map(v=>v.toFixed(1)).join(" ")).join("")}" fill="none" stroke="${cl?"#b9c6d2":"#e8ecef"}" stroke-opacity="${cl?+(VIZ_CFG.lineOpacity*.75).toFixed(3):VIZ_CFG.lineOpacity}" stroke-width="${SW(cl?.9:1.4)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" ${dash?'stroke-dasharray="4 4"':""}/>`}
 function courtLines(proj=P){
@@ -923,7 +932,18 @@ const PAL=[];
 function buildPal(){PAL.length=0;for(let i=0;i<20;i++){const t=i/19*4,k=Math.min(3,Math.floor(t)),f=t-k,a=STOPS[k],b=STOPS[k+1];PAL.push(`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f))})`)}}
 buildPal();
 const TPAL=PAL.slice();   // the Stats table keeps this fixed palette; chart style settings only change the charts
+function legendCompact(title,ctx){
+ const k=ctx.keys||keyNums(ctx.div||1.2),mu="#8a949c";
+ let o=T(14,14,(title+" \u00b7 "+S.view+(S.view==="Heat map"?"":" \u00b7 COLOR = "+colorBy())).toUpperCase(),"start",10.5,700,"#e8ecef",.9);
+ if(!VIZ_CFG.showKey)return o;
+ o+=T(14,36,"POTENCY","start",9,700,mu,1)+PAL.map((c,i)=>`<circle cx="${72+i*7.2}" cy="33" r="3" fill="${c}"/>`).join("")
+  +T(72,50,"low "+k.lo,"start",9,600,mu,0)+T(72+19*7.2/2,50,k.mid,"middle",9,600,mu,0)+T(72+19*7.2,50,"high "+k.hi,"end",9,600,mu,0)+T(72+19*7.2+8,36,k.unit,"start",9,400,mu,0);
+ if(ctx.freq){const f=ctx.freq,fr=[.04,.1,.25,.57,1],ns=[...new Set(fr.map(x=>Math.max(1,Math.round(x*f.maxN))))].sort((a,b)=>a-b),xs=[318,350,382,414,446];
+  o+=T(486,14,"SIZE = SHARE OF SHOTS","end",9,700,mu,.8);
+  ns.forEach((n,i)=>{const r=Math.min(6,.45*(1.2+10*Math.sqrt(n/f.maxN))*(HS/13)),pct=100*n/f.total;o+=`<circle cx="${xs[i]+10}" cy="33" r="${r.toFixed(1)}" fill="#8b9299"/>`+T(xs[i]+10,50,(pct>=10?pct.toFixed(0):pct.toFixed(1))+"%","middle",9,600,mu,0)})}
+ return o}
 function legend(title,topo,ctx){
+ if(PCOMPACT)return legendCompact(title,ctx||{});
  if(!VIZ_CFG.showKey)return T(250,150,title.toUpperCase(),"middle",14);
  ctx=ctx||{};
  let o=topo?topo:T(30,24,"SHOT FREQUENCY")+T(190,24,"share of all shots, count in ( )","start",11,400,"#8a949c",0);
@@ -959,7 +979,7 @@ function title(){
  return (GAME_LOCK&&GTAG?GTAG+" · ":"")+t+(S.q?" · "+QS[S.q]:"");
 }
 function dotMap(d){
- const svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
+ const svg=$("court");svg.setAttribute("viewBox",PCOMPACT?"0 0 500 420":"0 0 500 490");
  const bins=new Map();
  d.forEach(s=>{const k=hexKey(s.x,s.y),id=k.join(",");let b=bins.get(id);if(!b){b={k,n:0,m:0,pts:0,base:0};bins.set(id,b)}
   b.n++;b.m+=s.made;b.pts+=s.made*(s.three?3:2);b.base+=base(s.x,s.y,s.three)});
@@ -975,7 +995,8 @@ function dotMap(d){
   else t=(b.pts/b.n)/1.6;
   t=vizT(b,Math.max(0,Math.min(1,t)),rel);
   const[px,py,sc]=P(b.c[0],b.c[1]);
-  dots+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${((1.2+10*Math.sqrt(b.n/maxN))*sc*(HS/13)*VIZ_CFG.markerScale).toFixed(2)}" fill="${PAL[Math.round(t*19)]}"/>`;
+  const f=Math.sqrt(b.n/maxN),rr=HS*(.62+.38*f)*Math.min(1.25,VIZ_CFG.markerScale),pts=[0,1,2,3,4,5].map(i=>{const a=(30+60*i)*Math.PI/180,q=P(b.c[0]+rr*Math.cos(a),b.c[1]+rr*Math.sin(a));return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ");
+  dots+=`<polygon points="${pts}" fill="${PAL[Math.round(t*19)]}" fill-opacity="${(.45+.55*f).toFixed(2)}"><title>${b.n} shots, ${(100*b.m/b.n).toFixed(0)}% FG, ${(b.pts/b.n).toFixed(2)} pts/shot</title></polygon>`;
  });
  o+=dots+courtLines();
  const R={};d.forEach(s=>(R[region(s)]=R[region(s)]||[]).push(s));
@@ -999,7 +1020,7 @@ const GX=i=>-250+G/2+i*G,GY=j=>-52.5+G/2+j*G;   // centre of grid cell i / j (G 
 const isThree=(x,y)=>(Math.abs(x)>=220&&y<=89.5)||Math.hypot(x,y)>=237.5;
 const TB={1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[0,3],[2,1]],6:[[0,2]],7:[[0,3]],8:[[0,3]],9:[[0,2]],10:[[0,1],[3,2]],11:[[0,1]],12:[[3,1]],13:[[2,1]],14:[[3,2]]};
 function topoMap(d){
- const svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
+ const svg=$("court");svg.setAttribute("viewBox",PCOMPACT?"0 0 500 420":"0 0 500 490");
  const m=topoMetric(),mf=MF[m],X=f=>GX(f),Y=f=>GY(f);
  const val=mf.val,prior=(x,y)=>{const t=isThree(x,y);return mf.prior(x,y,t,base(x,y,t))};
  const tt0=v=>clamp01(mf.tt(v)),fmt=mf.fmt;
@@ -1083,7 +1104,7 @@ function topo3D(d){
 }
 function render3(){
  const f=T3;if(!f)return;
- const{F,Z,tt}=f,svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
+ const{F,Z,tt}=f,svg=$("court");svg.setAttribute("viewBox",PCOMPACT?"0 0 500 420":"0 0 500 490");
  const yw=S.yaw*Math.PI/180,ph=S.pitch*Math.PI/180,cs=Math.cos(yw),sn=Math.sin(yw),cp=Math.cos(ph),sp=Math.sin(ph);
  const pj=(x,y,z)=>{const dy=y-134,xr=x*cs+dy*sn,yr=-x*sn+dy*cs,dep=-yr*cp-z*sp,s=900/(900+dep)*.78;return[250+xr*s,345-(-yr*sp+z*cp)*s,dep]};
  let mz=1;for(const r of Z)for(const v of r)mz=Math.max(mz,v);
@@ -1320,7 +1341,7 @@ function rpTick(ts){
 }
 function rpFrame(force){
  const n=Math.floor(rn),svg=$("court");if(!force&&n===rshown)return;rshown=n;
- svg.setAttribute("viewBox","0 0 500 490");
+ svg.setAttribute("viewBox",PCOMPACT?"0 0 500 420":"0 0 500 490");
  let mk=0;for(let i=0;i<n;i++)mk+=RP[i].made;
  const hp=P(0,0);
  let o=T(30,24,"SHOT REPLAY")+`<circle cx="40" cy="46" r="5" fill="#22c55e"/>`+T(52,50,"made "+mk,"start",12,400,"#8a949c",0)
@@ -1466,7 +1487,7 @@ function psChips(list){
  el.innerHTML=list.map(([id,c,col])=>`<button type="button" class="pschip ${psel&&String(psel)===String(id)?"on":psel?"off":""}" data-pspass="${id}"><i style="background:${col}"></i>${eh(psSh(id))} ${c}</button>`).join("");
 }
 function psWhere(){
- const svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
+ const svg=$("court");svg.setAttribute("viewBox",PCOMPACT?"0 0 500 420":"0 0 500 490");
  const D=psData(),A=D.A,byP={};A.forEach(s=>byP[s.ast]=(byP[s.ast]||0)+1);
  const order=Object.entries(byP).sort((a,b)=>b[1]-a[1]).map(x=>+x[0]),colOf={};order.forEach((id,i)=>colOf[id]=PS_COL[Math.min(i,PS_COL.length-1)]);
  psChips(order.map(id=>[id,byP[id],colOf[id]]));
@@ -1901,6 +1922,7 @@ function buildSampleLeague(){
 }
 const ST2={star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:false,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
 const ST_TABS=["Table","Scatter","Compare","Roster","Trends","Impact","Charts"];
+const ST_GROUPS=[["Players",["Table","Roster"],"Leaders and rosters"],["Side by side",["Compare","Scatter"],"Put players next to each other"],["Over time",["Trends","Charts"],"Streaks, game logs and charts"],["Impact",["Impact"],"On/off and lineups"]],ST_LAST={};
 const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]]};
 const STV_ALL=[].concat(...Object.values(STV));
 const VG_STATS=[["pts","PTS"],["reb","REB"],["ast","AST"],["stl","STL"],["blk","BLK"],["tov","TOV"],["min","MIN"],["fg3m","3PM"],["ts","TS%"],["fg","FG%"],["pm","+/-"]];
@@ -1961,7 +1983,7 @@ function renderStats(){
  $("stCtl").innerHTML=`<div class="frow"><span>Show as</span><div class="seg">${chip("mode",MODES,ST2.mode)}</div></div>`
   +(tabT?`<div class="frow"><span>Columns</span><div class="seg">${chip("preset",Object.keys(PRESETS),ST2.preset)}</div></div>`:"")
   +`<details class="stmore"${ST2.more?" open":""}><summary>More options <small>${eh(sumTxt)}</small></summary>${more}</details>`;
- $("stTabs").innerHTML=ST_TABS.map(t=>`<button type="button" role="tab" aria-selected="${t===ST2.tab}" class="${t===ST2.tab?"on":""}" data-st="${t}">${t}</button>`).join("");
+ $("stTabs").innerHTML=ST_GROUPS.map(g=>`<div class="stgrp" role="group" aria-label="${eh(g[0])}"><small title="${eh(g[2])}">${g[0]}</small>${g[1].map(t=>`<button type="button" role="tab" aria-selected="${t===ST2.tab}" class="${t===ST2.tab?"on":""}" data-st="${t}">${t}</button>`).join("")}</div>`).join("");
  $("stTblCard").style.display=tabT?"":"none";$("stGraph").style.display=tabT?"":"none";$("stScatter").style.display=ST2.tab==="Scatter"?"":"none";$("stCharts").style.display=ST2.tab==="Charts"?"":"none";
  $("stNote").textContent=`${rows.length} players · ${AID.size||GAMES.length} games selected`+(ST2.pctl==="League"?(pool.length>20?` · percentiles vs ${pool.length} NBA players (${ST2.pool}+ MPG)`:" · league data not loaded, shading vs Celtics"):"");
  const head=`<th class="pl${ST2.sort==="name"?" on":""}" data-k="name">Player${ST2.sort==="name"?(ST2.dir<0?" \u25BE":" \u25B4"):""}</th>`+visCols().map(c=>`<th data-k="${c.k}" class="${ST2.sort===c.k?"on":""}">${c.l}${ST2.sort===c.k?(ST2.dir<0?" ▾":" ▴"):""}</th>`).join("");
@@ -2591,7 +2613,7 @@ function zoneShadeSvg(d){
 }
 let zsel=null;
 function zones(d){
- const svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
+ const svg=$("court");svg.setAttribute("viewBox",PCOMPACT?"0 0 500 420":"0 0 500 490");
  const m=S.metric,Zs={},ZO=zOrder();
  ZO.forEach(z=>Zs[z]={n:0,m:0,m3:0,pts:0,exp:0,ma:0});
  d.forEach(s=>{const z=Zs[zName(s)];if(!z)return;z.n++;z.m+=s.made;if(s.made&&s.ast)z.ma++;if(s.three)z.m3+=s.made;z.pts+=s.made*(s.three?3:2);z.exp+=base(s.x,s.y,s.three)});
@@ -2631,7 +2653,7 @@ function zones(d){
 // ---- DISTANCE: 3 ft bands drawn on the court -------------------------
 let dsel=null;
 function distance(d){
- const svg=$("court");svg.setAttribute("viewBox","0 0 500 490");
+ const svg=$("court");svg.setAttribute("viewBox",PCOMPACT?"0 0 500 420":"0 0 500 490");
  const m=S.metric,NB=11,Bs=Array.from({length:NB},()=>({n:0,m:0,m3:0,pts:0,exp:0}));
  const bandOf=(x,y)=>Math.min(NB-1,Math.floor(Math.hypot(x,y)/30));
  d.forEach(s=>{const b=Bs[bandOf(s.x,s.y)];b.n++;b.m+=s.made;if(s.three)b.m3+=s.made;b.pts+=s.made*(s.three?3:2);b.exp+=base(s.x,s.y,s.three)});
@@ -3379,16 +3401,16 @@ const LIGHTEN=[[/#e8ecef/gi,"#27323c"],[/#8a949c/gi,"#5d6873"],[/#05070a/gi,"#ff
  [/rgba\(0,0,0,\.65\)/g,"rgba(255,255,255,.92)"],[/rgba\(0,0,0,\.6\)/g,"rgba(255,255,255,.92)"],[/fill:#fff\b/g,"fill:#111"],[/fill="#fff"/g,'fill="#111"'],[/stroke="#fff"/g,'stroke="#111"']];
 const lightenMarkup=str=>LIGHTEN.reduce((t,[re,to])=>t.replace(re,to),str);
 function buildExportSvg(parts,meta){
- const self=!!meta.selfTitled,gap=14,pad=16,hdr=self?36:(parts.some(x=>x.label)?74:56),ftr=28;
+ const self=!!meta.selfTitled,gap=14,pad=16,hdr=self?36:(!meta.stack&&parts.some(x=>x.label)?74:56),ftr=28;
  const vars=meta.theme==="light"?THEME_LIGHT:meta.theme==="dark"?THEME_DARK:null;
  const bg=vars?(meta.bg||vars["--card"]):resolveVars(meta.bg||"var(--card)");
  const rv=str=>vars?str.replace(/var\((--[\w-]+)\)/g,(m,n)=>n==="--card"?bg:(vars[n]||cssVar(n)||m)):resolveVars(str);
- const colW=parts.map(x=>x.w),rowW=colW.reduce((a,b)=>a+b,0)+gap*(parts.length-1),rowH=Math.max(...parts.map(x=>x.h));
+ const stk=!!meta.stack,lh=x=>stk&&x.label?16:0,colW=parts.map(x=>x.w),rowW=stk?Math.max(...colW):colW.reduce((a,b)=>a+b,0)+gap*(parts.length-1),rowH=stk?parts.reduce((a,x)=>a+x.h+lh(x),0)+gap*(parts.length-1):Math.max(...parts.map(x=>x.h));
  const W=Math.round(rowW+2*pad),H=Math.round(hdr+rowH+ftr);
  const rgb=hexRgb(bg)||(/rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(bg)||[]).slice(1).map(Number),dark=rgb.length===3&&(0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2])<140;
  const ink=dark?"#e8ecef":(vars?vars["--ink"]:resolveVars("var(--ink)")||"#14201a"),mute=dark?"#9baba2":(vars?vars["--mute"]:resolveVars("var(--mute)")||"#5b6b62");
- let x=pad,body="";
- parts.forEach(pt=>{
+ let x=pad,body="",yy=hdr;
+ parts.forEach(pt=>{if(stk){const ly=yy+lh(pt);body+=`<svg x="${x}" y="${ly}" width="${pt.w}" height="${pt.h}" viewBox="${pt.vb}" overflow="hidden">${pt.inner}</svg>`+(pt.label?`<text x="${x+2}" y="${ly-5}" style="fill:${ink};font:700 12px system-ui,sans-serif">${eh(pt.label)}</text>`:"");yy=ly+pt.h+gap;return}
   const light=meta.light&&pt.surface,surf=light?"#ffffff":pt.surface,inner=light?lightenMarkup(pt.inner):pt.inner;
   body+=`<svg x="${x}" y="${hdr}" width="${pt.w}" height="${pt.h}" viewBox="${pt.vb}" overflow="hidden">${surf?`<rect x="${pt.vbx}" y="${pt.vby}" width="${pt.vbw}" height="${pt.vbh}" fill="${surf}"/>`:""}${inner}</svg>`;
   if(pt.label)body+=`<text x="${x+4}" y="${hdr-6}" style="fill:${ink};font:700 12px system-ui,sans-serif">${eh(pt.label)}</text>`;
@@ -3404,16 +3426,26 @@ function buildExportSvg(parts,meta){
  return{markup:rv(svg),w:W,h:H};
 }
 function partFromSvg(el,label,withSurface){
- const vb=(el.getAttribute("viewBox")||"0 0 500 490").split(/\s+/).map(Number);
+ const vb=(el.dataset.vb0||el.getAttribute("viewBox")||"0 0 500 490").split(/\s+/).map(Number);
  const inner=new XMLSerializer().serializeToString(el).replace(/^<svg[^>]*>/,"").replace(/<\/svg>\s*$/,"");
  const bgStyle=(el.getAttribute("style")||"").includes("repeating-linear")||withSurface;
  return{inner,vb:vb.join(" "),vbx:vb[0],vby:vb[1],vbw:vb[2],vbh:vb[3],w:vb[2],h:vb[3],label,surface:withSurface?surfaceColor():null};
 }
+function partInline(el,label){
+ const c=el.cloneNode(true),src=[el,...el.querySelectorAll("*")],dst=[c,...c.querySelectorAll("*")],P=["fill","stroke","stroke-width","opacity","fill-opacity","stroke-opacity","font-size","font-weight","font-family","text-anchor","stroke-dasharray","stroke-linecap","stroke-linejoin"];
+ src.forEach((s,i)=>{const d=dst[i];if(!d||!(s instanceof SVGElement)||/^(title|defs|style|clipPath|linearGradient|radialGradient|stop)$/i.test(s.tagName))return;const cs=getComputedStyle(s);d.setAttribute("style",P.map(p=>p+":"+cs.getPropertyValue(p)).join(";")+";"+(d.getAttribute("style")||""))});
+ c.removeAttribute("style");return partFromSvg(c,label,false)}
 const isShown=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement)if(n.style&&n.style.display==="none")return false;return true};
 const shownSvgs=sel=>[...document.querySelectorAll(sel)].filter(isShown);
 function exportTarget(kind){
  const date=new Date().toISOString().slice(0,10),slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- if(kind==="shots"){const el=$("court");if(!isShown(el))return null;return{parts:[partFromSvg(el,"",true)],title:title()+" \u00b7 "+S.view,subtitle:filterSummary()+(VIZ_CFG.scale!=="By metric"?" \u00b7 Color: "+colorBy():" \u00b7 Color by "+S.metric),name:`celtics-hub-${slug(title()+"-"+S.view)}-${date}.png`,bg:surfaceColor()}}
+ if(kind==="shots"){const el=$("court");
+  if(!isShown(el)){ // graph views draw into the box under the court instead of the court itself
+   const box=$("psBox");if(!box||!isShown(box))return null;
+   const els=shownSvgs("#psBox svg[viewBox]");if(!els.length)return null;
+   const parts=els.map(e=>{const h=e.closest(".hhR"),b=h&&h.querySelector("b");return partInline(e,b?b.textContent:"")});
+   return{parts,stack:parts.length>2,fixedBg:true,title:title()+" \u00b7 "+S.view,subtitle:filterSummary(),name:`celtics-hub-${slug(title()+"-"+S.view)}-${date}.png`,bg:resolveVars("var(--card)")}}
+  return{parts:[partFromSvg(el,"",true)],title:title()+" \u00b7 "+S.view,subtitle:filterSummary()+(VIZ_CFG.scale!=="By metric"?" \u00b7 Color: "+colorBy():" \u00b7 Color by "+S.metric),name:`celtics-hub-${slug(title()+"-"+S.view)}-${date}.png`,bg:surfaceColor()}}
  if(kind==="diet"){const el=shownSvgs("#pDiet svg")[0];if(!el)return null;const n=pInfo(PL_ID).n||"player";return{parts:[partFromSvg(el,"")],title:"Shot diet \u00b7 "+n,selfTitled:true,subtitle:filterSummary(),name:`celtics-hub-shot-diet-${slug(n)}-${date}.png`}}
  if(kind==="cmp"){const els=shownSvgs("#cmpMaps svg");if(!els.length)return null;const ra=pRec(CMP.a).name,rb=pRec(CMP.b).name;
   return{parts:els.map((e,i)=>partFromSvg(e,els.length>1?(i?rb:ra):"",true)),title:`${ra} vs ${rb} \u00b7 ${CMP.map}`,subtitle:filterSummary(),name:`celtics-hub-compare-${slug(ra)}-vs-${slug(rb)}-${date}.png`,bg:surfaceColor()}}
@@ -3464,9 +3496,9 @@ function exportBuild(kind,opts){
  if(o.showKey===false)ov.showKey=false;if(o.showLabels===false)ov.showLabels=false;
  return withViz(ov,kind,()=>{
   const t=exportTarget(kind);if(!t)return null;
-  const bg=o.bg==="white"?"#ffffff":o.bg==="black"?"#000000":t.bg,theme=o.bg==="white"?"light":o.bg==="black"?"dark":null;
+  const bg=t.fixedBg?t.bg:o.bg==="white"?"#ffffff":o.bg==="black"?"#000000":t.bg,theme=t.fixedBg?null:o.bg==="white"?"light":o.bg==="black"?"dark":null;
   const pname=ov.palette?(o.palette==="custom"?"Custom colors":String(o.palette).replace(/^my:/,"")):(VIZ_CFG.palette!=="Potency"?VIZ_CFG.palette:"");
-  const b=buildExportSvg(t.parts,{title:t.title,subtitle:t.subtitle,bg,theme,light:o.bg==="white",selfTitled:t.selfTitled,note:pname?"Palette: "+pname:""});
+  const b=buildExportSvg(t.parts,{title:t.title,subtitle:t.subtitle,bg,theme,light:!t.fixedBg&&o.bg==="white",selfTitled:t.selfTitled,stack:t.stack,note:pname?"Palette: "+pname:""});
   return{...b,name:t.name};
  });
 }
@@ -6263,7 +6295,7 @@ window.lassoView=lassoView;
 function clMini(shots,ttl){
  const bins=new Map();shots.forEach(s=>{if(s.y>YMAX||s.y<-52.5)return;const k=Math.floor(s.x/24)+","+Math.floor(s.y/24);let b=bins.get(k);if(!b){b={x:(Math.floor(s.x/24)+.5)*24,y:(Math.floor(s.y/24)+.5)*24,n:0,pts:0,exp:0};bins.set(k,b)}b.n++;b.pts+=s.made*(s.three?3:2);b.exp+=base(s.x,s.y,s.three)});
  const L=[...bins.values()],mx=Math.max(1,...L.map(b=>b.n));
- const dots=L.map(b=>{const[x,y]=Pf(b.x,b.y),t=Math.max(0,Math.min(1,.5+((b.pts-b.exp)/b.n)/1.2));return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3+9*Math.sqrt(b.n/mx)).toFixed(1)}" fill="${PAL[Math.round(t*19)]}" fill-opacity=".9"><title>${b.n} shots, ${(b.pts/b.n).toFixed(2)} pts/shot</title></circle>`}).join("");
+ const dots=L.map(b=>{const[x,y]=Pf(b.x,b.y),t=Math.max(0,Math.min(1,.5+((b.pts-b.exp)/b.n)/1.2));const f=Math.sqrt(b.n/mx),w=24*.96*(.55+.45*f);return`<rect x="${(x-w/2).toFixed(1)}" y="${(y-w/2).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}" rx="3" fill="${PAL[Math.round(t*19)]}" fill-opacity="${(.45+.55*f).toFixed(2)}"><title>${b.n} shots, ${(b.pts/b.n).toFixed(2)} pts/shot</title></rect>`}).join("");
  return`<svg viewBox="0 0 500 410" role="img" aria-label="${eh(ttl)}">${courtLines(Pf)}${dots}${T(250,16,eh(ttl),"middle",11,700,"#8a949c",1)}</svg>`}
 function gxClutch(d,env){
  $("legNote").textContent="Clutch time compared with every other shot, with each zone\u2019s efficiency side by side.";
@@ -6400,7 +6432,7 @@ document.addEventListener("click",e=>{const t=TM.cur;if(!t)return;
  const p=e.target.closest&&e.target.closest("#tmFlow [data-sgpick]");if(p){SGF.hi=p.dataset.sgpick;sgDraw(t);return}
  const g=e.target.closest&&e.target.closest("#tmFlow path[data-sg]");if(g){SGF.hi=SGF.hi===g.dataset.sg?null:g.dataset.sg;sgDraw(t)}});
 document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("#tmRuns [data-lkg],#tmQtr [data-lkg]");if(!k||!TM.cur)return;SGF.hi=SGF.hi===k.dataset.lkg?null:k.dataset.lkg;sgDraw(TM.cur)});
-document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest("#tmFlow path[data-sg]");if(!g||!TM.cur||SGF.hi===g.dataset.sg)return;SGF.hi=g.dataset.sg;sgDraw(TM.cur)});
+document.addEventListener("mouseover",e=>{if(window.ZM_BUSY)return;const g=e.target.closest&&e.target.closest("#tmFlow path[data-sg]");if(!g||!TM.cur||SGF.hi===g.dataset.sg)return;SGF.hi=g.dataset.sg;sgDraw(TM.cur)});
 
 // ---- team analytics: rest curve, quarter fingerprint, run detector, leverage scoring; league player map
 const AN={c:{},lev:{}};
@@ -6530,6 +6562,97 @@ function ldDraw(){
  <table class="clT"><thead><tr><th class="zn">Zone</th><th>A share</th><th>A eFG%</th><th>B share</th><th>B eFG%</th><th>A \u2212 B</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="note">Share = how much of that lineup\u2019s shots come from the zone. Green = A shoots better there, red = B does. Faded rows have fewer than 8 shots for one lineup. ${eh(nm(LD.a))} versus ${eh(nm(LD.b))}.</p>`}
 document.addEventListener("change",e=>{if(e.target.id==="ldA"){LD.a=e.target.value;ldDraw()}else if(e.target.id==="ldB"){LD.b=e.target.value;ldDraw()}});
+
+// ---- per-chart options (size + zoom/pan), hidden behind a small gear on each chart
+const CH=[
+ {k:"scatter",card:"#stScatter",svg:"svg[viewBox]",zoom:()=>true,name:"Scatter"},
+ {k:"arch",card:"#archCard",svg:"svg.arSvg",zoom:()=>true,name:"Player map"},
+ {k:"flow",card:"#tmFlow",svg:"svg.sgS",zoom:()=>true,name:"Game flow"},
+ {k:"runs",card:"#tmRuns",svg:"svg.anSvg",zoom:()=>true,name:"Run detector"},
+ {k:"qtr",card:"#tmQtr",svg:"svg.anSvg",zoom:()=>false,name:"Quarter fingerprint"},
+ {k:"psyn",card:"#psynCard",svg:"svg.psM",zoom:()=>false,name:"Pair synergy"},
+ {k:"gx",card:"#psBox",svg:".gxBox > svg",zoom:()=>["Curve","Rolling","By game","Clock","Quality vs making","Spread"].includes(S.view),key:()=>"gx:"+S.view,on:()=>!!(window.GXV&&GXV.includes(S.view)),name:"Chart"},
+ {k:"court",card:"#courtCard",svg:"#court",zoom:()=>S.view==="Heat map",size:false,on:()=>S.view==="Heat map"&&!(window.GXV&&GXV.includes(S.view)),name:"Shot map"}
+];
+const CHZ={sizes:{},st:{},open:null,busy:false,moved:0};
+try{CHZ.sizes=JSON.parse(localStorage.getItem("celticsHub.chartSize")||"{}")||{}}catch(e){}
+const CH_W={S:420,M:640,L:900};
+function chKey(e){return e.key?e.key():e.k}
+function chSave(){try{localStorage.setItem("celticsHub.chartSize",JSON.stringify(CHZ.sizes))}catch(e){}}
+function chVb(svg){if(!svg.dataset.vb0)svg.dataset.vb0=svg.getAttribute("viewBox")||"";return svg.dataset.vb0.split(/\s+/).map(Number)}
+function chApplyView(svg,key){
+ const vb=chVb(svg);if(vb.length!==4||vb.some(isNaN))return;
+ const s=CHZ.st[key];
+ if(!s||s.z<=1.001){svg.setAttribute("viewBox",vb.join(" "));svg.style.touchAction="";svg.classList.remove("chZoomed");return}
+ const w=vb[2]/s.z,h=vb[3]/s.z,cx=Math.max(vb[0]+w/2,Math.min(vb[0]+vb[2]-w/2,s.cx)),cy=Math.max(vb[1]+h/2,Math.min(vb[1]+vb[3]-h/2,s.cy));
+ s.cx=cx;s.cy=cy;svg.setAttribute("viewBox",[cx-w/2,cy-h/2,w,h].map(v=>+v.toFixed(2)).join(" "));svg.style.touchAction="none";svg.classList.add("chZoomed")}
+function chZoomTo(e,svg,z,fx,fy){ // zoom to z keeping the viewBox point under (fx,fy) fixed; fx/fy are 0..1 fractions of the svg box
+ const key=chKey(e),vb=chVb(svg),s=CHZ.st[key]||(CHZ.st[key]={z:1,cx:vb[0]+vb[2]/2,cy:vb[1]+vb[3]/2});
+ const w0=vb[2]/s.z,h0=vb[3]/s.z,px=s.cx-w0/2+fx*w0,py=s.cy-h0/2+fy*h0;
+ s.z=Math.max(1,Math.min(8,z));const w=vb[2]/s.z,h=vb[3]/s.z;s.cx=px-fx*w+w/2;s.cy=py-fy*h+h/2;
+ if(s.z<=1.001)delete CHZ.st[key];chApplyView(svg,key)}
+function chOne(e){
+ const card=document.querySelector(e.card);if(!card)return;
+ const on=e.on?e.on():true,key=chKey(e),old=card.querySelector(":scope > .chGear, :scope > .chWrap");
+ const svgs=on?[...card.querySelectorAll(e.svg)]:[];
+ if(!on||!svgs.length){if(old)old.remove();return}
+ if(getComputedStyle(card).position==="static")card.style.position="relative";
+ const size=e.size!==false?CHZ.sizes[key]||"A":null;
+ svgs.forEach(sv=>{
+  if(size){if(CH_W[size]){sv.style.maxWidth=CH_W[size]+"px";sv.style.marginLeft=sv.style.marginRight="auto"}else{sv.style.maxWidth="";sv.style.marginLeft=sv.style.marginRight=""}}
+  chApplyView(sv,key)});
+ const zoomOn=e.zoom(),z=(CHZ.st[key]||{z:1}).z,open=CHZ.open===key;
+ const sig=[size,zoomOn,z.toFixed(2),open].join("|");
+ if(old&&old.dataset.sig===sig)return;
+ if(old)old.remove();
+ const w=document.createElement("div");w.className="chWrap";w.dataset.sig=sig;w.dataset.chk=key;
+ w.innerHTML=`<button type="button" class="chGear" data-chgear="${eh(key)}" aria-label="Chart options" aria-expanded="${open}" title="Chart options">\u2699</button>`
+  +(open?`<div class="chMenu" role="dialog" aria-label="Chart options">`
+   +(size?`<div class="chRow"><span>Size</span><span class="seg">${[["A","Auto"],["S","S"],["M","M"],["L","L"],["F","Full"]].map(([k,l])=>`<button type="button" class="${size===k?"on":""}" data-chsz="${k}">${l}</button>`).join("")}</span></div>`:"")
+   +(zoomOn?`<div class="chRow"><span>Zoom</span><span class="seg"><button type="button" data-chz="out" aria-label="Zoom out">\u2212</button><button type="button" data-chz="in" aria-label="Zoom in">+</button><button type="button" data-chz="reset">Reset</button></span></div><div class="chHint">${Math.round(z*100)}% \u00b7 Ctrl or \u2318 + scroll, pinch, or double-tap to zoom. Drag to move when zoomed.</div>`:"")
+   +`</div>`:"");
+ card.appendChild(w)}
+function chRefresh(){
+ if(CHZ.busy)return;CHZ.busy=true;if(CHZ.obs)CHZ.obs.disconnect();
+ try{CH.forEach(chOne)}catch(e){console.error(e)}
+ CHZ.busy=false;if(CHZ.obs){CHZ.obs.takeRecords();CHZ.obs.observe(document.body,{childList:true,subtree:true})}}
+let chTick=0;function chSched(){if(chTick)return;chTick=requestAnimationFrame(()=>{chTick=0;chRefresh()})}
+CHZ.obs=new MutationObserver(chSched);CHZ.obs.observe(document.body,{childList:true,subtree:true});
+window.addEventListener("hashchange",()=>setTimeout(chSched,50));
+function chEntryFor(el){const sv=el.closest&&el.closest("svg");if(!sv)return null;return CH.find(e=>{const c=document.querySelector(e.card);return c&&c.contains(sv)&&sv.matches(e.svg)&&(e.on?e.on():true)})}
+document.addEventListener("click",e=>{
+ if(CHZ.moved&&Date.now()-CHZ.moved<300){e.stopPropagation();e.preventDefault();CHZ.moved=0;return}
+ const g=e.target.closest&&e.target.closest("[data-chgear]");
+ if(g){CHZ.open=CHZ.open===g.dataset.chgear?null:g.dataset.chgear;chRefresh();return}
+ const w=e.target.closest&&e.target.closest(".chWrap");
+ if(!w){if(CHZ.open){CHZ.open=null;chRefresh()}return}
+ const key=w.dataset.chk,en=CH.find(x=>chKey(x)===key);if(!en)return;
+ const sz=e.target.closest("[data-chsz]");if(sz){CHZ.sizes[key]=sz.dataset.chsz;if(sz.dataset.chsz==="A")delete CHZ.sizes[key];chSave();chRefresh();return}
+ const z=e.target.closest("[data-chz]");if(z){const sv=document.querySelector(en.card).querySelector(en.svg);if(!sv)return;const cur=(CHZ.st[key]||{z:1}).z,a=z.dataset.chz;
+  chZoomTo(en,sv,a==="reset"?1:a==="in"?cur*1.5:cur/1.5,.5,.5);chRefresh()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CHZ.open){CHZ.open=null;chRefresh()}});
+document.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;const en=chEntryFor(e.target);if(!en||!en.zoom())return;
+ const sv=e.target.closest("svg"),r=sv.getBoundingClientRect(),cur=(CHZ.st[chKey(en)]||{z:1}).z;e.preventDefault();
+ chZoomTo(en,sv,cur*Math.exp(-e.deltaY*.01),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);chRefresh()},{passive:false});
+document.addEventListener("dblclick",e=>{const en=chEntryFor(e.target);if(!en||!en.zoom())return;const sv=e.target.closest("svg"),r=sv.getBoundingClientRect(),cur=(CHZ.st[chKey(en)]||{z:1}).z;
+ chZoomTo(en,sv,cur>1.001?1:2.5,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);chRefresh()});
+// drag to pan (when zoomed) and pinch to zoom
+const CHP={ptrs:new Map(),en:null,sv:null,d0:0,z0:1};
+document.addEventListener("pointerdown",e=>{const en=chEntryFor(e.target);if(!en||!en.zoom())return;const sv=e.target.closest("svg");
+ CHP.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});CHP.en=en;CHP.sv=sv;
+ if(CHP.ptrs.size===2){const[a,b]=[...CHP.ptrs.values()];CHP.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;CHP.z0=(CHZ.st[chKey(en)]||{z:1}).z}});
+document.addEventListener("pointermove",e=>{const p=CHP.ptrs.get(e.pointerId);if(!p||!CHP.en)return;const en=CHP.en,key=chKey(en),sv=CHP.sv;
+ if(!sv.isConnected){CHP.ptrs.clear();return}
+ if(CHP.ptrs.size===2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...CHP.ptrs.values()],r=sv.getBoundingClientRect();window.ZM_BUSY=true;
+  chZoomTo(en,sv,CHP.z0*Math.hypot(a.x-b.x,a.y-b.y)/CHP.d0,((a.x+b.x)/2-r.left)/r.width,((a.y+b.y)/2-r.top)/r.height);CHZ.moved=Date.now();return}
+ const s=CHZ.st[key];if(!s||s.z<=1.001||e.buttons===0&&e.pointerType==="mouse"){p.x=e.clientX;p.y=e.clientY;return}
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<4)return;
+ window.ZM_BUSY=true;CHZ.moved=Date.now();
+ const vb=chVb(sv),r=sv.getBoundingClientRect(),k=(vb[2]/s.z)/r.width;s.cx-=dx*k;s.cy-=dy*k;p.x=e.clientX;p.y=e.clientY;chApplyView(sv,key)});
+const chUp=e=>{CHP.ptrs.delete(e.pointerId);if(!CHP.ptrs.size){window.ZM_BUSY=false;chSched()}};
+document.addEventListener("pointerup",chUp);document.addEventListener("pointercancel",chUp);
+setTimeout(chSched,300);
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
 window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making","Defense","Hot hand"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};

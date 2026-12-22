@@ -7,7 +7,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   p.on("pageerror", e => errs.push(e.message));
   await p.goto(BASE + "/?cv=1#shots"); await p.waitForTimeout(2500);
   const set = v => p.evaluate(v => { S.scope = "Team"; S.pick = null; S.view = v; ui() }, v);
-  check("W1 Court group lists Lasso and Clutch; Graphs lists Quality vs making", await p.evaluate(() => VGROUPS[0][1].includes("Lasso") && VGROUPS[0][1].includes("Clutch") && VGROUPS[2][1].includes("Quality vs making")));
+  check("W1 Where group lists Lasso; How well lists Clutch and Quality vs making", await p.evaluate(() => VGROUPS[0][1].includes("Lasso") && VGROUPS[1][1].includes("Clutch") && VGROUPS[1][1].includes("Quality vs making")));
   // ---- Lasso
   await set("Lasso"); await p.waitForTimeout(400);
   check("W2 Lasso draws on the court (court visible, box hidden)", await p.evaluate(() => getComputedStyle(document.getElementById("court")).display !== "none" && getComputedStyle(document.getElementById("psBox")).display === "none" && document.querySelectorAll("#court path[stroke-linecap]").length > 0));
