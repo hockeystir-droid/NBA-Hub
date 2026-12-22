@@ -561,6 +561,7 @@ body.home #homeView{max-width:var(--hw)}
 .pieRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}@media(max-width:700px){.pieRow{grid-template-columns:1fr}}#cmpPies{display:grid;gap:10px}#cmpPies svg[viewBox],#cmpPies{cursor:default}
 body.shots.gxv .split{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"court" "stats" "ext"!important}body.shots.gxv #stats{grid-template-columns:repeat(5,1fr)}
 body.shots.gxv #courtCard{max-width:none!important}
+.stAllB{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}.stAllB.on{background:var(--green);border-color:var(--green);color:#fff}.stAllS{margin:0 0 18px}.stAllS+.stAllS{border-top:1px solid var(--line);padding-top:14px}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -1866,7 +1867,8 @@ $("fsheet").addEventListener("click",e=>{
  if(c){if(c.dataset.c==="mode")ST2.mode=c.dataset.v;else CMP.show=c.dataset.v;renderCompare()}
 });
 $("statsView").addEventListener("click",e=>{
- const t=e.target.closest("button[data-st]");if(t){ST2.tab=t.dataset.st;ST2.v="";renderStats();syncUrl();return}
+ const sa=e.target.closest("button[data-stall]");if(sa){ST2.all=!ST2.all;try{localStorage.setItem("celticsHub.stAll",ST2.all?"1":"0")}catch(x){}renderStats();return}
+ const t=e.target.closest("button[data-st]");if(t){ST2.tab=t.dataset.st;ST2.v="";ST2.all=false;try{localStorage.setItem("celticsHub.stAll","0")}catch(x){}renderStats();syncUrl();return}
  const b=e.target.closest("button[data-s]");
  if(b){const k=b.dataset.s,v=b.dataset.v;if(k==="min")ST2.min=v==="Any"?0:parseInt(v);else if(k==="pool")ST2.pool=parseInt(v);else ST2[k]=v;renderStats();renderFbar()}
 });
@@ -2071,7 +2073,7 @@ function buildSampleLeague(){
    fgm:fga*fgp,fga,fg3m:fg3a*Math.max(.2,Math.min(.5,.35+.05*gauss())),fg3a,ftm:fta*Math.max(.5,Math.min(.95,.77+.08*gauss())),fta,pm:gauss()*2.5,net:gauss()*4}));
  }
 }
-const ST2={star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:false,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
+const ST2={all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:false,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
 const ST_TABS=["Table","Scatter","Compare","Roster","Trends","Impact","Charts"];
 const ST_GROUPS=[["Players",["Table","Roster"],"Leaders and rosters"],["Side by side",["Compare","Scatter"],"Put players next to each other"],["Over time",["Trends","Charts"],"Streaks, game logs and charts"],["Impact",["Impact"],"On/off and lineups"]],ST_LAST={};
 const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]]};
@@ -2121,7 +2123,7 @@ function renderStats(){
  });
  rows.sort((x,y)=>{if(ST2.sort==="name")return String(pInfo(x.a.pid).n||"").localeCompare(String(pInfo(y.a.pid).n||""))*ST2.dir;const a=x.v[ST2.sort],b=y.v[ST2.sort];if(a==null)return 1;if(b==null)return -1;return(a-b)*ST2.dir});
  const chip=(key,items,cur)=>items.map(t=>`<button type="button" class="${t===cur?"on":""}" data-s="${key}" data-v="${t}">${t}</button>`).join("");
- const tabT=ST2.tab==="Table";
+ const tabT=ST2.tab==="Table"||ST2.all;
  const more=`<div class="fsec" style="margin-top:6px">Players</div>
   <div class="frow"><span>Position</span><div class="seg">${chip("pos",["All","G","F","C"],ST2.pos)}</div></div>
   <div class="frow"><span>Show</span><div class="seg">${chip("star",["All","Starred"],ST2.star)}</div></div>
@@ -2134,8 +2136,8 @@ function renderStats(){
  $("stCtl").innerHTML=`<div class="frow"><span>Show as</span><div class="seg">${chip("mode",MODES,ST2.mode)}</div></div>`
   +(tabT?`<div class="frow"><span>Columns</span><div class="seg">${chip("preset",Object.keys(PRESETS),ST2.preset)}</div></div>`:"")
   +`<details class="stmore"${ST2.more?" open":""}><summary>More options <small>${eh(sumTxt)}</small></summary>${more}</details>`;
- $("stTabs").innerHTML=ST_GROUPS.map(g=>`<div class="stgrp" role="group" aria-label="${eh(g[0])}"><small title="${eh(g[2])}">${g[0]}</small>${g[1].map(t=>`<button type="button" role="tab" aria-selected="${t===ST2.tab}" class="${t===ST2.tab?"on":""}" data-st="${t}">${t}</button>`).join("")}</div>`).join("");
- $("stTblCard").style.display=tabT?"":"none";$("stGraph").style.display=tabT?"":"none";$("stScatter").style.display=ST2.tab==="Scatter"?"":"none";$("stCharts").style.display=ST2.tab==="Charts"?"":"none";
+ $("stTabs").innerHTML=ST_GROUPS.map(g=>`<div class="stgrp" role="group" aria-label="${eh(g[0])}"><small title="${eh(g[2])}">${g[0]}</small>${g[1].map(t=>`<button type="button" role="tab" aria-selected="${t===ST2.tab&&!ST2.all}" class="${t===ST2.tab&&!ST2.all?"on":""}" data-st="${t}">${t}</button>`).join("")}</div>`).join("")+`<button type="button" class="stAllB${ST2.all?" on":""}" data-stall="1" aria-pressed="${!!ST2.all}" title="Show every view, chart and table on one page">Show all</button>`;
+ $("stTblCard").style.display=tabT?"":"none";$("stGraph").style.display=tabT?"":"none";$("stScatter").style.display=ST2.tab==="Scatter"||ST2.all?"":"none";$("stCharts").style.display=ST2.tab==="Charts"||ST2.all?"":"none";
  $("stNote").textContent=`${rows.length} players · ${AID.size||GAMES.length} games selected`+(ST2.pctl==="League"?(pool.length>20?` · percentiles vs ${pool.length} NBA players (${ST2.pool}+ MPG)`:" · league data not loaded, shading vs Celtics"):"");
  const head=`<th class="pl${ST2.sort==="name"?" on":""}" data-k="name">Player${ST2.sort==="name"?(ST2.dir<0?" \u25BE":" \u25B4"):""}</th>`+visCols().map(c=>`<th data-k="${c.k}" class="${ST2.sort===c.k?"on":""}">${c.l}${ST2.sort===c.k?(ST2.dir<0?" ▾":" ▴"):""}</th>`).join("");
  const body=rows.map((r,i)=>{
@@ -4757,14 +4759,19 @@ function vLineups(){
   +list.filter(o=>top.includes(o.k)).map(o=>`<text x="${(sx(o.m)+rad(o)+3).toFixed(1)}" y="${(sy(o.net)+3).toFixed(1)}" style="fill:var(--ink);font-size:9.5px;pointer-events:none">${eh(o.n.length>cut?o.n.slice(0,cut-1)+"\u2026":o.n)}</text>`).join("")});
  return svg+`<p class="note">${list.length} lineups with 3+ minutes. Right = more minutes together, up = outscoring opponents. Bubble size = possessions. Big and high is a lineup worth leaning on; small bubbles are noisy. Hover for the five names.</p>`;
 }
+try{ST2.all=localStorage.getItem("celticsHub.stAll")==="1"}catch(e){}
+const stVizMap=(rows,pool,lf)=>({radar:()=>vRadar(rows),heat:()=>vHeat(rows),slope:()=>vSlope(rows),bubbles:()=>vBubbles(rows),dist:()=>vDist(rows,pool,lf),ladder:()=>vLadder(rows,pool,lf),log:()=>vLog(rows),hot:()=>vHot(rows),net:()=>vNet(rows,pool,lf),lineups:()=>vLineups()});
 function renderStViz(rows,pool,lf){
  const box=$("stViz"),sub=$("stSub");if(!box||!sub)return;
+ if(ST2.all){sub.style.display="none";box.style.display="";let h="";
+  Object.entries(STV).forEach(([tab,subs])=>subs.forEach(([k,l])=>{let b="";try{b=stVizMap(rows,pool,lf)[k]()}catch(e){b=vEmpty("Could not draw this view.");console.error(e)}h+=`<section class="stAllS"><div class="lbl">${eh(tab)} \u00b7 ${eh(l)}</div>${b}</section>`}));
+  box.innerHTML=h;return}
  const subs=STV[ST2.tab],on=!!subs;
  sub.style.display=on?"":"none";box.style.display=on?"":"none";
  if(!on)return;
  let cur=subs.find(x=>x[0]===ST2.v);if(!cur)cur=subs[0];ST2.v=cur[0];
  sub.innerHTML=subs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===cur[0]}" class="${k===cur[0]?"on":""}" data-sv="${k}">${l}</button>`).join("");
- const f={radar:()=>vRadar(rows),heat:()=>vHeat(rows),slope:()=>vSlope(rows),bubbles:()=>vBubbles(rows),dist:()=>vDist(rows,pool,lf),ladder:()=>vLadder(rows,pool,lf),log:()=>vLog(rows),hot:()=>vHot(rows),net:()=>vNet(rows,pool,lf),lineups:()=>vLineups()}[cur[0]];
+ const f=stVizMap(rows,pool,lf)[cur[0]];
  let h="";try{h=f()}catch(e){h=vEmpty("Could not draw this view.");console.error(e)}
  box.innerHTML=`<div class="lbl">${eh(cur[1])}</div>`+h;
 }
@@ -5740,12 +5747,12 @@ function scBubble(ctx){
  return`<div class="cvSet">${scSel("bubble",ctx,"x","Across",cx)}${scSel("bubble",ctx,"y","Up",cy)}${scSel("bubble",ctx,"c","Colour",cc)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${eh(cx.l)} against ${eh(cy.l)}, coloured by ${eh(cc.l)}" style="width:100%;height:auto;display:block">${g}</svg><div class="scRamp"><span>${cc.low?"more":"low"} ${eh(cc.l)}</span><b>${ramp}</b><span>${cc.low?"fewer":"high"}</span></div><p class="note">Bigger bubble = more minutes per game. Colour = percentile of ${eh(cc.l)} among these players (dark outline = Celtics players). Dashed lines are the averages.</p>`;
 }
 function stChartsDraw(rows,pool,lf){
- const box=$("stCharts");if(!box||ST2.tab!=="Charts")return;
+ const box=$("stCharts");if(!box||(ST2.tab!=="Charts"&&!ST2.all))return;
  if(pool.length<20){box.innerHTML=`<div class="lbl" style="margin-top:0">Charts</div><div class="note">These charts compare against the whole league, which hasn\u2019t loaded yet (needs at least 20 players with ${ST2.pool}+ minutes a game).</div>`;return}
  const ctx=scCtx(pool),mineName="Celtics players";
  const fns={lead:scLead,dist:scDist,tbox:scTbox,bubble:scBubble,pie:scPie,tree:scTree,dumb:scDumb,slope:scSlope,pizza:scPizza};
  const chips=SC_VIEWS.map(v=>`<button type="button" class="cvChip${SC.on.includes(v.id)?" on":""}" data-sct="${v.id}" aria-pressed="${SC.on.includes(v.id)}" title="${eh(v.d)}">${SC.on.includes(v.id)?"\u2713 ":"+ "}${eh(v.t)}</button>`).join("");
- const panels=SC.on.map(id=>SC_VIEWS.find(v=>v.id===id)).filter(Boolean).map(v=>{const i=SC.on.indexOf(v.id);
+ const panels=(ST2.all?SC_VIEWS.map(v=>v.id):SC.on).map(id=>SC_VIEWS.find(v=>v.id===id)).filter(Boolean).map(v=>{const i=SC.on.indexOf(v.id);
   return`<section class="cvPanel" data-scid="${v.id}"><div class="cvHd"><b>${eh(v.t)}</b><span class="cvAct"><button type="button" class="lnk" data-scmv="-1" data-scp="${v.id}" ${i===0?"disabled":""} aria-label="Move ${eh(v.t)} up">\u2191</button><button type="button" class="lnk" data-scmv="1" data-scp="${v.id}" ${i===SC.on.length-1?"disabled":""} aria-label="Move ${eh(v.t)} down">\u2193</button><button type="button" class="lnk" data-scx="${v.id}" aria-label="Remove ${eh(v.t)}">\u00d7</button></span></div>${v.id==="bubble"?scLeg(mineName).replace(/<span style="color:var\(--mute\)">.*<\/span>/,'<span style="color:var(--mute)">outline = Celtics, fill = colour stat</span>'):scLeg(mineName)}${ctx.cols.length>=3?fns[v.id](ctx):`<div class="note">Not enough league stats yet.</div>`}</section>`}).join("");
  box.innerHTML=`<div class="lbl" style="margin-top:0">League charts <small style="text-transform:none;letter-spacing:0">\u00b7 ${ctx.rows.length} NBA players with ${ST2.pool}+ MPG, shown ${eh(ctx.mode.toLowerCase())}</small></div><div class="cvBar"><div class="cvChips" role="group" aria-label="Choose charts to show">${chips}</div><div class="seg"><button type="button" data-scl="one" class="${SC.layout==="one"?"on":""}">Stacked</button><button type="button" data-scl="two" class="${SC.layout==="two"?"on":""}">Side by side</button></div><button type="button" class="lnk" data-scall="1">Show all</button><button type="button" class="lnk" data-scall="0">Clear</button></div>`
   +(panels?`<div class="cvGrid ${SC.layout}">${panels}</div>`:`<div class="note">No charts selected. Tap a chip above to add one.</div>`);
