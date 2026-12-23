@@ -2257,7 +2257,7 @@ function renderScatter(rows,pool,lf,total){
  const sg3=v=>{const a=Math.abs(v);return (a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toFixed(3))};
  const fitl=fit?`<line x1="${sx(x0).toFixed(1)}" y1="${sy(fit.a+fit.b*x0).toFixed(1)}" x2="${sx(x1).toFixed(1)}" y2="${sy(fit.a+fit.b*x1).toFixed(1)}" clip-path="url(#scclip)" data-fit="1" style="stroke:var(--gold);stroke-width:2.2;stroke-linecap:round"/>`:"";
  const dot=(p,r,st)=>`<circle data-pid="${eh(p.pid)}" cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${r}" style="${st};cursor:pointer"><title>${eh(p.n)}${p.team?" ("+eh(p.team)+")":""}: ${cx.l} ${p.x.toFixed(1)}, ${cy.l} ${p.y.toFixed(1)}</title></circle>`;
- const dots=lg.map(p=>dot(p,2.6,"fill:var(--mute);opacity:.35")).join("")+mine.map(p=>dot(p,5.5,"fill:var(--green);stroke:var(--card);stroke-width:1.5")).join("");
+ const dots=lg.map(p=>dot(p,3,`fill:${(window.tmc&&tmc(p.team))||"var(--mute)"};opacity:.6`)).join("")+mine.map(p=>dot(p,5.5,"fill:var(--green);stroke:var(--card);stroke-width:1.5")).join("");
  const names=mine.map(p=>`<text x="${(sx(p.x)+7).toFixed(1)}" y="${(sy(p.y)+3).toFixed(1)}" style="fill:var(--ink);font-size:10px;pointer-events:none">${eh(String(p.n).split(" ").pop())}</text>`).join("");
  box.innerHTML=`<div class="lbl">Compare stats</div>${stIgnBar("scatter",total)}${ctl}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${cy.l} versus ${cx.l}"><defs><clipPath id="scclip"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-B-T}"/></clipPath></defs>${grid}${medl}${fitl}${dots}${names}`
   +`<text x="${(L+W-R)/2}" y="${H-2}" text-anchor="middle" style="fill:var(--mute);font-size:11px">${cx.l}</text><text transform="translate(11 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" style="fill:var(--mute);font-size:11px">${cy.l}</text></svg>`
@@ -4063,9 +4063,10 @@ function lgPills(g){
  const p=g.periods;if(!p||!p.home||!p.away||p.home.length<1)return"";
  return `<div class="lgpills">${p.home.map((h,i)=>`<span class="pp"><i>${i<4?"Q"+(i+1):"OT"+(i>4?i-3:"")}</i>${p.away[i]??"–"}–${h}</span>`).join("")}</div>`;
 }
+window.lgCard=lgCard;
 function lgCard(g){
  const fin=g.status===3,show=g.status!==1,aw=fin&&g.away_score>g.home_score,hw=fin&&g.home_score>g.away_score;
- const row=(t,s,w)=>`<div class="lgrow${w?" w":""}">${teamLogoHtml(t,26)}<span class="t">${lgEsc(t)}</span><b>${show?(s??"–"):""}</b></div>`;
+ const row=(t,s,w)=>`<div class="lgrow${w?" w":""}" style="border-left:4px solid ${(window.tmc&&tmc(t))||"transparent"};padding-left:6px">${teamLogoHtml(t,26)}<span class="t">${lgEsc(t)}</span><b>${show?(s??"–"):""}</b></div>`;
  return `<div class="lgc${g.status===2?" live":""}" data-gid="${lgEsc(g.game_id)}" role="link" tabindex="0" aria-label="${lgEsc(g.away)} at ${lgEsc(g.home)}">${row(g.away,g.away_score,aw)}${row(g.home,g.home_score,hw)}<div class="lgfoot">${lgStatus(g)}</div>${lgPills(g)}</div>`;
 }
 function renderLeagueGames(d){
@@ -5665,7 +5666,7 @@ function scLead(ctx){
  const rs=ctx.rows.filter(r=>r.v[c.k]!=null).sort((a,b)=>(b.v[c.k]-a.v[c.k])*(c.low?-1:1)).slice(0,N);if(!rs.length)return"";
  const vs=rs.map(r=>r.v[c.k]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo||1)*.12,x0=Math.max(0,lo-pad),x1=hi+pad,W=620,L=160,Rr=590,rh=22,H=rs.length*rh+28,X=v=>L+(v-x0)/(x1-x0)*(Rr-L);
  let g=[0,.5,1].map(t=>{const v=x0+(x1-x0)*t;return`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="2" y2="${rs.length*rh+2}" style="stroke:var(--line)" stroke-dasharray="2 4" stroke-width=".7"/>`+tvTxt(X(v).toFixed(1),H-8,v.toFixed(v<10?1:0),"--mute","middle")}).join("");
- rs.forEach((r,i)=>{const y=i*rh+2+rh/2,col=r.mine?"--green":"--mute",v=r.v[c.k];g+=`<line x1="${L}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(${col})" stroke-width="2" stroke-opacity=".5"/><circle cx="${X(v).toFixed(1)}" cy="${y}" r="${r.mine?6:5}" style="fill:var(${col});stroke:var(--card)" stroke-width="1.4"><title>${eh(r.name)} ${scFmt(c,v)}</title></circle>`+tvTxt(L-8,y+3.5,eh(r.name)+(r.team?" \u00b7 "+eh(r.team):""),r.mine?"--green":"--ink","end",r.mine?"700 11px":"11px")+tvTxt((X(v)+10).toFixed(1),y+3.5,scFmt(c,v),col,"start","700 10px")});
+ rs.forEach((r,i)=>{const y=i*rh+2+rh/2,col=r.mine?"--green":"--mute",cv=r.mine?"var(--green)":((window.tmc&&tmc(r.team))||"var(--mute)"),v=r.v[c.k];g+=`<line x1="${L}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:${cv}" stroke-width="2" stroke-opacity=".5"/><circle cx="${X(v).toFixed(1)}" cy="${y}" r="${r.mine?6:5}" style="fill:${cv};stroke:var(--card)" stroke-width="1.4"><title>${eh(r.name)} ${scFmt(c,v)}</title></circle>`+tvTxt(L-8,y+3.5,eh(r.name)+(r.team?" \u00b7 "+eh(r.team):""),r.mine?"--green":"--ink","end",r.mine?"700 11px":"11px")+tvTxt((X(v)+10).toFixed(1),y+3.5,scFmt(c,v),col,"start","700 10px")});
  return`<div class="cvSet">${scSel("lead",ctx,"col","Stat",c)}<label class="rpf">Show <select data-scp="lead" data-sck="n">${[10,15,25].map(n=>`<option value="${n}"${n===N?" selected":""}>top ${n}</option>`).join("")}</select></label></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top ${rs.length} players for ${eh(c.l)}" style="width:100%;height:auto;display:block">${g}</svg><p class="note">${eh(ctx.mode)}, ${ctx.rows.length} qualified players (${ST2.pool}+ MPG, set in More options).${c.low?" Lower is better for this stat, so the fewest come first.":""}</p>`;
 }
 function scDist(ctx){
@@ -7068,6 +7069,7 @@ var GG={c:{},st:{}};
 })();
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-lyreset]");if(!b)return;const k=b.dataset.lyreset,K={home:["celticsHub.homeLayout"],team:["celticsHub.layout.team"],game:["celticsHub.layout.game"],boxes:["celticsHub.cardUi"]};
  const keys=k==="all"?[].concat(K.home,K.team,K.game,K.boxes):K[k]||[];try{keys.forEach(x=>localStorage.removeItem(x))}catch(x){}location.reload()});
+window.tmc=function(t){const c=(window.TEAM_COLORS||{})[t];return c?c[0]:""};
 // ---- team colors behind every player avatar: look up the player's team and paint it
 (function(){
  const memo={};let ver=-1;
