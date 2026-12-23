@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
+await p.goto('http://localhost:8765/#game-0022600001');await p.waitForTimeout(3500);
+ok('G1 growth card shown',await p.locator('#gGrow canvas').isVisible());
+const px=async()=>p.evaluate(()=>{const c=document.getElementById('ggC'),d=c.getContext('2d').getImageData(0,0,960,540).data;let n=0;for(let i=0;i<d.length;i+=4*50)if(d[i]!==d[0]||d[i+1]!==d[1])n++;return n});
+ok('G2 draws bars at game end',await px()>200);
+await p.evaluate(()=>{const s=document.getElementById('ggS');s.value=0;s.dispatchEvent(new Event('input'))});
+const n0=await px();await p.evaluate(()=>{const s=document.getElementById('ggS');s.value=1500;s.dispatchEvent(new Event('input'))});
+ok('G3 slider changes the picture',(await px())!==n0);
+await p.click('[data-ggk=reb]');await p.waitForTimeout(300);ok('G4 metric switch',await p.evaluate(()=>GG.st[GAME_LOCK].k==='reb'));
+await p.click('#ggPlay');await p.waitForTimeout(700);ok('G5 play advances',await p.evaluate(()=>GG.st[GAME_LOCK].play||GG.st[GAME_LOCK].t>=GG.c[GAME_LOCK].tmax));
+ok('no page errors '+errs.join('|'),errs.length===0);
+await b.close();process.exit(f?1:0)})();

@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
+await p.goto('http://localhost:8765/#shots');await p.waitForTimeout(2500);
+ok('M1 shots and lineup A share one pick',await p.evaluate(()=>LBS.shots===LBS.ldA));
+// persisted state is reset per page load, so test via same page navigation
+await p.evaluate(()=>{LBS.ldA.ids=[2,3,4,5,6];location.hash='shots'});await p.waitForTimeout(1500);
+await p.evaluate(()=>{S.scope='Lineup';S.pick=null;ui()});await p.waitForTimeout(800);
+ok('M3 Shot charts picks up lineup A',await p.evaluate(()=>S.pick==='2-3-4-5-6'),await p.evaluate(()=>S.pick));
+await p.goto('http://localhost:8765/?x=3#home');await p.waitForTimeout(2500);
+await p.click('#homeView .hsEditBtn');await p.waitForTimeout(400);
+const first=await p.evaluate(()=>document.querySelector('#homeView .hsec button[data-hscol]').dataset.hscol);
+await p.click(`#homeView button[data-hscol="${first}"]`);await p.waitForTimeout(300);
+ok('M4 home section collapses',await p.evaluate(id=>document.querySelector(`#homeView .hsec[data-hs="${id}"]`).classList.contains('hscol'),first));
+ok('M5 collapse remembered',await p.evaluate(()=>/"col":\{"/.test(localStorage.getItem('celticsHub.homeLayout')||'')));
+await p.goto('http://localhost:8765/?x=4#admin');await p.waitForTimeout(1500);
+ok('M6 admin has layout resets',await p.locator('#adLayouts button[data-lyreset]').count()===5);
+await p.click('#adLayouts [data-lyreset=home]');await p.waitForTimeout(1500);
+ok('M7 reset clears home layout',await p.evaluate(()=>!localStorage.getItem('celticsHub.homeLayout')));
+ok('no page errors '+errs.join('|'),errs.length===0);
+await b.close();process.exit(f?1:0)})();

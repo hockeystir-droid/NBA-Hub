@@ -291,3 +291,8 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 ## About notes and team colors
 - The explanation under every chart, table and data set now sits in a collapsible "About" box (closed by default; open one and they all open, remembered in your browser). Most carry "What it measures" and "In basketball terms" text.
 - Player pages and the post-game page take the colors of the team involved.
+
+## Game growth video, shared lineup pick, one layout reset
+- Game pages have a Game growth card: a bar race of Points, Rebounds, Assists, Steals, Blocks or Turnovers as the game clock moves, with a slider, play and speed. Save video records it as a WebM clip.
+- The lineup picked on Shot charts is the same as lineup A on the Lineups page.
+- Home, Team Overview and Game layouts can collapse sections in Customize; the Admin page has Reset buttons for every layout in this browser.

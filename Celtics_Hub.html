@@ -524,7 +524,7 @@ body.home #homeView{max-width:var(--hw)}
 .hsTray{display:none;margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:12px;font-size:13px}
 .hsEditing>.hsTray{display:block}
 .hsTray button{margin:3px 4px 3px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer}
-.hsbar{display:none}
+.hsbar{display:none}.lkRoot>.hsec.hscol>.hsin{display:none}.lkRoot>.hsec.hscol{min-height:0}
 .hsEditing>.hsec{outline:2px dashed color-mix(in srgb,var(--green) 55%,transparent);outline-offset:4px;border-radius:12px;margin-top:14px}
 .hsEditing>.hsec.hsDrag{opacity:.55}
 .hsEditing>.hsec>.hsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--tile);border-radius:10px;padding:5px 6px;margin-bottom:6px;font-size:12px}
@@ -569,6 +569,7 @@ body.shots.gxv #courtCard{max-width:none!important}
 .cardBar{display:flex;align-items:center;gap:8px;margin:12px 2px -6px;font-size:11.5px;color:var(--mute);user-select:none}.cardBar.col{margin-bottom:6px;padding:6px 10px;border:1px dashed var(--line);border-radius:10px}.cbDrag{cursor:grab;font-size:15px;letter-spacing:-2px}.cbT{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px}.cbBtns{display:flex;gap:2px;opacity:.55;transition:opacity .15s}.cardBar:hover .cbBtns,.cardBar:focus-within .cbBtns,.cardBar.col .cbBtns{opacity:1}.cbBtns button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:11px;padding:3px 6px;border-radius:6px}.cbBtns button:hover{background:var(--line);color:var(--ink)}.cbBtns button.on{color:var(--green)}.cardBar.over{box-shadow:0 -3px 0 var(--green)}.cardBar.drag{opacity:.5}.card.cardCol{display:none!important}.card.cardRz{resize:vertical;overflow:auto;min-height:90px}
 .fxBar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 2px 2px}.fxg{display:flex;align-items:center;gap:6px}.fxg>span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 details.noteD{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card) 92%,var(--line));font-size:12.5px}details.noteD>summary{cursor:pointer;padding:7px 12px;font-weight:700;color:var(--mute);list-style:none;display:flex;gap:6px;align-items:center}details.noteD>summary::before{content:"\24D8";color:var(--green)}details.noteD>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s}details.noteD[open]>summary::after{transform:rotate(180deg)}details.noteD>summary::-webkit-details-marker{display:none}details.noteD .noteB,details.noteD .noteX{padding:0 12px 8px}details.noteD .noteB .note{margin:0}details.noteD .noteX{color:var(--mute);line-height:1.45}details.noteD .noteX b{color:var(--ink)}
+.ggCtl{margin:6px 0 10px}.ggBar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.ggBar input[type=range]{flex:1;min-width:140px}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -666,7 +667,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="card lgplay"><div><b>Daily Immaculate Grid</b><div class="note" style="margin:2px 0 0">Nine squares, eleven guesses, no repeats.</div></div><button type="button" class="fbtn" data-go="grid">Play</button></div>
 </div>
 </section>
-<section id="adminView" style="display:none"><div id="adBody"></div></section>
+<section id="adminView" style="display:none"><div id="adBody"></div><div class="card" id="adLayouts"><div class="lbl" style="margin-top:0">Page layouts (this browser)</div><p class="note">Home, Team Overview and Game pages use Customize (move, resize, collapse, hide). Other pages use the thin bar above each box. Both are remembered here.</p><div class="ggBar"><button type="button" class="lnk" data-lyreset="home">Reset Home</button><button type="button" class="lnk" data-lyreset="team">Reset Team Overview</button><button type="button" class="lnk" data-lyreset="game">Reset Game page</button><button type="button" class="lnk" data-lyreset="boxes">Reset all box bars</button><button type="button" class="lnk" data-lyreset="all">Reset everything</button></div></div></section>
 <section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
@@ -894,7 +895,8 @@ function ui(){
  draw();
 }
 // ---- LINEUP BUILDER: pick a team, then tap five of its players (replaces the long list of every combination)
-var LBS={shots:{team:"BOS",ids:[]},ldA:{team:"BOS",ids:[]},ldB:{team:"BOS",ids:[]}},LBCB={},LBR={},LBL={},LBX={},LBQ={};
+var LBS={ldA:{team:"BOS",ids:[]},ldB:{team:"BOS",ids:[]}};LBS.shots=LBS.ldA;   // one shared pick: the lineup chosen on Shot charts is lineup A on the Lineups page and the other way round
+var LBCB={},LBR={},LBL={},LBX={},LBQ={};
 function lbKey(ids){return ids.map(Number).sort((a,b)=>a-b).join("-")}
 function lbRoster(t){if(t==="BOS")return PLAYERS;if(LBR[t])return LBR[t]==="x"?[]:LBR[t];
  if(!API||LBQ["r"+t])return null;LBQ["r"+t]=1;
@@ -2719,6 +2721,7 @@ function renderGame(b){
  GTAG=`${b.home?"vs":"@"} ${b.opp} ${String(b.date||"").slice(5).replace("-","/")}`;
  renderFlowCard(b);
  try{gWaterDraw(b)}catch(e){}
+ try{if(window.ggDraw)ggDraw(b)}catch(e){}
  const q=b.quarters,win=b.us>b.them,opp=eh(b.opp),tm=b.team||"BOS",tmH=eh(tm);
  if(window.tmThemeEl)tmThemeEl($("gameView"),tm);
  $("gHead").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><span class="note" style="margin:0">${eh(b.date||"")} · ${b.home?"Home":"Away"} · ${eh(b.status||"")}</span></div>
@@ -6367,13 +6370,13 @@ const HS_W=[[12,"Full"],[8,"\u2154"],[6,"\u00bd"],[4,"\u2153"]],HS_H=[["auto","A
 const HS_CH=[["net","Margin"],["pts","Points"],["win","Win %"],["roll","Trend"]];
 const LK={inst:{},drag:null};
 function lkMake(cfg){
- const S={cfg,ord:[],w:{},h:{},hide:[],page:"S",charts:{},nc:0,edit:false,init:false};
+ const S={cfg,ord:[],w:{},h:{},hide:[],col:{},page:"S",charts:{},nc:0,edit:false,init:false};
  const key=cfg.store||("celticsHub.layout."+cfg.key);
  const root=()=>document.getElementById(cfg.root);
  const name=id=>(cfg.def.find(x=>x[0]===id)||[0,"Chart"])[1];
  const el=id=>[...root().children].find(x=>x.classList.contains("hsec")&&x.dataset.hs===id)||null;
- const save=()=>{try{localStorage.setItem(key,JSON.stringify({ord:S.ord,w:S.w,h:S.h,hide:S.hide,page:S.page,charts:S.charts,nc:S.nc}))}catch(e){}};
- try{const v=JSON.parse(localStorage.getItem(key)||"null");if(v&&typeof v==="object"){["ord","hide"].forEach(k=>{if(Array.isArray(v[k]))S[k]=v[k].filter(x=>typeof x==="string")});["w","h"].forEach(k=>{if(v[k]&&typeof v[k]==="object")S[k]=v[k]});if(cfg.charts&&v.charts&&typeof v.charts==="object")S.charts=v.charts;if(cfg.page&&HS_PAGE.some(x=>x[0]===v.page))S.page=v.page;S.nc=+v.nc||0}}catch(e){}
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify({ord:S.ord,w:S.w,h:S.h,hide:S.hide,col:S.col,page:S.page,charts:S.charts,nc:S.nc}))}catch(e){}};
+ try{const v=JSON.parse(localStorage.getItem(key)||"null");if(v&&typeof v==="object"){["ord","hide"].forEach(k=>{if(Array.isArray(v[k]))S[k]=v[k].filter(x=>typeof x==="string")});["w","h","col"].forEach(k=>{if(v[k]&&typeof v[k]==="object")S[k]=v[k]});if(cfg.charts&&v.charts&&typeof v.charts==="object")S.charts=v.charts;if(cfg.page&&HS_PAGE.some(x=>x[0]===v.page))S.page=v.page;S.nc=+v.nc||0}}catch(e){}
  S.wrap=()=>{
   const hv=root();if(!hv||S.init)return;S.init=true;hv.classList.add("lkRoot");hv.dataset.lk=cfg.key;
   const parts=cfg.parts();
@@ -6395,8 +6398,8 @@ function lkMake(cfg){
   order.forEach(id=>{const d=el(id);if(d)hv.appendChild(d)});
   if(cfg.page)hv.style.setProperty("--hw",(HS_PAGE.find(x=>x[0]===S.page)||HS_PAGE[0])[2]);
   order.forEach(id=>{const d=el(id);if(!d)return;
-   d.style.setProperty("--hs",S.w[id]||12);d.dataset.h=S.h[id]||"auto";d.style.display=S.hide.includes(id)?"none":"";
-   d.querySelector(".hsbar").innerHTML=`<span class="hg" data-hsdrag="${id}" title="Drag to move" aria-label="Drag to move ${eh(name(id))}">\u2830</span><b>${eh(name(id))}</b><button type="button" data-hsmv="-1:${id}" aria-label="Move up">\u2191</button><button type="button" data-hsmv="1:${id}" aria-label="Move down">\u2193</button><span class="sp"></span>`
+   d.style.setProperty("--hs",S.w[id]||12);d.dataset.h=S.h[id]||"auto";d.style.display=S.hide.includes(id)?"none":"";d.classList.toggle("hscol",!!S.col[id]);
+   d.querySelector(".hsbar").innerHTML=`<span class="hg" data-hsdrag="${id}" title="Drag to move" aria-label="Drag to move ${eh(name(id))}">\u2830</span><b>${eh(name(id))}</b><button type="button" data-hsmv="-1:${id}" aria-label="Move up">\u2191</button><button type="button" data-hsmv="1:${id}" aria-label="Move down">\u2193</button><button type="button" data-hscol="${id}" aria-label="Collapse or expand">${S.col[id]?"\u25B8 Show":"\u25BE Collapse"}</button><span class="sp"></span>`
     +"Width "+HS_W.map(([v,l])=>`<button type="button" class="${(S.w[id]||12)===v?"on":""}" data-hsw="${v}:${id}">${l}</button>`).join("")+" Height "+HS_H.map(([v,l])=>`<button type="button" class="${(S.h[id]||"auto")===v?"on":""}" data-hsh="${v}:${id}">${l}</button>`).join("")
     +(id.startsWith("chart")?`<button type="button" data-hsrm="${id}">Remove</button>`:`<button type="button" data-hshide="${id}">Hide</button>`)});
   const tray=hv.querySelector(".hsTray");if(tray){tray.innerHTML=(cfg.page?`<b>Page width</b> ${HS_PAGE.map(([v,l])=>`<button type="button" class="${S.page===v?"on":""}" data-hspage="${v}">${l}</button>`).join("")}`:"")+`<div style="margin-top:6px">${cfg.charts?`<b>Add</b> <button type="button" data-hsadd="1">+ Chart section</button> `:""}<button type="button" data-hsreset="1">Reset layout</button></div>`
@@ -6411,12 +6414,13 @@ function lkMake(cfg){
   if(d.hsmv){const[a,id]=d.hsmv.split(":");S.mv(id,+a);return}
   if(d.hsw){const[v,id]=d.hsw.split(":");S.w[id]=+v;save();S.apply();return}
   if(d.hsh){const[v,id]=d.hsh.split(":");S.h[id]=v;save();S.apply();return}
+  if(d.hscol){S.col[d.hscol]=!S.col[d.hscol];save();S.apply();return}
   if(d.hshide){S.hide.push(d.hshide);save();S.apply();return}
   if(d.hsshow){S.hide=S.hide.filter(x=>x!==d.hsshow);save();S.apply();return}
   if(d.hsrm){delete S.charts[d.hsrm];const e=el(d.hsrm);if(e)e.remove();S.ord=S.ord.filter(x=>x!==d.hsrm);save();S.apply();return}
   if(d.hspage){S.page=d.hspage;save();S.apply();return}
   if(d.hsadd){const id="chart"+(++S.nc);S.charts[id]={view:"net"};S.ord.unshift(id);S.w[id]=6;save();S.apply();return}
-  if(d.hsreset){S.ord=[];S.w={};S.h={};S.hide=[];S.page="S";Object.keys(S.charts).forEach(id=>{const e=el(id);if(e)e.remove()});S.charts={};save();S.apply();return}
+  if(d.hsreset){S.ord=[];S.w={};S.h={};S.hide=[];S.col={};S.page="S";Object.keys(S.charts).forEach(id=>{const e=el(id);if(e)e.remove()});S.charts={};save();S.apply();return}
   if(d.hcv){const[id,v]=d.hcv.split(":");if(S.charts[id]){S.charts[id].view=v;save();hsCharts(S)}return}
  };
  S.el=el;S.root=root;S.save=save;LK.inst[cfg.key]=S;
@@ -6992,6 +6996,78 @@ try{const w=+localStorage.getItem("celticsHub.hcw");if([10,15,25].includes(w))HC
  let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;scan()})}).observe(document.body,{subtree:true,childList:true});
  window.notesScan=scan;scan();
 })();
+// ---- GAME GROWTH: watch each player's totals climb as the game goes, with a slider like the shot replay, and save it as a video
+var GG={c:{},st:{}};
+(function(){
+ const METRICS=[["pts","Points"],["reb","Rebounds"],["ast","Assists"],["stl","Steals"],["blk","Blocks"],["tov","Turnovers"]];
+ const rem=c=>{const m=/PT(\d+)M([\d.]+)S/.exec(c||"");return m?+m[1]*60+ +m[2]:0};
+ const et=(p,r)=>p<=4?(p-1)*720+(720-r):2880+(p-5)*300+(300-r);
+ const nm=(s)=>String(s||"").toLowerCase().replace(/[^a-z ]/g,"").trim();
+ function model(b,plays){
+  const names={},teams={};(b.players||[]).forEach(p=>{names[String(p.id)]=p.name||"#"+p.id;teams[String(p.id)]=p.team||""});
+  const byLast={};Object.keys(names).forEach(id=>{const l=nm(names[id]).split(" ").pop();(byLast[l]=byLast[l]||[]).push(id)});
+  const ev=[];let ph=0,pa=0,tmax=0;const sc=[];
+  plays.slice().sort((a,c)=>a.action_number-c.action_number).forEach(p=>{
+   const t=et(p.period||1,rem(p.clock));if(t>tmax)tmax=t;
+   const h=parseInt(p.score_home,10),a=parseInt(p.score_away,10),pid=p.person_id!=null?String(p.person_id):"",ty=String(p.action_type||"").toLowerCase();
+   if(!isNaN(h)&&!isNaN(a)){const d=(h-ph)+(a-pa);if(d>0&&pid)ev.push({t,pid,team:p.team,k:"pts",v:d});if(h!==ph||a!==pa)sc.push({t,h,a,per:p.period||1,clock:p.clock});ph=h;pa=a}
+   if(pid){if(ty==="rebound")ev.push({t,pid,team:p.team,k:"reb",v:1});else if(ty==="steal")ev.push({t,pid,team:p.team,k:"stl",v:1});else if(ty==="block")ev.push({t,pid,team:p.team,k:"blk",v:1});else if(ty==="turnover")ev.push({t,pid,team:p.team,k:"tov",v:1})}
+   const m=/\(([A-Za-z.' -]+?)\s+\d+\s+AST\)/.exec(p.description||"");if(m){const l=nm(m[1]).split(" ").pop(),c=byLast[l];if(c){const id=c.find(i=>!p.team||teams[i]===p.team)||c[0];ev.push({t,pid:id,team:p.team,k:"ast",v:1})}}
+  });
+  return{ev,sc,tmax:Math.max(tmax,720),names,homeAbbr:b.home?(b.team||"BOS"):b.opp,awayAbbr:b.home?b.opp:(b.team||"BOS")};
+ }
+ const colorFor=(team)=>{const c=(window.TEAM_COLORS||{})[team];return c?c[0]:"#888"};
+ function frame(ctx,W,H,m,k,t,css){
+  ctx.fillStyle=css.bg;ctx.fillRect(0,0,W,H);
+  const tot={},tm={};m.ev.forEach(e=>{if(e.t<=t&&e.k===k){tot[e.pid]=(tot[e.pid]||0)+e.v;tm[e.pid]=e.team}});
+  let sc=null;for(const s of m.sc){if(s.t<=t)sc=s;else break}
+  const per=t<2880?Math.floor(t/720)+1:5+Math.floor((t-2880)/300),pEnd=per<=4?per*720:2880+(per-4)*300,left=Math.max(0,pEnd-t),mm=Math.floor(left/60),ss=String(Math.floor(left%60)).padStart(2,"0");
+  ctx.fillStyle=css.ink;ctx.font="700 30px system-ui,sans-serif";ctx.textBaseline="alphabetic";
+  ctx.fillText(`${m.awayAbbr} ${sc?sc.a:0}   ${m.homeAbbr} ${sc?sc.h:0}`,32,52);
+  ctx.font="600 20px system-ui,sans-serif";ctx.fillStyle=css.mute;ctx.textAlign="right";ctx.fillText(`${per<=4?"Q"+per:"OT"+(per-4)}  ${mm}:${ss}`,W-32,50);ctx.textAlign="left";
+  ctx.font="700 16px system-ui,sans-serif";ctx.fillText((METRICS.find(x=>x[0]===k)||[0,""])[1].toUpperCase(),32,86);
+  const rows=Object.keys(tot).map(id=>({id,v:tot[id],team:tm[id]})).sort((a,b)=>b.v-a.v||String(m.names[a.id]).localeCompare(String(m.names[b.id]))).slice(0,8);
+  const top=Math.max(5,...rows.map(r=>r.v)),x0=210,bw=W-x0-100,y0=108,rh=(H-y0-24)/8;
+  rows.forEach((r,i)=>{const y=y0+i*rh,w=Math.max(4,bw*r.v/top);
+   ctx.fillStyle=colorFor(r.team);ctx.globalAlpha=.92;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y+6,w,rh-12,8);else ctx.rect(x0,y+6,w,rh-12);ctx.fill();ctx.globalAlpha=1;
+   ctx.fillStyle=css.ink;ctx.font="600 19px system-ui,sans-serif";ctx.textAlign="right";ctx.fillText(String(m.names[r.id]||"#"+r.id).slice(0,22),x0-12,y+rh/2+7);
+   ctx.textAlign="left";ctx.font="700 22px system-ui,sans-serif";ctx.fillText(String(r.v),x0+w+10,y+rh/2+8)});
+  if(!rows.length){ctx.fillStyle=css.mute;ctx.font="600 20px system-ui,sans-serif";ctx.fillText("Nobody has recorded this yet.",x0,y0+40)}
+  ctx.fillStyle=css.mute;ctx.font="500 12px system-ui,sans-serif";ctx.fillText("Celtics Hub",W-90,H-8);
+ }
+ const cssNow=()=>{const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();return{bg:g("--card")||"#fff",ink:g("--ink")||"#111",mute:g("--mute")||"#666"}};
+ window.ggDraw=function(b){
+  if(!b||!b.id&&!window.GAME_LOCK)return;const gid=GAME_LOCK||b.id;let host=document.getElementById("gGrow");
+  if(!host){host=document.createElement("div");host.className="card";host.id="gGrow";const w=document.getElementById("gWater");w.parentNode.insertBefore(host,w.nextSibling)}
+  if(!API){host.style.display="none";return}
+  const s=GG.st[gid]=GG.st[gid]||{k:"pts",t:0,play:false,speed:90};
+  if(GG.c[gid]===undefined){GG.c[gid]="loading";fetch(API+"/games/"+encodeURIComponent(gid)+"/plays").then(r=>r.ok?r.json():[]).then(pl=>{GG.c[gid]=pl.length?model(b,pl):null;if(GAME_LOCK===gid)window.ggDraw(b)}).catch(()=>{GG.c[gid]=null});host.style.display="none";return}
+  const m=GG.c[gid];if(!m||m==="loading"){host.style.display="none";return}
+  host.style.display="";if(s.t===0&&!s.init){s.t=m.tmax;s.init=1}
+  host.innerHTML=`<div class="lbl" style="margin-top:0">Game growth</div><div class="ggCtl"><div class="seg">${METRICS.map(x=>`<button type="button" class="${x[0]===s.k?"on":""}" data-ggk="${x[0]}">${x[1]}</button>`).join("")}</div></div>
+   <canvas id="ggC" width="960" height="540" style="width:100%;max-width:960px;height:auto;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--line);display:block"></canvas>
+   <div class="ggBar"><button type="button" id="ggPlay" class="lnk">${s.play?"\u23F8 Pause":"\u25B6 Play"}</button><input type="range" id="ggS" min="0" max="${m.tmax}" step="1" value="${s.t}" aria-label="Game time"><select id="ggSp" aria-label="Speed">${[30,90,180].map(x=>`<option value="${x}"${x===s.speed?" selected":""}>${x}\u00d7</option>`).join("")}</select><button type="button" id="ggRec" class="lnk">\u23FA Save video</button></div>
+   <p class="note">Drag the slider or press play to watch the totals build through the game. Save video records the whole game as a short clip (WebM) you can share.</p>`;
+  const cv=host.querySelector("#ggC"),ctx=cv.getContext("2d"),css=cssNow(),draw=()=>frame(ctx,960,540,m,s.k,s.t,css);draw();
+  const sl=host.querySelector("#ggS"),pb=host.querySelector("#ggPlay");let raf=0,last=0;
+  const tick=ts=>{if(!s.play)return;const dt=last?(ts-last)/1000:0;last=ts;s.t=Math.min(m.tmax,s.t+dt*s.speed);sl.value=s.t;draw();if(s.t>=m.tmax){s.play=false;pb.textContent="\u25B6 Play";return}raf=requestAnimationFrame(tick)};
+  sl.oninput=()=>{s.t=+sl.value;s.play=false;pb.textContent="\u25B6 Play";draw()};
+  pb.onclick=()=>{if(s.play){s.play=false;pb.textContent="\u25B6 Play";return}if(s.t>=m.tmax)s.t=0;s.play=true;last=0;pb.textContent="\u23F8 Pause";raf=requestAnimationFrame(tick)};
+  host.querySelector("#ggSp").onchange=e=>{s.speed=+e.target.value};
+  host.querySelectorAll("[data-ggk]").forEach(x=>x.onclick=()=>{s.k=x.dataset.ggk;window.ggDraw(b)});
+  host.querySelector("#ggRec").onclick=async e=>{
+   const btn=e.target;if(!window.MediaRecorder||!cv.captureStream){btn.textContent="Video not supported in this browser";return}
+   const mt=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));if(!mt){btn.textContent="Video not supported in this browser";return}
+   s.play=false;btn.disabled=true;const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:4e6}),chunks=[];rec.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data)};
+   const done=new Promise(r=>rec.onstop=r);rec.start();
+   const sp=s.speed;let t0=0,tt=0;await new Promise(res=>{const step=ts=>{if(!t0)t0=ts;tt=Math.min(m.tmax,(ts-t0)/1000*sp);s.t=tt;sl.value=tt;draw();btn.textContent="Recording "+Math.round(tt/m.tmax*100)+"%";if(tt>=m.tmax){res();return}requestAnimationFrame(step)};requestAnimationFrame(step)});
+   draw();await new Promise(r=>setTimeout(r,900));rec.stop();await done;
+   const blob=new Blob(chunks,{type:"video/webm"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="game-growth-"+s.k+".webm";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+   btn.disabled=false;btn.textContent="\u23FA Save video"};
+ };
+})();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-lyreset]");if(!b)return;const k=b.dataset.lyreset,K={home:["celticsHub.homeLayout"],team:["celticsHub.layout.team"],game:["celticsHub.layout.game"],boxes:["celticsHub.cardUi"]};
+ const keys=k==="all"?[].concat(K.home,K.team,K.game,K.boxes):K[k]||[];try{keys.forEach(x=>localStorage.removeItem(x))}catch(x){}location.reload()});
 // ---- team colors behind every player avatar: look up the player's team and paint it
 (function(){
  const memo={};let ver=-1;
@@ -7140,9 +7216,9 @@ function ldDraw(){
  const box=$("ldCard");if(!box)return;
  if(!box.dataset.init){box.dataset.init=1;
   const L=LINEUPS.filter(l=>l.p&&l.p.length===5&&SHOTS.some(s=>String(s.lineup)===String(l.id)));
-  LBS.ldA.ids=L[0]?L[0].p.map(Number):[];LBS.ldB.ids=L[1]?L[1].p.map(Number):[];
+  if(LBS.ldA.ids.length!==5)LBS.ldA.ids=L[0]?L[0].p.map(Number):[];if(LBS.ldB.ids.length!==5)LBS.ldB.ids=L[1]?L[1].p.map(Number):[];
   box.innerHTML=`<div class="lbl" style="margin-top:0">Lineup difference <small style="text-transform:none;letter-spacing:0">\u00b7 where two lineups shoot differently</small></div>
- <div class="ldSel"><div><b class="ldLb">A</b><div id="lb_ldA" class="lbB"></div></div><div><b class="ldLb">B</b><div id="lb_ldB" class="lbB"></div></div></div><div id="ldOut"></div>`;
+ <div class="ldSel"><div><b class="ldLb">A</b> <small class="note" style="margin:0">same lineup as Shot charts</small><div id="lb_ldA" class="lbB"></div></div><div><b class="ldLb">B</b><div id="lb_ldB" class="lbB"></div></div></div><div id="ldOut"></div>`;
   lbBind("ldA",ldOut);lbBind("ldB",ldOut)}
  lbRender("ldA");lbRender("ldB");ldOut()}
 
