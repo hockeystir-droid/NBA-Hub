@@ -300,3 +300,8 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 ## Team colors on Scores and Stats charts
 - Scoreboard cards (League > Scores) put each team's color on its row.
 - Stats charts show other teams' players in their own team colors (scatter dots, leaders chart); Celtics stay green.
+
+## Game charts in Stats, stat charts on the game page, player names everywhere
+- Stats has a Game log tab (Game flow, Quarters, Game growth, Game stat charts) with a game picker.
+- Every game page has a Stat charts for this game card (leaders, pie, treemap, dumbbell, slope, bubble, pizza).
+- Replays and charts look player names up from every source we have (rosters, opponents, league lists, box scores, play-by-play) so a bare id number no longer shows.

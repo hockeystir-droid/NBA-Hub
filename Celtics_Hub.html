@@ -900,7 +900,7 @@ var LBCB={},LBR={},LBL={},LBX={},LBQ={};
 function lbKey(ids){return ids.map(Number).sort((a,b)=>a-b).join("-")}
 function lbRoster(t){if(t==="BOS")return PLAYERS;if(LBR[t])return LBR[t]==="x"?[]:LBR[t];
  if(!API||LBQ["r"+t])return null;LBQ["r"+t]=1;
- fetch(API+"/roster?team="+t).then(r=>r.ok?r.json():[]).then(j=>{LBR[t]=j.length?j.map(p=>({id:p.id,n:p.name,pos:p.position||p.pos||"",num:p.jersey||p.number||""})):"x"}).catch(()=>{LBR[t]="x"}).then(()=>{Object.keys(LBCB).forEach(k=>{if(LBS[k].team===t)lbRender(k)})});return null}
+ fetch(API+"/roster?team="+t).then(r=>r.ok?r.json():[]).then(j=>{j.forEach(p=>ncAdd(p.id,p.name));LBR[t]=j.length?j.map(p=>({id:p.id,n:p.name,pos:p.position||p.pos||"",num:p.jersey||p.number||""})):"x"}).catch(()=>{LBR[t]="x"}).then(()=>{Object.keys(LBCB).forEach(k=>{if(LBS[k].team===t)lbRender(k)})});return null}
 function lbCommon(t){if(t==="BOS")return LINEUPS.map(l=>({id:String(l.id),n:l.n,p:l.p}));
  if(LBL[t])return LBL[t]==="x"?[]:LBL[t];
  if(API&&!LBQ["l"+t]){LBQ["l"+t]=1;fetch(API+"/lineups?team="+t).then(r=>r.ok?r.json():[]).then(j=>{LBL[t]=j.length?j.map(x=>({id:String(x.id),n:x.name,p:x.ids})):"x"}).catch(()=>{LBL[t]="x"}).then(()=>{Object.keys(LBCB).forEach(k=>{if(LBS[k].team===t)lbRender(k)})})}
@@ -1457,7 +1457,7 @@ function passes(d){
  const svg=$("court");svg.setAttribute("viewBox","0 0 500 560");
  const qShots=SHOTS.filter(s=>gameOk(s)&&(S.q===0||s.period===S.q));
  const src=S.scope==="Player"?qShots.filter(s=>String(s.pid)===String(S.pick)||String(s.ast)===String(S.pick)):S.scope==="Lineup"?qShots.filter(s=>String(s.lineup)===String(S.pick)):qShots;
- const nm=id=>(PLAYERS.find(p=>p.id===+id)||{}).n||"#"+id;
+ const nm=id=>(PLAYERS.find(p=>p.id===+id)||{}).n||ncGet(id)||"#"+id;
  const E={};
  src.forEach(s=>{if(!s.made||!s.ast)return;const k=s.ast+">"+s.pid;E[k]=(E[k]||0)+1});
  // totals per player over the whole selection (not just the drawn lines), so the dot scale and the legend agree
@@ -1532,7 +1532,7 @@ function passes(d){
 // is the link (passer -> scorer) and where the scorer finished, so the views below are built on those.
 const PS={mode:"Web",persp:"Created",show:"Assisted"};
 const PS_COL=["#ffd43b","#6ecbff","#ff8a5c","#7ee08a","#c792ea","#ff6b9d","#4dd0c8","#b0b8c0"];
-const psNm=id=>(PLAYERS.find(p=>String(p.id)===String(id))||{}).n||"#"+id,psSh=id=>psNm(id).split(" ").pop();
+const psNm=id=>(PLAYERS.find(p=>String(p.id)===String(id))||{}).n||ncGet(id)||"#"+id,psSh=id=>psNm(id).split(" ").pop();
 function psData(){
  const q=SHOTS.filter(s=>gameOk(s)&&(S.q===0||s.period===S.q));
  const pk=String(S.pick),made=q.filter(s=>s.made);
@@ -2020,8 +2020,8 @@ function calDraw(t,all){
   o+=`<rect x="${L+w*cell+1}" y="${T+d*cell+1}" width="${cell-2}" height="${cell-2}" rx="4" fill="${col}"><title>${eh(g.date)} ${g.home?"vs":"@"} ${eh(g.opp)}: ${g.us}-${g.them} (${m>0?"+":""}${m})</title></rect>`+(cell>=20?`<text x="${L+w*cell+cell/2}" y="${T+d*cell+cell/2+3.5}" text-anchor="middle" style="fill:var(--ink);font:700 9px system-ui,sans-serif;pointer-events:none">${m>0?"+":""}${m}</text>`:"")});
  box.innerHTML=`<div class="lbl" style="margin-top:0">Season calendar \u00b7 margin of every game</div>`+ovSvg(H,"Calendar of game margins",o,W)+`<p class="note">One square per game on the day it was played. Green = win, red = loss; the deeper the color, the bigger the margin.</p>`}
 // game page waterfall
-function gWaterDraw(b){
- const box=$("gWater");if(!box)return;const q=b&&b.quarters;if(!q||q.length<8){box.style.display="none";return}
+function gWaterDraw(b,tgt){
+ const box=tgt||$("gWater");if(!box)return;const q=b&&b.quarters;if(!q||q.length<8){box.style.display="none";return}
  const diffs=[0,1,2,3].map(i=>q[i]-q[i+4]),fin=b.us-b.them,ot=fin-diffs.reduce((a,c)=>a+c,0),steps=diffs.map((d,i)=>["Q"+(i+1),d]);if(ot!==0)steps.push(["OT",ot]);
  const W=620,H=250,L=40,Rr=604,T=24,B=34,lim=Math.max(8,Math.ceil(Math.max(...(()=>{let c=0;return steps.map(s=>Math.abs(c+=s[1])).concat(steps.map(s=>Math.abs(s[1])))})())/4)*4),n=steps.length+1,bw=(Rr-L)/n,Y=v=>T+(1-(v+lim)/(2*lim))*(H-T-B);let o=[-lim,0,lim].map(v=>`<line x1="${L}" x2="${Rr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:${v?"var(--line)":"var(--mute)"}" stroke-dasharray="${v?"2 4":"0"}"/>`+ovT(L-4,Y(v)+3,(v>0?"+":"")+v,"end","var(--mute)")).join(""),c=0;
  steps.forEach(([l,d],i)=>{const y0=Y(c),y1=Y(c+d),x=L+i*bw+bw*.15;o+=`<rect x="${x.toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${Math.max(2,Math.abs(y1-y0)).toFixed(1)}" rx="3" fill="${d>=0?"#2fb36a":"#e0524d"}"/>`+ovT(x+bw*.35,H-16,l,"middle")+ovT(x+bw*.35,Math.min(y0,y1)-5,(d>0?"+":"")+d,"middle");
@@ -2082,10 +2082,10 @@ function buildSampleLeague(){
    fgm:fga*fgp,fga,fg3m:fg3a*Math.max(.2,Math.min(.5,.35+.05*gauss())),fg3a,ftm:fta*Math.max(.5,Math.min(.95,.77+.08*gauss())),fta,pm:gauss()*2.5,net:gauss()*4}));
  }
 }
-const ST2={ign:{},onlySel:false,all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:false,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
-const ST_TABS=["Table","Scatter","Compare","Roster","Trends","Impact","Charts"];
-const ST_GROUPS=[["Players",["Table","Roster"],"Leaders and rosters"],["Side by side",["Compare","Scatter"],"Put players next to each other"],["Over time",["Trends","Charts"],"Streaks, game logs and charts"],["Impact",["Impact"],"On/off and lineups"]],ST_LAST={};
-const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]]};
+const ST2={game:"",ign:{},onlySel:false,all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:false,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
+const ST_TABS=["Table","Scatter","Compare","Roster","Trends","Impact","Charts","Game log"];
+const ST_GROUPS=[["Players",["Table","Roster"],"Leaders and rosters"],["Side by side",["Compare","Scatter"],"Put players next to each other"],["Over time",["Trends","Charts","Game log"],"Streaks, game logs and charts"],["Impact",["Impact"],"On/off and lineups"]],ST_LAST={};
+const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]],"Game log":[["gflow","Game flow"],["gwater","Quarters"],["ggrow","Game growth"],["gstat","Game stat charts"]]};
 const STV_ALL=[].concat(...Object.values(STV));
 const VG_STATS=[["pts","PTS"],["reb","REB"],["ast","AST"],["stl","STL"],["blk","BLK"],["tov","TOV"],["min","MIN"],["fg3m","3PM"],["ts","TS%"],["fg","FG%"],["pm","+/-"]];
 const KEYS=["min","pts","reb","ast","stl","blk","tov","fgm","fga","fg3m","fg3a","ftm","fta","pm"];
@@ -2106,7 +2106,15 @@ const modeF=(a,m)=>m==="Totals"?1:m==="Per 36"?36/Math.max(a.min,1):m==="Per 75"
 const PRESETS={All:null,Scoring:["gp","min","pts","fg","tp","ts","efg"],Playmaking:["gp","min","ast","tov","pm","net","oo"],"Defense & boards":["gp","min","reb","stl","blk"],Impact:["gp","min","pm","net","oo"]};
 const visCols=()=>PRESETS[ST2.preset]?COLS.filter(c=>PRESETS[ST2.preset].includes(c.k)):COLS;
 const ordn=n=>{const t=n%100,u=n%10;return n+(t>=11&&t<=13?"th":u===1?"st":u===2?"nd":u===3?"rd":"th")};
-const pInfo=id=>PLAYERS.find(p=>String(p.id)===String(id))||{};
+// every name we have seen for a player id: roster, opponents, league lists, box scores and play-by-play, so no replay shows a bare number
+var NAMEC={};
+function ncAdd(id,name){if(id!=null&&id!==""&&name&&!/^#?\d+$/.test(String(name)))NAMEC[String(id)]=String(name)}
+function ncGet(id){const k=String(id);if(NAMEC[k])return NAMEC[k];
+ try{const o=OPP_PLAYERS.find(x=>String(x.id)===k);if(o&&o.n)return NAMEC[k]=o.n}catch(e){}
+ try{const bp=rpBoxP(id);if(bp&&bp.name)return NAMEC[k]=bp.name}catch(e){}
+ for(const src of [typeof LEAGUE!=="undefined"?LEAGUE:null,typeof NBA_ALL!=="undefined"?NBA_ALL:null]){if(!src)continue;const r=src.find(x=>String(x.pid)===k&&x.name);if(r)return NAMEC[k]=r.name}
+ return""}
+const pInfo=id=>PLAYERS.find(p=>String(p.id)===String(id))||(ncGet(id)?{n:ncGet(id)}:{});
 function renderStats(){
  const agg={};
  STAT_ROWS.forEach(r=>{
@@ -2154,7 +2162,7 @@ function renderStats(){
     return `<td class="pbar" title="${ordn(Math.min(99,Math.round(pc*100)))} percentile vs ${lg?"NBA players":"Celtics"}"><i style="width:${w}%;background:${TPAL[Math.round(pc*19)]}"></i><span>${txt}</span></td>`}
    return `<td${bg}>${txt}</td>`}).join("")+`</tr>`;
  }).join("");
- ST2.pids=rows.map(r=>String(r.a.pid));renderScatter(stSel("scatter",rows),pool,lf,rows.length);if(tabT)renderStGraph(rows,pool,lf);if(window.stChartsDraw)stChartsDraw(rows,pool,lf);if(typeof renderStViz==="function")renderStViz(stSel("viz",rows),pool,lf,rows.length);else if($("stViz"))$("stViz").style.display="none";syncUrl();
+ ST2.pids=rows.map(r=>String(r.a.pid));renderScatter(stSel("scatter",rows),pool,lf,rows.length);if(tabT)renderStGraph(rows,pool,lf);if(window.stChartsDraw)stChartsDraw(rows,pool,lf);if(typeof renderStViz==="function")renderStViz(stSel("viz",rows),pool,lf,rows.length);else if($("stViz"))$("stViz").style.display="none";if(window.stGameFill)try{stGameFill()}catch(e){}syncUrl();
  $("stTbl").innerHTML=rows.length?`<table class="st"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`:`<div class="note" style="padding:12px">No players match these filters.</div>`;
 }
 // ---- Stats graph: always on beside the table; follows its sort, filters, mode and the checkboxes ----
@@ -2558,7 +2566,7 @@ function sampleFlow(g){
 async function getFlow(gid,home,fresh){
  if(FLOW[gid]&&!fresh)return FLOW[gid];
  let f=null;
- if(API){try{const pl=await fetch(API+"/games/"+encodeURIComponent(gid)+"/plays?after=0").then(x=>x.json());f=flowFromPlays(pl,home)}catch(e){}}
+ if(API){try{const pl=await fetch(API+"/games/"+encodeURIComponent(gid)+"/plays?after=0").then(x=>x.json());pl.forEach(q=>ncAdd(q.person_id,q.player));f=flowFromPlays(pl,home)}catch(e){}}
  else f=sampleFlow(GAMES.find(g=>g.id===gid));
  if(f)FLOW[gid]=f;return f;
 }
@@ -2614,11 +2622,11 @@ function wpSummary(f,b){
  if(st.sw&&Math.abs(st.sw.d)>=.04)h+=` The biggest single swing was <b>${st.sw.d>0?"+":"\u2212"}${Math.round(Math.abs(st.sw.d)*100)} points</b> of win probability at ${clockAt(st.sw.t)}.`;
  return`<div class="note" id="wpNote">${h} <span style="opacity:.7">Estimated from the score and time left only.</span></div>`;
 }
-async function renderFlowCard(b){
- const el=$("gFlow");
+async function renderFlowCard(b,tgt){
+ const el=tgt||$("gFlow");
  el.innerHTML=`<div class="lbl">Game flow</div><div class="note">Loading…</div>`;
  const f=await getFlow(b.id,b.home,!!b.live);
- if(GAME_LOCK!==b.id)return;
+ if(!tgt&&GAME_LOCK!==b.id)return;
  if(!f){el.innerHTML=`<div class="lbl">Game flow</div><div class="note">Score-by-score data is not available for this game yet.</div>`;return}
  const wp=FLOWMODE==="wp",tm=b.team&&b.team!=="BOS"?eh(b.team):"Boston";
  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="lbl" style="margin:0">${wp?`Win probability \u00b7 ${tm} (green) vs ${eh(b.opp)} (red)`:`Game flow \u00b7 ${tm} lead (green) vs ${eh(b.opp)} lead (red)`}</div><div class="seg" id="flowMode"><button type="button" data-fm="margin" class="${wp?"":"on"}">Margin</button><button type="button" data-fm="wp" class="${wp?"on":""}">Win probability</button></div></div><svg viewBox="0 0 500 212" role="img" aria-label="${wp?"Win probability through the game":"Score margin through the game"}" style="width:100%;height:auto;display:block;background:none">${wp?wpInner(f):flowInner(f)}</svg>`
@@ -2716,12 +2724,14 @@ function renderGame(b){
   $("gHead").innerHTML=`<button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><div class="note">${b?"This game has not been loaded yet. Check back shortly.":"Box score unavailable."}</div>`;
   $("gBox").innerHTML="";$("gSide").style.display="none";return;
  }
+ (b.players||[]).forEach(p=>ncAdd(p.id,p.name));
  if(!b.team||b.team==="BOS")(b.players||[]).forEach(p=>{const x=PLAYERS.find(y=>String(y.id)===String(p.id));if(!x)PLAYERS.push({id:p.id,n:p.name||"#"+p.id,pos:p.position||"",num:p.jersey||""});else if(!x.num&&p.jersey)x.num=p.jersey});   // only the Celtics are the roster
  if(b.team&&b.team!=="BOS"&&b.opp!=="BOS"){GAME_FROM="league";markNav("league")}
  GTAG=`${b.home?"vs":"@"} ${b.opp} ${String(b.date||"").slice(5).replace("-","/")}`;
  renderFlowCard(b);
  try{gWaterDraw(b)}catch(e){}
  try{if(window.ggDraw)ggDraw(b)}catch(e){}
+ try{let h=$("gStatCh");if(!h){h=document.createElement("div");h.className="card gscHost";h.id="gStatCh";$("gBox").parentNode.insertBefore(h,$("gBox"))}if(window.gscDraw)gscDraw(h,b)}catch(e){}
  const q=b.quarters,win=b.us>b.them,opp=eh(b.opp),tm=b.team||"BOS",tmH=eh(tm);
  if(window.tmThemeEl)tmThemeEl($("gameView"),tm);
  $("gHead").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><span class="note" style="margin:0">${eh(b.date||"")} · ${b.home?"Home":"Away"} · ${eh(b.status||"")}</span></div>
@@ -4773,7 +4783,7 @@ function vLineups(){
  return svg+`<p class="note">${list.length} lineups with 3+ minutes. Right = more minutes together, up = outscoring opponents. Bubble size = possessions. Big and high is a lineup worth leaning on; small bubbles are noisy. Hover for the five names.</p>`;
 }
 try{ST2.all=localStorage.getItem("celticsHub.stAll")==="1"}catch(e){}
-const stVizMap=(rows,pool,lf)=>({radar:()=>vRadar(rows),heat:()=>vHeat(rows),slope:()=>vSlope(rows),bubbles:()=>vBubbles(rows),dist:()=>vDist(rows,pool,lf),ladder:()=>vLadder(rows,pool,lf),log:()=>vLog(rows),hot:()=>vHot(rows),net:()=>vNet(rows,pool,lf),lineups:()=>vLineups()});
+const stVizMap=(rows,pool,lf)=>({gflow:()=>stGameBar()+`<div class="gsHost" data-gs="flow"><div class="note">Loading\u2026</div></div>`,gwater:()=>stGameBar()+`<div class="gsHost" data-gs="water"></div>`,ggrow:()=>stGameBar()+`<div class="gsHost" data-gs="grow"></div>`,gstat:()=>stGameBar()+`<div class="gsHost gscHost" data-gs="stat"></div>`,radar:()=>vRadar(rows),heat:()=>vHeat(rows),slope:()=>vSlope(rows),bubbles:()=>vBubbles(rows),dist:()=>vDist(rows,pool,lf),ladder:()=>vLadder(rows,pool,lf),log:()=>vLog(rows),hot:()=>vHot(rows),net:()=>vNet(rows,pool,lf),lineups:()=>vLineups()});
 function renderStViz(rows,pool,lf,total){
  const box=$("stViz"),sub=$("stSub");if(!box||!sub)return;
  if(ST2.all){sub.style.display="none";box.style.display="";let h="";
@@ -7031,18 +7041,18 @@ var GG={c:{},st:{}};
   const top=Math.max(5,...rows.map(r=>r.v)),x0=210,bw=W-x0-100,y0=108,rh=(H-y0-24)/8;
   rows.forEach((r,i)=>{const y=y0+i*rh,w=Math.max(4,bw*r.v/top);
    ctx.fillStyle=colorFor(r.team);ctx.globalAlpha=.92;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y+6,w,rh-12,8);else ctx.rect(x0,y+6,w,rh-12);ctx.fill();ctx.globalAlpha=1;
-   ctx.fillStyle=css.ink;ctx.font="600 19px system-ui,sans-serif";ctx.textAlign="right";ctx.fillText(String(m.names[r.id]||"#"+r.id).slice(0,22),x0-12,y+rh/2+7);
+   ctx.fillStyle=css.ink;ctx.font="600 19px system-ui,sans-serif";ctx.textAlign="right";ctx.fillText(String(m.names[r.id]||ncGet(r.id)||"#"+r.id).slice(0,22),x0-12,y+rh/2+7);
    ctx.textAlign="left";ctx.font="700 22px system-ui,sans-serif";ctx.fillText(String(r.v),x0+w+10,y+rh/2+8)});
   if(!rows.length){ctx.fillStyle=css.mute;ctx.font="600 20px system-ui,sans-serif";ctx.fillText("Nobody has recorded this yet.",x0,y0+40)}
   ctx.fillStyle=css.mute;ctx.font="500 12px system-ui,sans-serif";ctx.fillText("Celtics Hub",W-90,H-8);
  }
  const cssNow=()=>{const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();return{bg:g("--card")||"#fff",ink:g("--ink")||"#111",mute:g("--mute")||"#666"}};
- window.ggDraw=function(b){
-  if(!b||!b.id&&!window.GAME_LOCK)return;const gid=GAME_LOCK||b.id;let host=document.getElementById("gGrow");
+ window.ggDraw=function(b,tgt){
+  if(!b||!b.id&&!window.GAME_LOCK)return;const gid=tgt?b.id:(GAME_LOCK||b.id);let host=tgt||document.getElementById("gGrow");
   if(!host){host=document.createElement("div");host.className="card";host.id="gGrow";const w=document.getElementById("gWater");w.parentNode.insertBefore(host,w.nextSibling)}
   if(!API){host.style.display="none";return}
   const s=GG.st[gid]=GG.st[gid]||{k:"pts",t:0,play:false,speed:90};
-  if(GG.c[gid]===undefined){GG.c[gid]="loading";fetch(API+"/games/"+encodeURIComponent(gid)+"/plays").then(r=>r.ok?r.json():[]).then(pl=>{GG.c[gid]=pl.length?model(b,pl):null;if(GAME_LOCK===gid)window.ggDraw(b)}).catch(()=>{GG.c[gid]=null});host.style.display="none";return}
+  if(GG.c[gid]===undefined){GG.c[gid]="loading";fetch(API+"/games/"+encodeURIComponent(gid)+"/plays").then(r=>r.ok?r.json():[]).then(pl=>{pl.forEach(q=>ncAdd(q.person_id,q.player));GG.c[gid]=pl.length?model(b,pl):null;if(tgt||GAME_LOCK===gid)window.ggDraw(b,tgt)}).catch(()=>{GG.c[gid]=null});host.style.display="none";return}
   const m=GG.c[gid];if(!m||m==="loading"){host.style.display="none";return}
   host.style.display="";if(s.t===0&&!s.init){s.t=m.tmax;s.init=1}
   host.innerHTML=`<div class="lbl" style="margin-top:0">Game growth</div><div class="ggCtl"><div class="seg">${METRICS.map(x=>`<button type="button" class="${x[0]===s.k?"on":""}" data-ggk="${x[0]}">${x[1]}</button>`).join("")}</div></div>
@@ -7055,7 +7065,7 @@ var GG={c:{},st:{}};
   sl.oninput=()=>{s.t=+sl.value;s.play=false;pb.textContent="\u25B6 Play";draw()};
   pb.onclick=()=>{if(s.play){s.play=false;pb.textContent="\u25B6 Play";return}if(s.t>=m.tmax)s.t=0;s.play=true;last=0;pb.textContent="\u23F8 Pause";raf=requestAnimationFrame(tick)};
   host.querySelector("#ggSp").onchange=e=>{s.speed=+e.target.value};
-  host.querySelectorAll("[data-ggk]").forEach(x=>x.onclick=()=>{s.k=x.dataset.ggk;window.ggDraw(b)});
+  host.querySelectorAll("[data-ggk]").forEach(x=>x.onclick=()=>{s.k=x.dataset.ggk;window.ggDraw(b,tgt)});
   host.querySelector("#ggRec").onclick=async e=>{
    const btn=e.target;if(!window.MediaRecorder||!cv.captureStream){btn.textContent="Video not supported in this browser";return}
    const mt=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));if(!mt){btn.textContent="Video not supported in this browser";return}
@@ -7070,6 +7080,42 @@ var GG={c:{},st:{}};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-lyreset]");if(!b)return;const k=b.dataset.lyreset,K={home:["celticsHub.homeLayout"],team:["celticsHub.layout.team"],game:["celticsHub.layout.game"],boxes:["celticsHub.cardUi"]};
  const keys=k==="all"?[].concat(K.home,K.team,K.game,K.boxes):K[k]||[];try{keys.forEach(x=>localStorage.removeItem(x))}catch(x){}location.reload()});
 window.tmc=function(t){const c=(window.TEAM_COLORS||{})[t];return c?c[0]:""};
+// ---- STATS CHARTS FOR ONE GAME (game page) and GAME CHARTS INSIDE STATS (Stats > Game log): every chart is available in both places
+var GSC={on:["lead","pie","tree"],box:{}};
+try{const v=JSON.parse(localStorage.getItem("celticsHub.gsc")||"null");if(Array.isArray(v))GSC.on=v.filter(x=>typeof x==="string")}catch(e){}
+(function(){
+ const IDS=["lead","pie","tree","dumb","slope","bubble","pizza"];
+ const num=x=>{const n=parseFloat(x);return isNaN(n)?0:n};
+ const pair=x=>{const m=/^(\d+)-(\d+)$/.exec(String(x||""));return m?[+m[1],+m[2]]:[0,0]};
+ function ctxOf(b){
+  const aggs=(b.players||[]).filter(p=>num(p.min)>0||p.pts>0).map(p=>{const f=pair(p.fg),t=pair(p.tp);return{pid:p.id,name:p.name||ncGet(p.id)||"#"+p.id,team:b.team||"BOS",gp:1,min:num(p.min),pts:p.pts||0,reb:p.reb||0,ast:p.ast||0,stl:p.stl||0,blk:p.blk||0,tov:p.tov!=null?p.tov:NaN,fgm:f[0],fga:f[1],fg3m:t[0],fg3a:t[1],fta:NaN,pm:num(p.pm)}});
+  const cols=COLS.filter(c=>SC_KEYS.includes(c.k)),val=(a,c)=>{const v=c.f(a,1,"Per game");return v!=null&&isFinite(v)?v:null};
+  const rows=aggs.map(a=>({a,id:String(a.pid),name:a.name,team:a.team,mine:true,v:Object.fromEntries(cols.map(c=>[c.k,val(a,c)]))}));
+  const ok=cols.filter(c=>rows.filter(r=>r.v[c.k]!=null).length>=3);
+  return{mode:"Game",cols:ok,rows,col:k=>ok.find(c=>c.k===k)}}
+ window.gscDraw=function(host,b){
+  if(!host)return;host._b=b;const ctx=ctxOf(b);
+  if(ctx.rows.length<3||ctx.cols.length<4){host.innerHTML=`<div class="lbl" style="margin-top:0">Stat charts for this game</div><div class="note">Needs a box score with at least three players.</div>`;return}
+  const fns={lead:scLead,pie:scPie,tree:scTree,dumb:scDumb,slope:scSlope,bubble:scBubble,pizza:scPizza};
+  const chips=IDS.map(id=>{const v=SC_VIEWS.find(x=>x.id===id),on=GSC.on.includes(id);return`<button type="button" class="cvChip${on?" on":""}" data-gsct="${id}" aria-pressed="${on}" title="${eh(v.d)}">${on?"\u2713 ":"+ "}${eh(v.t)}</button>`}).join("");
+  const panels=GSC.on.filter(id=>IDS.includes(id)).map(id=>{const v=SC_VIEWS.find(x=>x.id===id);let h="";try{h=fns[id](ctx)}catch(e){h=`<div class="note">Could not draw this chart.</div>`}return`<section class="cvPanel" data-scid="${id}"><div class="cvHd"><b>${eh(v.t)}</b></div>${h||`<div class="note">Not enough data for this chart in one game.</div>`}</section>`}).join("");
+  host.innerHTML=`<div class="lbl" style="margin-top:0">Stat charts for this game <small style="text-transform:none;letter-spacing:0">\u00b7 ${ctx.rows.length} players</small></div><div class="cvBar"><div class="cvChips" role="group" aria-label="Choose charts">${chips}</div></div>${panels?`<div class="cvGrid one">${panels}</div>`:`<div class="note">Tap a chip to add a chart.</div>`}`};
+ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("button[data-gsct]");if(!t)return;const h=t.closest(".gscHost");if(!h)return;const id=t.dataset.gsct,i=GSC.on.indexOf(id);if(i<0)GSC.on.push(id);else GSC.on.splice(i,1);try{localStorage.setItem("celticsHub.gsc",JSON.stringify(GSC.on))}catch(x){}gscDraw(h,h._b)});
+ document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.scp)return;const h=t.closest(".gscHost");if(!h)return;scC(t.dataset.scp)[t.dataset.sck]=t.value;gscDraw(h,h._b)});
+ // ---- Stats > Game log
+ const GB={};
+ const gOpts=()=>{const g=(typeof GAMES!=="undefined"?GAMES:[]).slice().sort((a,c)=>String(c.date).localeCompare(String(a.date)));if(!ST2.game&&g[0])ST2.game=g[0].id;return g};
+ window.stGameBar=function(){const g=gOpts();if(!g.length)return`<div class="note">No games loaded yet.</div>`;
+  return`<div class="cvSet"><label class="rpf">Game <select class="gsPick" aria-label="Game">${g.map(x=>`<option value="${eh(x.id)}"${String(x.id)===String(ST2.game)?" selected":""}>${eh((x.home?"vs ":"@ ")+x.opp+(x.date?" \u00b7 "+String(x.date).slice(5).replace("-","/"):""))}</option>`).join("")}</select></label> <a class="lnk" href="#game-${eh(ST2.game)}">Open full game page</a></div>`};
+ window.stGameFill=function(){
+  const hs=[...document.querySelectorAll("#stViz .gsHost")];if(!hs.length||!API)return;const gid=ST2.game;if(!gid)return;
+  const go=b=>hs.forEach(h=>{if(!h.isConnected)return;const k=h.dataset.gs;try{if(k==="flow")renderFlowCard(b,h);else if(k==="water"){h.className="gsHost";gWaterDraw(b,h);h.style.display=h.style.display==="none"?"none":""}else if(k==="grow")ggDraw(b,h);else if(k==="stat"){h.classList.add("gscHost");gscDraw(h,b)}}catch(e){console.error(e)}});
+  if(GB[gid]&&GB[gid]!=="loading"){go(GB[gid]);return}
+  if(GB[gid]==="loading")return;GB[gid]="loading";
+  fetch(API+"/games/"+encodeURIComponent(gid)+"/boxscore").then(r=>r.ok?r.json():null).then(b=>{if(b&&b.available!==false){(b.players||[]).forEach(p=>ncAdd(p.id,p.name));GB[gid]=b;if(ST2.game===gid)go(b)}else{GB[gid]=null;hs.forEach(h=>h.innerHTML=`<div class="note">This game's box score is not loaded yet.</div>`)}}).catch(()=>{GB[gid]=null});
+ };
+ document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("select.gsPick");if(!t)return;ST2.game=t.value;renderStats()});
+})();
 // ---- team colors behind every player avatar: look up the player's team and paint it
 (function(){
  const memo={};let ver=-1;
