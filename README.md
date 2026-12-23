@@ -309,3 +309,6 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 ## Box score in Game log; non-Celtics games
 - Stats > Game log now starts with the full box score (both teams).
 - Stat charts on a game page name the real team (no more "Celtics" on a Heat vs Knicks game).
+
+## Cleaner side-by-side team comparison
+Game previews show a tale of the tape: each line has both teams' values and league ranks with mirrored bars in team colors; the better side is bold.

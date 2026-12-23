@@ -570,6 +570,7 @@ body.shots.gxv #courtCard{max-width:none!important}
 .fxBar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 2px 2px}.fxg{display:flex;align-items:center;gap:6px}.fxg>span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 details.noteD{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card) 92%,var(--line));font-size:12.5px}details.noteD>summary{cursor:pointer;padding:7px 12px;font-weight:700;color:var(--mute);list-style:none;display:flex;gap:6px;align-items:center}details.noteD>summary::before{content:"\24D8";color:var(--green)}details.noteD>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s}details.noteD[open]>summary::after{transform:rotate(180deg)}details.noteD>summary::-webkit-details-marker{display:none}details.noteD .noteB,details.noteD .noteX{padding:0 12px 8px}details.noteD .noteB .note{margin:0}details.noteD .noteX{color:var(--mute);line-height:1.45}details.noteD .noteX b{color:var(--ink)}
 .ggCtl{margin:6px 0 10px}.ggBar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.ggBar input[type=range]{flex:1;min-width:140px}
+.gpTape .gpHd{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin:6px 0 4px}.gpTape .gpHd span{display:inline-flex;align-items:center;gap:8px}.gpTape .gpSec{margin:14px 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}.gpR{padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.gpL{text-align:center;font-size:12.5px;color:var(--mute);font-weight:700;margin-bottom:3px}.gpV{display:grid;grid-template-columns:minmax(64px,1fr) minmax(70px,1.2fr) minmax(64px,1fr);align-items:center;gap:8px}.gpc{display:flex;align-items:baseline;gap:6px;font-size:16px;opacity:.72}.gpc.l{justify-content:flex-end}.gpc.r{justify-content:flex-start;flex-direction:row-reverse}.gpc small{font-size:11px;color:var(--mute)}.gpc.win{opacity:1}.gpc.win b{font-weight:900}.gpc:not(.win) b{font-weight:600}.gpBars{display:grid;grid-template-columns:1fr 1fr;gap:3px}.gpBa,.gpBh{height:8px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:5px;display:flex;overflow:hidden}.gpBa{justify-content:flex-end}.gpBa i,.gpBh i{display:block;height:100%;border-radius:5px}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
@@ -2721,6 +2722,7 @@ function renderGame(b){
  {const gp=$("gPrev");if(gp){gp.style.display="none";gp.innerHTML=""}}
  if(!b||b.available===false){
   GTAG="";$("gFlow").innerHTML="";if(window.gpLoad&&API&&GAME_LOCK)gpLoad(GAME_LOCK);
+  ["gWater","gGrow","gStatCh"].forEach(i=>{const e=$(i);if(e){e.innerHTML="";e.style.display="none"}});
   $("gHead").innerHTML=`<button type="button" class="lnk" id="gBack">${gBackLabel(b)}</button><div class="note">${b?"This game has not been loaded yet. Check back shortly.":"Box score unavailable."}</div>`;
   $("gBox").innerHTML="";$("gSide").style.display="none";return;
  }
@@ -2729,6 +2731,7 @@ function renderGame(b){
  if(b.team&&b.team!=="BOS"&&b.opp!=="BOS"){GAME_FROM="league";markNav("league")}
  GTAG=`${b.home?"vs":"@"} ${b.opp} ${String(b.date||"").slice(5).replace("-","/")}`;
  renderFlowCard(b);
+ {const gg=$("gGrow");if(gg&&gg.dataset.gid!==String(b.id)){gg.innerHTML="";gg.dataset.gid=String(b.id)}}
  try{gWaterDraw(b)}catch(e){}
  try{if(window.ggDraw)ggDraw(b)}catch(e){}
  try{let h=$("gStatCh");if(!h){h=document.createElement("div");h.className="card gscHost";h.id="gStatCh";$("gBox").parentNode.insertBefore(h,$("gBox"))}if(window.gscDraw)gscDraw(h,b)}catch(e){}
@@ -6943,6 +6946,7 @@ try{const w=+localStorage.getItem("celticsHub.hcw");if([10,15,25].includes(w))HC
  const KEY="celticsHub.notesOpen";let open=false;try{open=localStorage.getItem(KEY)==="1"}catch(e){}
  // [pattern tested against the box title + the first words of its note, name, what it measures, what it means in basketball terms]
  const G=[
+  [/side by side/,"Team comparison","The two teams on the same lines: record and form, then season scoring, ratings, shooting, turnovers and rebounding, each with its rank among all 30 teams.","Offensive and defensive rating are points scored and allowed per 100 possessions, which removes the effect of pace. Net rating is the gap between them and the best single sign of team strength. The team with the longer bar and bolder number is better on that line."],
   [/hot hand/,"Hot hand","Each shot in order as a make or a miss, so streaks of makes and misses show up as runs of one color.","Players often feel \"hot\", but real streaks are usually smaller than they look. Long runs of makes can mean a player is finding a rhythm, or just that he was getting open looks. Use it to spot who really runs hot and who goes cold."],
   [/heat check|flame/,"Heat check","How a player's last few shots compare with his own season norm, shrunk toward that norm so a tiny sample cannot spike it.","A bigger flame means he is scoring more per shot than he usually does right now. It is a form guide, not a promise: hot players cool off, and defenses adjust."],
   [/topograph/,"Topographic map","Shot value across the floor drawn as contour lines, like hills on a map.","Peaks are spots where shots score a lot more than average (the rim, the corner three). Valleys are spots where the team wastes possessions, like long twos. Good offenses live on the peaks."],
@@ -7052,7 +7056,9 @@ var GG={c:{},st:{}};
   if(!host){host=document.createElement("div");host.className="card";host.id="gGrow";const w=document.getElementById("gWater");w.parentNode.insertBefore(host,w.nextSibling)}
   if(!API){host.style.display="none";return}
   const s=GG.st[gid]=GG.st[gid]||{k:"pts",t:0,play:false,speed:90};
-  if(GG.c[gid]===undefined){GG.c[gid]="loading";fetch(API+"/games/"+encodeURIComponent(gid)+"/plays").then(r=>r.ok?r.json():[]).then(pl=>{pl.forEach(q=>ncAdd(q.person_id,q.player));GG.c[gid]=pl.length?model(b,pl):null;if(tgt||GAME_LOCK===gid)window.ggDraw(b,tgt)}).catch(()=>{GG.c[gid]=null});host.style.display="none";return}
+  GG.t=GG.t||{};const stale=b.live&&GG.c[gid]&&GG.c[gid]!=="loading"&&Date.now()-(GG.t[gid]||0)>15000;
+  if(stale){GG.t[gid]=Date.now();fetch(API+"/games/"+encodeURIComponent(gid)+"/plays").then(r=>r.ok?r.json():[]).then(pl=>{pl.forEach(q=>ncAdd(q.person_id,q.player));if(pl.length){const old=GG.c[gid],nw=model(b,pl),k=GG.st[gid];if(k&&old&&k.t>=old.tmax-5)k.t=nw.tmax;GG.c[gid]=nw;if(tgt||GAME_LOCK===gid)window.ggDraw(b,tgt)}}).catch(()=>{})}
+  if(GG.c[gid]===undefined){GG.t[gid]=Date.now();GG.c[gid]="loading";fetch(API+"/games/"+encodeURIComponent(gid)+"/plays").then(r=>r.ok?r.json():[]).then(pl=>{pl.forEach(q=>ncAdd(q.person_id,q.player));GG.c[gid]=pl.length?model(b,pl):null;if(tgt||GAME_LOCK===gid)window.ggDraw(b,tgt)}).catch(()=>{GG.c[gid]=null});host.style.display="none";return}
   const m=GG.c[gid];if(!m||m==="loading"){host.style.display="none";return}
   host.style.display="";if(s.t===0&&!s.init){s.t=m.tmax;s.init=1}
   host.innerHTML=`<div class="lbl" style="margin-top:0">Game growth</div><div class="ggCtl"><div class="seg">${METRICS.map(x=>`<button type="button" class="${x[0]===s.k?"on":""}" data-ggk="${x[0]}">${x[1]}</button>`).join("")}</div></div>
@@ -8000,14 +8006,21 @@ function gpLoad(id){
  // ---- side by side
  const rowsDef=[["Record",x=>recs(x)],["Home / road",x=>x.home?x.record.home:x.record.away],["Last 10",x=>x.record.l10],["Streak",x=>x.record.streak||"\u2013"],["Rest",x=>x.rest==null?"\u2013":x.b2b?"Back-to-back":x.rest+(x.rest===1?" day":" days")]];
  const statDef=[["PTS","pts",base,bR],["Offensive rating","ortg",adv,aR],["Defensive rating","drtg",adv,aR],["Net rating","net",adv,aR],["Pace","pace",adv,aR],["eFG%","efg",adv,aR],["3P%","tpp",base,bR],["Turnover %","tovp",adv,aR],["Offensive reb %","orebp",adv,aR],["Rebounds","reb",base,bR],["Assists","ast",base,bR]];
- let cmp=`<div class="card"><div class="lbl" style="margin-top:0">Side by side</div><div class="twrap"><table class="st tmst gpcmp" style="min-width:0"><thead><tr><th>${eh(A)}</th><th class="pl"></th><th>${eh(H)}</th></tr></thead><tbody>`;
- cmp+=rowsDef.map(([l,f])=>`<tr><td>${eh(f(pv.away))}</td><td class="pl gplab">${l}</td><td>${eh(f(pv.home))}</td></tr>`).join("");
- if(!base||!adv)cmp+=`<tr><td colspan="3" class="note">Loading team stats\u2026</td></tr>`;
- else if(base==="fail"||adv==="fail")cmp+=`<tr><td colspan="3" class="note">Team stats could not be loaded right now.</td></tr>`;
+ // ---- side by side ("tale of the tape"): value and league rank on each side, with a mirrored bar so the better team is obvious at a glance
+ const colA=(window.tmc&&tmc(A))||"var(--loss)",colH=(window.tmc&&tmc(H))||"var(--green)";
+ const tRow=(label,va,vb,ra,rb,better)=>{const wa=ra?Math.max(6,Math.round((31-ra)/30*100)):0,wb=rb?Math.max(6,Math.round((31-rb)/30*100)):0;
+  const side=(v,r,w,col,win,al)=>`<div class="gpc ${al}${win?" win":""}"><b>${eh(v)}</b>${r?`<small>#${r}</small>`:""}</div>`;
+  return `<div class="gpR"><div class="gpL">${eh(label)}</div><div class="gpV">${side(va,ra,wa,colA,better==="a","l")}<div class="gpBars">${ra||rb?`<span class="gpBa"><i style="width:${wa}%;background:${colA}"></i></span><span class="gpBh"><i style="width:${wb}%;background:${colH}"></i></span>`:""}</div>${side(vb,rb,wb,colH,better==="h","r")}</div></div>`};
+ let cmp=`<div class="card gpTape"><div class="lbl" style="margin-top:0">Side by side</div>
+  <div class="gpHd"><span style="color:${colA}">${teamLogoHtml(A,28)} ${eh(A)}</span><span style="color:${colH}">${eh(H)} ${teamLogoHtml(H,28)}</span></div>
+  <div class="gpSec">Form</div>`;
+ cmp+=rowsDef.map(([l,f])=>tRow(l,f(pv.away),f(pv.home),0,0,"")).join("");
+ cmp+=`<div class="gpSec">Season stats</div>`;
+ if(!base||!adv)cmp+=`<div class="note">Loading team stats\u2026</div>`;
+ else if(base==="fail"||adv==="fail")cmp+=`<div class="note">Team stats could not be loaded right now.</div>`;
  else statDef.forEach(([l,k,d,R])=>{const a=row(d,A),h=row(d,H);if(!a||!h||a.v[k]==null||h.v[k]==null||!R||!R[k])return;const c=d.cols.find(x=>x.k===k),better=c.hi?(a.v[k]>h.v[k]?"a":a.v[k]<h.v[k]?"h":""):(a.v[k]<h.v[k]?"a":a.v[k]>h.v[k]?"h":"");
-  const cell=(t,x,w)=>`<td class="${better===w?"tsgood":""}">${eh(tsFmt(c,x.v[k],d.per))} <small>#${R[k][t]}</small></td>`;
-  cmp+=`<tr>${cell(A,a,"a")}<td class="pl gplab">${l}</td>${cell(H,h,"h")}</tr>`});
- cmp+=`</tbody></table></div><div class="note">Small numbers are league rank out of 30 (1 is best; for turnovers and defensive rating the lowest value is best). Green is the better side.</div></div>`;
+  cmp+=tRow(l,tsFmt(c,a.v[k],d.per),tsFmt(c,h.v[k],d.per),R[k][A],R[k][H],better)});
+ cmp+=`<div class="note">The small # is the league rank out of 30 (1 is best). Longer bar = better rank. The brighter, bold side is the better team on that line (for turnovers and defensive rating, lower is better).</div></div>`;
  // ---- last five + head to head + top scorers
  const chips=x=>x.last5.length?x.last5.map(g=>`<a class="gpchip ${g.win?"w":"l"}" ${/^\d/.test(g.id||"")?`href="#game-${eh(g.id)}"`:""} title="${eh(g.date)}"><b>${g.win?"W":"L"}</b> ${g.home?"vs":"@"} ${eh(g.opp)} <span>${g.us}\u2013${g.them}</span></a>`).join(""):`<span class="note" style="margin:0">No games yet.</span>`;
  const last=`<div class="card"><div class="lbl" style="margin-top:0">Last five games</div><div class="gp2"><div><b>${eh(TEAM_NAMES[A]||A)}</b><div class="gpchips">${chips(pv.away)}</div></div><div><b>${eh(TEAM_NAMES[H]||H)}</b><div class="gpchips">${chips(pv.home)}</div></div></div></div>`;
