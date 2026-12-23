@@ -2085,7 +2085,7 @@ function buildSampleLeague(){
 const ST2={game:"",ign:{},onlySel:false,all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:false,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
 const ST_TABS=["Table","Scatter","Compare","Roster","Trends","Impact","Charts","Game log"];
 const ST_GROUPS=[["Players",["Table","Roster"],"Leaders and rosters"],["Side by side",["Compare","Scatter"],"Put players next to each other"],["Over time",["Trends","Charts","Game log"],"Streaks, game logs and charts"],["Impact",["Impact"],"On/off and lineups"]],ST_LAST={};
-const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]],"Game log":[["gflow","Game flow"],["gwater","Quarters"],["ggrow","Game growth"],["gstat","Game stat charts"]]};
+const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]],"Game log":[["gbox","Box score"],["gflow","Game flow"],["gwater","Quarters"],["ggrow","Game growth"],["gstat","Game stat charts"]]};
 const STV_ALL=[].concat(...Object.values(STV));
 const VG_STATS=[["pts","PTS"],["reb","REB"],["ast","AST"],["stl","STL"],["blk","BLK"],["tov","TOV"],["min","MIN"],["fg3m","3PM"],["ts","TS%"],["fg","FG%"],["pm","+/-"]];
 const KEYS=["min","pts","reb","ast","stl","blk","tov","fgm","fga","fg3m","fg3a","ftm","fta","pm"];
@@ -4783,7 +4783,7 @@ function vLineups(){
  return svg+`<p class="note">${list.length} lineups with 3+ minutes. Right = more minutes together, up = outscoring opponents. Bubble size = possessions. Big and high is a lineup worth leaning on; small bubbles are noisy. Hover for the five names.</p>`;
 }
 try{ST2.all=localStorage.getItem("celticsHub.stAll")==="1"}catch(e){}
-const stVizMap=(rows,pool,lf)=>({gflow:()=>stGameBar()+`<div class="gsHost" data-gs="flow"><div class="note">Loading\u2026</div></div>`,gwater:()=>stGameBar()+`<div class="gsHost" data-gs="water"></div>`,ggrow:()=>stGameBar()+`<div class="gsHost" data-gs="grow"></div>`,gstat:()=>stGameBar()+`<div class="gsHost gscHost" data-gs="stat"></div>`,radar:()=>vRadar(rows),heat:()=>vHeat(rows),slope:()=>vSlope(rows),bubbles:()=>vBubbles(rows),dist:()=>vDist(rows,pool,lf),ladder:()=>vLadder(rows,pool,lf),log:()=>vLog(rows),hot:()=>vHot(rows),net:()=>vNet(rows,pool,lf),lineups:()=>vLineups()});
+const stVizMap=(rows,pool,lf)=>({gbox:()=>stGameBar()+`<div class="gsHost" data-gs="box"><div class="note">Loading\u2026</div></div>`,gflow:()=>stGameBar()+`<div class="gsHost" data-gs="flow"><div class="note">Loading\u2026</div></div>`,gwater:()=>stGameBar()+`<div class="gsHost" data-gs="water"></div>`,ggrow:()=>stGameBar()+`<div class="gsHost" data-gs="grow"></div>`,gstat:()=>stGameBar()+`<div class="gsHost gscHost" data-gs="stat"></div>`,radar:()=>vRadar(rows),heat:()=>vHeat(rows),slope:()=>vSlope(rows),bubbles:()=>vBubbles(rows),dist:()=>vDist(rows,pool,lf),ladder:()=>vLadder(rows,pool,lf),log:()=>vLog(rows),hot:()=>vHot(rows),net:()=>vNet(rows,pool,lf),lineups:()=>vLineups()});
 function renderStViz(rows,pool,lf,total){
  const box=$("stViz"),sub=$("stSub");if(!box||!sub)return;
  if(ST2.all){sub.style.display="none";box.style.display="";let h="";
@@ -5677,7 +5677,7 @@ function scLead(ctx){
  const vs=rs.map(r=>r.v[c.k]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo||1)*.12,x0=Math.max(0,lo-pad),x1=hi+pad,W=620,L=160,Rr=590,rh=22,H=rs.length*rh+28,X=v=>L+(v-x0)/(x1-x0)*(Rr-L);
  let g=[0,.5,1].map(t=>{const v=x0+(x1-x0)*t;return`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="2" y2="${rs.length*rh+2}" style="stroke:var(--line)" stroke-dasharray="2 4" stroke-width=".7"/>`+tvTxt(X(v).toFixed(1),H-8,v.toFixed(v<10?1:0),"--mute","middle")}).join("");
  rs.forEach((r,i)=>{const y=i*rh+2+rh/2,col=r.mine?"--green":"--mute",cv=r.mine?"var(--green)":((window.tmc&&tmc(r.team))||"var(--mute)"),v=r.v[c.k];g+=`<line x1="${L}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" style="stroke:${cv}" stroke-width="2" stroke-opacity=".5"/><circle cx="${X(v).toFixed(1)}" cy="${y}" r="${r.mine?6:5}" style="fill:${cv};stroke:var(--card)" stroke-width="1.4"><title>${eh(r.name)} ${scFmt(c,v)}</title></circle>`+tvTxt(L-8,y+3.5,eh(r.name)+(r.team?" \u00b7 "+eh(r.team):""),r.mine?"--green":"--ink","end",r.mine?"700 11px":"11px")+tvTxt((X(v)+10).toFixed(1),y+3.5,scFmt(c,v),col,"start","700 10px")});
- return`<div class="cvSet">${scSel("lead",ctx,"col","Stat",c)}<label class="rpf">Show <select data-scp="lead" data-sck="n">${[10,15,25].map(n=>`<option value="${n}"${n===N?" selected":""}>top ${n}</option>`).join("")}</select></label></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top ${rs.length} players for ${eh(c.l)}" style="width:100%;height:auto;display:block">${g}</svg><p class="note">${eh(ctx.mode)}, ${ctx.rows.length} qualified players (${ST2.pool}+ MPG, set in More options).${c.low?" Lower is better for this stat, so the fewest come first.":""}</p>`;
+ return`<div class="cvSet">${scSel("lead",ctx,"col","Stat",c)}<label class="rpf">Show <select data-scp="lead" data-sck="n">${[10,15,25].map(n=>`<option value="${n}"${n===N?" selected":""}>top ${n}</option>`).join("")}</select></label></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top ${rs.length} players for ${eh(c.l)}" style="width:100%;height:auto;display:block">${g}</svg><p class="note">${ctx.tn?ctx.rows.length+" players in this game ("+eh(ctx.tn)+").":eh(ctx.mode)+", "+ctx.rows.length+" qualified players ("+ST2.pool+"+ MPG, set in More options)."}${c.low?" Lower is better for this stat, so the fewest come first.":""}</p>`;
 }
 function scDist(ctx){
  const c=scPick("dist",ctx,"col","pts"),vs=ctx.rows.map(r=>r.v[c.k]).filter(v=>v!=null).sort((a,b)=>a-b),mu=STX.mean(vs),sd=STX.sd(vs);if(!sd)return"";
@@ -5697,16 +5697,16 @@ function scPie(ctx){
  const cols=ctx.cols.filter(q=>["pts","reb","ast","stl","blk","tov"].includes(q.k));if(!cols.length)return"";
  const c=cols.find(q=>q.k===scC("pie").col)||cols.find(q=>q.k==="pts")||cols[0];
  const rs=ctx.rows.filter(r=>r.mine&&r.v[c.k]!=null&&r.v[c.k]>0).sort((a,b)=>b.v[c.k]-a.v[c.k]);
- if(rs.length<3)return`<div class="note">Needs at least three Celtics players with this stat.</div>`;
+ if(rs.length<3)return`<div class="note">Needs at least three ${eh(ctx.tn||"Celtics")} players with this stat.</div>`;
  const top=rs.slice(0,6),rest=rs.slice(6).reduce((t,r)=>t+r.v[c.k],0),sl=top.map(r=>({l:(r.name||"").split(" ").pop(),v:r.v[c.k],n:r.v[c.k].toFixed(1)}));
  if(rest>0)sl.push({l:"Everyone else",v:rest,c:"#8a949c"});
  const sel=`<label class="rpf">Stat <select data-scp="pie" data-sck="col">${cols.map(q=>`<option value="${eh(q.k)}"${q.k===c.k?" selected":""}>${eh(q.l)}</option>`).join("")}</select></label>`;
- return`<div class="cvSet">${sel}</div><div style="max-width:420px;margin:0 auto">${pieSvg(sl,{title:"Share of the Celtics\u2019 "+c.l.toLowerCase()+" ("+ctx.mode+")",w:340,h:200,center:(sl.reduce((t,x)=>t+x.v,0)).toFixed(0),sub:"TEAM TOTAL"})}</div><p class="note">Each slice is one player\u2019s share of the summed per-player values shown in the table, so it follows the Per game / Per 36 setting. Hover a slice for the number.</p>`}
+ return`<div class="cvSet">${sel}</div><div style="max-width:420px;margin:0 auto">${pieSvg(sl,{title:"Share of "+(ctx.tn?ctx.tn+"\u2019 ":"the Celtics\u2019 ")+c.l.toLowerCase()+" ("+ctx.mode+")",w:340,h:200,center:(sl.reduce((t,x)=>t+x.v,0)).toFixed(0),sub:"TEAM TOTAL"})}</div><p class="note">Each slice is one player\u2019s share of the summed per-player values shown in the table, so it follows the Per game / Per 36 setting. Hover a slice for the number.</p>`}
 // ---- more Stats charts: treemap, dumbbell, slope, percentile pizza
 function scMineRows(ctx,k){return ctx.rows.filter(r=>r.mine&&r.v[k]!=null)}
 function scTree(ctx){
  const a=scPick("tree",ctx,"size","pts"),b=scPick("tree",ctx,"color","ts");
- const rs=scMineRows(ctx,a.k).filter(r=>r.v[a.k]>0).sort((x,y)=>y.v[a.k]-x.v[a.k]).slice(0,14);if(rs.length<3)return`<div class="note">Needs at least three Celtics players with this stat.</div>`;
+ const rs=scMineRows(ctx,a.k).filter(r=>r.v[a.k]>0).sort((x,y)=>y.v[a.k]-x.v[a.k]).slice(0,14);if(rs.length<3)return`<div class="note">Needs at least three ${eh(ctx.tn||"Celtics")} players with this stat.</div>`;
  const vals=ctx.rows.map(r=>r.v[b.k]).filter(v=>v!=null).sort((x,y)=>x-y),pct=v=>{if(v==null||!vals.length)return .5;let i=0;while(i<vals.length&&vals[i]<=v)i++;const p=i/vals.length;return b.low?1-p:p};
  const W=620,H=340,tot=rs.reduce((t,r)=>t+r.v[a.k],0);
  // squarified-lite: slice and dice by rows (largest first)
@@ -5715,22 +5715,22 @@ function scTree(ctx){
   const f=acc/sum,g1=items.slice(0,i),g2=items.slice(i);
   if(w>=h){lay(g1,x,y,w*f,h);lay(g2,x+w*f,y,w*(1-f),h)}else{lay(g1,x,y,w,h*f);lay(g2,x,y+h*f,w,h*(1-f))}})(rs,0,0,W,H);
  const g=out.map(o=>{const p=pct(o.r.v[b.k]),col=PAL[Math.round(p*19)],big=o.w>70&&o.h>40;return`<g><rect x="${(o.x+1).toFixed(1)}" y="${(o.y+1).toFixed(1)}" width="${Math.max(0,o.w-2).toFixed(1)}" height="${Math.max(0,o.h-2).toFixed(1)}" rx="5" fill="${col}" fill-opacity=".85"><title>${eh(o.r.name)}: ${o.r.v[a.k].toFixed(1)} ${eh(a.l)}, ${o.r.v[b.k]==null?"-":o.r.v[b.k].toFixed(1)} ${eh(b.l)}</title></rect>${big?`<text x="${(o.x+9).toFixed(1)}" y="${(o.y+20).toFixed(1)}" style="fill:#111;font:800 12px system-ui,sans-serif">${eh(o.r.name.split(" ").pop())}</text><text x="${(o.x+9).toFixed(1)}" y="${(o.y+35).toFixed(1)}" style="fill:#111;font:600 10.5px system-ui,sans-serif">${o.r.v[a.k].toFixed(1)} \u00b7 ${(100*o.r.v[a.k]/tot).toFixed(0)}%</text>`:""}</g>`}).join("");
- return`<div class="cvSet">${scSel("tree",ctx,"size","Size",a)}${scSel("tree",ctx,"color","Color",b)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Treemap of Celtics ${eh(a.l)}" style="width:100%;height:auto;display:block">${g}</svg><p class="note">Box size is each player\u2019s ${eh(a.l)}; color is where his ${eh(b.l)} ranks among all listed players (warm = high${b.low?", lower is better here":""}).</p>`}
+ return`<div class="cvSet">${scSel("tree",ctx,"size","Size",a)}${scSel("tree",ctx,"color","Color",b)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Treemap of ${eh(ctx.tn||"Celtics")} ${eh(a.l)}" style="width:100%;height:auto;display:block">${g}</svg><p class="note">Box size is each player\u2019s ${eh(a.l)}; color is where his ${eh(b.l)} ranks among all listed players (warm = high${b.low?", lower is better here":""}).</p>`}
 function scDumb(ctx){
  const a=scPick("dumb",ctx,"a","fg"),b=scPick("dumb",ctx,"b","tp");
- const rs=scMineRows(ctx,a.k).filter(r=>r.v[b.k]!=null).sort((x,y)=>y.v[a.k]-x.v[a.k]).slice(0,12);if(rs.length<3)return`<div class="note">Needs at least three Celtics players with both stats.</div>`;
+ const rs=scMineRows(ctx,a.k).filter(r=>r.v[b.k]!=null).sort((x,y)=>y.v[a.k]-x.v[a.k]).slice(0,12);if(rs.length<3)return`<div class="note">Needs at least three ${eh(ctx.tn||"Celtics")} players with both stats.</div>`;
  const all=rs.flatMap(r=>[r.v[a.k],r.v[b.k]]),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo||1)*.1,x0=lo-pad,x1=hi+pad,W=620,L=110,Rr=590,rh=26,H=rs.length*rh+46,X=v=>L+(v-x0)/(x1-x0)*(Rr-L);
  let o=[0,.5,1].map(t=>{const v=x0+(x1-x0)*t;return`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="22" y2="${H-22}" style="stroke:var(--line)" stroke-dasharray="2 4"/>`+T_(X(v),H-8,v.toFixed(v<10?1:0),"middle","var(--mute)")}).join("");
  o+=`<circle cx="${L}" cy="9" r="5" fill="#4c9be8"/>`+T_(L+9,12.5,a.l)+`<circle cx="${L+140}" cy="9" r="5" fill="#e0a93a"/>`+T_(L+149,12.5,b.l);
  rs.forEach((r,i)=>{const y=26+i*rh+rh/2,xa=X(r.v[a.k]),xb=X(r.v[b.k]);o+=T_(L-8,y+3.5,r.name.split(" ").pop(),"end")+`<line x1="${xa.toFixed(1)}" x2="${xb.toFixed(1)}" y1="${y}" y2="${y}" style="stroke:var(--mute)" stroke-width="3" stroke-opacity=".5" stroke-linecap="round"/><circle cx="${xa.toFixed(1)}" cy="${y}" r="6" fill="#4c9be8"><title>${eh(a.l)} ${r.v[a.k].toFixed(1)}</title></circle><circle cx="${xb.toFixed(1)}" cy="${y}" r="6" fill="#e0a93a"><title>${eh(b.l)} ${r.v[b.k].toFixed(1)}</title></circle>`});
- return`<div class="cvSet">${scSel("dumb",ctx,"a","Stat A",a)}${scSel("dumb",ctx,"b","Stat B",b)}</div>`+gxSvg(H,"Dumbbell chart",o,W)+`<p class="note">Each row is a Celtic; the dumbbell stretches between the two stats. Best for stats on the same scale, such as FG% against 3P%.</p>`}
+ return`<div class="cvSet">${scSel("dumb",ctx,"a","Stat A",a)}${scSel("dumb",ctx,"b","Stat B",b)}</div>`+gxSvg(H,"Dumbbell chart",o,W)+`<p class="note">Each row is a player; the dumbbell stretches between the two stats. Best for stats on the same scale, such as FG% against 3P%.</p>`}
 function scSlope(ctx){
  const a=scPick("slope",ctx,"a","pts"),b=scPick("slope",ctx,"b","ts");
- const rs=scMineRows(ctx,a.k).filter(r=>r.v[b.k]!=null);if(rs.length<4)return`<div class="note">Needs at least four Celtics players with both stats.</div>`;
+ const rs=scMineRows(ctx,a.k).filter(r=>r.v[b.k]!=null);if(rs.length<4)return`<div class="note">Needs at least four ${eh(ctx.tn||"Celtics")} players with both stats.</div>`;
  const rk=k=>{const lo=!!ctx.col(k).low,s=rs.slice().sort((x,y)=>(y.v[k]-x.v[k])*(lo?-1:1));const m={};s.forEach((r,i)=>m[r.id]=i+1);return m},ra=rk(a.k),rb=rk(b.k),n=rs.length;
  const W=620,H=n*26+50,xa=170,xb=450,Y=i=>34+(i-1)*26;let o=T_(xa,14,a.l+" rank","middle","var(--mute)")+T_(xb,14,b.l+" rank","middle","var(--mute)");
  rs.forEach(r=>{const d=ra[r.id]-rb[r.id],col=d>1?"#2fb36a":d<-1?"#e0524d":"var(--mute)";o+=`<line x1="${xa}" x2="${xb}" y1="${Y(ra[r.id])}" y2="${Y(rb[r.id])}" stroke="${col}" stroke-width="2.4" stroke-opacity=".85"><title>${eh(r.name)}: #${ra[r.id]} in ${eh(a.l)}, #${rb[r.id]} in ${eh(b.l)}</title></line><circle cx="${xa}" cy="${Y(ra[r.id])}" r="4" fill="${col}"/><circle cx="${xb}" cy="${Y(rb[r.id])}" r="4" fill="${col}"/>`+T_(xa-10,Y(ra[r.id])+3.5,ra[r.id]+" "+r.name.split(" ").pop(),"end")+T_(xb+10,Y(rb[r.id])+3.5,rb[r.id]+" "+r.name.split(" ").pop(),"start")});
- return`<div class="cvSet">${scSel("slope",ctx,"a","Left",a)}${scSel("slope",ctx,"b","Right",b)}</div>`+gxSvg(H,"Slope chart",o,W)+`<p class="note">Rank among the Celtics on each stat. Green lines climb on the right (better on ${eh(b.l)} than ${eh(a.l)}), red lines fall.</p>`}
+ return`<div class="cvSet">${scSel("slope",ctx,"a","Left",a)}${scSel("slope",ctx,"b","Right",b)}</div>`+gxSvg(H,"Slope chart",o,W)+`<p class="note">Rank among ${eh(ctx.tn||"the Celtics")} players on each stat. Green lines climb on the right (better on ${eh(b.l)} than ${eh(a.l)}), red lines fall.</p>`}
 function scPizza(ctx){
  const cols=ctx.cols.slice(0,12);if(cols.length<5)return"";
  const pool=ctx.rows.filter(r=>r.mine).concat(ctx.rows.filter(r=>!r.mine)),sel=scC("pizza").who,who=pool.find(r=>r.id===sel)||pool[0];if(!who)return"";
@@ -7092,7 +7092,7 @@ try{const v=JSON.parse(localStorage.getItem("celticsHub.gsc")||"null");if(Array.
   const cols=COLS.filter(c=>SC_KEYS.includes(c.k)),val=(a,c)=>{const v=c.f(a,1,"Per game");return v!=null&&isFinite(v)?v:null};
   const rows=aggs.map(a=>({a,id:String(a.pid),name:a.name,team:a.team,mine:true,v:Object.fromEntries(cols.map(c=>[c.k,val(a,c)]))}));
   const ok=cols.filter(c=>rows.filter(r=>r.v[c.k]!=null).length>=3);
-  return{mode:"Game",cols:ok,rows,col:k=>ok.find(c=>c.k===k)}}
+  const full=TEAM_NAMES[b.team||"BOS"]||b.team||"the team";return{mode:"Game",tn:full.split(" ").slice(-1)[0],cols:ok,rows,col:k=>ok.find(c=>c.k===k)}}
  window.gscDraw=function(host,b){
   if(!host)return;host._b=b;const ctx=ctxOf(b);
   if(ctx.rows.length<3||ctx.cols.length<4){host.innerHTML=`<div class="lbl" style="margin-top:0">Stat charts for this game</div><div class="note">Needs a box score with at least three players.</div>`;return}
@@ -7107,9 +7107,17 @@ try{const v=JSON.parse(localStorage.getItem("celticsHub.gsc")||"null");if(Array.
  const gOpts=()=>{const g=(typeof GAMES!=="undefined"?GAMES:[]).slice().sort((a,c)=>String(c.date).localeCompare(String(a.date)));if(!ST2.game&&g[0])ST2.game=g[0].id;return g};
  window.stGameBar=function(){const g=gOpts();if(!g.length)return`<div class="note">No games loaded yet.</div>`;
   return`<div class="cvSet"><label class="rpf">Game <select class="gsPick" aria-label="Game">${g.map(x=>`<option value="${eh(x.id)}"${String(x.id)===String(ST2.game)?" selected":""}>${eh((x.home?"vs ":"@ ")+x.opp+(x.date?" \u00b7 "+String(x.date).slice(5).replace("-","/"):""))}</option>`).join("")}</select></label> <a class="lnk" href="#game-${eh(ST2.game)}">Open full game page</a></div>`};
+ async function gsBox(h,b){
+  const id=b.id,sd=gameSides(b);GBOX[id]=GBOX[id]||{};if(b.team)GBOX[id][b.team]=GBOX[id][b.team]||b;
+  const need=[sd.away,sd.home].filter(t=>!GBOX[id][t]);
+  h.innerHTML=need.length?`<div class="note">Loading the box score\u2026</div>`:"";
+  await Promise.all(need.map(async t=>{try{const r=await fetch(API+"/games/"+encodeURIComponent(id)+"/boxscore?team="+encodeURIComponent(t));if(r.ok)GBOX[id][t]=await r.json()}catch(e){}}));
+  if(!h.isConnected||ST2.game!==id)return;
+  h.innerHTML=[sd.away,sd.home].map(t=>gTable(t,GBOX[id][t],id)).join("");
+  h.querySelectorAll("button[data-shots]").forEach(x=>x.remove())}
  window.stGameFill=function(){
   const hs=[...document.querySelectorAll("#stViz .gsHost")];if(!hs.length||!API)return;const gid=ST2.game;if(!gid)return;
-  const go=b=>hs.forEach(h=>{if(!h.isConnected)return;const k=h.dataset.gs;try{if(k==="flow")renderFlowCard(b,h);else if(k==="water"){h.className="gsHost";gWaterDraw(b,h);h.style.display=h.style.display==="none"?"none":""}else if(k==="grow")ggDraw(b,h);else if(k==="stat"){h.classList.add("gscHost");gscDraw(h,b)}}catch(e){console.error(e)}});
+  const go=b=>hs.forEach(h=>{if(!h.isConnected)return;const k=h.dataset.gs;try{if(k==="flow")renderFlowCard(b,h);else if(k==="water"){h.className="gsHost";gWaterDraw(b,h);h.style.display=h.style.display==="none"?"none":""}else if(k==="grow")ggDraw(b,h);else if(k==="stat"){h.classList.add("gscHost");gscDraw(h,b)}else if(k==="box")gsBox(h,b)}catch(e){console.error(e)}});
   if(GB[gid]&&GB[gid]!=="loading"){go(GB[gid]);return}
   if(GB[gid]==="loading")return;GB[gid]="loading";
   fetch(API+"/games/"+encodeURIComponent(gid)+"/boxscore").then(r=>r.ok?r.json():null).then(b=>{if(b&&b.available!==false){(b.players||[]).forEach(p=>ncAdd(p.id,p.name));GB[gid]=b;if(ST2.game===gid)go(b)}else{GB[gid]=null;hs.forEach(h=>h.innerHTML=`<div class="note">This game's box score is not loaded yet.</div>`)}}).catch(()=>{GB[gid]=null});

@@ -305,3 +305,7 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 - Stats has a Game log tab (Game flow, Quarters, Game growth, Game stat charts) with a game picker.
 - Every game page has a Stat charts for this game card (leaders, pie, treemap, dumbbell, slope, bubble, pizza).
 - Replays and charts look player names up from every source we have (rosters, opponents, league lists, box scores, play-by-play) so a bare id number no longer shows.
+
+## Box score in Game log; non-Celtics games
+- Stats > Game log now starts with the full box score (both teams).
+- Stat charts on a game page name the real team (no more "Celtics" on a Heat vs Knicks game).

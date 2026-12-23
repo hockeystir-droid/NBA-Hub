@@ -9,7 +9,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("A1 Show all button exists, off by default", await p.evaluate(() => { const x = document.querySelector("button[data-stall]"); return !!x && x.getAttribute("aria-pressed") === "false" }));
   await p.evaluate(() => document.querySelector("button[data-stall]").click()); await p.waitForTimeout(900);
   check("A2 everything is visible: table, graph, scatter, charts, views", await p.evaluate(() => ["stTblCard", "stGraph", "stScatter", "stCharts", "stViz"].every(id => getComputedStyle(document.getElementById(id)).display !== "none")));
-  check("A3 all sub-views stacked (compare, roster, trends, impact)", await p.evaluate(() => document.querySelectorAll("#stViz .stAllS").length === 14));
+  check("A3 all sub-views stacked (compare, roster, trends, impact)", await p.evaluate(() => document.querySelectorAll("#stViz .stAllS").length === 15));
   check("A4 every chart view shown", await p.evaluate(() => document.querySelectorAll("#stCharts .cvPanel").length === SC_VIEWS.length));
   check("A5 persisted", await p.evaluate(() => localStorage.getItem("celticsHub.stAll") === "1"));
   await p.evaluate(() => document.querySelector('button[data-st="Roster"]').click()); await p.waitForTimeout(500);
