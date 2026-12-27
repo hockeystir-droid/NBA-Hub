@@ -11,12 +11,12 @@
 
 ## Chart videos (MP4)
 - [x] 1 Comet trail, 2 Breathing shot chart, 3 Age race, 4 Stat skyline (Videos page)
-- [ ] 5 Bar chart race (career points or threes)
-- [ ] 6 Shot rain (every shot of a season, in order)
+- [x] 5 Bar chart race (career points or threes)
+- [x] 6 Shot rain (every shot of a season, in order)
 - [ ] 7 Shot migration (average shot distance over 20 years; needs old shot locations)
-- [ ] 8 Momentum wave (one game's margin as a tide)
-- [ ] 9 Lineup pulse (five circles sized by plus-minus, swapping at substitutions)
-- [ ] 10 Standings horse race (82 games in about 20 seconds)
+- [x] 8 Momentum wave (one game's margin as a tide)
+- [x] 9 Lineup pulse (five circles sized by plus-minus, swapping at substitutions)
+- [x] 10 Standings horse race (82 games in about 20 seconds)
 - [ ] 11 Ridgeline by season (needs game logs)
 
 ## Carried over

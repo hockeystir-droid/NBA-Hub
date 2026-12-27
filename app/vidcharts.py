@@ -4,7 +4,7 @@ Each chart is drawn frame by frame with matplotlib and piped into ffmpeg (H.264,
 browser, downloads, and can be posted anywhere. `render(kind, data, path)` takes plain data; the `load_*` helpers build that data from
 the stored games/shots (breathing, skyline) or from the NBA career feed (comet, age race). Nothing here touches the network itself
 except `load_careers`, which goes through playerbio's cached profile call."""
-import math, subprocess
+import math, shutil, subprocess
 from datetime import datetime
 
 import matplotlib
@@ -18,7 +18,8 @@ W, H, FPS = 1280, 720, 30
 BG, PANEL, FG, MUTE, GRID = "#0a1210", "#101c18", "#eaf3ee", "#8aa096", "#22332c"
 GREEN, GOLD = "#2ee27a", "#f5c542"
 PALETTE = [GREEN, GOLD, "#5aa9ff", "#ff6b6b", "#c58bff", "#ffa04d", "#3fd9d0", "#f58bd0"]
-KINDS = {"comet": "Comet trail", "breathing": "Breathing shot chart", "agerace": "Age race", "skyline": "Stat skyline"}
+KINDS = {"comet": "Comet trail", "breathing": "Breathing shot chart", "agerace": "Age race", "skyline": "Stat skyline", "barrace": "Bar chart race", "shotrain": "Shot rain", "momentum": "Momentum wave",
+         "lineuppulse": "Lineup pulse", "horserace": "Standings horse race"}
 
 
 class VideoError(Exception):
@@ -50,9 +51,20 @@ def _smooth(f):
     f = min(1.0, max(0.0, f))
     return f * f * (3 - 2 * f)
 
+def ffmpeg_exe():
+    """The ffmpeg program: one already installed, otherwise the copy that ships with the imageio-ffmpeg package."""
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        raise VideoError("ffmpeg is missing: run  pip install imageio-ffmpeg  (or install ffmpeg) and restart the server")
+
 def encode(fig, n_frames, draw, path, fps=FPS, progress=None):
     """Calls draw(i) before capturing each of n_frames frames and writes the MP4 to path."""
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
+    cmd = [ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-movflags", "+faststart", str(path)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     last = None
@@ -396,7 +408,297 @@ def skyline(data, path, progress=None):
     encode(fig, total, draw, path, progress=progress)
 
 
-RENDER = {"comet": comet, "breathing": breathing, "agerace": agerace, "skyline": skyline}
+# ---- 5. bar chart race --------------------------------------------------------------------------
+def barrace(data, path, progress=None, top=8, step=.55):
+    """data = {"title","unit","players":[{"name","color","years":{year: running total}}]}. Bars grow and swap as players pass each other."""
+    pl = data["players"]
+    years = sorted({y for p in pl for y in p["years"]})
+    if len(years) < 2:
+        raise VideoError("need at least two seasons to race")
+    y0, y1 = years[0], years[-1]
+    def tot(p, y):   # running total after season y (0 before the first season, last value after the last)
+        ys = [k for k in p["years"] if k <= y]
+        return p["years"][max(ys)] if ys else 0.0
+    def at(p, u):    # u = fractional year
+        a = int(math.floor(u)); f = u - a
+        return tot(p, a) + (tot(p, a + 1) - tot(p, a)) * _smooth(f)
+    per = int(FPS * step)
+    n = (y1 - y0) * per + 1
+    fig = _fig()
+    ax = fig.add_axes([.2, .08, .74, .78])
+    _title(fig, data.get("title", "Bar chart race"), data.get("sub", ""))
+    _credit(fig)
+    names = [p["name"] for p in pl]
+
+    def ranks(u):
+        vals = [(at(p, u), k) for k, p in enumerate(pl)]
+        vals.sort(key=lambda t: (-t[0], t[1]))
+        return {k: r for r, (v, k) in enumerate(vals)}, {k: v for v, k in vals}
+
+    def draw(i):
+        u = y0 + i / per
+        ax.clear(); ax.set_facecolor(BG)
+        a = min(int(math.floor(u)), y1 - 1); f = _smooth(u - a)
+        ra, _ = ranks(a); rb, _ = ranks(a + 1)
+        _, v = ranks(u)
+        vmax = max(v.values()) * 1.12 or 1
+        ax.set_xlim(0, vmax); ax.set_ylim(top - .4, -.8); ax.axis("off")
+        for k, p in enumerate(pl):
+            r = ra[k] + (rb[k] - ra[k]) * f
+            if r > top - .2 or v[k] <= 0:
+                continue
+            ax.barh(r, v[k], height=.74, color=p["color"], alpha=.92, zorder=3)
+            ax.text(-vmax * .012, r, p["name"], ha="right", va="center", color=FG, fontsize=14, fontweight="bold")
+            ax.text(v[k] + vmax * .008, r, f'{v[k]:,.0f}', ha="left", va="center", color=FG, fontsize=13)
+        for gx in np.linspace(0, vmax, 6)[1:]:
+            ax.axvline(gx, color=GRID, lw=.8, zorder=0)
+        ax.text(vmax * .985, top - 1.2, str(int(math.floor(u + .5))), ha="right", va="bottom", color=FG, alpha=.85, fontsize=74, fontweight="bold")
+        ax.text(vmax * .985, top - .35, data.get("unit", ""), ha="right", va="bottom", color=MUTE, fontsize=13)
+        if i >= n - 1:
+            return None
+
+    encode(fig, n + FPS * 2, lambda i: draw(min(i, n - 1)) if i < n else False, path, progress=progress)
+
+
+# ---- 6. shot rain ------------------------------------------------------------------------------
+def shotrain(data, path, progress=None, secs=22):
+    """data = {"title","team","shots":[[x,y,made,label?],...] in game order}. Every shot drops onto the court in order; makes glow, misses fade."""
+    shots = data["shots"]
+    if len(shots) < 5:
+        raise VideoError("not enough shots for the rain")
+    N = len(shots)
+    X = np.array([s[0] for s in shots], float); Y = np.array([s[1] for s in shots], float); M = np.array([s[2] for s in shots], int)
+    total = int(FPS * secs); tail = FPS * 2
+    fall = int(FPS * .45)
+    start = np.linspace(0, total - fall, N)           # frame at which each shot starts to fall
+    land = start + fall
+    cum_m = np.cumsum(M)
+    fig = _fig()
+    ax = fig.add_axes([.04, .04, .56, .80]); side = fig.add_axes([.64, .1, .32, .78]); side.axis("off")
+    _title(fig, data.get("title", "Shot rain"), f'{data.get("team", "")}  ·  every shot in order  ·  green = made, red = missed'.strip(" ·"))
+    _credit(fig)
+    labels = data.get("labels")
+
+    def draw(i):
+        ax.clear(); ax.set_facecolor(PANEL); ax.set_xlim(-255, 255); ax.set_ylim(-57, 422); ax.set_aspect("equal"); ax.axis("off")
+        draw_court(ax)
+        landed = land <= i
+        age = (i - land) / FPS
+        k = int(landed.sum())
+        if k:
+            mk, ms = landed & (M == 1), landed & (M == 0)
+            ax.scatter(X[ms], Y[ms], s=14, color="#ff5d6c", alpha=np.clip(.55 - age[ms] * .12, .13, .55), linewidths=0, zorder=2)
+            ax.scatter(X[mk], Y[mk], s=20, color=GREEN, alpha=.75, linewidths=0, zorder=3)
+            fresh = landed & (age < .9)
+            ax.scatter(X[fresh & (M == 1)], Y[fresh & (M == 1)], s=420 * (1 - age[fresh & (M == 1)]), color=GREEN, alpha=.22, linewidths=0, zorder=4)
+        drop = (start <= i) & (land > i)
+        if drop.any():
+            f = (i - start[drop]) / fall
+            yy = Y[drop] + (1 - f ** 2) * 190
+            ax.scatter(X[drop], yy, s=32, color=np.where(M[drop] == 1, GREEN, "#ff5d6c"), alpha=.9, linewidths=0, zorder=5)
+        side.clear(); side.axis("off")
+        made = int(cum_m[k - 1]) if k else 0
+        side.text(0, .95, f"{k:,}", color=FG, fontsize=54, fontweight="bold", va="top")
+        side.text(0, .78, "shots", color=MUTE, fontsize=14, va="top")
+        side.text(0, .68, f"{made / max(k, 1) * 100:.1f}% FG   ({made:,} made)", color=FG, fontsize=16, va="top")
+        if labels and k:
+            side.text(0, .58, labels[min(k, N) - 1], color=MUTE, fontsize=14, va="top")
+        side.text(0, .06, "Dots fade as misses age; makes stay lit.", color=MUTE, fontsize=11)
+
+    encode(fig, total + tail, lambda i: draw(min(i, total + 1)) if i <= total + 1 else False, path, progress=progress)
+
+
+# ---- 8. momentum wave ---------------------------------------------------------------------------
+TEAM_COLORS = {"ATL": "#e03a3e", "BKN": "#c9d1d6", "CHA": "#1fb1c9", "CHI": "#ce1141", "CLE": "#d4385c", "DAL": "#3d8bd6", "DEN": "#fec524", "DET": "#e0344b",
+               "GSW": "#ffc72c", "HOU": "#ce1141", "IND": "#fdbb30", "LAC": "#3b82f6", "LAL": "#a77fe0", "MEM": "#7b94c4", "MIA": "#e0455f", "MIL": "#4cae6d",
+               "MIN": "#5aa0d8", "NOP": "#c8a96a", "NYK": "#f58426", "OKC": "#3aa0f0", "ORL": "#4aa8e8", "PHI": "#4f8fe0", "PHX": "#e56020", "POR": "#f0605f",
+               "SAC": "#9b6fd0", "SAS": "#c4ced4", "TOR": "#e8476a", "UTA": "#f9a01b", "WAS": "#f26078", "BOS": GREEN}
+
+def momentum(data, path, progress=None, secs=20):
+    """data = {"title","us","them","points":[[game_seconds, margin_for_us, us_score, them_score]],"length"}. A rolling tide: green when we lead, their colour when we trail."""
+    pts = data["points"]
+    if len(pts) < 3:
+        raise VideoError("this game has no play-by-play to draw")
+    L = data.get("length") or pts[-1][0]
+    ts = np.arange(0, L + 1, 4.0)
+    tt = np.array([p[0] for p in pts], float)
+    def stepval(col):
+        idx = np.searchsorted(tt, ts, side="right") - 1
+        return np.array([pts[max(i, 0)][col] if i >= 0 else 0 for i in idx], float)
+    mg, us, th = stepval(1), stepval(2), stepval(3)
+    lim = max(8, float(np.abs(mg).max()) * 1.15)
+    cu, ct = TEAM_COLORS.get(data.get("us", ""), GREEN), TEAM_COLORS.get(data.get("them", ""), "#ff6b6b")
+    if cu == ct:
+        ct = "#ff6b6b"
+    total = int(FPS * secs); tail = FPS * 2
+    fig = _fig()
+    ax = fig.add_axes([.07, .1, .88, .70])
+    _title(fig, data.get("title", "Momentum wave"), data.get("sub", f'Score margin through the game  ·  above the line, {data.get("us", "")} lead'))
+    _credit(fig)
+    scoreT = fig.text(.955, .90, "", color=FG, fontsize=22, fontweight="bold", ha="right", va="center")
+
+    def clock(t):
+        q = int(t // 720) + 1 if t < 2880 else 5 + int((t - 2880) // 300)
+        start = 720 * (q - 1) if q <= 4 else 2880 + 300 * (q - 5)
+        ln = 720 if q <= 4 else 300
+        rem = max(0, ln - (t - start))
+        return f'{"Q%d" % q if q <= 4 else "OT%d" % (q - 4) if q > 5 else "OT"}  {int(rem // 60)}:{int(rem % 60):02d}'
+
+    def draw(i):
+        prog = _smooth(min(1, i / total)); T = prog * L
+        k = int(np.searchsorted(ts, T))
+        ax.clear(); _style(ax); ax.grid(False)
+        ax.set_xlim(0, L); ax.set_ylim(-lim, lim)
+        ax.set_xticks([x for x in (720, 1440, 2160, 2880) if x <= L]); ax.set_xticklabels(["Q2", "Q3", "Q4", "OT"][:len([x for x in (720, 1440, 2160, 2880) if x <= L])], color=MUTE)
+        ax.set_ylabel("Margin (points)", color=MUTE, fontsize=12)
+        for x in (720, 1440, 2160):
+            ax.axvline(x, color=GRID, lw=1, ls=":")
+        ax.axhline(0, color=MUTE, lw=1.2, alpha=.7)
+        x = ts[:k + 1]; y = mg[:k + 1].copy()
+        if len(x):
+            wob = np.sin(x / 55.0 - i / 5.0) * lim * .018 * np.clip(np.abs(y) / lim * 3, .15, 1)   # the tide ripples
+            yy = y + wob
+            ax.fill_between(x, 0, yy, where=yy >= 0, color=cu, alpha=.55, interpolate=True, lw=0)
+            ax.fill_between(x, 0, yy, where=yy <= 0, color=ct, alpha=.55, interpolate=True, lw=0)
+            ax.plot(x, yy, color=FG, lw=1.6, alpha=.9)
+            ax.scatter([x[-1]], [yy[-1]], s=80, color="white", zorder=5)
+            m = y[-1]
+            ax.annotate(f'{"+" if m > 0 else ""}{m:.0f}', (x[-1], yy[-1]), xytext=(0, 14 if m >= 0 else -22), textcoords="offset points", ha="center", color=FG, fontsize=15, fontweight="bold")
+        ax.text(.01, .96, data.get("us", ""), transform=ax.transAxes, color=cu, fontsize=13, fontweight="bold", va="top")
+        ax.text(.01, .04, data.get("them", ""), transform=ax.transAxes, color=ct, fontsize=13, fontweight="bold", va="bottom")
+        scoreT.set_text(f'{data.get("us", "")} {us[min(k, len(us) - 1)]:.0f}  –  {th[min(k, len(th) - 1)]:.0f} {data.get("them", "")}   ·   {clock(min(T, L - 1))}')
+
+    encode(fig, total + tail, lambda i: draw(min(i, total)) if i <= total else False, path, progress=progress)
+
+
+# ---- 9. lineup pulse ----------------------------------------------------------------------------
+def lineuppulse(data, path, progress=None, secs=30):
+    """data = {"title","team","names":{id:name},"stints":[{"s","e","lineup":[ids],"pf","pa"}],"length"}. Five circles grow and shrink with each player's plus-minus."""
+    st = sorted(data["stints"], key=lambda s: s["s"])
+    if not st:
+        raise VideoError("this game has no lineup data")
+    L = data.get("length") or st[-1]["e"]
+    names = data["names"]
+    ids = sorted({p for s in st for p in s["lineup"]})
+    def pm_at(t):
+        pm = {p: 0.0 for p in ids}
+        for s in st:
+            if s["s"] >= t:
+                break
+            f = min(1.0, (t - s["s"]) / max(1, s["e"] - s["s"]))
+            for p in s["lineup"]:
+                pm[p] += (s["pf"] - s["pa"]) * f
+        return pm
+    lim = max(6.0, max(abs(v) for t in np.linspace(0, L, 60) for v in pm_at(t).values()))
+    color = {p: PALETTE[k % len(PALETTE)] for k, p in enumerate(ids)}
+    total = int(FPS * secs); tail = FPS * 2
+    fig = _fig()
+    ax = fig.add_axes([.04, .12, .92, .62]); ax.set_xlim(0, 10); ax.set_ylim(0, 5); ax.axis("off")
+    _title(fig, data.get("title", "Lineup pulse"), f'{data.get("team", "")}  ·  circle size = running plus-minus, green when up, red when down'.strip(" ·"))
+    _credit(fig)
+    clockT = fig.text(.955, .90, "", color=FG, fontsize=24, fontweight="bold", ha="right", va="center")
+    slots = {}   # player -> slot, stable while on the floor
+    state = {"cur": None}
+    appear = {}
+
+    def cur_stint(t):
+        c = None
+        for s in st:
+            if s["s"] <= t:
+                c = s
+            else:
+                break
+        return c
+
+    def clock(t):
+        q = int(t // 720) + 1 if t < 2880 else 5 + int((t - 2880) // 300)
+        start = 720 * (q - 1) if q <= 4 else 2880 + 300 * (q - 5)
+        ln = 720 if q <= 4 else 300
+        rem = max(0, ln - (t - start))
+        return f'Q{q}  {int(rem // 60)}:{int(rem % 60):02d}' if q <= 4 else f'OT{q - 4}  {int(rem // 60)}:{int(rem % 60):02d}'
+
+    def draw(i):
+        T = min(1, i / total) * (L - 1)
+        s = cur_stint(T) or st[0]
+        if state["cur"] is not s:
+            keep = {p: slots[p] for p in s["lineup"] if p in slots}
+            free = [k for k in range(5) if k not in keep.values()]
+            for p in s["lineup"]:
+                if p not in keep:
+                    keep[p] = free.pop(0); appear[p] = i
+            slots.clear(); slots.update(keep); state["cur"] = s
+        ax.clear(); ax.set_xlim(0, 10); ax.set_ylim(0, 5); ax.axis("off")
+        pm = pm_at(T)
+        for p, k in slots.items():
+            cx = 1 + k * 2
+            size = 70 + 120 * abs(pm[p]) / lim
+            grow = _smooth((i - appear.get(p, -99)) / (FPS * .5))
+            col = GREEN if pm[p] >= 0 else "#ff5d6c"
+            r = size * grow
+            ax.scatter(cx, 2.6, s=r * 95, color=col, alpha=.14, linewidths=0)
+            ax.scatter(cx, 2.6, s=r * 55, color=col, alpha=.85, edgecolor="white", linewidth=1.6, zorder=3)
+            ax.text(cx, 2.6, f'{"+" if pm[p] > 0 else ""}{pm[p]:.0f}', ha="center", va="center", color="#06110c", fontsize=15 + 7 * abs(pm[p]) / lim, fontweight="bold", zorder=4)
+            ax.text(cx, .45, names.get(p, str(p)), ha="center", color=FG, fontsize=13, fontweight="bold")
+        clockT.set_text(clock(T))
+        ax.text(0.05, 4.75, f'Lineup {sum(1 for x in st if x["s"] <= T)} of {len(st)}', color=MUTE, fontsize=12, va="center")
+
+    encode(fig, total + tail, lambda i: draw(min(i, total)) if i <= total else False, path, progress=progress)
+
+
+# ---- 10. standings horse race -------------------------------------------------------------------
+def horserace(data, path, progress=None, secs=20):
+    """data = {"title","teams":[{"abbr","wins":[running wins after each game]}]}. Teams run down the track as wins add up."""
+    tms = data["teams"]
+    G = max((len(t["wins"]) for t in tms), default=0)
+    if G < 2:
+        raise VideoError("not enough finished games for a race")
+    top_w = max(t["wins"][-1] for t in tms if t["wins"]) or 1
+    tms = sorted(tms, key=lambda t: t["abbr"])
+    n = len(tms)
+    total = int(FPS * secs); tail = FPS * 2
+    fig = _fig()
+    ax = fig.add_axes([.07, .11, .70, .75]); side = fig.add_axes([.8, .11, .17, .75]); side.axis("off")
+    _title(fig, data.get("title", "Standings horse race"), data.get("sub", "Every team runs one step per win. Game by game."))
+    _credit(fig)
+    def val(t, g):
+        w = t["wins"]
+        if not w:
+            return 0.0
+        g = max(0.0, min(len(w), g))
+        a = int(g)
+        lo = w[a - 1] if a >= 1 else 0
+        hi = w[min(a, len(w) - 1)] if a < len(w) else w[-1]
+        return lo + (hi - lo) * _smooth(g - a)
+
+    def draw(i):
+        g = _smooth(min(1, i / total)) * G
+        ax.clear(); ax.set_facecolor(PANEL)
+        ax.set_xlim(-1, top_w * 1.06 + 1); ax.set_ylim(n - .3, -.8)
+        for s in ax.spines.values():
+            s.set_color(GRID)
+        ax.set_yticks([]); ax.tick_params(colors=MUTE); ax.set_xlabel("Wins", color=MUTE, fontsize=12)
+        ax.axvline(top_w, color=GOLD, lw=1.5, ls="--", alpha=.7)
+        for k, t in enumerate(tms):
+            col = TEAM_COLORS.get(t["abbr"], "#9bb0a5")
+            ax.axhline(k, color=GRID, lw=.6, zorder=0)
+            v = val(t, g)
+            gait = abs(math.sin(i * .5 + k)) * .18
+            ax.plot([max(0, v - 3.5), v], [k, k], color=col, lw=3.5, alpha=.35, solid_capstyle="round", zorder=2)
+            ax.scatter(v, k - gait * .6, s=130, color=col, edgecolor="white", linewidth=1.2, zorder=4)
+            ax.text(-.6, k, t["abbr"], color=col, fontsize=9.5, fontweight="bold", va="center", ha="right")
+        side.clear(); side.axis("off")
+        side.text(0, 1.0, f"Game {min(G, int(round(g)))}", color=FG, fontsize=26, fontweight="bold", va="top")
+        ranked = sorted(tms, key=lambda t: -val(t, g))[:10]
+        for r, t in enumerate(ranked):
+            gp = min(len(t["wins"]), int(round(g)))
+            w = int(round(val(t, g)))
+            side.text(0, .90 - r * .07, f'{r + 1}. {t["abbr"]}', color=TEAM_COLORS.get(t["abbr"], FG), fontsize=13, fontweight="bold", va="top")
+            side.text(.98, .90 - r * .07, f"{w}-{gp - w}", color=FG, fontsize=13, ha="right", va="top")
+
+    encode(fig, total + tail, lambda i: draw(min(i, total)) if i <= total else False, path, progress=progress)
+
+RENDER = {"comet": comet, "breathing": breathing, "agerace": agerace, "skyline": skyline, "barrace": barrace, "shotrain": shotrain,
+          "momentum": momentum, "lineuppulse": lineuppulse, "horserace": horserace}
 
 def render(kind, data, path, progress=None):
     if kind not in RENDER:
@@ -469,3 +771,95 @@ def load_skyline(conn, team, season_sql, season_args):
             lab = str(d)[:10]
         games.append({"label": lab, "opp": ("vs " if h == team else "@ ") + opp, "v": us, "win": us > them})
     return {"team": team, "stat": "points scored", "games": games}
+
+
+def load_race(profiles, names, metric="pts"):
+    """Running career totals by season (points or threes made), one entry per player, for the bar chart race."""
+    key = {"pts": "pts_t", "fg3m": "fg3m_t"}[metric]
+    players = []
+    for k, (prof, name) in enumerate(zip(profiles, names)):
+        run, yrs = 0, {}
+        for r in _year_rows((prof or {}).get("regular")):
+            if r.get(key) is None:
+                raise VideoError("career totals are missing from the saved player data; delete the player_*.json files next to the database and try again")
+            run += r[key]
+            yrs[int(r["season"][:4]) + 1] = run
+        if yrs:
+            players.append({"name": name.split()[-1] if name.count(" ") < 2 else name, "color": PALETTE[k % len(PALETTE)], "years": yrs})
+    if not players:
+        raise VideoError("career stats are not available (the NBA site could not be reached)")
+    lab = "Career points" if metric == "pts" else "Career three-pointers made"
+    return {"title": lab + ", season by season", "unit": lab.lower(), "players": players, "sub": "Running regular-season totals at the end of each season."}
+
+def load_shotrain(conn, team, season_sql, season_args):
+    sql = f"""SELECT s.x,s.y,s.made,g.start_utc FROM shots s JOIN games g ON g.game_id=s.game_id
+              WHERE s.team=? AND g.status=3 AND {season_sql.replace('game_id', 's.game_id')} ORDER BY g.start_utc, s.game_id, s.action_number"""
+    shots, labels = [], []
+    for x, y, m, d in conn.execute(sql, (team, *season_args)).fetchall():
+        shots.append([x, y, int(m)])
+        try:
+            labels.append(datetime.fromisoformat(str(d).replace("Z", "+00:00")).strftime("%b %d").replace(" 0", " "))
+        except ValueError:
+            labels.append(str(d)[:10])
+    if len(shots) > 9000:   # keep the picture readable and the render quick: an even sample, still in order
+        idx = np.linspace(0, len(shots) - 1, 9000).astype(int)
+        shots, labels = [shots[i] for i in idx], [labels[i] for i in idx]
+    return {"team": team, "shots": shots, "labels": labels}
+
+def _elapsed(period, clock):
+    from .rates import parse_seconds
+    rem = parse_seconds(clock)
+    if rem is None or period is None:
+        return None
+    start = 720 * (period - 1) if period <= 4 else 2880 + 300 * (period - 5)
+    return start + (720 if period <= 4 else 300) - rem
+
+def pick_game(conn, team, game_id=None, need="plays"):
+    """The requested game, or the team's latest finished game that has stored play-by-play. Returns (game_id, home, away)."""
+    if game_id:
+        r = conn.execute("SELECT game_id,home,away FROM games WHERE game_id=?", (game_id,)).fetchone()
+    else:
+        tbl = "plays" if need == "plays" else "stints"
+        r = conn.execute(f"SELECT game_id,home,away FROM games g WHERE (home=? OR away=?) AND status=3 AND EXISTS (SELECT 1 FROM {tbl} t WHERE t.game_id=g.game_id) ORDER BY start_utc DESC LIMIT 1", (team, team)).fetchone()
+    if not r:
+        raise VideoError("no finished game with play-by-play is stored yet" if not game_id else "no such game")
+    return tuple(r)
+
+def load_momentum(conn, team, game_id=None):
+    gid, home, away = pick_game(conn, team, game_id, "plays")
+    us, them = (team, away if team == home else home) if team in (home, away) else (home, away)
+    pts, last = [[0, 0, 0, 0]], 0
+    for per, clk, sh, sa in conn.execute("SELECT period,clock,score_home,score_away FROM plays WHERE game_id=? AND score_home IS NOT NULL AND score_away IS NOT NULL ORDER BY action_number", (gid,)):
+        t = _elapsed(per, clk)
+        if t is None:
+            continue
+        a, b = (sh, sa) if us == home else (sa, sh)
+        if (a, b) != (pts[-1][2], pts[-1][3]):
+            pts.append([max(t, pts[-1][0]), a - b, a, b])
+        last = max(last, t)
+    L = max(2880, int(math.ceil(last / 300.0) * 300)) if last <= 2880 else 2880 + 300 * int(math.ceil((last - 2880) / 300.0))
+    return {"us": us, "them": them, "points": pts, "length": L, "title": f"Momentum wave: {us} vs {them}" if us == home else f"Momentum wave: {us} at {them}"}
+
+def load_lineups(conn, team, game_id=None):
+    gid, home, away = pick_game(conn, team, game_id, "stints")
+    tm = team if team in (home, away) else home
+    st = []
+    for s, e, pf, pa, lu in conn.execute("SELECT start_s,end_s,pf,pa,lineup FROM stints WHERE game_id=? AND team=? ORDER BY seq", (gid, tm)):
+        ids = [int(x) for x in str(lu).split("-") if x.isdigit()]
+        if len(ids) == 5 and e > s:
+            st.append({"s": s, "e": e, "pf": pf or 0, "pa": pa or 0, "lineup": ids})
+    names = {}
+    for pid, nm in conn.execute("SELECT person_id,player FROM player_games WHERE game_id=? AND team=?", (gid, tm)):
+        names[pid] = (nm or str(pid)).split()[-1]
+    opp = away if tm == home else home
+    return {"team": tm, "names": names, "stints": st, "length": st[-1]["e"] if st else 0,
+            "title": f"Lineup pulse: {tm} vs {opp}" if tm == home else f"Lineup pulse: {tm} at {opp}"}
+
+def load_horse(conn, season_sql, season_args):
+    sql = f"SELECT home,away,home_score,away_score FROM games g WHERE status=3 AND home_score IS NOT NULL AND {season_sql} ORDER BY start_utc, game_id"
+    run, wins = {}, {}
+    for h, a, hs, as_ in conn.execute(sql, season_args):
+        for t, w in ((h, hs > as_), (a, as_ > hs)):
+            wins[t] = wins.get(t, 0) + (1 if w else 0)
+            run.setdefault(t, []).append(wins[t])
+    return {"teams": [{"abbr": t, "wins": w} for t, w in run.items()]}

@@ -37,7 +37,7 @@ def line(r: dict) -> dict:
     gp = int(_num(r.get("GP")) or 0)
     fga, fta, pts = _num(r.get("FGA")) or 0, _num(r.get("FTA")) or 0, _num(r.get("PTS")) or 0
     return {"gp": gp, "gs": int(_num(r.get("GS")) or 0), "min": _per(r.get("MIN"), gp), "pts": _per(r.get("PTS"), gp), "reb": _per(r.get("REB"), gp),
-            "ast": _per(r.get("AST"), gp), "stl": _per(r.get("STL"), gp), "blk": _per(r.get("BLK"), gp), "tov": _per(r.get("TOV"), gp), "fga": _per(r.get("FGA"), gp), "fta": _per(r.get("FTA"), gp),
+            "ast": _per(r.get("AST"), gp), "stl": _per(r.get("STL"), gp), "blk": _per(r.get("BLK"), gp), "tov": _per(r.get("TOV"), gp), "fga": _per(r.get("FGA"), gp), "fta": _per(r.get("FTA"), gp), "pts_t": int(pts), "fg3m_t": int(_num(r.get("FG3M")) or 0),
             "fg": _pct(r.get("FG_PCT")), "fg3": _pct(r.get("FG3_PCT")), "ft": _pct(r.get("FT_PCT")),
             "ts": round(100 * pts / (2 * (fga + .44 * fta)), 1) if fga + fta else None}
 

@@ -8278,15 +8278,22 @@ navSync(CUR);
   {k:"comet",t:"Comet trail",d:"Each player is a glowing dot on a usage vs. efficiency chart, moving season by season with a fading tail. Lined up by career year.",o:["players"]},
   {k:"breathing",t:"Breathing shot chart",d:"A half court of hexagons that swell with shots and turn green or red with accuracy, month by month.",o:["team","season"]},
   {k:"agerace",t:"Age race",d:"Career lines draw together by age, not year, so you can see who was ahead at 22, 25 or 30.",o:["players","metric"]},
-  {k:"skyline",t:"Stat skyline",d:"Every game is a building, as tall as the points scored. The camera pans the season and the biggest nights light up gold.",o:["team","season"]}
+  {k:"skyline",t:"Stat skyline",d:"Every game is a building, as tall as the points scored. The camera pans the season and the biggest nights light up gold.",o:["team","season"]},
+  {k:"barrace",t:"Bar chart race",d:"Bars for running career points or threes grow and swap places as players pass each other. Leave the box empty for Celtics greats.",o:["players","racemetric"]},
+  {k:"shotrain",t:"Shot rain",d:"Every shot of a season drops onto the court in order. Makes glow, misses fade, and the full pattern builds up.",o:["team","season"]},
+  {k:"momentum",t:"Momentum wave",d:"One game's score margin as a rolling tide: green when your team leads, the opponent's colour when it trails. Needs stored play-by-play.",o:["team","gid"]},
+  {k:"lineuppulse",t:"Lineup pulse",d:"Five circles grow and shrink with each player's running plus-minus, swapping at every substitution. Needs stored play-by-play.",o:["team","gid"]},
+  {k:"horserace",t:"Standings horse race",d:"Every team runs down a track as its wins add up, game by game, in about 20 seconds.",o:["season"]}
  ];
  const DEF_PL="Jayson Tatum, Jaylen Brown, Paul Pierce, Larry Bird";
  const VD={opts:{},timers:{}};
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function optHtml(k,o){
-  const v=VD.opts[k.k]||(VD.opts[k.k]={players:DEF_PL,metric:"pts",team:"BOS",season:""});
+  const v=VD.opts[k.k]||(VD.opts[k.k]={players:k.k==="barrace"?"":DEF_PL,metric:"pts",team:"BOS",season:"",gid:""});
   return k.o.map(n=>n==="players"?`<input class="wide" data-vd="players" data-k="${k.k}" value="${esc(v.players)}" aria-label="Players, separated by commas" placeholder="Full names, separated by commas">`
    :n==="metric"?`<select data-vd="metric" data-k="${k.k}" aria-label="Stat"><option value="pts">Points</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="ts">True shooting %</option></select>`
+   :n==="racemetric"?`<select data-vd="metric" data-k="${k.k}" aria-label="Stat"><option value="pts">Career points</option><option value="fg3m">Career threes</option></select>`
+   :n==="gid"?`<label>Game id <input data-vd="gid" data-k="${k.k}" value="${esc(v.gid)}" size="12" maxlength="10" placeholder="latest"></label>`
    :n==="team"?`<label>Team <input data-vd="team" data-k="${k.k}" value="${esc(v.team)}" size="4" maxlength="3" style="text-transform:uppercase"></label>`
    :`<select data-vd="season" data-k="${k.k}" aria-label="Season"><option value="">This season</option><option value="all">All stored seasons</option></select>`).join("");
  }
@@ -8297,7 +8304,7 @@ navSync(CUR);
   b.querySelectorAll("select[data-vd]").forEach(s=>{s.value=(VD.opts[s.dataset.k]||{})[s.dataset.vd]||s.value});
  }
  function qs(k){const o=VD.opts[k],q=new URLSearchParams();const kd=KINDS.find(x=>x.k===k);
-  if(kd.o.includes("players"))q.set("players",o.players);if(kd.o.includes("metric"))q.set("metric",o.metric);
+  if(kd.o.includes("players")&&o.players.trim())q.set("players",o.players);if(kd.o.includes("metric")||kd.o.includes("racemetric"))q.set("metric",o.metric);if(kd.o.includes("gid")&&o.gid)q.set("game_id",o.gid);
   if(kd.o.includes("team"))q.set("team",(o.team||"BOS").toUpperCase());if(kd.o.includes("season")&&o.season)q.set("season",o.season);
   return q}
  async function go(k,refresh){
@@ -8309,7 +8316,7 @@ navSync(CUR);
   catch(e){err.textContent="Could not reach the server";bar.style.display="none";return}
   if(r.state==="ready"){bar.style.display="none";const u=API+r.url;box.innerHTML=`<video src="${u}" controls loop playsinline autoplay muted></video>`;dl.href=u;dl.style.display="";return}
   if(r.state==="error"){bar.style.display="none";box.textContent="Not made";err.textContent=r.error||"The video could not be made";return}
-  bar.style.display="";bar.firstElementChild.style.width=Math.round((r.progress||0)*100)+"%";box.textContent=r.state==="queued"?"Waiting for its turn\u2026":"Drawing frames\u2026 "+Math.round((r.progress||0)*100)+"%";
+  bar.style.display="";bar.firstElementChild.style.width=Math.round((r.progress||0)*100)+"%";box.textContent=r.state==="queued"?"Waiting for its turn\u2026":r.state==="loading"?"Getting the data\u2026":"Drawing frames\u2026 "+Math.round((r.progress||0)*100)+"%";
   VD.timers[k]=setTimeout(()=>{if(CUR==="videos")go(k,false)},1500);
  }
  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#videosView button[data-vdgo]");if(t)go(t.dataset.vdgo,false)});

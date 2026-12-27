@@ -421,10 +421,10 @@ def video_kinds():
 
 @app.get("/videos/{kind}")
 def video_start(kind: str, players: str | None = None, metric: str | None = None, team: str | None = None, season: str | None = None,
-                season_type: str | None = None, refresh: int = 0):
+                season_type: str | None = None, game_id: str | None = None, refresh: int = 0):
     """Starts rendering the video (or finds the finished one) and reports {key, state, progress}; poll until state is 'ready', then play /videos/file/{key}.mp4."""
     try:
-        r = videomod.start(kind, {"players": players, "metric": metric, "team": team, "season": season, "season_type": season_type}, bool(refresh))
+        r = videomod.start(kind, {"players": players, "metric": metric, "team": team, "season": season, "season_type": season_type, "game_id": game_id}, bool(refresh))
     except vidchartsmod.VideoError as e:
         raise HTTPException(400, str(e))
     if r["state"] == "ready":
