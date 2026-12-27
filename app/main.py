@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from . import analytics as analyticsmod
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod, admin as adminmod, contracts as contractsmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod, admin as adminmod, contracts as contractsmod, videojobs as videomod, vidcharts as vidchartsmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -413,6 +413,30 @@ def player_season(pid: str, season: str | None = None, season_type: str = "regul
     if season and not re.fullmatch(r"\d{4}-\d{2}", season):
         raise HTTPException(400, "bad season")
     return playerseasonmod.season_data(pid, season or current_season(), "Playoffs" if season_type == "playoffs" else "Regular Season")
+
+# ---- chart videos (MP4) ------------------------------------------------------------------------
+@app.get("/videos/kinds")
+def video_kinds():
+    return [{"kind": k, "name": v} for k, v in vidchartsmod.KINDS.items()]
+
+@app.get("/videos/{kind}")
+def video_start(kind: str, players: str | None = None, metric: str | None = None, team: str | None = None, season: str | None = None,
+                season_type: str | None = None, game_id: str | None = None, refresh: int = 0):
+    """Starts rendering the video (or finds the finished one) and reports {key, state, progress}; poll until state is 'ready', then play /videos/file/{key}.mp4."""
+    try:
+        r = videomod.start(kind, {"players": players, "metric": metric, "team": team, "season": season, "season_type": season_type, "game_id": game_id}, bool(refresh))
+    except vidchartsmod.VideoError as e:
+        raise HTTPException(400, str(e))
+    if r["state"] == "ready":
+        r["url"] = f"/videos/file/{r['key']}.mp4"
+    return r
+
+@app.get("/videos/file/{key}.mp4")
+def video_file(key: str):
+    p = videomod.file_for(key)
+    if not p:
+        raise HTTPException(404, "no such video (it may not be finished yet)")
+    return FileResponse(p, media_type="video/mp4", headers={"Content-Disposition": f'inline; filename="celtics-hub-{key}.mp4"'})
 
 @app.get("/team/{abbr}/contracts")
 def team_contracts(abbr: str):

@@ -7,7 +7,17 @@
 - [x] (first version: Game growth card on the game page) Growth videos: animate a stat or chart building up as a game progresses, with a slider like Shot replay, and export as a video or GIF.
 
 ## Later
-- [ ] Courtside interactive map: zoom and pan around the floor, see shots in real time, and the flight of the ball (arc) for each shot.
+- [x] (first version) Courtside interactive map: zoom and pan around the floor, see shots in real time, and the flight of the ball (arc) for each shot.
+
+## Chart videos (MP4)
+- [x] 1 Comet trail, 2 Breathing shot chart, 3 Age race, 4 Stat skyline (Videos page)
+- [x] 5 Bar chart race (career points or threes)
+- [x] 6 Shot rain (every shot of a season, in order)
+- [ ] 7 Shot migration (average shot distance over 20 years; needs old shot locations)
+- [x] 8 Momentum wave (one game's margin as a tide)
+- [x] 9 Lineup pulse (five circles sized by plus-minus, swapping at substitutions)
+- [x] 10 Standings horse race (82 games in about 20 seconds)
+- [ ] 11 Ridgeline by season (needs game logs)
 
 ## Carried over
 - [ ] "Only selected" option on the Stats table; check every chart's hover card.

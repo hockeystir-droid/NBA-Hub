@@ -312,3 +312,15 @@ Shot charts now has **Lasso** (draw a region on the court, or use a preset, for 
 
 ## Cleaner side-by-side team comparison
 Game previews show a tale of the tape: each line has both teams' values and league ranks with mirrored bars in team colors; the better side is bold.
+
+## Courtside (Shot charts > Where > Courtside)
+Pick a game, press play (real time or faster) and watch every shot fly from where it was taken to the rim. Zoom with the buttons or scroll wheel, drag to move around, turn flight paths on or off, or let it follow the ball. Tap a dot for details. Ball paths are drawn between the shot spot and the hoop; there is no tracked flight data.
+
+## Chart videos (Videos page)
+Four animated charts drawn as MP4 files on the server: Comet trail (usage vs. efficiency by career year), Breathing shot chart (month by month), Age race (career lines by age) and Stat skyline (one building per game).
+Needs `pip install -r requirements.txt` (adds matplotlib) and the `ffmpeg` program (`brew install ffmpeg` on a Mac). Finished videos are cached in a `videos/` folder next to the database, so a repeat request is instant.
+The two career charts fetch each player's season stats from the NBA site (same call as the player pages); the other two use the games and shots already stored. API: `GET /videos/{comet|breathing|agerace|skyline}` starts a render and reports progress, `GET /videos/file/{key}.mp4` serves the clip.
+Usage is (FGA + 0.44 FTA + TOV) per 36 minutes. Player pages cached before this update lack shot attempts, so the Comet trail falls back to points per 36 until their cache refreshes (delete `player_*.json` next to the database to refresh now).
+
+### More chart videos
+Bar chart race (career points or threes; needs each player's saved career totals), Shot rain (a season's shots in order), Momentum wave and Lineup pulse (one game, from stored play-by-play; leave Game id blank for the latest), and Standings horse race (every team in the stored games). Shot migration and the ridgeline are not built yet; they need old shot locations and per-game logs.

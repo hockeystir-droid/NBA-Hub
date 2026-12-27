@@ -432,6 +432,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .tmenu button{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 8px;border-radius:9px;font:13px system-ui,sans-serif;cursor:pointer;min-height:36px}.tmenu button:hover,.tmenu button:focus-visible{background:var(--tile);outline:none}.tmenu button.cur{background:var(--tile);font-weight:700}.tmenu .tlogo{flex:none}
 @media (max-width:560px){.tmenu{grid-template-columns:1fr 1fr}}
 .top h1{margin-right:auto}#themeBtn{margin-left:8px;white-space:nowrap}
+.vdGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}.vdCard{display:flex;flex-direction:column;gap:8px}.vdCard h3{margin:0;font-size:17px}.vdCard .note{margin:0}.vdBox{aspect-ratio:16/9;background:#0a1210;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8aa096;font-size:13px;text-align:center;padding:10px}.vdBox video{width:100%;height:100%;display:block;background:#0a1210}.vdOpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.vdOpt label{color:var(--mute)}.vdOpt input,.vdOpt select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit;min-width:0}.vdOpt input.wide{flex:1 1 220px}.vdBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.vdBar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}.vdAct{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vdErr{color:var(--loss);font-size:13px}@media (max-width:520px){.vdGrid{grid-template-columns:1fr}}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e03131;margin-left:4px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvscore{text-align:center}.lvscore.islive{box-shadow:0 0 0 1px #e0313155}.lvtop{display:flex;gap:12px;justify-content:center;align-items:center}.lvpill{background:#e03131;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.lvpill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}.lvpill.off{background:#555}.lvstat{font-size:18px;font-weight:700}
@@ -571,10 +572,11 @@ body.shots.gxv #courtCard{max-width:none!important}
 details.noteD{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card) 92%,var(--line));font-size:12.5px}details.noteD>summary{cursor:pointer;padding:7px 12px;font-weight:700;color:var(--mute);list-style:none;display:flex;gap:6px;align-items:center}details.noteD>summary::before{content:"\24D8";color:var(--green)}details.noteD>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s}details.noteD[open]>summary::after{transform:rotate(180deg)}details.noteD>summary::-webkit-details-marker{display:none}details.noteD .noteB,details.noteD .noteX{padding:0 12px 8px}details.noteD .noteB .note{margin:0}details.noteD .noteX{color:var(--mute);line-height:1.45}details.noteD .noteX b{color:var(--ink)}
 .ggCtl{margin:6px 0 10px}.ggBar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.ggBar input[type=range]{flex:1;min-width:140px}
 .gpTape .gpHd{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin:6px 0 4px}.gpTape .gpHd span{display:inline-flex;align-items:center;gap:8px}.gpTape .gpSec{margin:14px 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}.gpR{padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.gpL{text-align:center;font-size:12.5px;color:var(--mute);font-weight:700;margin-bottom:3px}.gpV{display:grid;grid-template-columns:minmax(64px,1fr) minmax(70px,1.2fr) minmax(64px,1fr);align-items:center;gap:8px}.gpc{display:flex;align-items:baseline;gap:6px;font-size:16px;opacity:.72}.gpc.l{justify-content:flex-end}.gpc.r{justify-content:flex-start;flex-direction:row-reverse}.gpc small{font-size:11px;color:var(--mute)}.gpc.win{opacity:1}.gpc.win b{font-weight:900}.gpc:not(.win) b{font-weight:600}.gpBars{display:grid;grid-template-columns:1fr 1fr;gap:3px}.gpBa,.gpBh{height:8px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:5px;display:flex;overflow:hidden}.gpBa{justify-content:flex-end}.gpBa i,.gpBh i{display:block;height:100%;border-radius:5px}
+.csCtl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}.csCtl .lnk.on{background:var(--green);color:#fff;border-color:var(--green)}.csZ{margin-left:auto;display:flex;gap:4px}.csBar{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.csBar input{flex:1}.csBar b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
 <div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
-<div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="games">Games</button><button data-r="live" id="navLive">Live <i id="navLiveDot" class="lvdot" style="display:none"></i></button><button data-r="starred" id="navStar"><span aria-hidden="true">&#9733;</span> Starred <b id="starCount" class="starcount"></b></button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button><button type="button" data-r="admin" id="navAdmin" class="navgear" title="Admin: sync passcode, Reddit sign-in, diagnostics" aria-label="Admin"><span aria-hidden="true">&#9881;</span><span class="navgl"> Admin</span></button></div>
+<div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="games">Games</button><button data-r="videos">Videos</button><button data-r="live" id="navLive">Live <i id="navLiveDot" class="lvdot" style="display:none"></i></button><button data-r="starred" id="navStar"><span aria-hidden="true">&#9733;</span> Starred <b id="starCount" class="starcount"></b></button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button><button type="button" data-r="admin" id="navAdmin" class="navgear" title="Admin: sync passcode, Reddit sign-in, diagnostics" aria-label="Admin"><span aria-hidden="true">&#9881;</span><span class="navgl"> Admin</span></button></div>
 <div class="tmenu" id="teamMenu" role="menu" aria-label="Teams" hidden></div>
 <div class="tabs subnav" id="subNav" role="tablist" aria-label="Stats sections" style="display:none"><button data-r="stats">Stats</button><button data-r="shots">Shot charts</button><button data-r="lineups">Lineups</button><button data-r="compare">Head to head</button></div><div class="fxBar" id="fxBar" style="display:none" aria-label="Filters shared by the Stats pages"></div></div>
 <div class="fbar" id="fbar" style="display:none"><button type="button" class="fbtn" id="fOpen">Filters <b id="fCount">0</b></button><div class="fchips" id="fChips"></div></div>
@@ -669,6 +671,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </div>
 </section>
 <section id="adminView" style="display:none"><div id="adBody"></div><div class="card" id="adLayouts"><div class="lbl" style="margin-top:0">Page layouts (this browser)</div><p class="note">Home, Team Overview and Game pages use Customize (move, resize, collapse, hide). Other pages use the thin bar above each box. Both are remembered here.</p><div class="ggBar"><button type="button" class="lnk" data-lyreset="home">Reset Home</button><button type="button" class="lnk" data-lyreset="team">Reset Team Overview</button><button type="button" class="lnk" data-lyreset="game">Reset Game page</button><button type="button" class="lnk" data-lyreset="boxes">Reset all box bars</button><button type="button" class="lnk" data-lyreset="all">Reset everything</button></div></div></section>
+<section id="videosView" style="display:none"><div id="vdBody"></div></section>
 <section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
@@ -859,7 +862,7 @@ const S={view:"Heat map",scope:"Team",pick:null,metric:"Points vs avg",blend:0,z
 let SHOTS=[],SEL_SIG="";
 const $=id=>document.getElementById(id);
 const QS=["All","Q1","Q2","Q3","Q4"];
-const VGROUPS=[["Where",["Heat map","Zones","Topographic","Radial","Lasso","Distance","Dashboard","Share","Defense"],"Where on the floor they shoot"],["How well",["Efficiency","Curve","Quality vs making","Spread","Clutch"],"How efficient the shots are"],["When",["Quarters","Clock","Rolling","By game","Hot hand","Heat check","Replay"],"How it changes through a game and a season"],["Who",["Shooters","Passes","Ridgeline","Beeswarm","Assist flow"],"Who takes the shots and who sets them up"]];
+const VGROUPS=[["Where",["Heat map","Zones","Topographic","Radial","Lasso","Distance","Dashboard","Share","Defense","Courtside"],"Where on the floor they shoot"],["How well",["Efficiency","Curve","Quality vs making","Spread","Clutch"],"How efficient the shots are"],["When",["Quarters","Clock","Rolling","By game","Hot hand","Heat check","Replay"],"How it changes through a game and a season"],["Who",["Shooters","Passes","Ridgeline","Beeswarm","Assist flow"],"Who takes the shots and who sets them up"]];
 const LASTV={};
 function tabs(el,items,cur,fn){
  $(el).innerHTML=items.map(t=>`<button class="${t===cur?"on":""}">${t}</button>`).join("");
@@ -3294,13 +3297,13 @@ function pxRoute(r){
 function route(){
  const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?"),h=qi<0?raw:raw.slice(0,qi),seg=h.split("-"),s0=seg[0];
  const nq=qi>=0?applyQuery(raw.slice(qi+1)):0;
- let r=s0==="shots"?"shots":s0==="starred"?"starred":s0==="live"?"live":s0==="league"?"league":s0==="grid"?"grid":s0==="games"?"games":s0==="admin"?"admin":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
+ let r=s0==="shots"?"shots":s0==="starred"?"starred":s0==="live"?"live":s0==="league"?"league":s0==="grid"?"grid":s0==="games"?"games":s0==="admin"?"admin":s0==="videos"?"videos":s0==="stats"?"stats":s0==="lineups"?"lineups":s0==="compare"?"compare":(s0==="game"&&seg.length>1)?"game":(s0==="player"&&seg.length>1)?"player":(s0==="team"&&seg.length>1&&TEAMS.has(teamCode(seg[1])))?"team":"home";
  // a link like #home?view=passes&... carries chart settings: send it to the chart page they belong to
  if(r==="home"&&nq>0&&(s0===""||s0==="home")){r="shots";history.replaceState(null,"",location.pathname+location.search+"#shots?"+raw.slice(qi+1))}
  CUR=r;
  const gid=r==="game"?decodeURIComponent(h.slice(5)):null,pid=r==="player"?decodeURIComponent(h.slice(7)):null;
- GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid"||r==="games"||r==="admin"||r==="starred"||r==="live");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
- const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",games:"gamesView",admin:"adminView",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView",starred:"starredView",live:"liveView"};
+ GAME_LOCK=gid;recompute();if((r==="home"||r==="league")&&window.newsLoad)newsLoad();document.body.classList.toggle("home",r==="home"||r==="league"||r==="grid"||r==="games"||r==="admin"||r==="starred"||r==="live"||r==="videos");if(r!=="game")GAME_FROM=null;document.body.classList.toggle("game",r==="game");document.body.classList.toggle("shots",r==="shots");
+ const V={home:"homeView",league:"leagueHomeView",grid:"immaculateGrid",games:"gamesView",admin:"adminView",videos:"videosView",stats:"statsView",lineups:"lineupView",game:"gameView",player:"playerView",compare:"compareView",team:"teamView",starred:"starredView",live:"liveView"};
  Object.keys(V).forEach(k=>$(V[k]).style.display=r===k?"":"none");
  $("chartView").style.display=(r==="shots"||r==="game")?"":"none";
  fClose();$("fbar").style.display=(r==="shots"||r==="stats"||r==="lineups"||r==="compare"||r==="game")?"":"none";
@@ -3310,12 +3313,13 @@ function route(){
  if(r==="grid"&&window.gridEnter)gridEnter();
  if(r==="games"&&window.gamesEnter)gamesEnter(seg[1]||"");
  if(r==="admin"&&window.adminEnter)adminEnter();
+ if(r==="videos"&&window.videosEnter)videosEnter();
  if(r==="starred"&&window.renderStarred)renderStarred();
  if(r!=="live"&&window.lvStop)lvStop();
  if(r==="live"&&window.liveEnter)liveEnter();
  if(r!=="shots"&&r!=="game")rplay=false;
  if(r==="shots"){
-  const VW={heatcheck:"Heat check",ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
+  const VW={heatcheck:"Heat check",courtside:"Courtside",ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
   for(let i=1;i<seg.length;){
    if(seg[i]==="team"){S.scope="Team";S.pick=null;i++;continue}
    const k=seg[i],v=seg[i+1];i+=2;
@@ -3782,8 +3786,8 @@ function vizChanged(){applyViz();vizSave();vizSyncUi();syncUrl();if(vzRaf)cancel
 })();
 
 // ---- DEEP LINKS: filters, table, chart and style settings live in the URL hash (#shots?view=topo&last=10&margin=close)
-const VIEW_ALIAS={heatcheck:"Heat check",flames:"Heat check",fire:"Heat check",ridgeline:"Ridgeline",ridge:"Ridgeline",beeswarm:"Beeswarm",swarm:"Beeswarm",assistflow:"Assist flow",sankey:"Assist flow",share:"Share",pie:"Share",pies:"Share",dashboard:"Dashboard",dash:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
-const VIEW_SHORT=Object.fromEntries(Object.entries({heatcheck:"Heat check",ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"}).map(([k,v])=>[v,k]));
+const VIEW_ALIAS={heatcheck:"Heat check",courtside:"Courtside",flames:"Heat check",fire:"Heat check",ridgeline:"Ridgeline",ridge:"Ridgeline",beeswarm:"Beeswarm",swarm:"Beeswarm",assistflow:"Assist flow",sankey:"Assist flow",share:"Share",pie:"Share",pies:"Share",dashboard:"Dashboard",dash:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",topographic:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"};
+const VIEW_SHORT=Object.fromEntries(Object.entries({heatcheck:"Heat check",courtside:"Courtside",ridgeline:"Ridgeline",beeswarm:"Beeswarm",assistflow:"Assist flow",share:"Share",dashboard:"Dashboard",defense:"Defense",hothand:"Hot hand",hot:"Hot hand",heatmap:"Heat map",zones:"Zones",distance:"Distance",quarters:"Quarters",topo:"Topographic",radial:"Radial",replay:"Replay",passes:"Passes",efficiency:"Efficiency",curve:"Curve",rolling:"Rolling",bygame:"By game",shooters:"Shooters",spread:"Spread",clock:"Clock",lasso:"Lasso",clutch:"Clutch",qvm:"Quality vs making",quality:"Quality vs making"}).map(([k,v])=>[v,k]));
 const ENUM=(map,get,set)=>({get:()=>{const v=get();return v===map.def?null:(map.enc[v]||v)},set:raw=>{const v=map.dec[String(raw).toLowerCase()];if(v==null)return false;set(v);return true}});
 const mkMap=(def,pairs)=>({def,enc:Object.fromEntries(pairs.map(([s,l])=>[l,s])),dec:Object.fromEntries([...pairs.flatMap(([s,l])=>[[s,l],[l.toLowerCase(),l]]),[def.toLowerCase(),def]])});
 const DL={
@@ -6946,6 +6950,7 @@ try{const w=+localStorage.getItem("celticsHub.hcw");if([10,15,25].includes(w))HC
  const KEY="celticsHub.notesOpen";let open=false;try{open=localStorage.getItem(KEY)==="1"}catch(e){}
  // [pattern tested against the box title + the first words of its note, name, what it measures, what it means in basketball terms]
  const G=[
+  [/courtside/,"Courtside","Every shot of one game in the order it happened, drawn where it was taken, with a ball that flies to the rim.","It shows how a game really unfolded: where the team got its looks, when the makes and misses clustered, and which spots the shots came from. The ball path is an illustration between the shot spot and the hoop, not tracked flight data."],
   [/side by side/,"Team comparison","The two teams on the same lines: record and form, then season scoring, ratings, shooting, turnovers and rebounding, each with its rank among all 30 teams.","Offensive and defensive rating are points scored and allowed per 100 possessions, which removes the effect of pace. Net rating is the gap between them and the best single sign of team strength. The team with the longer bar and bolder number is better on that line."],
   [/hot hand/,"Hot hand","Each shot in order as a make or a miss, so streaks of makes and misses show up as runs of one color.","Players often feel \"hot\", but real streaks are usually smaller than they look. Long runs of makes can mean a player is finding a rhythm, or just that he was getting open looks. Use it to spot who really runs hot and who goes cold."],
   [/heat check|flame/,"Heat check","How a player's last few shots compare with his own season norm, shrunk toward that norm so a tiny sample cannot spike it.","A bigger flame means he is scoring more per shot than he usually does right now. It is a form guide, not a promise: hot players cool off, and defenses adjust."],
@@ -7129,6 +7134,76 @@ try{const v=JSON.parse(localStorage.getItem("celticsHub.gsc")||"null");if(Array.
   fetch(API+"/games/"+encodeURIComponent(gid)+"/boxscore").then(r=>r.ok?r.json():null).then(b=>{if(b&&b.available!==false){(b.players||[]).forEach(p=>ncAdd(p.id,p.name));GB[gid]=b;if(ST2.game===gid)go(b)}else{GB[gid]=null;hs.forEach(h=>h.innerHTML=`<div class="note">This game's box score is not loaded yet.</div>`)}}).catch(()=>{GB[gid]=null});
  };
  document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("select.gsPick");if(!t)return;ST2.game=t.value;renderStats()});
+})();
+// ---- COURTSIDE: zoom and pan around the floor, play a game back in real time, watch every shot fly to the rim
+var CS={game:"",t:0,play:false,speed:5,trails:true,follow:false,vb:null,d:[],fl:[],last:0,raf:0,ts:0};
+(function(){
+ const W=500,H=410,HOOP=Pf(0,0),FL=1000;
+ const T=s=>{const p=s.period||1,r=hhSecs(s.clock);return p<=4?(p-1)*720+(720-r):2880+(p-5)*300+(300-r)};
+ const fmt=t=>{const per=t<2880?Math.floor(t/720)+1:5+Math.floor((t-2880)/300),end=per<=4?per*720:2880+(per-4)*300,l=Math.max(0,end-t);return(per<=4?"Q"+per:"OT"+(per-4))+" "+Math.floor(l/60)+":"+String(Math.floor(l%60)).padStart(2,"0")};
+ const vbs=()=>(CS.vb||[0,0,W,H]).map(v=>+v.toFixed(1)).join(" ");
+ const clampVb=()=>{const v=CS.vb;if(!v)return;v[2]=Math.min(W,Math.max(70,v[2]));v[3]=v[2]*H/W;v[0]=Math.min(W-v[2],Math.max(0,v[0]));v[1]=Math.min(H-v[3],Math.max(0,v[1]))};
+ const nm=s=>(typeof psNm==="function"?psNm(s.pid):"#"+s.pid);
+ function shotsOf(){return CS.d.filter(s=>String(s.game)===String(CS.game)).map(s=>({s,t:T(s)})).sort((a,b)=>a.t-b.t)}
+ function dotsHtml(list){
+  const past=list.filter(o=>o.t<=CS.t);
+  const arcs=CS.trails?past.slice(-40).map(o=>{const p=Pf(o.s.x,o.s.y),dx=HOOP[0]-p[0],dy=HOOP[1]-p[1],hgt=-(26+Math.hypot(dx,dy)*.3);return`<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} Q${((p[0]+HOOP[0])/2).toFixed(1)} ${(((p[1]+HOOP[1])/2)+hgt).toFixed(1)} ${HOOP[0].toFixed(1)} ${HOOP[1].toFixed(1)}" fill="none" stroke="${o.s.made?"#2fb36a":"#e05a4f"}" stroke-opacity=".16" stroke-width="1.2"/>`}).join(""):"";
+  const dots=past.map(o=>{const p=Pf(o.s.x,o.s.y),m=o.s.made,tip=`${nm(o.s)}: ${m?"Made":"Missed"} ${o.s.three?"three":"two"}, ${fmt(o.t)}, ${Math.round(Math.hypot(o.s.x,o.s.y)/10)} ft`;
+   return m?`<circle data-pid="${eh(o.s.pid)}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.6" fill="#2fb36a" stroke="#fff" stroke-width="1"><title>${eh(tip)}</title></circle>`:`<g data-pid="${eh(o.s.pid)}" stroke="#e05a4f" stroke-width="2" stroke-linecap="round"><title>${eh(tip)}</title><path d="M${(p[0]-3.6).toFixed(1)} ${(p[1]-3.6).toFixed(1)}l7.2 7.2M${(p[0]+3.6).toFixed(1)} ${(p[1]-3.6).toFixed(1)}l-7.2 7.2"/></g>`}).join("");
+  return arcs+dots}
+ function stat(list){const p=list.filter(o=>o.t<=CS.t),m=p.filter(o=>o.s.made).length,th=p.filter(o=>o.s.three&&o.s.made).length;return`${p.length} shots, ${m} made${p.length?" ("+Math.round(100*m/p.length)+"%)":""}, ${th} threes`}
+ window.gxCourt=function(d,env){
+  CS.d=d;const G=env.games().concat(Object.values(env.xg()||{})),ids=[...new Set(d.map(s=>s.game).filter(x=>x!=null))];
+  if(!ids.length)return`<div class="note" style="padding:12px">No shots for this selection.</div>`;
+  if(!ids.map(String).includes(String(CS.game))){CS.game=ids[ids.length-1];CS.t=0;CS.play=false;CS.vb=null;CS.fl=[]}
+  const lab=id=>{const g=G.find(x=>String(x.id)===String(id));return g?(g.home?"vs ":"@ ")+g.opp+(g.date?" \u00b7 "+g.date.slice(5).replace("-","/"):""):"Game "+String(id).slice(-3)};
+  const list=shotsOf(),tmax=Math.max(720,...list.map(o=>o.t))+5;if(!CS.t)CS.t=0;CS.tmax=tmax;
+  $("legNote").textContent="Courtside: press play to watch the game in real time. Each shot flies from where it was taken to the rim. Scroll or pinch buttons to zoom, drag to move around, tap a dot for details.";
+  return`<div class="csBox"><div class="csCtl"><label class="rpf">Game <select id="csG">${ids.slice().reverse().map(id=>`<option value="${eh(id)}"${String(id)===String(CS.game)?" selected":""}>${eh(lab(id))}</option>`).join("")}</select></label>
+   <button type="button" class="lnk" id="csP">${CS.play?"\u23F8 Pause":"\u25B6 Play"}</button>
+   <label class="rpf">Speed <select id="csSp">${[1,5,20,60].map(x=>`<option value="${x}"${x===CS.speed?" selected":""}>${x===1?"Real time":x+"\u00d7"}</option>`).join("")}</select></label>
+   <button type="button" class="lnk${CS.trails?" on":""}" id="csTr" aria-pressed="${CS.trails}">Flight paths</button>
+   <button type="button" class="lnk${CS.follow?" on":""}" id="csFo" aria-pressed="${CS.follow}">Follow the ball</button>
+   <span class="csZ"><button type="button" class="lnk" id="csZi" aria-label="Zoom in">+</button><button type="button" class="lnk" id="csZo" aria-label="Zoom out">\u2212</button><button type="button" class="lnk" id="csZr">Reset view</button></span></div>
+  <div class="csBar"><input type="range" id="csS" min="0" max="${tmax}" step="1" value="${CS.t}" aria-label="Game time"><b id="csT">${fmt(CS.t)}</b></div>
+  <svg id="csV" viewBox="${vbs()}" role="img" aria-label="Interactive court with shots" style="width:100%;height:auto;aspect-ratio:${W}/${H};border-radius:12px;touch-action:none;cursor:grab;background:${surfaceBg()};display:block;border:1px solid var(--line)">${courtLines(Pf)}<g id="csD">${dotsHtml(list)}</g><g id="csF"></g></svg>
+  <div class="note" id="csN">${stat(list)}</div></div>`};
+ function init(){const box=document.querySelector(".csBox");if(!box||box._ok)return;box._ok=1;
+  const svg=box.querySelector("#csV"),fg=box.querySelector("#csF"),dg=box.querySelector("#csD"),sl=box.querySelector("#csS"),tl=box.querySelector("#csT"),pb=box.querySelector("#csP"),nt=box.querySelector("#csN");
+  const redraw=()=>{const list=shotsOf();dg.innerHTML=dotsHtml(list);nt.textContent=stat(list);tl.textContent=fmt(CS.t);sl.value=CS.t};
+  const setVb=()=>{clampVb();svg.setAttribute("viewBox",vbs())};
+  const zoom=(f,cx,cy)=>{const v=CS.vb||(CS.vb=[0,0,W,H]);const nw=Math.min(W,Math.max(70,v[2]*f));cx=cx==null?v[0]+v[2]/2:cx;cy=cy==null?v[1]+v[3]/2:cy;const k=nw/v[2];v[0]=cx-(cx-v[0])*k;v[1]=cy-(cy-v[1])*k;v[2]=nw;setVb()};
+  const toSvg=e=>{const r=svg.getBoundingClientRect(),v=CS.vb||[0,0,W,H];return[v[0]+(e.clientX-r.left)/r.width*v[2],v[1]+(e.clientY-r.top)/r.height*v[3]]};
+  svg.addEventListener("wheel",e=>{e.preventDefault();const p=toSvg(e);zoom(e.deltaY<0?.8:1.25,p[0],p[1])},{passive:false});
+  let drag=null;svg.addEventListener("pointerdown",e=>{if(e.target.closest("[data-pid]"))return;drag={x:e.clientX,y:e.clientY,vb:(CS.vb||[0,0,W,H]).slice()};svg.setPointerCapture(e.pointerId);svg.style.cursor="grabbing"});
+  svg.addEventListener("pointermove",e=>{if(!drag)return;const r=svg.getBoundingClientRect(),v=drag.vb;CS.vb=[v[0]-(e.clientX-drag.x)/r.width*v[2],v[1]-(e.clientY-drag.y)/r.height*v[3],v[2],v[3]];setVb()});
+  const end=()=>{drag=null;svg.style.cursor="grab"};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+  box.querySelector("#csZi").onclick=()=>zoom(.7);box.querySelector("#csZo").onclick=()=>zoom(1.4);box.querySelector("#csZr").onclick=()=>{CS.vb=null;setVb()};
+  box.querySelector("#csG").onchange=e=>{CS.game=e.target.value;CS.t=0;CS.play=false;CS.fl=[];CS.vb=null;CS.last=0;S_redraw()};
+  const S_redraw=()=>{if(typeof draw==="function")draw()};
+  box.querySelector("#csSp").onchange=e=>{CS.speed=+e.target.value};
+  box.querySelector("#csTr").onclick=e=>{CS.trails=!CS.trails;e.target.classList.toggle("on",CS.trails);redraw()};
+  box.querySelector("#csFo").onclick=e=>{CS.follow=!CS.follow;e.target.classList.toggle("on",CS.follow);if(!CS.follow){CS.vb=null;setVb()}};
+  sl.oninput=()=>{CS.t=+sl.value;CS.play=false;pb.textContent="\u25B6 Play";CS.fl=[];CS.last=CS.t;redraw()};
+  pb.onclick=()=>{if(CS.play){CS.play=false;pb.textContent="\u25B6 Play";return}if(CS.t>=CS.tmax-1){CS.t=0;redraw()}CS.play=true;CS.last=CS.t;CS.ts=0;pb.textContent="\u23F8 Pause";loop()};
+  const launch=o=>{const a=Pf(o.s.x,o.s.y);CS.fl.push({o,a,t0:performance.now()})};
+  function ballHtml(f,now){
+   const u=Math.min(1,(now-f.t0)/FL),a=f.a,dx=HOOP[0]-a[0],dy=HOOP[1]-a[1],dist=Math.hypot(dx,dy),hgt=26+dist*.3;
+   const x=a[0]+dx*u,y=a[1]+dy*u-4*hgt*u*(1-u),r=4+3.2*Math.sin(Math.PI*u),sh=`<ellipse cx="${(a[0]+dx*u).toFixed(1)}" cy="${(a[1]+dy*u).toFixed(1)}" rx="${(3.2+1.5*Math.sin(Math.PI*u)).toFixed(1)}" ry="1.6" fill="#000" fill-opacity=".25"/>`;
+   if(u<1)return sh+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#e8873a" stroke="#7a3a10" stroke-width=".9"/>`;
+   const e=Math.min(1,(now-f.t0-FL)/450),m=f.o.s.made;
+   return m?`<circle cx="${HOOP[0]}" cy="${HOOP[1]}" r="${(6+16*e).toFixed(1)}" fill="none" stroke="#2fb36a" stroke-width="2.4" stroke-opacity="${(1-e).toFixed(2)}"/>`:`<circle cx="${(HOOP[0]+(dx<0?10:-10)*e*-1).toFixed(1)}" cy="${(HOOP[1]+8*e*(1-e)*-1+6*e).toFixed(1)}" r="${(5-1.5*e).toFixed(1)}" fill="#e8873a" fill-opacity="${(1-e).toFixed(2)}"/>`}
+  function loop(){cancelAnimationFrame(CS.raf);CS.raf=requestAnimationFrame(ts=>{
+   if(!box.isConnected){CS.play=false;return}
+   const now=performance.now();if(!CS.ts)CS.ts=ts;const dt=Math.min(.1,(ts-CS.ts)/1000);CS.ts=ts;
+   if(CS.play){const prev=CS.t;CS.t=Math.min(CS.tmax,CS.t+dt*CS.speed);shotsOf().filter(o=>o.t>prev&&o.t<=CS.t).forEach(o=>{launch(o);if(CS.follow){const a=Pf(o.s.x,o.s.y),w=240;CS.vb=[(a[0]+HOOP[0])/2-w/2,(a[1]+HOOP[1])/2-w*H/W/2,w,w*H/W];setVb()}});sl.value=CS.t;tl.textContent=fmt(CS.t);if(CS.t>=CS.tmax){CS.play=false;pb.textContent="\u25B6 Play"}}
+   const before=CS.fl.length;CS.fl=CS.fl.filter(f=>now-f.t0<FL+450);
+   if(before!==CS.fl.length||CS.play)redraw();
+   fg.innerHTML=CS.fl.map(f=>ballHtml(f,now)).join("");
+   if(CS.play||CS.fl.length)loop()})}
+  window.csLoop=loop;
+ }
+ window.csInit=init;
 })();
 // ---- team colors behind every player avatar: look up the player's team and paint it
 (function(){
@@ -7397,7 +7472,7 @@ const chUp=e=>{CHP.ptrs.delete(e.pointerId);if(!CHP.ptrs.size){window.ZM_BUSY=fa
 document.addEventListener("pointerup",chUp);document.addEventListener("pointercancel",chUp);
 setTimeout(chSched,300);
 // ---- shot charts page > Graphs group: efficiency by zone, distance curve, rolling FG%, by game, shooters, spread, clock ----
-window.GXV=["Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making","Defense","Hot hand","Heat check","Dashboard","Share","Ridgeline","Beeswarm","Assist flow"];
+window.GXV=["Courtside","Efficiency","Curve","Rolling","By game","Shooters","Spread","Clock","Clutch","Quality vs making","Defense","Hot hand","Heat check","Dashboard","Share","Ridgeline","Beeswarm","Assist flow"];
 const GXS={metric:"fg",win:20,by:"fg",env:null};
 try{const v=JSON.parse(localStorage.getItem("celticsHub.gxSet")||"null");if(v){GXS.metric=v.metric||"fg";GXS.win=+v.win||20;GXS.by=v.by||"fg"}}catch(e){}
 const gxSave=()=>{try{localStorage.setItem("celticsHub.gxSet",JSON.stringify({metric:GXS.metric,win:GXS.win,by:GXS.by}))}catch(e){}};
@@ -7477,8 +7552,8 @@ function gxClock(d){
  return gxSvg(H,"Shots and FG% by time left in the quarter",g,640)+`<p class="note">All quarters together, split into 2-minute slices from the start of the quarter (left) to the buzzer (right). Gold columns are shots taken; the green line is FG%. The dashed line is the overall FG%.</p>`}
 function gxView(d,env){
  GXS.env=env;const box=$("psBox");if(!box)return;box.style.display="block";
- const v=env.S.view,pick={Efficiency:gxEff,Curve:gxCurve,Rolling:gxRoll,"By game":gxGame,Shooters:gxShoot,Spread:gxSpread,Clock:gxClock,Clutch:gxClutch,"Quality vs making":gxQvm,Defense:gxDef,"Hot hand":gxHot,Dashboard:gxDash,Share:gxShare,"Heat check":gxHeat,Ridgeline:gxRidge,Beeswarm:gxSwarm,"Assist flow":gxFlow}[v];
- box.innerHTML=!d.length?`<div class="note" style="padding:12px">No shots for this selection.</div>`:`<div class="gxBox">${pick(d,env)}</div>`;if(v==="Quality vs making")qvmAfter();
+ const v=env.S.view,pick={Efficiency:gxEff,Curve:gxCurve,Rolling:gxRoll,"By game":gxGame,Shooters:gxShoot,Spread:gxSpread,Clock:gxClock,Clutch:gxClutch,"Quality vs making":gxQvm,Defense:gxDef,"Hot hand":gxHot,Courtside:gxCourt,Dashboard:gxDash,Share:gxShare,"Heat check":gxHeat,Ridgeline:gxRidge,Beeswarm:gxSwarm,"Assist flow":gxFlow}[v];
+ box.innerHTML=!d.length?`<div class="note" style="padding:12px">No shots for this selection.</div>`:`<div class="gxBox">${pick(d,env)}</div>`;if(v==="Quality vs making")qvmAfter();if(v==="Courtside")requestAnimationFrame(()=>window.csInit&&csInit());
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#psBox [data-gx]");if(!b||!GXS.env)return;const k=b.dataset.gx,v=b.dataset.v;if(k==="metric")GXS.metric=v;else if(k==="win")GXS.win=+v;else if(k==="by")GXS.by=v;else return;gxSave();GXS.env.draw()});
 // ---- game page: charts (team bars, quarters, player dots, minutes vs points, plus/minus, who scored, vs season average) ----
@@ -8196,5 +8271,58 @@ setTimeout(lvDotCheck,4000);setInterval(lvDotCheck,60000);
 window.liveEnter=liveEnter;window.lvStop=lvStop;window.LV=LV;
 if(CUR==="player"&&PL_ID!=null)pfLoad(PL_ID);
 navSync(CUR);
+</script>
+<script>
+(()=>{
+ const KINDS=[
+  {k:"comet",t:"Comet trail",d:"Each player is a glowing dot on a usage vs. efficiency chart, moving season by season with a fading tail. Lined up by career year.",o:["players"]},
+  {k:"breathing",t:"Breathing shot chart",d:"A half court of hexagons that swell with shots and turn green or red with accuracy, month by month.",o:["team","season"]},
+  {k:"agerace",t:"Age race",d:"Career lines draw together by age, not year, so you can see who was ahead at 22, 25 or 30.",o:["players","metric"]},
+  {k:"skyline",t:"Stat skyline",d:"Every game is a building, as tall as the points scored. The camera pans the season and the biggest nights light up gold.",o:["team","season"]},
+  {k:"barrace",t:"Bar chart race",d:"Bars for running career points or threes grow and swap places as players pass each other. Leave the box empty for Celtics greats.",o:["players","racemetric"]},
+  {k:"shotrain",t:"Shot rain",d:"Every shot of a season drops onto the court in order. Makes glow, misses fade, and the full pattern builds up.",o:["team","season"]},
+  {k:"momentum",t:"Momentum wave",d:"One game's score margin as a rolling tide: green when your team leads, the opponent's colour when it trails. Needs stored play-by-play.",o:["team","gid"]},
+  {k:"lineuppulse",t:"Lineup pulse",d:"Five circles grow and shrink with each player's running plus-minus, swapping at every substitution. Needs stored play-by-play.",o:["team","gid"]},
+  {k:"horserace",t:"Standings horse race",d:"Every team runs down a track as its wins add up, game by game, in about 20 seconds.",o:["season"]}
+ ];
+ const DEF_PL="Jayson Tatum, Jaylen Brown, Paul Pierce, Larry Bird";
+ const VD={opts:{},timers:{}};
+ const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ function optHtml(k,o){
+  const v=VD.opts[k.k]||(VD.opts[k.k]={players:k.k==="barrace"?"":DEF_PL,metric:"pts",team:"BOS",season:"",gid:""});
+  return k.o.map(n=>n==="players"?`<input class="wide" data-vd="players" data-k="${k.k}" value="${esc(v.players)}" aria-label="Players, separated by commas" placeholder="Full names, separated by commas">`
+   :n==="metric"?`<select data-vd="metric" data-k="${k.k}" aria-label="Stat"><option value="pts">Points</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="ts">True shooting %</option></select>`
+   :n==="racemetric"?`<select data-vd="metric" data-k="${k.k}" aria-label="Stat"><option value="pts">Career points</option><option value="fg3m">Career threes</option></select>`
+   :n==="gid"?`<label>Game id <input data-vd="gid" data-k="${k.k}" value="${esc(v.gid)}" size="12" maxlength="10" placeholder="latest"></label>`
+   :n==="team"?`<label>Team <input data-vd="team" data-k="${k.k}" value="${esc(v.team)}" size="4" maxlength="3" style="text-transform:uppercase"></label>`
+   :`<select data-vd="season" data-k="${k.k}" aria-label="Season"><option value="">This season</option><option value="all">All stored seasons</option></select>`).join("");
+ }
+ function render(){
+  const b=$("vdBody");if(!b)return;
+  b.innerHTML=`<div class="card"><div class="lbl" style="margin-top:0">Chart videos</div><p class="note">Pick a chart, press <b>Make video</b> and it is drawn on your computer's server as an MP4 (about 10 seconds to a few minutes). Finished videos are kept, so asking again is instant. Play them here or download to post anywhere.</p></div><div class="vdGrid">`
+   +KINDS.map(k=>`<div class="card vdCard" data-vk="${k.k}"><h3>${k.t}</h3><p class="note">${k.d}</p><div class="vdOpt">${optHtml(k)}</div><div class="vdBox" id="vdBox-${k.k}">Not made yet</div><div class="vdBar" id="vdBar-${k.k}" style="display:none"><i></i></div><div class="vdAct"><button class="btn on" data-vdgo="${k.k}">Make video</button><a class="btn" id="vdDl-${k.k}" style="display:none" download>Download MP4</a><span class="vdErr" id="vdErr-${k.k}"></span></div></div>`).join("")+`</div>`;
+  b.querySelectorAll("select[data-vd]").forEach(s=>{s.value=(VD.opts[s.dataset.k]||{})[s.dataset.vd]||s.value});
+ }
+ function qs(k){const o=VD.opts[k],q=new URLSearchParams();const kd=KINDS.find(x=>x.k===k);
+  if(kd.o.includes("players")&&o.players.trim())q.set("players",o.players);if(kd.o.includes("metric")||kd.o.includes("racemetric"))q.set("metric",o.metric);if(kd.o.includes("gid")&&o.gid)q.set("game_id",o.gid);
+  if(kd.o.includes("team"))q.set("team",(o.team||"BOS").toUpperCase());if(kd.o.includes("season")&&o.season)q.set("season",o.season);
+  return q}
+ async function go(k,refresh){
+  const box=$("vdBox-"+k),bar=$("vdBar-"+k),err=$("vdErr-"+k),dl=$("vdDl-"+k);
+  clearTimeout(VD.timers[k]);err.textContent="";dl.style.display="none";
+  const q=qs(k);if(refresh)q.set("refresh","1");
+  let r;
+  try{const res=await fetch(API+"/videos/"+k+"?"+q);r=await res.json();if(!res.ok){err.textContent=r.detail||"Could not start the video";bar.style.display="none";return}}
+  catch(e){err.textContent="Could not reach the server";bar.style.display="none";return}
+  if(r.state==="ready"){bar.style.display="none";const u=API+r.url;box.innerHTML=`<video src="${u}" controls loop playsinline autoplay muted></video>`;dl.href=u;dl.style.display="";return}
+  if(r.state==="error"){bar.style.display="none";box.textContent="Not made";err.textContent=r.error||"The video could not be made";return}
+  bar.style.display="";bar.firstElementChild.style.width=Math.round((r.progress||0)*100)+"%";box.textContent=r.state==="queued"?"Waiting for its turn\u2026":r.state==="loading"?"Getting the data\u2026":"Drawing frames\u2026 "+Math.round((r.progress||0)*100)+"%";
+  VD.timers[k]=setTimeout(()=>{if(CUR==="videos")go(k,false)},1500);
+ }
+ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#videosView button[data-vdgo]");if(t)go(t.dataset.vdgo,false)});
+ document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.vd||!t.closest("#videosView"))return;(VD.opts[t.dataset.k]||(VD.opts[t.dataset.k]={}))[t.dataset.vd]=t.value});
+ window.videosEnter=function(){render()};
+ window.VIDEOS=VD;
+})();
 </script>
 </body></html>
