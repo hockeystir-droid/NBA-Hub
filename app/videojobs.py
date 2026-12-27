@@ -12,18 +12,15 @@ from .db import conn
 log = logging.getLogger("celtics.videos")
 DIR = Path(str(DB_PATH)).with_name("videos")
 DEFAULT_PLAYERS = "Jayson Tatum,Jaylen Brown,Paul Pierce,Larry Bird"
-RACE_PLAYERS = {"pts": "Larry Bird,Paul Pierce,John Havlicek,Kevin McHale,Robert Parish,Kevin Garnett,Ray Allen,Jayson Tatum,Jaylen Brown,Bill Russell",
-                "fg3m": "Ray Allen,Paul Pierce,Jayson Tatum,Jaylen Brown,Larry Bird,Isaiah Thomas,Kemba Walker,Marcus Smart,Al Horford,Kyrie Irving"}
-DB_KINDS = ("breathing", "skyline", "shotrain", "momentum", "lineuppulse", "horserace")
 _jobs: dict = {}
 _lock = threading.Lock()      # matplotlib is not thread safe: one render at a time
 _state = threading.Lock()
 
-def resolve_players(spec: str, limit: int = 6) -> list[tuple[str, str]]:
+def resolve_players(spec: str) -> list[tuple[str, str]]:
     """'Jayson Tatum,1627759' -> [(id, full name)]. Names are matched to the NBA's player list (bundled with nba_api, no network)."""
     from nba_api.stats.static import players as P
     out = []
-    for part in [x.strip() for x in (spec or DEFAULT_PLAYERS).split(",") if x.strip()][:limit]:
+    for part in [x.strip() for x in (spec or DEFAULT_PLAYERS).split(",") if x.strip()][:6]:
         if part.isdigit():
             p = P.find_player_by_id(int(part))
         else:
@@ -43,10 +40,6 @@ def _stamp(season_sql, season_args):
 def normalize(kind: str, o: dict) -> dict:
     if kind not in vidcharts.KINDS:
         raise vidcharts.VideoError("unknown video: " + kind)
-    if kind == "barrace":
-        m = o.get("metric") if o.get("metric") in ("pts", "fg3m") else "pts"
-        res = resolve_players(o.get("players") or RACE_PLAYERS[m], 12)
-        return {"players": ",".join(p[0] for p in res), "metric": m}
     if kind in ("comet", "agerace"):
         res = resolve_players(o.get("players") or "")
         n = {"players": ",".join(p[0] for p in res)}
@@ -63,45 +56,24 @@ def normalize(kind: str, o: dict) -> dict:
     st = o.get("season_type") or "regular"
     if st not in ("regular", "playoffs", "all"):
         raise vidcharts.VideoError("bad season type")
-    n = {"team": team, "season": season, "season_type": st}
-    if kind in ("momentum", "lineuppulse"):
-        g = o.get("game_id") or ""
-        if g and not re.fullmatch(r"\d{10}", g):
-            raise vidcharts.VideoError("bad game id")
-        n = {"team": team, "game_id": g}
-    if kind == "horserace":
-        n = {"season": season, "season_type": st}
-    return n
+    return {"team": team, "season": season, "season_type": st}
 
 def key_for(kind, n):
     stamp = ""
-    if kind in DB_KINDS:
-        sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
+    if kind in ("breathing", "skyline"):
+        sql, args = game_scope(n["season"], n["season_type"], "game_id")
         stamp = _stamp(sql, args)
     return hashlib.sha1(json.dumps([kind, n, stamp, 3], sort_keys=True).encode()).hexdigest()[:16]
 
 def build_data(kind, n):
-    if kind == "barrace":
-        ids = n["players"].split(",")
-        names = [resolve_players(i)[0][1] for i in ids]
-        return vidcharts.load_race([playerbio.profile(i) for i in ids], names, n["metric"])
     if kind in ("comet", "agerace"):
         ids = n["players"].split(",")
         names = [resolve_players(i)[0][1] for i in ids]
         profs = [playerbio.profile(i) for i in ids]
         data = vidcharts.load_careers(profs, names, kind, n.get("metric", "pts"))
         return data
-    if kind in ("momentum", "lineuppulse"):
-        with conn() as c:
-            return (vidcharts.load_momentum if kind == "momentum" else vidcharts.load_lineups)(c, n["team"], n["game_id"] or None)
-    sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
+    sql, args = game_scope(n["season"], n["season_type"], "game_id")
     with conn() as c:
-        if kind == "horserace":
-            return vidcharts.load_horse(c, sql, args)
-        if kind == "shotrain":
-            d = vidcharts.load_shotrain(c, n["team"], sql, args)
-            d["team"] = n["team"] + (" · " + n["season"] if n["season"] != "all" else "")
-            return d
         if kind == "breathing":
             d = vidcharts.load_shots_by_month(c, n["team"], sql, args)
             d["team"] = n["team"] + (" · " + n["season"] if n["season"] != "all" else "")
@@ -113,7 +85,6 @@ def build_data(kind, n):
 def _run(key, kind, n, path):
     j = _jobs[key]
     try:
-        j["state"] = "loading"
         data = build_data(kind, n)
         DIR.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".part.mp4")
@@ -135,10 +106,10 @@ def start(kind: str, opts: dict, refresh=False) -> dict:
     path = DIR / f"{key}.mp4"
     with _state:
         j = _jobs.get(key)
-        if refresh and j and j["state"] not in ("rendering", "queued", "loading"):
+        if refresh and j and j["state"] != "rendering" and j["state"] != "queued":
             j = None
             path.unlink(missing_ok=True)
-        if path.exists() and not (j and j["state"] in ("queued", "loading", "rendering")):
+        if path.exists() and not (j and j["state"] in ("queued", "rendering")):
             _jobs[key] = j = {"state": "ready", "progress": 1.0}
         elif not j or j["state"] == "error" and refresh:
             _jobs[key] = j = {"state": "queued", "progress": 0.0}

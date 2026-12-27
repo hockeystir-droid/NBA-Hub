@@ -321,6 +321,3 @@ Four animated charts drawn as MP4 files on the server: Comet trail (usage vs. ef
 Needs `pip install -r requirements.txt` (adds matplotlib) and the `ffmpeg` program (`brew install ffmpeg` on a Mac). Finished videos are cached in a `videos/` folder next to the database, so a repeat request is instant.
 The two career charts fetch each player's season stats from the NBA site (same call as the player pages); the other two use the games and shots already stored. API: `GET /videos/{comet|breathing|agerace|skyline}` starts a render and reports progress, `GET /videos/file/{key}.mp4` serves the clip.
 Usage is (FGA + 0.44 FTA + TOV) per 36 minutes. Player pages cached before this update lack shot attempts, so the Comet trail falls back to points per 36 until their cache refreshes (delete `player_*.json` next to the database to refresh now).
-
-### More chart videos
-Bar chart race (career points or threes; needs each player's saved career totals), Shot rain (a season's shots in order), Momentum wave and Lineup pulse (one game, from stored play-by-play; leave Game id blank for the latest), and Standings horse race (every team in the stored games). Shot migration and the ridgeline are not built yet; they need old shot locations and per-game logs.
