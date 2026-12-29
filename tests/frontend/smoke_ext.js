@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+const goV=async(p,v)=>{const g=await p.evaluate(v=>labGroupOf(v),v);await p.click(`#labCard [data-labg="${g}"]`);await p.waitForTimeout(150);await p.click(`#labCard [data-labv="${v}"]`)};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
 const games=[],rows=[],shots=[];for(let i=0;i<12;i++){const id='9000'+i;games.push({id,date:'2026-11-'+String(i+1).padStart(2,'0'),team:'MIA',opp:'BOS',home:i%2===0,win:i%3>0,us:100,them:98});rows.push({game:id,min:30+i%5,pts:15+(i*7)%13,reb:4+i%4,ast:3+i%3,stl:1,blk:0,tov:2,fgm:6,fga:13,fg3m:2,fg3a:5,ftm:3,fta:4,pm:i-5})}
@@ -14,11 +15,11 @@ await p.reload();await p.waitForTimeout(3000);
 ok('E3 per 36 and the rank display are remembered after a reload',await p.evaluate(()=>ST2.mode==='Per 36'&&ST2.show==='Values + rank'),await p.evaluate(()=>ST2.mode+'|'+ST2.show));
 // pick a player from another team
 const pid=await p.evaluate(()=>{const a=LEAGUE.find(x=>x.team==='MIA'&&x.gp);ST2.sel=[String(a.pid)];ST2._whoDirty=true;renderStats();return String(a.pid)});await p.waitForTimeout(600);
-await p.click('#labCard [data-labv="form"]');await p.waitForTimeout(1200);
+await goV(p,'form');await p.waitForTimeout(1200);
 ok('E4 another team\'s player gets a rolling-form line from the NBA game log',await p.locator('#labCard svg polyline').count()===1&&hits>=1,await p.locator('#labCard').innerText());
-await p.click('#labCard [data-labv="hot"]');await p.waitForTimeout(500);
+await goV(p,'hot');await p.waitForTimeout(500);
 ok('E5 and a hot/cold strip with one cell per game',await p.locator('#labCard svg rect').count()===12,await p.locator('#labCard svg rect').count());
-await p.click('#labCard [data-labv="zones"]');await p.waitForTimeout(500);
+await goV(p,'zones');await p.waitForTimeout(500);
 ok('E6 and shot zones from the NBA shot chart',await p.locator('#labCard .zoneC svg polygon').count()===9&&(await p.locator('#labCard .zoneC small').innerText()).includes('60 shots'),await p.locator('#labCard').innerText());
 await p.evaluate(()=>{ST2.sel=[];ST2.who="sel";ST2._whoDirty=true;renderStats()});await p.waitForTimeout(300);
 await p.selectOption('#whoAddTeam','NYK');await p.waitForTimeout(400);

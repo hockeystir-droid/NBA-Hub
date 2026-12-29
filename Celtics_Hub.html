@@ -450,7 +450,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .whoChip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:color-mix(in srgb,var(--green) 12%,var(--card));border-radius:999px;padding:4px 6px 4px 10px;font-size:14px;font-weight:700}.whoChip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;line-height:1;padding:0 3px}.whoAddW{position:relative;display:inline-block;min-width:170px}.whoAddW input{border:1px dashed var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;width:100%}.whoAddW .gsRes{min-width:260px}
 .whoN{margin:6px 0 0;font-size:12.5px;color:var(--mute)}.whoM{display:flex;flex-direction:column;gap:3px}tr.whoSel td.pl{box-shadow:inset 3px 0 0 var(--green)}tr.whoSel{background:color-mix(in srgb,var(--green) 8%,transparent)}
 @media (max-width:700px){.gsw{max-width:none;flex-basis:100%;order:5}.whoL select{min-width:0;width:100%}}
-#labSeg{flex-wrap:wrap}.labHead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.labHead>b{font-size:15px}
+#labSeg{flex-wrap:wrap}.labSub{margin:0 0 10px;background:transparent;padding:0;gap:6px}.labSub button{flex:0 0 auto;border:1px solid var(--line);background:var(--card)}.labSub button.on{background:var(--green);border-color:var(--green);color:#fff}.labHead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.labHead>b{font-size:15px}
 .labN{font-size:12px;color:var(--mute);margin:8px 0 0;line-height:1.45}.labLeg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:0 0 6px}.labLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .labBe{color:var(--mute)}.labSel input[type=range]{width:min(260px,50vw);vertical-align:middle}.labSel{margin:0 0 6px;font-size:12px}.labSel select{width:auto;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .labCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}.labCard1{background:var(--tile);border-radius:12px;padding:10px 12px}
@@ -729,7 +729,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="stBar"><button type="button" class="vtbtn" id="stSideT" aria-expanded="true">&#9776; Hide controls</button><span class="note" id="stBarTxt" style="margin:0"></span></div>
 <div class="card" id="stTblCard"><div class="note" id="stNote" style="margin:0 0 8px"></div><div class="twrap" id="stTbl"></div>
 <p class="note">Plain numbers by default. To colour cells by percentile (red high, blue low; turnovers reversed), use Shade vs under Table columns &amp; shading. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
-<div class="card" id="labCard"></div>
+<div class="card" id="labCard"><b>Player lab</b></div>
 <div class="card" id="stGraph"></div>
 <div class="card" id="stScatter"></div>
 <div class="card" id="stCharts" style="display:none"></div>
@@ -8567,8 +8567,10 @@ navSync(CUR);
  const SIMF=["pts","reb","ast","stl","blk","tov","ts","tp","min"];
  const PCOL=["#1f9d55","#d9a21b","#3b82d6","#d9534f"];
  const VIEWS=[["radar","Radar"],["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"],["age","Career by age"],["role","Role map"],["form","Rolling form"],["hot","Hot / cold"],["zones","Shot zones"],["onoff","On / off"],["net","Lineup network"],["card","Trading cards"],["multi","Small multiples"]];
+ const GRPS=[["snap","Snapshots",["radar","cards","card","multi"]],["cmp","Head to head",["dumb","fly","sim"]],["lg","In the league",["strip","swarm","role"]],["time","Over time",["age","form","hot"]],["imp","Shooting & impact",["zones","onoff","net"]]];
+ const grpOf=v=>(GRPS.find(g=>g[2].includes(v))||GRPS[0])[0];window.labGroupOf=grpOf;
  const KEY="celticsHub.lab";
- const LAB=Object.assign({v:"radar",m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
+ const LAB=Object.assign({v:"radar",lg:{},m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(LAB))}catch(e){}};
  const col=k=>COLS.find(c=>c.k===k);
  const fmt=(c,x)=>x==null||!isFinite(x)?"\u2013":(c.sign&&x>0?"+":"")+x.toFixed(c.d);
@@ -8814,7 +8816,8 @@ navSync(CUR);
  function paint(){
   const box=$$("labCard");if(!box||!LAST)return;
   const [rows,pool,lf]=LAST,ctx=build(rows,pool,lf);
-  const head=`<div class="labHead"><b>Player lab</b><div class="seg" id="labSeg" role="tablist">${VIEWS.map(([k,l])=>`<button type="button" role="tab" class="${k===LAB.v?"on":""}" data-labv="${k}">${l}</button>`).join("")}</div></div>`;
+  if(!VIEWS.some(x=>x[0]===LAB.v))LAB.v="radar";const gi=grpOf(LAB.v),vn=Object.fromEntries(VIEWS);
+  const head=`<div class="labHead"><b>Player lab</b><div class="seg" id="labGrp" role="tablist" aria-label="Kind of view">${GRPS.map(g=>`<button type="button" role="tab" class="${g[0]===gi?"on":""}" data-labg="${g[0]}">${g[1]}</button>`).join("")}</div></div><div class="seg labSub" id="labSeg" role="tablist" aria-label="View">${GRPS.find(g=>g[0]===gi)[2].map(k=>`<button type="button" role="tab" class="${k===LAB.v?"on":""}" data-labv="${k}">${vn[k]}</button>`).join("")}</div>`;
   let body;
   if(!ctx.sel.length)body=`<p class="labN">Pick one to four players in the Who bar above to see them here.</p>`;
   else if(!ctx.have)body=`<p class="labN">League data has not loaded yet, so ranks and percentiles are not available. It loads in a few seconds; try again.</p>`;
@@ -8822,7 +8825,7 @@ navSync(CUR);
   box.innerHTML=head+body;
  }
  window.labDraw=(rows,pool,lf)=>{LAST=[rows,pool,lf];const box=$$("labCard"),t=$$("stTblCard");if(!box)return;box.style.display=t&&t.style.display==="none"?"none":"";if(box.style.display==="none")return;paint()};
- document.addEventListener("click",e=>{const b=e.target.closest("[data-labv]");if(!b||!b.closest("#labCard"))return;LAB.v=b.dataset.labv;save();paint()});
+ document.addEventListener("click",e=>{const g=e.target.closest("[data-labg]");if(g&&g.closest("#labCard")){const gr=GRPS.find(x=>x[0]===g.dataset.labg);LAB.v=(LAB.lg&&LAB.lg[gr[0]]&&gr[2].includes(LAB.lg[gr[0]]))?LAB.lg[gr[0]]:gr[2][0];save();paint();return}const b=e.target.closest("[data-labv]");if(!b||!b.closest("#labCard"))return;LAB.v=b.dataset.labv;LAB.lg=LAB.lg||{};LAB.lg[grpOf(LAB.v)]=LAB.v;save();paint()});
   document.addEventListener("change",e=>{const m={labM:"m",labAM:"am",labRX:"rx",labRY:"ry",labFM:"fm",labFW:"fw"}[e.target.id];if(m){LAB[m]=e.target.value;save();paint()}});
  window.labState=LAB;
 })();

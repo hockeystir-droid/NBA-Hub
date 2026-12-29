@@ -1,15 +1,16 @@
 const {chromium}=require('playwright');
+const goV=async(p,v)=>{const g=await p.evaluate(v=>labGroupOf(v),v);await p.click(`#labCard [data-labg="${g}"]`);await p.waitForTimeout(150);await p.click(`#labCard [data-labv="${v}"]`)};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
 await p.goto('http://localhost:8765/#stats');await p.evaluate(()=>{try{localStorage.clear()}catch(e){}});await p.reload();await p.waitForTimeout(3000);
-await p.click('#labCard [data-labv="dumb"]');await p.waitForTimeout(500);
+await goV(p,'dumb');await p.waitForTimeout(500);
 await p.locator('#labCard svg circle').first().click({force:true});await p.waitForTimeout(300);
 const tip=()=>p.evaluate(()=>{const t=document.getElementById('chTip');return t&&t.style.display!=='none'?t.innerText:''});
 let t=await tip();
 ok('X1 clicking a chart dot pins the info card with a basketball-terms line',/IN BASKETBALL TERMS/i.test(t)&&/Better than about \d+ of every 100/.test(t),t);
 await p.click('#chTip [data-chex="off"]');await p.waitForTimeout(300);t=await tip();
 ok('X2 the explanation can be switched off and leaves a "What does this mean?" link',!/IN BASKETBALL TERMS/i.test(t)&&/What does this mean/.test(t),t);
-await p.reload();await p.waitForTimeout(3000);await p.click('#labCard [data-labv="dumb"]');await p.waitForTimeout(500);
+await p.reload();await p.waitForTimeout(3000);await goV(p,'dumb');await p.waitForTimeout(500);
 await p.locator('#labCard svg circle').first().click({force:true});await p.waitForTimeout(300);t=await tip();
 ok('X3 that choice is remembered after a reload',/What does this mean/.test(t)&&!/IN BASKETBALL TERMS/i.test(t),t);
 await p.click('#chTip [data-chex="on"]');await p.waitForTimeout(300);t=await tip();

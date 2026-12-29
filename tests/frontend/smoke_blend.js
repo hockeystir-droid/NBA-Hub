@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+const goV=async(p,v)=>{const g=await p.evaluate(v=>labGroupOf(v),v);await p.click(`#labCard [data-labg="${g}"]`);await p.waitForTimeout(150);await p.click(`#labCard [data-labv="${v}"]`)};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
 await p.goto('http://localhost:8765/#shots');await p.evaluate(()=>{try{localStorage.clear()}catch(e){}});await p.reload();await p.waitForTimeout(2500);
@@ -16,7 +17,7 @@ await p.evaluate(()=>{localStorage.removeItem('celticsHub.blend')});await p.relo
 await p.locator('#vgroup button',{hasText:/^When$/}).click();await p.waitForTimeout(300);await view('Quarters');ok('B8 blend slider hides on views without tiles',!(await p.locator('#blendBar').isVisible()));
 // lab shot zones stay crisp
 await p.goto('http://localhost:8765/#stats');await p.waitForTimeout(2500);
-await p.click('#labCard [data-labv="zones"]');await p.waitForTimeout(600);
+await goV(p,'zones');await p.waitForTimeout(600);
 ok('B9 the Player lab shot zones have no blend slider and no blur',await p.locator('#labBl').count()===0&&await p.locator('#labCard filter').count()===0);
 ok('B11 no page errors',errs.length===0,errs.join('|'));
 await b.close();process.exit(f?1:0)})();

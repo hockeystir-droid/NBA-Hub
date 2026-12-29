@@ -1,16 +1,17 @@
 const {chromium}=require('playwright');
+const goV=async(p,v)=>{const g=await p.evaluate(v=>labGroupOf(v),v);await p.click(`#labCard [data-labg="${g}"]`);await p.waitForTimeout(150);await p.click(`#labCard [data-labv="${v}"]`)};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
 await p.goto('http://localhost:8765/#stats');await p.evaluate(()=>{try{localStorage.removeItem('celticsHub.who');localStorage.removeItem('celticsHub.lab')}catch(e){}});await p.reload();await p.waitForTimeout(3000);
 await p.route('**/player/*/profile',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({bio:{},regular:[{season:'2021-22',team:'BOS',age:22,gp:70,min:30,pts:15,reb:5,ast:2,tov:2,ts:55},{season:'2022-23',team:'BOS',age:23,gp:70,min:33,pts:21,reb:6,ast:3,tov:2.5,ts:58},{season:'2023-24',team:'BOS',age:24,gp:70,min:35,pts:26,reb:7,ast:4,tov:2.7,ts:61}]})}));
 ok('L0 the lab opens on the radar with one polygon for one pick',await p.locator('#labCard svg polygon').count()===4+1,await p.locator('#labCard svg polygon').count());
-await p.click('#labCard [data-labv="cards"]');await p.waitForTimeout(400);
+await goV(p,'cards');await p.waitForTimeout(400);
 ok('L1 Player lab sits under the table and shows a card for the picked player',await p.locator('#labCard .labCard1').count()===1&&await p.evaluate(()=>document.getElementById('stTblCard').getBoundingClientRect().top<document.getElementById('labCard').getBoundingClientRect().top));
 ok('L2 the card has ten stat rows with a rank and a percentile bar',await p.locator('#labCard .lcR').count()===10&&(await p.locator('#labCard .lcK').first().innerText()).startsWith('#'),await p.locator('#labCard .lcK').first().innerText());
 // add 2 more players
 for(const i of [0,1]){await p.click('#whoAdd');await p.waitForTimeout(250);await p.locator('#whoDD button[data-di]').first().click();await p.waitForTimeout(500)}
 ok('L3 three picks give three cards',await p.locator('#labCard .labCard1').count()===3,await p.locator('#labCard .labCard1').count());
-const view=async v=>{await p.click(`#labCard [data-labv="${v}"]`);await p.waitForTimeout(500)};
+const view=async v=>{await goV(p,v);await p.waitForTimeout(500)};
 await view('dumb');ok('L4 dumbbell draws a dot per player per stat',await p.locator('#labCard svg circle').count()===30,await p.locator('#labCard svg circle').count());
 await view('fly');ok('L5 butterfly draws two bars per stat',await p.locator('#labCard svg rect').count()===20,await p.locator('#labCard svg rect').count());
 await view('strip');ok('L6 strip shows the whole pool plus the picks',await p.locator('#labCard svg circle').count()>300);
@@ -40,5 +41,10 @@ await p.evaluate(()=>{ST2.sel=[];ST2._whoDirty=true;renderStats()});await p.wait
 ok('L13 no picks shows a hint instead of an error',(await p.locator('#labCard').innerText()).includes('Pick one to four players'));
 await p.evaluate(()=>{ST2.sel=[];location.hash='#stats'});
 await p.evaluate(()=>{document.querySelector('#stViewSel').value='Compare'});
+ok('L13b the lab has five groups, each with its own short row of views',await p.locator('#labGrp button').count()===5&&await p.locator('#labSeg button').count()>=3&&await p.locator('#labSeg button').count()<=4,await p.locator('#labGrp button').count()+' '+await p.locator('#labSeg button').count());
+await p.click('#labCard [data-labg="time"]');await p.waitForTimeout(300);
+ok('L13c picking a group opens one of its views and swaps the second row',await p.evaluate(()=>[...document.querySelectorAll('#labSeg button')].map(b=>b.dataset.labv).join())==='age,form,hot'&&await p.locator('#labSeg .on').count()===1);
+await p.click('#labCard [data-labv="hot"]');await p.click('#labCard [data-labg="snap"]');await p.click('#labCard [data-labg="time"]');await p.waitForTimeout(300);
+ok('L13d going back to a group remembers the view you last used there',await p.evaluate(()=>document.querySelector('#labSeg .on').dataset.labv)==='hot');
 ok('L14 no page errors',errs.length===0,errs.join('|'));
 await b.close();process.exit(f?1:0)})();
