@@ -29,3 +29,7 @@
 - [ ] "Only selected" option on the Stats table; check every chart's hover card.
 - [ ] Sync Home layout across devices; lock the Almanac PDF behind the passcode; extra news sources; customize more pages.
 - [ ] Waiting on you: `python -m scripts.check_contracts BOS` output, Reddit API approval.
+
+## Player lab - still to build
+- [ ] Radar as the default look, career timeline by age, role map, shot zone grid, hot/cold strip, rolling form line
+- [ ] On/off bars, lineup network, trading-card view, small multiples

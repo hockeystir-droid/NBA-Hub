@@ -449,6 +449,16 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .whoChip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:color-mix(in srgb,var(--green) 12%,var(--card));border-radius:999px;padding:4px 6px 4px 10px;font-size:14px;font-weight:700}.whoChip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;line-height:1;padding:0 3px}.whoAddW{position:relative;display:inline-block;min-width:170px}.whoAddW input{border:1px dashed var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;width:100%}.whoAddW .gsRes{min-width:260px}
 .whoN{margin:6px 0 0;font-size:12.5px;color:var(--mute)}.whoM{display:flex;flex-direction:column;gap:3px}tr.whoSel td.pl{box-shadow:inset 3px 0 0 var(--green)}tr.whoSel{background:color-mix(in srgb,var(--green) 8%,transparent)}
 @media (max-width:700px){.gsw{max-width:none;flex-basis:100%;order:5}.whoL select{min-width:0;width:100%}}
+.labHead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.labHead>b{font-size:15px}
+.labN{font-size:12px;color:var(--mute);margin:8px 0 0;line-height:1.45}.labLeg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:0 0 6px}.labLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.labSel{margin:0 0 6px;font-size:12px}.labSel select{width:auto;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.labCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}.labCard1{background:var(--tile);border-radius:12px;padding:10px 12px}
+.lcH{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none;margin-bottom:8px}.lcN{font-weight:800;font-size:14px}.lcH small{color:var(--mute);font-size:11px}
+.lcR{display:grid;grid-template-columns:34px 44px 1fr 34px;gap:6px;align-items:center;font-size:12px;padding:2.5px 0}.lcR b{font-size:11px;color:var(--mute)}.lcV{font-weight:700;text-align:right}.lcK{color:var(--mute);font-size:11px;text-align:right}
+.lcB{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.lcB i{display:block;height:100%;border-radius:4px}
+.simWrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:10px}.simCol{background:var(--tile);border-radius:12px;padding:10px 12px}.simCol>b{display:block;font-size:13px;margin-bottom:6px}
+.simR{display:grid;grid-template-columns:1fr 60px 34px;gap:2px 8px;align-items:center;font-size:12px;color:inherit;text-decoration:none;padding:4px 0;border-top:1px solid var(--line)}.simR em{font-style:normal;font-weight:700;text-align:right}.simS{grid-column:1/-1;color:var(--mute);font-size:11px}
+.simB{height:7px;background:var(--line);border-radius:4px;overflow:hidden}.simB i{display:block;height:100%}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e03131;margin-left:4px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvscore{text-align:center}.lvscore.islive{box-shadow:0 0 0 1px #e0313155}.lvtop{display:flex;gap:12px;justify-content:center;align-items:center}.lvpill{background:#e03131;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.lvpill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}.lvpill.off{background:#555}.lvstat{font-size:18px;font-weight:700}
@@ -707,6 +717,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <div class="stBar"><button type="button" class="vtbtn" id="stSideT" aria-expanded="true">&#9776; Hide controls</button><span class="note" id="stBarTxt" style="margin:0"></span></div>
 <div class="card" id="stTblCard"><div class="note" id="stNote" style="margin:0 0 8px"></div><div class="twrap" id="stTbl"></div>
 <p class="note">Plain numbers by default. To colour cells by percentile (red high, blue low; turnovers reversed), use Shade vs under Table columns &amp; shading. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
+<div class="card" id="labCard"></div>
 <div class="card" id="stGraph"></div>
 <div class="card" id="stScatter"></div>
 <div class="card" id="stCharts" style="display:none"></div>
@@ -2195,7 +2206,7 @@ function renderStats(){
     return `<td class="pbar" title="${ordn(Math.min(99,Math.round(pc*100)))} percentile vs ${lg?"NBA players":"Celtics"}"><i style="width:${w}%;background:${TPAL[Math.round(pc*19)]}"></i><span>${txt}</span></td>`}
    return `<td${bg}>${txt}</td>`}).join("")+`</tr>`;
  }).join("");
- ST2.pids=rows.map(r=>String(r.a.pid));renderScatter(stSel("scatter",rows),pool,lf,rows.length);if(tabT)renderStGraph(rows,pool,lf);if(window.stChartsDraw)stChartsDraw(rows,pool,lf);if(typeof renderStViz==="function")renderStViz(stSel("viz",rows),pool,lf,rows.length);else if($("stViz"))$("stViz").style.display="none";if(window.stGameFill)try{stGameFill()}catch(e){}syncUrl();
+ ST2.pids=rows.map(r=>String(r.a.pid));renderScatter(stSel("scatter",rows),pool,lf,rows.length);if(tabT)renderStGraph(rows,pool,lf);if(window.labDraw)labDraw(rows,pool,lf);if(window.stChartsDraw)stChartsDraw(rows,pool,lf);if(typeof renderStViz==="function")renderStViz(stSel("viz",rows),pool,lf,rows.length);else if($("stViz"))$("stViz").style.display="none";if(window.stGameFill)try{stGameFill()}catch(e){}syncUrl();
  $("stTbl").innerHTML=rows.length?`<table class="st"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`:`<div class="note" style="padding:12px">No players match these filters.</div>`;
 }
 // ---- Stats graph: always on beside the table; follows its sort, filters, mode and the checkboxes ----
@@ -8482,6 +8493,124 @@ navSync(CUR);
   const m=e.target.closest&&e.target.closest("[data-whom]");if(m){ST2.who=m.dataset.whom;apply()}});
  const w=window.renderStats;if(typeof w==="function"&&!w._who){window.renderStats=function(){const r=w.apply(this,arguments);try{render()}catch(e){console.error(e)}return r};window.renderStats._who=1;Object.keys(w).forEach(k=>{window.renderStats[k]=w[k]})}
  window.whoRender=render;window.whoOpenSearch=()=>{if(gs){gs.focus();gs.select()}};
+})();
+</script>
+<script>
+// ---- PLAYER LAB (Stats): ways to look at and compare the players picked in the Who bar
+(()=>{
+ const $$=id=>document.getElementById(id),esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const LM=["pts","reb","ast","stl","blk","tov","fg","tp","ts","efg"];
+ const SIMF=["pts","reb","ast","stl","blk","tov","ts","tp","min"];
+ const PCOL=["#1f9d55","#d9a21b","#3b82d6","#d9534f"];
+ const VIEWS=[["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"]];
+ const KEY="celticsHub.lab";
+ const LAB=Object.assign({v:"cards",m:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:LAB.v,m:LAB.m}))}catch(e){}};
+ const col=k=>COLS.find(c=>c.k===k);
+ const fmt=(c,x)=>x==null||!isFinite(x)?"\u2013":(c.sign&&x>0?"+":"")+x.toFixed(c.d);
+ let LAST=null;
+ function nm(pid,a){let n="";try{n=pInfo(pid).n}catch(e){}return n||(a&&a.name)||(typeof ncGet==="function"&&ncGet(pid))||"#"+pid}
+ function build(rows,pool,lf){
+  const mode=ST2.mode,find=pid=>{let a=null;const r=rows.find(r=>String(r.a.pid)===pid);if(r)return r.a;try{a=LEAGUE.find(x=>String(x.pid)===pid)||NBA_ALL.find(x=>String(x.pid)===pid)}catch(e){}return a};
+  const sel=[];ST2.sel.map(String).forEach(pid=>{const a=find(pid);if(a&&a.gp)sel.push({pid,a,name:nm(pid,a),team:a._lg||a.team?a.team||"BOS":"BOS",color:PCOL[sel.length%4]})});
+  const dist={};COLS.forEach(c=>{dist[c.k]=pool.map(a=>c.f(a,lf(a),mode)).filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b)});
+  const val=(a,k)=>col(k).f(a,lf(a),mode);
+  const bl=(a,x)=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;a[m]<x?l=m+1:h=m}return l},bu=(a,x)=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;a[m]<=x?l=m+1:h=m}return l};
+  const ok=k=>dist[k].length>20;
+  const pct=(k,x)=>{if(x==null||!ok(k))return null;const d=dist[k],p=(bl(d,x)+bu(d,x))/2/d.length;return col(k).low?1-p:p};
+  const rank=(k,x)=>{if(x==null||!ok(k))return null;const d=dist[k];return 1+(col(k).low?bl(d,x):d.length-bu(d,x))};
+  const q=(k,f)=>{const d=dist[k];return d[Math.max(0,Math.min(d.length-1,Math.round(f*(d.length-1))))]};
+  sel.forEach(s=>{s.v={};s.p={};s.r={};COLS.forEach(c=>{const x=val(s.a,c.k);s.v[c.k]=x;s.p[c.k]=pct(c.k,x);s.r[c.k]=rank(c.k,x)})});
+  return{sel,dist,pool,lf,mode,val,pct,rank,q,ok,n:pool.length,have:LM.every(k=>ok(k))}
+ }
+ const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;font-family:inherit" role="img">${inner}</svg>`;
+ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||11}" fill="${o.c||"var(--ink)"}" text-anchor="${o.a||"start"}"${o.w?` font-weight="${o.w}"`:""}>${t}</text>`;
+ const valCol=(c,ctx,x,y)=>`<text x="${x}" y="${y}" font-size="11" font-weight="700">${ctx.sel.map(s=>`<tspan fill="${s.color}" dx="6">${fmt(c,s.v[c.k])}</tspan>`).join("")}</text>`;
+ const legend=ctx=>`<div class="labLeg">${ctx.sel.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)} <small>${esc(s.team)}</small></span>`).join("")}</div>`;
+ const pcFill=p=>p==null?"var(--tile)":TPAL[Math.max(0,Math.min(19,Math.round(p*19)))];
+ // 1. cards
+ function vCards(ctx){
+  return `<div class="labCards">${ctx.sel.map(s=>{
+   const inf=(()=>{try{return pInfo(s.pid)}catch(e){return{}}})();
+   const rowsH=LM.map(k=>{const c=col(k),p=s.p[k],r=s.r[k],w=p==null?0:Math.max(3,Math.round(p*100));
+    return `<div class="lcR" title="${p==null?"":ordn(Math.min(99,Math.round(p*100)))+" percentile of "+ctx.n+" NBA players"}"><b>${c.l}</b><span class="lcV">${fmt(c,s.v[k])}</span><span class="lcB"><i style="width:${w}%;background:${pcFill(p)}"></i></span><span class="lcK">${r==null?"":"#"+r}</span></div>`}).join("");
+   return `<div class="labCard1" style="border-top:3px solid ${s.color}"><a class="lcH" href="#player-${esc(s.pid)}">${avatarHtml(s.pid,s.name,46)}<div><div class="lcN">${esc(s.name)}</div><small>${esc(s.team)}${inf.pos?" \u00b7 "+esc(inf.pos):""} \u00b7 ${s.a.gp} GP \u00b7 ${(s.a.min/s.a.gp).toFixed(1)} MPG</small></div></a>${rowsH}</div>`}).join("")}</div><p class="labN">Bars are percentiles and "#" is the rank among ${ctx.n} NBA players with ${ST2.pool}+ minutes a game (${esc(ST2.mode.toLowerCase())}). Turnovers are reversed, so a high bar is good.</p>`}
+ // 2. dumbbell
+ function vDumb(ctx){
+  const W=820,L=62,R=700,rh=28,H=LM.length*rh+34,x=p=>L+(R-L)*p;
+  let o="";[0,.25,.5,.75,1].forEach(g=>{o+=`<line x1="${x(g)}" x2="${x(g)}" y1="14" y2="${H-18}" stroke="var(--line)" stroke-width="${g===.5?1.6:.8}"/>`+T(x(g),H-4,Math.round(g*100),{a:"middle",s:10,c:"var(--mute)"})});
+  LM.forEach((k,i)=>{const c=col(k),y=22+i*rh,ps=ctx.sel.map(s=>s.p[k]).filter(p=>p!=null);
+   o+=T(L-8,y+4,c.l,{a:"end",w:700,s:12});
+   if(ps.length>1)o+=`<line x1="${x(Math.min(...ps))}" x2="${x(Math.max(...ps))}" y1="${y}" y2="${y}" stroke="var(--mute)" stroke-width="3" stroke-linecap="round" opacity=".5"/>`;
+   ctx.sel.forEach(s=>{if(s.p[k]!=null)o+=`<circle cx="${x(s.p[k])}" cy="${y}" r="6.5" fill="${s.color}" stroke="var(--card)" stroke-width="1.5"><title>${esc(s.name)} \u00b7 ${c.l} ${fmt(c,s.v[k])} \u00b7 ${ordn(Math.min(99,Math.round(s.p[k]*100)))} percentile</title></circle>`});
+   o+=valCol(c,ctx,R+14,y+4)});
+  return legend(ctx)+svg(W,H,o)+`<p class="labN">Each dot is a player's percentile in that stat (0 = worst, 100 = best, vs ${ctx.n} NBA players). The grey line shows the gap between them. Numbers on the right are the actual values.</p>`}
+ // 3. butterfly
+ function vFly(ctx){
+  const A=ctx.sel[0],B=ctx.sel[1]||{name:"NBA median",team:"",color:"#8a8f98",v:Object.fromEntries(COLS.map(c=>[c.k,ctx.ok(c.k)?ctx.q(c.k,.5):null])),p:Object.fromEntries(COLS.map(c=>[c.k,.5]))};
+  const W=820,C=410,rh=30,H=LM.length*rh+50,mx=260;let o=T(C-58,18,esc(A.name),{a:"end",w:800,s:13,c:A.color})+T(C+58,18,esc(B.name),{a:"start",w:800,s:13,c:B.color});
+  LM.forEach((k,i)=>{const c=col(k),y=34+i*rh,pa=A.p[k]==null?0:A.p[k],pb=B.p[k]==null?0:B.p[k],la=Math.max(2,pa*mx),lb=Math.max(2,pb*mx);
+   o+=`<rect x="${C-50-la}" y="${y}" width="${la}" height="20" rx="3" fill="${A.color}" opacity=".85"><title>${esc(A.name)} ${c.l} ${fmt(c,A.v[k])}</title></rect><rect x="${C+50}" y="${y}" width="${lb}" height="20" rx="3" fill="${B.color}" opacity=".85"><title>${esc(B.name)} ${c.l} ${fmt(c,B.v[k])}</title></rect>`+T(C,y+14,c.l,{a:"middle",w:700,s:12})+T(C-54-la,y+14,fmt(c,A.v[k]),{a:"end",s:11,w:700})+T(C+54+lb,y+14,fmt(c,B.v[k]),{a:"start",s:11,w:700})});
+  return svg(W,H,o)+`<p class="labN">Bar length is the percentile among ${ctx.n} NBA players, so a longer bar is better in every row (turnovers reversed). ${ctx.sel.length<2?"Pick a second player in the Who bar to compare two people; for now the right side is the NBA median.":ctx.sel.length>2?"Showing the first two players you picked.":""}</p>`}
+ // 4. percentile strip
+ function vStrip(ctx){
+  const W=820,L=62,R=700,rh=38,H=LM.length*rh+10;let o="";
+  LM.forEach((k,i)=>{const c=col(k),y=20+i*rh,lo=ctx.q(k,.01),hi=ctx.q(k,.99),sp=(hi-lo)||1,x=v=>L+(R-L)*Math.max(0,Math.min(1,(v-lo)/sp));
+   o+=T(L-8,y+4,c.l,{a:"end",w:700,s:12})+`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;
+   ctx.dist[k].forEach((v,j)=>{o+=`<circle cx="${x(v).toFixed(1)}" cy="${(y+((j*37)%13)-6).toFixed(1)}" r="2.3" fill="var(--mute)" opacity=".28"/>`});
+   ctx.sel.forEach(s=>{const v=s.v[k];if(v!=null)o+=`<circle cx="${x(v)}" cy="${y}" r="7" fill="${s.color}" stroke="var(--card)" stroke-width="2"><title>${esc(s.name)} \u00b7 ${c.l} ${fmt(c,v)}</title></circle>`});
+   o+=valCol(c,ctx,R+14,y+4)});
+  return legend(ctx)+svg(W,H,o)+`<p class="labN">Every faint dot is one of the ${ctx.n} NBA players (${ST2.pool}+ MPG), laid out on that stat's own scale. Coloured dots are your picks, so you can see whether they are in the crowd or out on the edge.</p>`}
+ // 5. beeswarm
+ function vSwarm(ctx){
+  const k=LAB.m,c=col(k)||col("pts"),W=820,H=270,L=40,R=780,base=160,d=ctx.dist[c.k],lo=ctx.q(c.k,.01),hi=ctx.q(c.k,.99),sp=(hi-lo)||1,x=v=>L+(R-L)*Math.max(0,Math.min(1,(v-lo)/sp)),r=3.4;
+  const placed=[];let o="";
+  d.forEach(v=>{const px=x(v);let best=0;for(let t=0;t<60;t++){const off=(t%2?1:-1)*Math.ceil(t/2)*r*1.05;let hit=false;for(let j=placed.length-1;j>=0;j--){const p=placed[j];if(px-p[0]>2*r)break;if(Math.hypot(px-p[0],off-p[1])<2*r-.2){hit=true;break}}if(!hit){best=off;break}}
+   placed.push([px,best]);o+=`<circle cx="${px.toFixed(1)}" cy="${(base+best).toFixed(1)}" r="${r}" fill="var(--mute)" opacity=".4"/>`});
+  const ticks=5;for(let i=0;i<=ticks;i++){const v=lo+sp*i/ticks;o+=`<line x1="${x(v)}" x2="${x(v)}" y1="${base+95}" y2="${base+99}" stroke="var(--mute)"/>`+T(x(v),base+112,(c.sign&&v>0?"+":"")+v.toFixed(c.d),{a:"middle",s:10,c:"var(--mute)"})}
+  o+=`<line x1="${L}" x2="${R}" y1="${base+97}" y2="${base+97}" stroke="var(--mute)"/>`;
+  ctx.sel.forEach((s,i)=>{const v=s.v[c.k];if(v==null)return;const px=x(v),ly=26+(i%2)*16;o+=`<line x1="${px}" x2="${px}" y1="${ly+3}" y2="${base-4}" stroke="${s.color}" stroke-width="1.6"/><circle cx="${px}" cy="${base}" r="7" fill="${s.color}" stroke="var(--card)" stroke-width="2"><title>${esc(s.name)} ${c.l} ${fmt(c,v)}</title></circle>`+T(px,ly,esc(s.name.split(" ").slice(-1)[0])+" "+fmt(c,v),{a:px>R-90?"end":px<L+60?"start":"middle",w:800,c:s.color,s:12})});
+  return `<div class="labSel"><label>Stat <select id="labM">${LM.map(m=>`<option value="${m}"${m===c.k?" selected":""}>${col(m).l}</option>`).join("")}</select></label></div>`+svg(W,H,o)+`<p class="labN">One dot per NBA player (${ctx.n} with ${ST2.pool}+ minutes a game), stacked where they overlap. Coloured dots are your picks.</p>`}
+ // 6. similar players + map
+ function vSim(ctx){
+  const pool=ctx.pool.filter(a=>a.gp),F=SIMF;
+  const raw=a=>F.map(k=>ctx.val(a,k));
+  const mu=F.map((k,j)=>{const v=pool.map(a=>raw(a)[j]).filter(x=>x!=null&&isFinite(x));return v.reduce((s,x)=>s+x,0)/Math.max(1,v.length)});
+  const sd=F.map((k,j)=>{const v=pool.map(a=>raw(a)[j]).filter(x=>x!=null&&isFinite(x));return Math.sqrt(v.reduce((s,x)=>s+(x-mu[j])**2,0)/Math.max(1,v.length))||1});
+  const z=a=>raw(a).map((x,j)=>x==null||!isFinite(x)?0:(x-mu[j])/sd[j]);
+  const Z=pool.map(a=>({a,z:z(a)}));
+  const dist=(u,v)=>Math.sqrt(u.reduce((s,x,j)=>s+(x-v[j])**2,0));
+  // PCA by power iteration on the covariance of the pool
+  const n=F.length,cov=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>Z.reduce((s,p)=>s+p.z[i]*p.z[j],0)/Math.max(1,Z.length)));
+  const pc=[];const mulv=(M,v)=>M.map(r=>r.reduce((s,x,j)=>s+x*v[j],0));
+  let M=cov;for(let comp=0;comp<2;comp++){let v=Array.from({length:n},(_,i)=>1+i*.1);for(let it=0;it<80;it++){v=mulv(M,v);const l=Math.hypot(...v)||1;v=v.map(x=>x/l)}const lam=mulv(M,v).reduce((s,x,j)=>s+x*v[j],0);pc.push(v);M=M.map((r,i)=>r.map((x,j)=>x-lam*v[i]*v[j]))}
+  const proj=zz=>[zz.reduce((s,x,j)=>s+x*pc[0][j],0),zz.reduce((s,x,j)=>s+x*pc[1][j],0)];
+  const lists=ctx.sel.map(s=>{const zs=z(s.a);const nb=Z.filter(p=>String(p.a.pid)!==s.pid).map(p=>({a:p.a,d:dist(zs,p.z)})).sort((a,b)=>a.d-b.d).slice(0,6);return{s,nb,zs}});
+  const maxd=Math.max(1,...lists.map(l=>l.nb[l.nb.length-1]?l.nb[l.nb.length-1].d:1))*1.6;
+  const listH=lists.map(l=>`<div class="simCol" style="border-top:3px solid ${l.s.color}"><b>Plays like ${esc(l.s.name)}</b>${l.nb.map(x=>{const sim=Math.max(0,Math.round(100*(1-x.d/ (maxd||1))));return `<a class="simR" href="#player-${esc(x.a.pid)}"><span>${esc(nm(String(x.a.pid),x.a))} <small>${esc(x.a.team||"")}</small></span><span class="simB"><i style="width:${sim}%;background:${l.s.color}"></i></span><em>${sim}%</em><small class="simS">${fmt(col("pts"),ctx.val(x.a,"pts"))} / ${fmt(col("reb"),ctx.val(x.a,"reb"))} / ${fmt(col("ast"),ctx.val(x.a,"ast"))}</small></a>`}).join("")}</div>`).join("");
+  const pts=Z.map(p=>proj(p.z)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),xl=Math.min(...xs),xh=Math.max(...xs),yl=Math.min(...ys),yh=Math.max(...ys);
+  const W=820,H=360,X=v=>30+(W-60)*(v-xl)/((xh-xl)||1),Y=v=>H-24-(H-48)*(v-yl)/((yh-yl)||1);
+  let o=pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6" fill="var(--mute)" opacity=".3"/>`).join("");
+  const lab=[];
+  lists.forEach(l=>{const sp=proj(l.zs);l.nb.slice(0,5).forEach(x=>{const p=proj(z(x.a));o+=`<line x1="${X(sp[0])}" y1="${Y(sp[1])}" x2="${X(p[0])}" y2="${Y(p[1])}" stroke="${l.s.color}" stroke-width="1" opacity=".5"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="none" stroke="${l.s.color}" stroke-width="1.8"/>`;lab.push([X(p[0]),Y(p[1])-8,nm(String(x.a.pid),x.a).split(" ").slice(-1)[0],l.s.color,400])});lab.push([X(sp[0]),Y(sp[1]),l.s.name,l.s.color,800,1])});
+  lists.forEach(l=>{const sp=proj(l.zs);o+=`<circle cx="${X(sp[0])}" cy="${Y(sp[1])}" r="7" fill="${l.s.color}" stroke="var(--card)" stroke-width="2"/>`});
+  lab.forEach(t=>{o+=T(t[0],t[1]-(t[5]?11:0),esc(t[2]),{a:t[0]>W-90?"end":t[0]<70?"start":"middle",s:t[5]?12:10,c:t[3],w:t[4]})});
+  return `<div class="simWrap">${listH}</div>`+svg(W,H,o)+`<p class="labN">Similarity compares ${F.map(k=>col(k).l).join(", ")} (${esc(ST2.mode.toLowerCase())}) against the ${ctx.n} NBA players in the pool. The map squeezes those nine stats into two directions: players close together play alike. Rings are the five closest to each pick. Click a name to open their page.</p>`}
+ const FN={cards:vCards,dumb:vDumb,fly:vFly,strip:vStrip,swarm:vSwarm,sim:vSim};
+ function paint(){
+  const box=$$("labCard");if(!box||!LAST)return;
+  const [rows,pool,lf]=LAST,ctx=build(rows,pool,lf);
+  const head=`<div class="labHead"><b>Player lab</b><div class="seg" id="labSeg" role="tablist">${VIEWS.map(([k,l])=>`<button type="button" role="tab" class="${k===LAB.v?"on":""}" data-labv="${k}">${l}</button>`).join("")}</div></div>`;
+  let body;
+  if(!ctx.sel.length)body=`<p class="labN">Pick one to four players in the Who bar above to see them here.</p>`;
+  else if(!ctx.have)body=`<p class="labN">League data has not loaded yet, so ranks and percentiles are not available. It loads in a few seconds; try again.</p>`;
+  else try{body=FN[LAB.v](ctx)}catch(e){console.error(e);body=`<p class="labN">This view could not be drawn.</p>`}
+  box.innerHTML=head+body;
+ }
+ window.labDraw=(rows,pool,lf)=>{LAST=[rows,pool,lf];const box=$$("labCard"),t=$$("stTblCard");if(!box)return;box.style.display=t&&t.style.display==="none"?"none":"";if(box.style.display==="none")return;paint()};
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-labv]");if(!b||!b.closest("#labCard"))return;LAB.v=b.dataset.labv;save();paint()});
+ document.addEventListener("change",e=>{if(e.target.id==="labM"){LAB.m=e.target.value;save();paint()}});
+ window.labState=LAB;
 })();
 </script>
 </body></html>
