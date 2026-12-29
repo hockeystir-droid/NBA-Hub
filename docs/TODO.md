@@ -31,5 +31,6 @@
 - [ ] Waiting on you: `python -m scripts.check_contracts BOS` output, Reddit API approval.
 
 ## Player lab - still to build
-- [ ] Radar as the default look, career timeline by age, role map, shot zone grid, hot/cold strip, rolling form line
+- [x] Radar, career by age, role map, rolling form, hot/cold (batch 2)
+- [ ] Shot zone grid (needs shot locations for the picked player)
 - [ ] On/off bars, lineup network, trading-card view, small multiples
