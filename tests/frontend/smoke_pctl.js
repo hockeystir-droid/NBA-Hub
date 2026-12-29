@@ -12,6 +12,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await p.goto(BASE + "/#stats"); await p.waitForTimeout(1800);
   const o = await p.evaluate(() => ({ n: LEAGUE.length, nba: NBA_ALL.length, dup: LEAGUE.filter(a => a.pid >= 910000).length - new Set(LEAGUE.filter(a => a.pid >= 910000).map(a => a.pid)).size + NBA_ALL.filter(a => LEAGUE.filter(x => x.pid === a.pid).length > 1).length, tracked: PLAYERS.every(pl => LEAGUE.some(a => String(a.pid) === String(pl.id))) }));
   check("P1 league pool holds every NBA player plus the Celtics, no player counted twice (the seed repeats some Celtics ids across teams itself)", o.n >= 300 && o.dup === 0 && o.tracked, JSON.stringify(o));
+  await p.evaluate(() => document.querySelector('button[data-s="pctl"][data-v="League"]').click()); await p.click('#whoMode [data-whom="team"]'); await p.waitForTimeout(500);
   check("P2 table note says percentiles are vs NBA players with a big pool", /percentiles vs \d{3,} NBA players/.test(await p.evaluate(() => $("stNote").textContent)), await p.evaluate(() => $("stNote").textContent));
   const t = await p.evaluate(() => document.querySelector('#stTbl td[title*="percentile"]')?.title || "");
   check("P3 cell tooltip says vs NBA players", /vs NBA players/.test(t), t);

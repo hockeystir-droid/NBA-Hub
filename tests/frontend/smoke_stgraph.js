@@ -56,11 +56,10 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   const m = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage(); await m.goto(BASE + "/#stats"); await m.waitForTimeout(1500);
   check("G21 phone: graph fits, no sideways scroll", await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector("#stGraph svg").getBoundingClientRect().width > 300));
   const t = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); await t.goto(BASE + "/#stats"); await t.waitForTimeout(1500);
-  await t.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await t.waitForTimeout(300);
-  const top = () => t.evaluate(() => Math.round(document.getElementById("stGraph").getBoundingClientRect().top));
-  check("G22 graph stays in view while scrolling down the table (pinned)", (await top()) >= 0 && (await top()) < 120, await top());
-  await t.click("#stGraph [data-sgpin]"); await t.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await t.waitForTimeout(300);
-  check("G23 Pin button turns it off", (await top()) < 0);
+  const pinned = () => t.evaluate(() => document.getElementById("stGraph").classList.contains("pin"));
+  check("G22 graph sits below the table and is not pinned by default", !(await pinned()) && await t.evaluate(() => document.getElementById("stTblCard").getBoundingClientRect().top < document.getElementById("stGraph").getBoundingClientRect().top));
+  await t.click("#stGraph [data-sgpin]"); await t.waitForTimeout(300);
+  check("G23 Pin button turns pinning on", await pinned());
   const sh = await (await b.newContext({ viewport: { width: 1280, height: 700 } })).newPage(); await sh.goto(BASE + "/#stats"); await sh.waitForTimeout(1500);
   check("G24 short windows never pin (it would cover the table)", await sh.evaluate(() => getComputedStyle(document.getElementById("stGraph")).position !== "sticky"));
   // extras: second stat, highlight sync, PNG

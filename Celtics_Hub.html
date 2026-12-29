@@ -705,9 +705,9 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 </aside>
 <div class="stMain" id="stMain">
 <div class="stBar"><button type="button" class="vtbtn" id="stSideT" aria-expanded="true">&#9776; Hide controls</button><span class="note" id="stBarTxt" style="margin:0"></span></div>
-<div class="card" id="stGraph"></div>
 <div class="card" id="stTblCard"><div class="note" id="stNote" style="margin:0 0 8px"></div><div class="twrap" id="stTbl"></div>
-<p class="note">Shading = percentile (red high, blue low; turnovers reversed). Change what it compares against in More options above. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
+<p class="note">Plain numbers by default. To colour cells by percentile (red high, blue low; turnovers reversed), use Shade vs under Table columns &amp; shading. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
+<div class="card" id="stGraph"></div>
 <div class="card" id="stScatter"></div>
 <div class="card" id="stCharts" style="display:none"></div>
 <div class="card" id="stViz" style="display:none"></div>
@@ -2113,7 +2113,7 @@ function buildSampleLeague(){
    fgm:fga*fgp,fga,fg3m:fg3a*Math.max(.2,Math.min(.5,.35+.05*gauss())),fg3a,ftm:fta*Math.max(.5,Math.min(.95,.77+.08*gauss())),fta,pm:gauss()*2.5,net:gauss()*4}));
  }
 }
-const ST2={game:"",ign:{},onlySel:false,all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:true,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
+const ST2={game:"",ign:{},onlySel:false,all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"Off",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:true,gm:"auto",gm2:"none",off:new Set(),pin:false,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
 const ST_TABS=["Table","Scatter","Compare","Roster","Trends","Impact","Charts","Game log"];
 const ST_GROUPS=[["Players",["Table","Roster"],"Leaders and rosters"],["Side by side",["Compare","Scatter"],"Put players next to each other"],["Over time",["Trends","Charts","Game log"],"Streaks, game logs and charts"],["Impact",["Impact"],"On/off and lineups"]],ST_LAST={};
 const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]],"Game log":[["gbox","Box score"],["gflow","Game flow"],["gwater","Quarters"],["ggrow","Game growth"],["gstat","Game stat charts"]]};
@@ -3846,7 +3846,7 @@ const DL={
  sroll:{get:()=>ST2.tab==="Trends"&&ST2.roll!=="5"?ST2.roll:null,set:v=>{if(!["3","5","10"].includes(v))return false;ST2.roll=v;return true}},
  ssa:{get:()=>ST2.tab==="Compare"&&ST2.sa!=="ts"?ST2.sa:null,set:v=>{if(!COLS.some(c=>c.k===v))return false;ST2.sa=v;return true}},
  ssb:{get:()=>ST2.tab==="Compare"&&ST2.sb!=="pts"?ST2.sb:null,set:v=>{if(!COLS.some(c=>c.k===v))return false;ST2.sb=v;return true}},
- spctl:{get:()=>ST2.pctl!=="League"?ST2.pctl:null,set:v=>{if(!["Off","Team","League"].includes(v))return false;ST2.pctl=v;return true}},
+ spctl:{get:()=>ST2.pctl!=="Off"?ST2.pctl:null,set:v=>{if(!["Off","Team","League"].includes(v))return false;ST2.pctl=v;return true}},
  sshow:{get:()=>ST2.show!=="Values"?ST2.show:null,set:v=>{if(!["Values","Percentiles","Bars"].includes(v))return false;ST2.show=v;return true}},
  spool:{get:()=>ST2.pool!==15?String(ST2.pool):null,set:v=>{const n=parseInt(v);if(![10,15,20].includes(n))return false;ST2.pool=n;return true}},
  spos:{get:()=>ST2.pos!=="All"?ST2.pos:null,set:v=>{if(!["All","G","F","C"].includes(v))return false;ST2.pos=v;return true}},
