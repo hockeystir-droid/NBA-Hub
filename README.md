@@ -327,3 +327,6 @@ Bar chart race (career points or threes; needs each player's saved career totals
 
 ## Stats sidebar
 The Stats page now has a controls sidebar on the left and the graphs in the main pane. View and Chart type are dropdowns, Players & filters (Show as, Position, Starred, Min MPG, My selection / Show all) are below them, and Table columns & shading only appears on the Table view. "Hide controls" / "Show controls" closes and opens it, and the choice is remembered. On a phone the sidebar sits above the graphs. Per-chart controls (the X/Y pickers, chips on Charts, etc.) are still inside their own chart cards.
+
+## Search everywhere and the Stats "Who" bar
+A search box in the top bar (press Cmd/Ctrl+K from any page) finds any player or team and jumps to their page. On Stats, the Who bar at the top picks a team and up to four players. It starts on the Celtics with Tatum (or the team's top scorer if the name is not in the data) and remembers your choice. One player is highlighted in the graph and the table; two to four are compared; "Whole team" removes the highlighting. Players added from other teams show up alongside the chosen team. Other teams use season totals only for now.

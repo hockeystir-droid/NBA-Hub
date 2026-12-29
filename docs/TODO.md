@@ -11,6 +11,10 @@
 
 - [ ] Move the per-chart controls (scatter X/Y, Charts chips, Game log picker) into the Stats sidebar too
 
+- [ ] Game logs and shot charts for players on other teams (Stats Who bar shows season totals only for them)
+- [ ] Player snapshot cards under the Who bar (photo, key stats with league ranks, percentile bars), up to four side by side
+- [ ] Ranks beside table values, and a display setting for per game / per 36 / per 100 plus ranks or percentiles
+
 ## Chart videos (MP4)
 - [x] 1 Comet trail, 2 Breathing shot chart, 3 Age race, 4 Stat skyline (Videos page)
 - [x] 5 Bar chart race (career points or threes)

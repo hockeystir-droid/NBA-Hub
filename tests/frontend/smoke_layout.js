@@ -15,6 +15,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("L3 Filters sheet for Stats has no Table tab", await p.evaluate(() => { CUR = "stats"; fShow("games"); const n = document.querySelectorAll("#fTabs button").length; return n === 0 }));
   await p.click('#fxBar button[data-fx="mode"][data-v="Per 75"]'); await p.waitForTimeout(200);
   check("L4 Show as changes the table", (await txt("#stNote"))[0].length > 0 && await p.evaluate(() => ST2.mode === "Per 75"));
+  await p.click('#whoMode [data-whom="team"]'); await p.waitForTimeout(200);
   await p.click('#fxBar button[data-fx="pos"][data-v="G"]'); await p.waitForTimeout(200);
   check("L5 More options stays open after choosing something", await p.evaluate(() => document.querySelector("details.stmore").open));
   check("L6 position filter applies (guards only)", await p.evaluate(() => [...document.querySelectorAll("#stTbl tbody tr small")].every(s => s.textContent.trim() === "G")));

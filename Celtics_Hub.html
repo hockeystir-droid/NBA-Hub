@@ -442,6 +442,13 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .stSide .card{border:0;box-shadow:none;background:none;padding:0;margin:0}.stSide .stctl .frow{flex-direction:column;align-items:flex-start;gap:4px}.stSide details.stmore>summary{font-size:13px}
 .stBar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
 @media (max-width:900px){.stLay{grid-template-columns:minmax(0,1fr)}.stSide{position:static;max-height:none}}
+.top{flex-wrap:wrap}.gsw{position:relative;flex:1 1 220px;max-width:340px;margin-left:auto}.gsw input{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 44px 7px 14px;font:inherit;font-size:14px}.gsK{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 5px;pointer-events:none}
+.gsRes{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:360px;overflow:auto;padding:4px}.gsRes[hidden]{display:none}.gsRes button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}.gsRes button.on,.gsRes button:hover{background:var(--tile)}.gsRes small{color:var(--mute);margin-left:auto}.gsRes .gsH{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:6px 10px 2px}
+.whoBar{margin-top:10px;padding:10px 14px}.whoRow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}.whoL{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.whoL select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;text-transform:none;letter-spacing:0;min-width:210px}
+.whoPl{display:flex;flex-direction:column;gap:3px;flex:1 1 280px;min-width:0}.whoCap{font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.whoCap small{font-weight:400;text-transform:none;letter-spacing:0}.whoPl{position:relative}.whoChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.whoChip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:color-mix(in srgb,var(--green) 12%,var(--card));border-radius:999px;padding:4px 6px 4px 10px;font-size:14px;font-weight:700}.whoChip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;line-height:1;padding:0 3px}.whoAddW{position:relative;display:inline-block;min-width:170px}.whoAddW input{border:1px dashed var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;width:100%}.whoAddW .gsRes{min-width:260px}
+.whoN{margin:6px 0 0;font-size:12.5px;color:var(--mute)}.whoM{display:flex;flex-direction:column;gap:3px}tr.whoSel td.pl{box-shadow:inset 3px 0 0 var(--green)}tr.whoSel{background:color-mix(in srgb,var(--green) 8%,transparent)}
+@media (max-width:700px){.gsw{max-width:none;flex-basis:100%;order:5}.whoL select{min-width:0;width:100%}}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e03131;margin-left:4px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvscore{text-align:center}.lvscore.islive{box-shadow:0 0 0 1px #e0313155}.lvtop{display:flex;gap:12px;justify-content:center;align-items:center}.lvpill{background:#e03131;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.lvpill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}.lvpill.off{background:#555}.lvstat{font-size:18px;font-weight:700}
@@ -584,7 +591,7 @@ details.noteD{margin:8px 0;border:1px solid var(--line);border-radius:10px;backg
 .csCtl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}.csCtl .lnk.on{background:var(--green);color:#fff;border-color:var(--green)}.csZ{margin-left:auto;display:flex;gap:4px}.csBar{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.csBar input{flex:1}.csBar b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
 </style><!--celtics-api--><script>(function(){try{var q=new URLSearchParams(location.search).get("api"),k="celticsHub.api";if(q!==null){if(q==="")localStorage.removeItem(k);else localStorage.setItem(k,q)}
 var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https?:\/\//.test(v)?v.replace(/\/+$/,""):""}catch(e){window.CELTICS_API=window.CELTICS_API||""}})()</script><script>(function(){try{var p=localStorage.getItem("celticsHub.theme")||"auto",d=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.setAttribute("data-theme",p==="light"||p==="dark"?p:(d?"dark":"light"))}catch(e){}})()</script></head><body><main>
-<div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><button type="button" class="vtbtn" id="themeBtn"></button></div>
+<div class="top"><h1><span id="topLogo">☘</span> Celtics Hub</h1><span class="badge">SAMPLE DATA</span><div class="gsw"><input type="search" id="gSearch" placeholder="Search players or teams" autocomplete="off" aria-label="Search players or teams" aria-controls="gsRes"><kbd class="gsK" aria-hidden="true">⌘K</kbd><div class="gsRes" id="gsRes" role="listbox" hidden></div></div><button type="button" class="vtbtn" id="themeBtn"></button></div>
 <div class="navwrap"><div class="tabs" id="nav" style="margin:10px 0 4px"><button data-r="home">Home</button><button data-r="league">League</button><button data-r="stats">Stats</button><button data-r="games">Games</button><button data-r="videos">Videos</button><button data-r="live" id="navLive">Live <i id="navLiveDot" class="lvdot" style="display:none"></i></button><button data-r="starred" id="navStar"><span aria-hidden="true">&#9733;</span> Starred <b id="starCount" class="starcount"></b></button><button type="button" id="navTeams" class="navdd" aria-haspopup="true" aria-expanded="false" aria-controls="teamMenu">Teams <span aria-hidden="true">&#9662;</span></button><button type="button" data-r="admin" id="navAdmin" class="navgear" title="Admin: sync passcode, Reddit sign-in, diagnostics" aria-label="Admin"><span aria-hidden="true">&#9881;</span><span class="navgl"> Admin</span></button></div>
 <div class="tmenu" id="teamMenu" role="menu" aria-label="Teams" hidden></div>
 <div class="tabs subnav" id="subNav" role="tablist" aria-label="Stats sections" style="display:none"><button data-r="stats">Stats</button><button data-r="shots">Shot charts</button><button data-r="lineups">Lineups</button><button data-r="compare">Head to head</button></div><div class="fxBar" id="fxBar" style="display:none" aria-label="Filters shared by the Stats pages"></div></div>
@@ -684,6 +691,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
+<div class="card whoBar" id="whoBar"><div class="whoRow"><label class="whoL"><span>Team</span><select id="whoTeam" aria-label="Team"></select></label><div class="whoPl"><span class="whoCap">Players <small>(up to 4)</small></span><div class="whoChips" id="whoChips"></div><div class="whoAddW"><input type="search" id="whoAdd" placeholder="+ add player" autocomplete="off" aria-label="Add a player"><div class="gsRes whoDD" id="whoDD" role="listbox" hidden></div></div></div><div class="whoM"><span class="whoCap">Focus</span><div class="seg" id="whoMode"></div></div></div><div class="whoN" id="whoNote"></div></div>
 <div class="stLay" id="stLay">
 <aside class="stSide" id="stSide" aria-label="Stats controls">
  <div class="sdHd"><b>Controls</b><button type="button" class="sdX" id="stSideX" aria-label="Hide controls" title="Hide controls">&#8249;</button></div>
@@ -2145,8 +2153,9 @@ function renderStats(){
   const a=agg[r.pid]=agg[r.pid]||Object.assign({pid:r.pid,gp:0},...KEYS.map(k=>({[k]:0})));
   a.gp++;KEYS.forEach(k=>a[k]+=r[k]||0);
  });
- Object.values(agg).forEach(a=>{const o=ooPlayerAll(a.pid,true);a.net=o.net;a.diff=o.diff;a.q=o.on.qf});
- let rows=Object.values(agg).filter(a=>(ST2.pos==="All"||String(pInfo(a.pid).pos||"?")[0]===ST2.pos)&&a.min/a.gp>=ST2.min&&(ST2.star!=="Starred"||STAR.has(String(a.pid)))).map(a=>{
+ if(window.whoPrep)whoPrep(agg);
+ Object.values(agg).forEach(a=>{if(a._lg)return;const o=ooPlayerAll(a.pid,true);a.net=o.net;a.diff=o.diff;a.q=o.on.qf});
+ let rows=Object.values(agg).filter(a=>(window.whoSelHas&&whoSelHas(a.pid))||((ST2.pos==="All"||String(pInfo(a.pid).pos||"?")[0]===ST2.pos)&&a.min/a.gp>=ST2.min&&(ST2.star!=="Starred"||STAR.has(String(a.pid))))).map(a=>{
   const f=modeF(a,ST2.mode),v={},p={};
   COLS.forEach(c=>v[c.k]=c.f(a,f,ST2.mode));return{a,v,p,pl:{}};
  });
@@ -2162,6 +2171,7 @@ function renderStats(){
   });
  });
  rows.sort((x,y)=>{if(ST2.sort==="name")return String(pInfo(x.a.pid).n||"").localeCompare(String(pInfo(y.a.pid).n||""))*ST2.dir;const a=x.v[ST2.sort],b=y.v[ST2.sort];if(a==null)return 1;if(b==null)return -1;return(a-b)*ST2.dir});
+ if(window.whoAfter)whoAfter(rows);
  const chip=(key,items,cur)=>items.map(t=>`<button type="button" class="${t===cur?"on":""}" data-s="${key}" data-v="${t}">${t}</button>`).join("");
  const tabT=ST2.tab==="Table"||ST2.all;
  const more=(tabT?`<div class="fsec">Shading</div>
@@ -2177,7 +2187,7 @@ function renderStats(){
  const head=`<th class="pl${ST2.sort==="name"?" on":""}" data-k="name">Player${ST2.sort==="name"?(ST2.dir<0?" \u25BE":" \u25B4"):""}</th>`+visCols().map(c=>`<th data-k="${c.k}" class="${ST2.sort===c.k?"on":""}">${c.l}${ST2.sort===c.k?(ST2.dir<0?" ▾":" ▴"):""}</th>`).join("");
  const body=rows.map((r,i)=>{
   const inf=pInfo(r.a.pid);
-  return `<tr data-pid="${eh(r.a.pid)}"><td class="pl"><input type="checkbox" class="stsel" data-pid="${eh(r.a.pid)}"${ST2.off.has(String(r.a.pid))?"":" checked"} aria-label="Show ${eh(inf.n||"player")} in the graph" title="Show in graph"><span class="rk">${i+1}</span><span class="thumb">${avatarHtml(r.a.pid,inf.n,32)}</span>${eh(inf.n||"#"+r.a.pid)}${mvpTag(r.a.pid)}<small>${eh(inf.pos||"")}</small>${starBtn(r.a.pid,inf.n)}</td>`+visCols().map(c=>{
+  return `<tr data-pid="${eh(r.a.pid)}"${window.whoSelHas&&whoSelHas(r.a.pid)?' class="whoSel"':""}><td class="pl"><input type="checkbox" class="stsel" data-pid="${eh(r.a.pid)}"${ST2.off.has(String(r.a.pid))?"":" checked"} aria-label="Show ${eh(inf.n||"player")} in the graph" title="Show in graph"><span class="rk">${i+1}</span><span class="thumb">${avatarHtml(r.a.pid,inf.n,32)}</span>${eh(inf.n||"#"+r.a.pid)}${mvpTag(r.a.pid)}<small>${eh(inf.pos||"")}</small>${starBtn(r.a.pid,inf.n)}</td>`+visCols().map(c=>{
    const x=r.v[c.k],lg=ST2.pctl==="League"&&r.pl[c.k]!=null,pc=ST2.pctl==="Off"?null:(ST2.pctl==="League"&&r.pl[c.k]!=null?r.pl[c.k]:r.p[c.k]);
    const on=pc!=null&&c.k!=="gp",bg=on?` style="background:${TPAL[Math.round(pc*19)].replace("rgb(","rgba(").replace(")",",.5)")}" title="${ordn(Math.min(99,Math.round(pc*100)))} percentile vs ${lg?"NBA players":"Celtics"}"`:"";
    const txt=x==null?"–":ST2.show==="Percentiles"&&on?String(Math.min(99,Math.round(pc*100))):(c.sign&&x>0?"+":"")+x.toFixed(c.d);
@@ -6951,7 +6961,7 @@ try{const w=+localStorage.getItem("celticsHub.hcw");if([10,15,25].includes(w))HC
   if(stats){
    h+=seg("pos",["All","G","F","C"],ST2.pos,"Position")+seg("star",["All","Starred"],ST2.star,"Show")+seg("min",["Any","10+","20+","25+"],ST2.min?ST2.min+"+":"Any","Min MPG");
    const tot=(typeof STAT_ROWS!=="undefined"&&STAT_ROWS.length)||0,off=ST2.off.size;
-   h+=`<div class="fxg"><span>Players</span><div class="seg"><button type="button" class="${ST2.ign.all?"":"on"}" data-fx="sel" data-v="mine">My selection${off?" ("+off+" hidden)":""}</button><button type="button" class="${ST2.ign.all?"on":""}" data-fx="sel" data-v="all">Show all</button></div></div>`}
+   h+=`<div class="fxg"><span>Graph shows</span><div class="seg"><button type="button" class="${ST2.ign.all?"":"on"}" data-fx="sel" data-v="mine">My selection${off?" ("+off+" hidden)":""}</button><button type="button" class="${ST2.ign.all?"on":""}" data-fx="sel" data-v="all">Show all</button></div></div>`}
   bar.innerHTML=h;bar.style.display=""}
  window.fxRender=render;
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#fxBar button[data-fx]");if(!b)return;
@@ -7274,7 +7284,7 @@ var CS={game:"",t:0,play:false,speed:5,trails:true,follow:false,vb:null,d:[],fl:
  let st={cards:{},order:{}};try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.cards)st=v}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const counters={};let dragEl=null;
- const eligible=c=>{if(c.closest("#lbOv,#tmOv,#gameView,#homeView,#stSide,.card .card")||(c.parentElement&&c.parentElement.classList.contains("split")))return false;const p=c.parentElement;if(!p)return false;const d=getComputedStyle(p).display;return d!=="grid"&&d!=="flex"&&d!=="inline-grid"&&d!=="inline-flex"};
+ const eligible=c=>{if(c.closest("#lbOv,#tmOv,#gameView,#homeView,#stSide,#whoBar,.card .card")||(c.parentElement&&c.parentElement.classList.contains("split")))return false;const p=c.parentElement;if(!p)return false;const d=getComputedStyle(p).display;return d!=="grid"&&d!=="flex"&&d!=="inline-grid"&&d!=="inline-flex"};
  const keyOf=c=>c.dataset.ckey;
  const title=c=>{const l=c.querySelector(".lbl,h2,h3,b");let t=l?l.textContent.trim():"";if(!t)t=(c.id||"").replace(/Card$/,"").replace(/([A-Z])/g," $1").trim();return(t||"Section").slice(0,48)};
  const apply=c=>{const s=st.cards[keyOf(c)]||{};c.classList.toggle("cardCol",!!s.col);c.style.maxWidth=s.w&&s.w<100?s.w+"%":"";c.style.marginRight=s.w&&s.w<100?"auto":"";
@@ -8381,6 +8391,97 @@ navSync(CUR);
  setInterval(()=>{try{dock()}catch(e){}},700);
  apply();try{sync();dock()}catch(e){}
  window.stSideSync=()=>{sync();dock();apply()};
+})();
+</script>
+<script>
+// ---- GLOBAL SEARCH (every page) and the STATS "WHO" BAR: pick a team and up to four players, Celtics + Tatum to start
+(()=>{
+ const $$=id=>document.getElementById(id),esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const TEAMS={ATL:"Atlanta Hawks",BOS:"Boston Celtics",BKN:"Brooklyn Nets",CHA:"Charlotte Hornets",CHI:"Chicago Bulls",CLE:"Cleveland Cavaliers",DAL:"Dallas Mavericks",DEN:"Denver Nuggets",DET:"Detroit Pistons",GSW:"Golden State Warriors",HOU:"Houston Rockets",IND:"Indiana Pacers",LAC:"LA Clippers",LAL:"Los Angeles Lakers",MEM:"Memphis Grizzlies",MIA:"Miami Heat",MIL:"Milwaukee Bucks",MIN:"Minnesota Timberwolves",NOP:"New Orleans Pelicans",NYK:"New York Knicks",OKC:"Oklahoma City Thunder",ORL:"Orlando Magic",PHI:"Philadelphia 76ers",PHX:"Phoenix Suns",POR:"Portland Trail Blazers",SAC:"Sacramento Kings",SAS:"San Antonio Spurs",TOR:"Toronto Raptors",UTA:"Utah Jazz",WAS:"Washington Wizards"};
+ const KEY="celticsHub.who";
+ let memo={n:-1,list:[]};
+ function everyone(){
+  const n=(typeof LEAGUE!=="undefined"?LEAGUE.length:0)+(typeof NBA_ALL!=="undefined"?NBA_ALL.length:0)+(typeof PLAYERS!=="undefined"?PLAYERS.length:0)+(typeof OPP_PLAYERS!=="undefined"?OPP_PLAYERS.length:0);
+  if(memo.n===n)return memo.list;
+  const m=new Map(),add=(pid,name,team,min)=>{if(pid==null||!name)return;const k=String(pid),o=m.get(k);if(!o)m.set(k,{pid:k,name:String(name),team:team||"",min:min||0});else{if(!o.team&&team)o.team=team;o.min=Math.max(o.min,min||0)}};
+  try{PLAYERS.forEach(p=>add(p.id,p.n,"BOS",9999))}catch(e){}
+  try{LEAGUE.forEach(a=>add(a.pid,a.name,a.team,a.min))}catch(e){}
+  try{NBA_ALL.forEach(a=>add(a.pid,a.name,a.team,a.min))}catch(e){}
+  try{OPP_PLAYERS.forEach(p=>add(p.id,p.n,p.team,0))}catch(e){}
+  memo={n,list:[...m.values()]};return memo.list}
+ function findP(q,team,limit){
+  const t=q.trim().toLowerCase().split(/\s+/).filter(Boolean),all=everyone();
+  let r=all;
+  if(t.length)r=all.filter(p=>{const nm=p.name.toLowerCase();return t.every(x=>nm.includes(x)||(p.team||"").toLowerCase()===x)});
+  else if(team)r=all.filter(p=>p.team===team);
+  const sc=p=>{const nm=p.name.toLowerCase(),parts=nm.split(" ");let s=0;if(t.length&&(nm.startsWith(t[0])||parts.some(w=>w.startsWith(t[0]))))s+=5;if(team&&p.team===team)s+=3;return s*1e6+p.min};
+  return r.sort((a,b)=>sc(b)-sc(a)).slice(0,limit||8)}
+ const nameOf=pid=>{const o=everyone().find(p=>p.pid===String(pid));return o?o.name:(typeof ncGet==="function"&&ncGet(pid))||"#"+pid};
+ const teamOf=pid=>{const o=everyone().find(p=>p.pid===String(pid));return o?o.team:""};
+ // ---- global search box
+ const gs=$$("gSearch"),gr=$$("gsRes");let gi=-1,gitems=[];
+ function gsShow(){
+  const q=gs.value.trim();if(!q){gr.hidden=true;return}
+  const ql=q.toLowerCase(),tm=Object.entries(TEAMS).filter(([a,n])=>a.toLowerCase()===ql||n.toLowerCase().includes(ql)).slice(0,3),pl=findP(q,"",8);
+  gitems=tm.map(([a,n])=>({t:"team",a,label:n})).concat(pl.map(p=>({t:"player",pid:p.pid,label:p.name,team:p.team})));
+  gr.innerHTML=gitems.length?(tm.length?'<div class="gsH">Teams</div>':"")+gitems.map((x,i)=>x.t==="team"?`<button type="button" role="option" data-gi="${i}">${esc(x.label)}<small>${x.a}</small></button>`:(i===tm.length&&pl.length?'<div class="gsH">Players</div>':"")+`<button type="button" role="option" data-gi="${i}">${esc(x.label)}<small>${esc(x.team)}</small></button>`).join(""):'<div class="gsH">No match</div>';
+  gi=-1;gr.hidden=false}
+ function gsGo(x){if(!x)return;gr.hidden=true;gs.value="";gs.blur();location.hash=x.t==="team"?"team-"+x.a:"player-"+x.pid}
+ function gsMark(){gr.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===gi));const b=gr.querySelectorAll("button")[gi];if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"})}
+ if(gs){gs.addEventListener("input",gsShow);gs.addEventListener("focus",gsShow);
+  gs.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){gi=Math.min(gitems.length-1,gi+1);gsMark();e.preventDefault()}else if(e.key==="ArrowUp"){gi=Math.max(0,gi-1);gsMark();e.preventDefault()}else if(e.key==="Enter"){gsGo(gitems[gi>=0?gi:0])}else if(e.key==="Escape"){gr.hidden=true;gs.blur()}});
+  gr.addEventListener("mousedown",e=>{const b=e.target.closest("button[data-gi]");if(b){e.preventDefault();gsGo(gitems[+b.dataset.gi])}})}
+ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(gs){gs.focus();gs.select()}}});
+ document.addEventListener("click",e=>{if(!e.target.closest(".gsw"))gr&&(gr.hidden=true);if(!e.target.closest(".whoAddW")){const d=$$("whoDD");if(d)d.hidden=true}});
+ // ---- who bar
+ let init=false;
+ function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.team&&TEAMS[v.team]){ST2.team=v.team;ST2.sel=(v.sel||[]).map(String).slice(0,4);ST2.who=v.who==="team"?"team":"sel";ST2._whoInit=true}}catch(e){}}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify({team:ST2.team,sel:ST2.sel,who:ST2.who}))}catch(e){}}
+ function topOf(team){
+  const pool=everyone().filter(p=>p.team===team);
+  if(team==="BOS"){const t=pool.find(p=>/tatum/i.test(p.name));if(t)return t.pid}
+  let best=null,bp=-1;
+  try{const by={};STAT_ROWS.forEach(r=>{if(team==="BOS"&&r.min>0){const o=by[r.pid]=by[r.pid]||{p:0,g:0};o.p+=r.pts;o.g++}});Object.entries(by).forEach(([pid,o])=>{if(o.p/o.g>bp){bp=o.p/o.g;best=pid}})}catch(e){}
+  if(team!=="BOS"||best==null){bp=-1;try{LEAGUE.filter(a=>a.team===team&&a.gp).forEach(a=>{const v=a.pts/a.gp;if(v>bp){bp=v;best=String(a.pid)}})}catch(e){}}
+  return best}
+ ST2.team="BOS";ST2.sel=[];ST2.who="sel";ST2._whoDirty=true;load();
+ window.whoSelHas=pid=>ST2.who==="sel"&&ST2.sel.includes(String(pid));
+ window.whoPrep=agg=>{
+  if(!init){init=true;if(!ST2._whoInit){const t=topOf(ST2.team);if(t)ST2.sel=[t];ST2._whoInit=true}}
+  const src=a=>({...a,_lg:true});
+  if(ST2.team!=="BOS"){Object.keys(agg).forEach(k=>delete agg[k]);try{LEAGUE.filter(a=>a.team===ST2.team&&a.gp).forEach(a=>{agg[a.pid]=src(a)})}catch(e){}}
+  ST2.sel.forEach(pid=>{if(agg[pid])return;let a=null;try{a=LEAGUE.find(x=>String(x.pid)===String(pid))||NBA_ALL.find(x=>String(x.pid)===String(pid))}catch(e){}if(a&&a.gp)agg[a.pid]=src(a)})};
+ window.whoAfter=rows=>{
+  if(!ST2._whoDirty)return;ST2._whoDirty=false;
+  const sel=ST2.who==="sel"?ST2.sel:[],pids=rows.map(r=>String(r.a.pid));
+  if(sel.length===1){ST2.off=new Set();ST2.hl=sel[0]}
+  else if(sel.length>1){ST2.off=new Set(pids.filter(p=>!sel.includes(p)));ST2.hl=null}
+  else{ST2.off=new Set();ST2.hl=null}
+  ST2.pick=sel.length>1?sel.slice():[]};
+ function render(){
+  const ts=$$("whoTeam");if(!ts)return;
+  if(!ts.options.length)ts.innerHTML=Object.entries(TEAMS).sort((a,b)=>a[1].localeCompare(b[1])).map(([a,n])=>`<option value="${a}">${n}</option>`).join("");
+  if(ts.value!==ST2.team)ts.value=ST2.team;
+  $$("whoChips").innerHTML=ST2.sel.length?ST2.sel.map(p=>`<span class="whoChip">${esc(nameOf(p))}<small style="color:var(--mute);font-weight:400">${esc(teamOf(p))}</small><button type="button" data-whorm="${esc(p)}" aria-label="Remove ${esc(nameOf(p))}">\u00d7</button></span>`).join(""):'<span class="note" style="margin:0">No one picked: showing the whole team</span>';
+  $$("whoMode").innerHTML=[["sel","Selected"],["team","Whole team"]].map(([k,l])=>`<button type="button" class="${ST2.who===k?"on":""}" data-whom="${k}">${l}</button>`).join("");
+  $$("whoAdd").disabled=ST2.sel.length>=4;$$("whoAdd").placeholder=ST2.sel.length>=4?"4 players is the most":"+ add player";
+  const n=$$("whoNote");if(n)n.textContent=ST2.team==="BOS"?"":"Season totals for "+TEAMS[ST2.team]+". Game logs, lineups and shot charts are Celtics-only for now.";
+  if(n)n.style.display=ST2.team==="BOS"?"none":"";
+ }
+ function apply(){ST2._whoDirty=true;save();if(typeof renderStats==="function")renderStats();else render()}
+ const dd=$$("whoDD"),ad=$$("whoAdd");let ditems=[];
+ function ddShow(){const q=ad.value;ditems=findP(q,ST2.team,8).filter(p=>!ST2.sel.includes(p.pid));
+  dd.innerHTML=ditems.length?(q.trim()?"":`<div class="gsH">${esc(TEAMS[ST2.team])}</div>`)+ditems.map((p,i)=>`<button type="button" role="option" data-di="${i}">${esc(p.name)}<small>${esc(p.team)}</small></button>`).join(""):'<div class="gsH">No match</div>';dd.hidden=false}
+ if(ad){ad.addEventListener("focus",ddShow);ad.addEventListener("input",ddShow);
+  ad.addEventListener("keydown",e=>{if(e.key==="Enter"&&ditems[0]){addP(ditems[0].pid);e.preventDefault()}else if(e.key==="Escape")dd.hidden=true});
+  dd.addEventListener("mousedown",e=>{const b=e.target.closest("button[data-di]");if(b){e.preventDefault();addP(ditems[+b.dataset.di].pid)}})}
+ function addP(pid){if(ST2.sel.length>=4||ST2.sel.includes(String(pid)))return;ST2.sel.push(String(pid));ST2.who="sel";ad.value="";dd.hidden=true;ad.blur();apply()}
+ document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("#whoTeam");if(!t)return;ST2.team=t.value;const top=topOf(ST2.team);ST2.sel=top?[top]:[];ST2.who="sel";apply()});
+ document.addEventListener("click",e=>{
+  const rm=e.target.closest&&e.target.closest("[data-whorm]");if(rm){ST2.sel=ST2.sel.filter(p=>p!==rm.dataset.whorm);apply();return}
+  const m=e.target.closest&&e.target.closest("[data-whom]");if(m){ST2.who=m.dataset.whom;apply()}});
+ const w=window.renderStats;if(typeof w==="function"&&!w._who){window.renderStats=function(){const r=w.apply(this,arguments);try{render()}catch(e){console.error(e)}return r};window.renderStats._who=1;Object.keys(w).forEach(k=>{window.renderStats[k]=w[k]})}
+ window.whoRender=render;window.whoOpenSearch=()=>{if(gs){gs.focus();gs.select()}};
 })();
 </script>
 </body></html>
