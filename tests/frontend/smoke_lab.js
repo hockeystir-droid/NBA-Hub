@@ -29,6 +29,11 @@ await view('age');await p.waitForTimeout(700);ok('L11e career by age draws one l
 await view('form');ok('L11f rolling form draws a line per player and the stat picker works',await p.locator('#labCard svg polyline').count()===3&&await p.locator('#labFM').count()===1,await p.locator('#labCard svg polyline').count()+' '+(await p.locator('#labCard').innerText()).slice(-150));
 await p.selectOption('#labFW','10');await p.waitForTimeout(300);ok('L11g window change redraws',await p.evaluate(()=>document.getElementById('labFW').value)==='10');
 await view('hot');ok('L11h hot/cold draws a row of cells per player',await p.locator('#labCard svg rect').count()>=3*5,await p.locator('#labCard svg rect').count());
+await view('zones');ok('L11i shot zones draw a court per Celtics pick with ten zones',await p.locator('#labCard .zoneC').count()===3&&await p.locator('#labCard .zoneC svg polygon').count()===27,await p.locator('#labCard .zoneC svg polygon').count()+' '+(await p.locator('#labCard').innerText()).slice(-160));
+await view('onoff');ok('L11j on/off draws a bar per player and highlights the picks',await p.locator('#labCard svg rect').count()>=5,await p.locator('#labCard svg rect').count()+' '+(await p.locator('#labCard').innerText()).slice(-120));
+await view('net');ok('L11k lineup network draws ten nodes and the pair lines',await p.locator('#labCard svg circle').count()===10&&await p.locator('#labCard svg line').count()>=10,await p.locator('#labCard svg circle').count()+' '+await p.locator('#labCard svg line').count());
+await view('card');ok('L11l a trading card per pick with a 0-99 overall',await p.locator('#labCard .tc').count()===3&&/^\d{1,2}$/.test((await p.locator('#labCard .tcO').first().innerText()).split('\n')[0]));
+await view('multi');ok('L11m small multiples show a shape per player and outline the picks',await p.locator('#labCard .sm').count()>=8&&await p.locator('#labCard .sm.on').count()===3,await p.locator('#labCard .sm').count()+' '+await p.locator('#labCard .sm.on').count());
 await p.evaluate(()=>{ST2.sel=ST2.sel.slice(0,1);ST2._whoDirty=true;renderStats()});await view('fly');
 ok('L12 one pick: butterfly compares to the NBA median',(await p.locator('#labCard').innerText()).includes('NBA median'));
 await p.evaluate(()=>{ST2.sel=[];ST2._whoDirty=true;renderStats()});await p.waitForTimeout(300);

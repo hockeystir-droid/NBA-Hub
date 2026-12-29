@@ -333,3 +333,5 @@ A search box in the top bar (press Cmd/Ctrl+K from any page) finds any player or
 
 ## Player lab (Stats)
 Under the players table, the Player lab shows the players picked in the Who bar six ways: snapshot cards (stats, league rank and percentile bars), a dumbbell chart, a butterfly chart for two players, a percentile strip showing every NBA player on each stat, a beeswarm for one stat, and similar players with a map. A second set adds a radar (the default), career stats by age, a role map (any stat against any stat), rolling form, and a hot/cold strip. Rolling form and hot/cold use game logs, so they work for Celtics players only for now. Percentiles and ranks compare against NBA players with 15+ minutes a game (changeable under "League pool").
+
+The lab also has shot zones (FG% by court zone against the Celtics average), on/off bars for the whole roster, a lineup network of the top ten players, trading cards with a 0-99 overall rating, and small multiples (one mini radar per player on the list). Shot zones, on/off and the lineup network are Celtics-only for now.

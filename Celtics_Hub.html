@@ -459,6 +459,15 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .simWrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:10px}.simCol{background:var(--tile);border-radius:12px;padding:10px 12px}.simCol>b{display:block;font-size:13px;margin-bottom:6px}
 .simR{display:grid;grid-template-columns:1fr 60px 34px;gap:2px 8px;align-items:center;font-size:12px;color:inherit;text-decoration:none;padding:4px 0;border-top:1px solid var(--line)}.simR em{font-style:normal;font-weight:700;text-align:right}.simS{grid-column:1/-1;color:var(--mute);font-size:11px}
 .simB{height:7px;background:var(--line);border-radius:4px;overflow:hidden}.simB i{display:block;height:100%}
+.zoneG{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}.zoneC{background:var(--tile);border-radius:12px;padding:8px 10px}
+.tcG{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,230px));gap:14px;justify-content:center}
+.tc{display:block;border-radius:16px;padding:10px 12px 12px;color:#1a1a1a;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);border:3px solid rgba(255,255,255,.55);position:relative;overflow:hidden}
+.tc.t1{background:linear-gradient(145deg,#e0b48a,#a8703f)}.tc.t2{background:linear-gradient(145deg,#f1f3f6,#aab3bf)}.tc.t3{background:linear-gradient(145deg,#ffe9a0,#d9a21b)}
+.tc.t4{background:linear-gradient(135deg,#bff3ff,#c9b6ff 35%,#ffd1f0 60%,#b7ffd8);animation:tcsh 6s linear infinite;background-size:300% 300%}@keyframes tcsh{0%{background-position:0 0}50%{background-position:100% 100%}100%{background-position:0 0}}
+.tcTop{display:flex;justify-content:space-between;align-items:flex-start}.tcO{font-size:38px;font-weight:900;line-height:1}.tcO small{display:block;font-size:10px;letter-spacing:.1em}.tcT{font-size:12px;font-weight:800;text-align:right}
+.tcA{display:flex;justify-content:center;margin:4px 0}.tcNm{text-align:center;font-size:19px;font-weight:900;text-transform:uppercase;border-top:2px solid rgba(0,0,0,.25);border-bottom:2px solid rgba(0,0,0,.25);padding:3px 0;margin:4px 0}.tcNm small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em}
+.tcS{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;text-align:center}.tcS b{display:block;font-size:20px;line-height:1.1}.tcS span{font-size:10px;font-weight:800;letter-spacing:.08em}.tcF{text-align:center;font-size:11px;font-weight:700;margin-top:8px;opacity:.8}
+.smG{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.sm{display:block;text-align:center;background:var(--tile);border:2px solid transparent;border-radius:12px;padding:4px;color:inherit;text-decoration:none;font-size:11px;font-weight:700}.sm.on{border-width:2.5px}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e03131;margin-left:4px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvscore{text-align:center}.lvscore.islive{box-shadow:0 0 0 1px #e0313155}.lvtop{display:flex;gap:12px;justify-content:center;align-items:center}.lvpill{background:#e03131;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.lvpill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}.lvpill.off{background:#555}.lvstat{font-size:18px;font-weight:700}
@@ -8502,7 +8511,7 @@ navSync(CUR);
  const LM=["pts","reb","ast","stl","blk","tov","fg","tp","ts","efg"];
  const SIMF=["pts","reb","ast","stl","blk","tov","ts","tp","min"];
  const PCOL=["#1f9d55","#d9a21b","#3b82d6","#d9534f"];
- const VIEWS=[["radar","Radar"],["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"],["age","Career by age"],["role","Role map"],["form","Rolling form"],["hot","Hot / cold"]];
+ const VIEWS=[["radar","Radar"],["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"],["age","Career by age"],["role","Role map"],["form","Rolling form"],["hot","Hot / cold"],["zones","Shot zones"],["onoff","On / off"],["net","Lineup network"],["card","Trading cards"],["multi","Small multiples"]];
  const KEY="celticsHub.lab";
  const LAB=Object.assign({v:"radar",m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(LAB))}catch(e){}};
@@ -8670,7 +8679,77 @@ navSync(CUR);
    v.forEach((val,i)=>{const z=Math.max(-2,Math.min(2,(val-avg)/sd)),e=x.log[i];o+=`<rect x="${110+i*cw}" y="${y}" width="${cw-2}" height="${rh-6}" rx="3" fill="${TPAL[Math.round((z+2)/4*19)]}"><title>${esc((e.g.date||"").slice(5))} ${e.g.home?"vs":"@"} ${esc(e.g.opp||"")} \u00b7 ${FML[k]} ${val} (season avg ${avg.toFixed(1)})</title></rect>`})});
   o+=T(110,H-6,"Earlier games",{s:10,c:"var(--mute)"})+T(W-10,H-6,"Latest game",{a:"end",s:10,c:"var(--mute)"});
   return fSel()+`<div style="overflow-x:auto">`+svg(W,H,o)+`</div><p class="labN">One cell per game, oldest on the left. Red means a better night than that player's own average, blue means a worse one (2 SD is the deepest colour). Hover a cell for the game.${k==="tov"?" For turnovers, red is more turnovers.":""}</p>`+noLog(ctx,ls)}
- const FN={radar:vRadar,cards:vCards,dumb:vDumb,fly:vFly,strip:vStrip,swarm:vSwarm,sim:vSim,age:vAge,role:vRole,form:vForm,hot:vHot};
+
+ // shot zones (Celtics shots, vs the Celtics average in each zone)
+ const ZP=(a=>{const arc=[];for(let i=0;i<=24;i++){const t=Math.acos(-80/237.5)+(Math.acos(80/237.5)-Math.acos(-80/237.5))*i/24;arc.push([237.5*Math.cos(t),237.5*Math.sin(t)])}return arc})();
+ const AY=Math.sqrt(237.5**2-220**2),AW=Math.sqrt(237.5**2-80**2);
+ const arcP=(x0,x1)=>{const out=[];for(let i=0;i<=20;i++){const x=x0+(x1-x0)*i/20;out.push([x,Math.sqrt(237.5**2-x*x)])}return out};
+ const ZONES=[
+  {id:"ra",n:"At the rim",poly:null,c:[0,12]},
+  {id:"paint",n:"Paint",poly:[[-80,-47],[80,-47],[80,190],[-80,190]],c:[0,125]},
+  {id:"midL",n:"Mid left",poly:[[-220,-47],[-80,-47],[-80,AW]].concat(arcP(-80,-220)),c:[-150,60]},
+  {id:"midC",n:"Mid centre",poly:[[-80,190],[80,190]].concat(arcP(80,-80)),c:[0,208]},
+  {id:"midR",n:"Mid right",poly:[[80,-47],[220,-47],[220,AY]].concat(arcP(220,80),[[80,AW]]),c:[150,60]},
+  {id:"c3L",n:"Left corner 3",poly:[[-250,-47],[-220,-47],[-220,AY],[-250,AY]],c:[-235,20]},
+  {id:"c3R",n:"Right corner 3",poly:[[220,-47],[250,-47],[250,AY],[220,AY]],c:[235,20]},
+  {id:"w3L",n:"Left wing 3",poly:[[-250,AY]].concat(arcP(-220,-80),[[-80,420],[-250,420]]),c:[-165,240]},
+  {id:"t3",n:"Top of the key 3",poly:arcP(-80,80).concat([[80,420],[-80,420]]),c:[0,318]},
+  {id:"w3R",n:"Right wing 3",poly:arcP(80,220).concat([[250,AY],[250,420],[80,420]]),c:[165,240]}];
+ function zoneOf(s){if(s.three){if(s.y<90&&s.x<-220)return"c3L";if(s.y<90&&s.x>220)return"c3R";return s.x<-80?"w3L":s.x>80?"w3R":"t3"}
+  if(Math.hypot(s.x,s.y)<40)return"ra";if(Math.abs(s.x)<=80&&s.y<190)return"paint";return s.x<-80?"midL":s.x>80?"midR":"midC"}
+ function vZones(ctx){
+  const sh=typeof SHOTS!=="undefined"?SHOTS:[];if(!sh.length)return `<p class="labN">Shot locations have not loaded yet.</p>`;
+  const tz={};ZONES.forEach(z=>tz[z.id]={a:0,m:0});sh.forEach(x=>{const z=tz[zoneOf(x)];z.a++;z.m+=x.made?1:0});
+  const courts=ctx.sel.map(s=>{
+   if(s.team!=="BOS")return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b><p class="labN">Shot charts are Celtics-only for now.</p></div>`;
+   const pz={};ZONES.forEach(z=>pz[z.id]={a:0,m:0});sh.filter(x=>String(x.pid)===s.pid).forEach(x=>{const z=pz[zoneOf(x)];z.a++;z.m+=x.made?1:0});
+   const tot=Object.values(pz).reduce((a,z)=>a+z.a,0);
+   const X=x=>260+x,Y=y=>425-y;let o=`<rect x="10" y="${Y(420)}" width="500" height="${Y(-47)-Y(420)+0}" fill="none" stroke="var(--line)"/>`;
+   ZONES.forEach(z=>{const p=pz[z.id],t=tz[z.id],fg=p.a?p.m/p.a:null,base=t.a?t.m/t.a:null,df=fg!=null&&base!=null&&p.a>=3?Math.max(-.2,Math.min(.2,fg-base))/.2:null;
+    const fill=df==null?"var(--tile)":TPAL[Math.round((df+1)/2*19)],tip=`${z.n}: ${p.m}/${p.a}${p.a?" ("+Math.round(100*fg)+"%)":""}${base!=null?" \u00b7 Celtics "+Math.round(100*base)+"%":""}`;
+    const pts=z.id==="ra"?null:z.poly.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ");
+    o+=z.id==="ra"?"":`<polygon points="${pts}" fill="${fill}" stroke="var(--card)" stroke-width="2"><title>${esc(tip)}</title></polygon>`});
+   const ra=ZONES[0],p0=pz.ra,t0=tz.ra,fg0=p0.a?p0.m/p0.a:null,b0=t0.a?t0.m/t0.a:null,d0=fg0!=null&&b0!=null&&p0.a>=3?Math.max(-.2,Math.min(.2,fg0-b0))/.2:null;
+   o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="40" fill="${d0==null?"var(--tile)":TPAL[Math.round((d0+1)/2*19)]}" stroke="var(--card)" stroke-width="2"><title>${esc("At the rim: "+p0.m+"/"+p0.a)}</title></circle>`;
+   ZONES.forEach(z=>{const p=pz[z.id];if(!p.a)return;o+=T(X(z.c[0]),Y(z.c[1])+(z.id==="ra"?-14:0),Math.round(100*p.m/p.a)+"%",{a:"middle",w:800,s:13})+T(X(z.c[0]),Y(z.c[1])+(z.id==="ra"?0:14)+(z.id==="ra"?-1:0),p.m+"/"+p.a,{a:"middle",s:10,c:"var(--mute)"})});
+   return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b> <small>${tot} shots</small>${tot<10?`<p class="labN">Very few shots recorded.</p>`:""}${svg(520,480,o)}</div>`}).join("");
+  return `<div class="zoneG">${courts}</div><p class="labN">Each zone shows the player's field goal % and makes/attempts. Red means he shoots better there than the Celtics average, blue worse; grey means fewer than 3 shots. Hover a zone for the exact comparison.</p>`}
+ // on / off
+ function vOnoff(ctx){
+  const ids=[...new Set(ONOFF.players.map(r=>String(r.pid)))];
+  const list=ids.map(pid=>{const o=ooPlayerAll(pid,true);return{pid,o}}).filter(x=>x.o.diff!=null&&x.o.on.secs>=300).sort((a,b)=>b.o.diff-a.o.diff);
+  if(!list.length)return `<p class="labN">No on/off data for the selected games yet.</p>`;
+  const selI=new Map(ctx.sel.map(s=>[s.pid,s])),mx=Math.max(8,...list.map(x=>Math.abs(x.o.diff))),W=820,L=170,R=640,rh=24,H=list.length*rh+40,C=(L+R)/2,X=v=>C+(R-L)/2*v/mx;
+  let o=`<line x1="${C}" x2="${C}" y1="10" y2="${H-24}" stroke="var(--mute)"/>`+T(C,H-8,"0",{a:"middle",s:10,c:"var(--mute)"})+T(R,H-8,"better with him on \u2192",{a:"end",s:10,c:"var(--mute)"})+T(L,H-8,"\u2190 better with him off",{s:10,c:"var(--mute)"});
+  list.forEach((x,i)=>{const y=14+i*rh,s=selI.get(x.pid),d=x.o.diff,colr=s?s.color:d>=0?"#6aa57a":"#c98a82";
+   o+=(s?`<rect x="0" y="${y-4}" width="${W}" height="${rh-2}" fill="${s.color}" opacity=".1"/>`:"")+T(L-8,y+11,esc(nm(x.pid)),{a:"end",s:12,w:s?800:500,c:s?s.color:"var(--ink)"})+`<rect x="${Math.min(C,X(d))}" y="${y}" width="${Math.max(2,Math.abs(X(d)-C))}" height="14" rx="3" fill="${colr}"><title>${esc(nm(x.pid))}: on ${ooSg(x.o.net)}, off ${ooSg(x.o.offNet)}, difference ${ooSg(d)}</title></rect>`+T(R+14,y+11,`${ooSg(d)}  <tspan fill="var(--mute)" font-weight="400">on ${ooSg(x.o.net)} \u00b7 off ${ooSg(x.o.offNet)}</tspan>`,{s:11,w:700})});
+  return svg(W,H,o)+`<p class="labN">Bar = how much better the Celtics score per 100 possessions with the player on the floor than off it (net rating, on minus off). Your picks are highlighted. Players with under 5 minutes on court are left out. On/off is noisy over small samples, so treat it as a clue.</p>`}
+ // lineup network
+ function vNet(ctx){
+  const ids=ONOFF.players.length?Object.entries(ONOFF.players.filter(inG).reduce((m,r)=>(m[r.pid]=(m[r.pid]||0)+r.secs,m),{})).sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>e[0]):[];
+  if(ids.length<3)return `<p class="labN">No lineup data for the selected games yet.</p>`;
+  const W=820,H=480,cx=410,cy=240,R=185,pos={};ids.forEach((p,i)=>{const a=-Math.PI/2+2*Math.PI*i/ids.length;pos[p]=[cx+R*Math.cos(a),cy+R*.95*Math.sin(a)]});
+  const sel=new Set(ctx.sel.map(s=>s.pid)),edges=[];
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const lo=Math.min(+ids[i],+ids[j]),hi=Math.max(+ids[i],+ids[j]),t=ooSum(ONOFF.pairs.filter(r=>r.a===lo&&r.b===hi&&inG(r)));if(t.secs>0)edges.push({a:ids[i],b:ids[j],t,net:ooNet(t)})}
+  const mxs=Math.max(1,...edges.map(e=>e.t.secs));let o="";
+  edges.sort((x,y)=>x.t.secs-y.t.secs).forEach(e=>{const hot=sel.has(e.a)||sel.has(e.b),n=e.net==null?0:Math.max(-15,Math.min(15,e.net)),colr=e.net==null?"var(--mute)":TPAL[Math.round((n+15)/30*19)];
+   o+=`<line x1="${pos[e.a][0]}" y1="${pos[e.a][1]}" x2="${pos[e.b][0]}" y2="${pos[e.b][1]}" stroke="${colr}" stroke-width="${(1+9*e.t.secs/mxs).toFixed(1)}" stroke-linecap="round" opacity="${sel.size?hot?.85:.15:.6}"><title>${esc(nm(e.a))} + ${esc(nm(e.b))}: ${Math.round(e.t.secs/60)} min together, net ${ooSg(e.net)} per 100</title></line>`});
+  ids.forEach(p=>{const s=ctx.sel.find(x=>x.pid===p);o+=`<circle cx="${pos[p][0]}" cy="${pos[p][1]}" r="${s?15:11}" fill="${s?s.color:"var(--card)"}" stroke="${s?"var(--card)":"var(--ink)"}" stroke-width="2"/>`+T(pos[p][0],pos[p][1]+(pos[p][1]<cy?-22:30),esc(nm(p).split(" ").slice(-1)[0]),{a:"middle",w:s?800:600,s:12,c:s?s.color:"var(--ink)"})});
+  return svg(W,H,o)+`<p class="labN">The ten Celtics with the most minutes. A thicker line means a pair shared the floor longer. Red lines are pairs that outscored opponents together, blue lines pairs that were outscored (net rating per 100 possessions). ${sel.size?"Lines touching your picks are bold.":""} Hover a line for the numbers.</p>`}
+ // trading cards
+ function vCard(ctx){
+  const R6=[["SCR",s=>s.p.pts],["REB",s=>s.p.reb],["PLY",s=>s.p.ast],["DEF",s=>{const a=s.p.stl,b=s.p.blk;return a==null||b==null?null:(a+b)/2}],["EFF",s=>s.p.ts],["3PT",s=>s.p.tp]];
+  return `<div class="tcG">${ctx.sel.map(s=>{const rs=R6.map(([l,f])=>[l,f(s)]),v=rs.map(r=>r[1]).filter(x=>x!=null),ovr=v.length?Math.min(99,Math.round(99*v.reduce((a,b)=>a+b,0)/v.length)):0,tier=ovr>=88?"t4":ovr>=75?"t3":ovr>=60?"t2":"t1",nmz=s.name.split(" "),inf=(()=>{try{return pInfo(s.pid)}catch(e){return{}}})();
+   return `<a class="tc ${tier}" href="#player-${esc(s.pid)}"><div class="tcTop"><div class="tcO">${ovr}<small>OVR</small></div><div class="tcT">${esc(s.team)}${inf.pos?"<br>"+esc(inf.pos):""}</div></div><div class="tcA">${avatarHtml(s.pid,s.name,92)}</div><div class="tcNm"><small>${esc(nmz.slice(0,-1).join(" "))}</small>${esc(nmz.slice(-1)[0])}</div><div class="tcS">${rs.map(([l,x])=>`<div><b>${x==null?"\u2013":Math.min(99,Math.round(99*x))}</b><span>${l}</span></div>`).join("")}</div><div class="tcF">${(s.v.pts!=null?s.v.pts.toFixed(1):"\u2013")} pts \u00b7 ${(s.v.reb!=null?s.v.reb.toFixed(1):"\u2013")} reb \u00b7 ${(s.v.ast!=null?s.v.ast.toFixed(1):"\u2013")} ast</div></a>`}).join("")}</div><p class="labN">Ratings run 0 to 99 and are percentiles among ${ctx.n} NBA players (${esc(ST2.mode.toLowerCase())}). SCR is points, PLY is assists, DEF is the average of steals and blocks, EFF is true shooting, 3PT is three-point %. OVR is the average of the six. Card colour: bronze under 60, silver 60 to 74, gold 75 to 87, and a shiny finish from 88. Click a card for the player page.</p>`}
+ // small multiples: one mini radar per player on the team
+ function vMulti(ctx){
+  const rowsL=LAST[0].filter(r=>r.a.gp).slice().sort((a,b)=>b.a.min/b.a.gp-a.a.min/a.a.gp).slice(0,24),n=RAX.length,R=38,cx=55,cy=55,ang=i=>-Math.PI/2+2*Math.PI*i/n,pt=(i,p)=>[cx+R*p*Math.cos(ang(i)),cy+R*p*Math.sin(ang(i))];
+  const sel=new Map(ctx.sel.map(s=>[s.pid,s]));
+  return `<div class="smG">${rowsL.map(r=>{const pid=String(r.a.pid),s=sel.get(pid),ps=RAX.map(k=>ctx.pct(k,ctx.val(r.a,k))),colr=s?s.color:"#5b8fd0";
+   const ring=g=>`<polygon points="${RAX.map((_,i)=>pt(i,g).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--line)" ${g===.5?'stroke-dasharray="3 2"':""}/>`;
+   const poly=`<polygon points="${ps.map((p,i)=>pt(i,Math.max(.04,p==null?0:p)).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="${colr}" fill-opacity=".25" stroke="${colr}" stroke-width="2"/>`;
+   return `<a class="sm${s?" on":""}" href="#player-${esc(pid)}" title="${esc(nm(pid,r.a))}"${s?` style="border-color:${s.color}"`:""}>${svg(110,110,ring(1)+ring(.5)+poly)}<span>${esc(nm(pid,r.a).split(" ").slice(-1)[0])}</span></a>`}).join("")}</div><p class="labN">The same eight-corner shape (${RAX.map(k=>col(k).l).join(", ")}; the same order as the Radar view) for every player on the list, busiest first. Dashed ring = NBA median. Your picks are outlined. Use the Who bar's team picker to see another team. Click a shape for the player page.</p>`}
+ const FN={radar:vRadar,cards:vCards,dumb:vDumb,fly:vFly,strip:vStrip,swarm:vSwarm,sim:vSim,age:vAge,role:vRole,form:vForm,hot:vHot,zones:vZones,onoff:vOnoff,net:vNet,card:vCard,multi:vMulti};
  function paint(){
   const box=$$("labCard");if(!box||!LAST)return;
   const [rows,pool,lf]=LAST,ctx=build(rows,pool,lf);

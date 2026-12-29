@@ -32,5 +32,5 @@
 
 ## Player lab - still to build
 - [x] Radar, career by age, role map, rolling form, hot/cold (batch 2)
-- [ ] Shot zone grid (needs shot locations for the picked player)
-- [ ] On/off bars, lineup network, trading-card view, small multiples
+- [x] Shot zones, on/off bars, lineup network, trading cards, small multiples (batch 3)
+- [ ] Shot zones and game logs for other teams' players
