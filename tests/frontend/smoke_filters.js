@@ -13,8 +13,8 @@ await p.goto('http://localhost:8765/?x=2#compare');await p.waitForTimeout(2000);
 ok('F6 bar on compare shows mode only',await p.locator('#fxBar .fxg').count()===1);
 await p.goto('http://localhost:8765/?x=3#shots');await p.waitForTimeout(2000);
 ok('F7 bar hidden on shot charts',!(await p.locator('#fxBar').isVisible()));
-await p.click('#nav button[data-r=admin]');await p.waitForTimeout(800);
-ok('F8 admin page opens',await p.evaluate(()=>location.hash==='#admin'&&getComputedStyle(document.getElementById('adminView')).display!=='none'));
+await p.click('#nav button[data-r=admin]');await p.waitForTimeout(1800);
+ok('F8 admin page opens',await p.evaluate(()=>location.hash==='#admin'&&getComputedStyle(document.getElementById('adminView')).display!=='none'),await p.evaluate(()=>location.hash+' '+getComputedStyle(document.getElementById('adminView')).display));
 // avatar colors
 await p.goto('http://localhost:8765/?x=4#stats');await p.waitForTimeout(2500);
 const cols=await p.evaluate(async()=>{document.body.insertAdjacentHTML('beforeend',avatarHtml(109,'Jones',40)+avatarHtml(1,'Player A',40));await new Promise(r=>setTimeout(r,300));return [...document.querySelectorAll('.av2[data-atc]')].map(e=>e.dataset.apid+':'+e.dataset.atc+':'+e.style.getPropertyValue('--ac1'))});

@@ -446,12 +446,13 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .gsRes{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:360px;overflow:auto;padding:4px}.gsRes[hidden]{display:none}.gsRes button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}.gsRes button.on,.gsRes button:hover{background:var(--tile)}.gsRes small{color:var(--mute);margin-left:auto}.gsRes .gsH{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:6px 10px 2px}
 .whoBar{margin-top:10px;padding:10px 14px}.whoRow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}.whoL{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.whoL select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;text-transform:none;letter-spacing:0;min-width:210px}
 .whoPl{display:flex;flex-direction:column;gap:3px;flex:1 1 280px;min-width:0}.whoCap{font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.whoCap small{font-weight:400;text-transform:none;letter-spacing:0}.whoPl{position:relative}.whoChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.whoAddW{display:flex;gap:6px;align-items:center}#whoAddTeam{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:auto;max-width:150px}.whoDD{max-height:320px;overflow:auto}
 .whoChip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:color-mix(in srgb,var(--green) 12%,var(--card));border-radius:999px;padding:4px 6px 4px 10px;font-size:14px;font-weight:700}.whoChip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;line-height:1;padding:0 3px}.whoAddW{position:relative;display:inline-block;min-width:170px}.whoAddW input{border:1px dashed var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;width:100%}.whoAddW .gsRes{min-width:260px}
 .whoN{margin:6px 0 0;font-size:12.5px;color:var(--mute)}.whoM{display:flex;flex-direction:column;gap:3px}tr.whoSel td.pl{box-shadow:inset 3px 0 0 var(--green)}tr.whoSel{background:color-mix(in srgb,var(--green) 8%,transparent)}
 @media (max-width:700px){.gsw{max-width:none;flex-basis:100%;order:5}.whoL select{min-width:0;width:100%}}
 #labSeg{flex-wrap:wrap}.labHead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.labHead>b{font-size:15px}
 .labN{font-size:12px;color:var(--mute);margin:8px 0 0;line-height:1.45}.labLeg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:0 0 6px}.labLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.labSel{margin:0 0 6px;font-size:12px}.labSel select{width:auto;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.labBe{color:var(--mute)}.labSel input[type=range]{width:min(260px,50vw);vertical-align:middle}.labSel{margin:0 0 6px;font-size:12px}.labSel select{width:auto;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .labCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}.labCard1{background:var(--tile);border-radius:12px;padding:10px 12px}
 .lcH{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none;margin-bottom:8px}.lcN{font-weight:800;font-size:14px}.lcH small{color:var(--mute);font-size:11px}
 .lcR{display:grid;grid-template-columns:34px 44px 1fr 34px;gap:6px;align-items:center;font-size:12px;padding:2.5px 0}.lcR b{font-size:11px;color:var(--mute)}.lcV{font-weight:700;text-align:right}.lcK{color:var(--mute);font-size:11px;text-align:right}
@@ -468,6 +469,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .tcA{display:flex;justify-content:center;margin:4px 0}.tcNm{text-align:center;font-size:19px;font-weight:900;text-transform:uppercase;border-top:2px solid rgba(0,0,0,.25);border-bottom:2px solid rgba(0,0,0,.25);padding:3px 0;margin:4px 0}.tcNm small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em}
 .tcS{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;text-align:center}.tcS b{display:block;font-size:20px;line-height:1.1}.tcS span{font-size:10px;font-weight:800;letter-spacing:.08em}.tcF{text-align:center;font-size:11px;font-weight:700;margin-top:8px;opacity:.8}
 .smG{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.sm{display:block;text-align:center;background:var(--tile);border:2px solid transparent;border-radius:12px;padding:4px;color:inherit;text-decoration:none;font-size:11px;font-weight:700}.sm.on{border-width:2.5px}
+sup.rk{font-size:9px;color:var(--mute);margin-left:3px;font-weight:600}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e03131;margin-left:4px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvscore{text-align:center}.lvscore.islive{box-shadow:0 0 0 1px #e0313155}.lvtop{display:flex;gap:12px;justify-content:center;align-items:center}.lvpill{background:#e03131;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.lvpill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}.lvpill.off{background:#555}.lvstat{font-size:18px;font-weight:700}
@@ -710,7 +712,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
-<div class="card whoBar" id="whoBar"><div class="whoRow"><label class="whoL"><span>Team</span><select id="whoTeam" aria-label="Team"></select></label><div class="whoPl"><span class="whoCap">Players <small>(up to 4)</small></span><div class="whoChips" id="whoChips"></div><div class="whoAddW"><input type="search" id="whoAdd" placeholder="+ add player" autocomplete="off" aria-label="Add a player"><div class="gsRes whoDD" id="whoDD" role="listbox" hidden></div></div></div><div class="whoM"><span class="whoCap">Focus</span><div class="seg" id="whoMode"></div></div></div><div class="whoN" id="whoNote"></div></div>
+<div class="card whoBar" id="whoBar"><div class="whoRow"><label class="whoL"><span>Team</span><select id="whoTeam" aria-label="Team"></select></label><div class="whoPl"><span class="whoCap">Players <small>(up to 4)</small></span><div class="whoChips" id="whoChips"></div><div class="whoAddW"><select id="whoAddTeam" aria-label="Add a player from team"><option value="">Any team</option></select><input type="search" id="whoAdd" placeholder="+ add player" autocomplete="off" aria-label="Add a player"><div class="gsRes whoDD" id="whoDD" role="listbox" hidden></div></div></div><div class="whoM"><span class="whoCap">Focus</span><div class="seg" id="whoMode"></div></div></div><div class="whoN" id="whoNote"></div></div>
 <div class="stLay" id="stLay">
 <aside class="stSide" id="stSide" aria-label="Stats controls">
  <div class="sdHd"><b>Controls</b><button type="button" class="sdX" id="stSideX" aria-label="Hide controls" title="Hide controls">&#8249;</button></div>
@@ -906,7 +908,7 @@ const fp=a=>a.length?100*a.reduce((x,s)=>x+s.made,0)/a.length:0;
 const efg=a=>a.length?100*a.reduce((x,s)=>x+s.made*(s.three?1.5:1),0)/a.length:0;
 
 // ---- STATE & UI ------------------------------------------------------
-const S={view:"Heat map",scope:"Team",pick:null,metric:"Points vs avg",blend:0,zl:false,q:0,terrain:"3D",hgt:"Potency",yaw:0,pitch:42};
+const S={view:"Heat map",scope:"Team",pick:null,metric:"Points vs avg",blend:80,zl:false,q:0,terrain:"3D",hgt:"Potency",yaw:0,pitch:42};
 let SHOTS=[],SEL_SIG="";
 const $=id=>document.getElementById(id);
 const QS=["All","Q1","Q2","Q3","Q4"];
@@ -991,7 +993,7 @@ function draw(){
  if(hm&&VIZ_CFG.scale!=="By metric")$("legNote").textContent+=" Color scale: "+colorBy()+" (set in Chart style).";
  $("courtTitle").textContent=title()+" · "+S.view;
  $("ext").style.display=hm?"":"none";$("metricR").style.display=hm?"":"none";
- {const bb=$("blendBar");if(bb){bb.style.display=S.view==="Heat map"?"":"none";$("blendR").value=S.blend||0;$("blendV").textContent=S.blend||0;$("zlBtn").setAttribute("aria-pressed",!!S.zl)}}
+ {const bb=$("blendBar");if(bb){bb.style.display=/^(Heat map|Zones|Radial|Distance)$/.test(S.view)?"":"none";$("blendR").value=S.blend||0;$("blendV").textContent=S.blend||0;$("zlBtn").style.display=S.view==="Heat map"?"":"none";$("zlBtn").setAttribute("aria-pressed",!!S.zl)}}
  const t3=topo&&S.terrain==="3D";
  $("terrR").style.display=topo?"":"none";["hgtR","angR"].forEach(i=>$(i).style.display=t3?"":"none");
  svg.style.touchAction=(t3||S.view==="Lasso")?"none":"";
@@ -1301,12 +1303,14 @@ function radial(d){
  const dir=a=>a<30?"right baseline":a<60?"right wing":a<120?"straight on":a<150?"left wing":"left baseline";
  const lab=(k,j)=>`${k*4}\u2013${k*4+4} ft \u00b7 ${dir(j*15+7.5)}`;
  const minF=VIZ_CFG.minFGA,rel=relScale(C.flat().filter(c=>c.n>=minF).map(efgOfCell));let o=legend(title(),T(30,24,"RINGS = DISTANCE \u00b7 SPOKES = ANGLE"),{div:1.2}),cells=[];
+ const t0=o.length;
  for(let k=0;k<NR;k++)for(let j=0;j<NS;j++){
   const c=C[k][j],sel=rsel&&rsel.k===k&&rsel.j===j;
   const fill=c.n>=minF?PAL[Math.round(vizT(c,tt(tv(c)),rel)*19)]:"#0d1217",op=c.n>=minF?Math.min(1,.4+c.n/12):1;
   o+=`<path data-k="${k}" data-j="${j}" d="${wedge(rr(k*40),rr(k*40+40),j*15,j*15+15)}" fill="${fill}" fill-opacity="${op.toFixed(2)}" stroke="${sel?"#fff":"#05070a"}" stroke-width="${sel?2.5:SW(1.2)}"/>`;
   if(c.n>=10)cells.push({k,j,v:tv(c),n:c.n,fg:100*c.m/c.n});
  }
+ o=o.slice(0,t0)+blendG(o.slice(t0),3);
  const mx=Math.max(1,...SC.map(c=>c.n));
  SC.forEach((c,j)=>{if(c.n<minF)return;o+=`<path d="${wedge(rr(320)+4,rr(320)+4+Math.max(2,40*c.n/mx),j*15+2,j*15+13)}" fill="${PAL[Math.round(vizT(c,tt(tv(c)),rel)*19)]}"/>`});
  const r3=rr(237.5);
@@ -2151,6 +2155,7 @@ const COLS=[
  {k:"net",l:"NET",d:1,f:a=>a.net,sign:1},{k:"oo",l:"ON-OFF",d:1,f:a=>a.diff,sign:1}
 ];
 const MODES=["Per game","Per 36","Per 75","Per 100","Totals"];
+try{const P=JSON.parse(localStorage.getItem("celticsHub.stPrefs")||"{}");if(MODES.includes(P.mode))ST2.mode=P.mode;if(["Values","Values + rank","Percentiles","Bars"].includes(P.show))ST2.show=P.show;if(["Off","Team","League"].includes(P.pctl))ST2.pctl=P.pctl;if([10,15,20].includes(P.pool))ST2.pool=P.pool}catch(e){}
 // q = estimated on-court possessions (Celtics: from /onoff; league: poss x gp from /league). Without it, ~100 possessions per 48 min.
 const qOf=a=>a.q>0?a.q:Math.max(a.min,1)/48*100;
 const modeF=(a,m)=>m==="Totals"?1:m==="Per 36"?36/Math.max(a.min,1):m==="Per 75"?75/qOf(a):m==="Per 100"?100/qOf(a):1/Math.max(a.gp,1);
@@ -2177,7 +2182,7 @@ function renderStats(){
  Object.values(agg).forEach(a=>{if(a._lg)return;const o=ooPlayerAll(a.pid,true);a.net=o.net;a.diff=o.diff;a.q=o.on.qf});
  let rows=Object.values(agg).filter(a=>(window.whoSelHas&&whoSelHas(a.pid))||((ST2.pos==="All"||String(pInfo(a.pid).pos||"?")[0]===ST2.pos)&&a.min/a.gp>=ST2.min&&(ST2.star!=="Starred"||STAR.has(String(a.pid))))).map(a=>{
   const f=modeF(a,ST2.mode),v={},p={};
-  COLS.forEach(c=>v[c.k]=c.f(a,f,ST2.mode));return{a,v,p,pl:{}};
+  COLS.forEach(c=>v[c.k]=c.f(a,f,ST2.mode));return{a,v,p,pl:{},rk:{}};
  });
  const pool=LEAGUE.filter(a=>a.gp&&a.min/a.gp>=ST2.pool);
  const lf=a=>modeF(a,ST2.mode);
@@ -2187,17 +2192,18 @@ function renderStats(){
   const lv=c.k==="oo"||c.k==="gp"?[]:pool.map(a=>c.f(a,lf(a),ST2.mode)).filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b);
   rows.forEach(r=>{const x=r.v[c.k];if(x==null)return;
    if(vals.length>1){const lt=vals.filter(y=>y<x).length,eq=vals.filter(y=>y===x).length,pc=(lt+.5*(eq-1))/(vals.length-1);r.p[c.k]=c.low?1-pc:pc}
-   if(lv.length>20){const pc=(bl(lv,x)+bu(lv,x))/2/lv.length;r.pl[c.k]=c.low?1-pc:pc}
+   if(lv.length>20){const pc=(bl(lv,x)+bu(lv,x))/2/lv.length;r.pl[c.k]=c.low?1-pc:pc;r.rk[c.k]=1+(c.low?bl(lv,x):lv.length-bu(lv,x))}
   });
  });
  rows.sort((x,y)=>{if(ST2.sort==="name")return String(pInfo(x.a.pid).n||"").localeCompare(String(pInfo(y.a.pid).n||""))*ST2.dir;const a=x.v[ST2.sort],b=y.v[ST2.sort];if(a==null)return 1;if(b==null)return -1;return(a-b)*ST2.dir});
  if(window.whoAfter)whoAfter(rows);
+ try{localStorage.setItem("celticsHub.stPrefs",JSON.stringify({mode:ST2.mode,show:ST2.show,pctl:ST2.pctl,pool:ST2.pool}))}catch(e){}
  const chip=(key,items,cur)=>items.map(t=>`<button type="button" class="${t===cur?"on":""}" data-s="${key}" data-v="${t}">${t}</button>`).join("");
  const tabT=ST2.tab==="Table"||ST2.all;
  const more=(tabT?`<div class="fsec">Shading</div>
   <div class="frow"><span>Shade vs</span><div class="seg">${chip("pctl",["Off","Team","League"],ST2.pctl)}</div></div>
-  <div class="frow"><span>Cells show</span><div class="seg">${chip("show",["Values","Percentiles","Bars"],ST2.show)}</div></div>
-  ${ST2.pctl==="League"?`<div class="frow"><span>League pool</span><div class="seg">${chip("pool",["10+","15+","20+"],ST2.pool+"+")}</div></div>`:""}`:"");
+  <div class="frow"><span>Cells show</span><div class="seg">${chip("show",["Values","Values + rank","Percentiles","Bars"],ST2.show)}</div></div>
+  <div class="frow"><span>Ranks &amp; shading pool</span><div class="seg">${chip("pool",["10+","15+","20+"],ST2.pool+"+")}</div></div><div class="labN" style="margin:4px 0 0">Per game / per 36 / per 100, shading and cell style are remembered for next time.</div>`:"");
  const sumTxt=[ST2.star==="Starred"?"\u2605 only":"",ST2.pos==="All"?"All positions":ST2.pos,ST2.min?ST2.min+" MPG":"Any MPG"].filter(Boolean).concat(tabT?[ST2.pctl==="Off"?"No shading":ST2.pctl+" shading"]:[]).join(" · ");
  $("stCtl").innerHTML=(tabT?`<div class="frow"><span>Columns</span><div class="seg">${chip("preset",Object.keys(PRESETS),ST2.preset)}</div></div>`:"")
   +`<details class="stmore"${ST2.more?" open":""}><summary>More options <small>${eh(sumTxt)}</small></summary>${more}</details>`;
@@ -2213,7 +2219,7 @@ function renderStats(){
    const txt=x==null?"–":ST2.show==="Percentiles"&&on?String(Math.min(99,Math.round(pc*100))):(c.sign&&x>0?"+":"")+x.toFixed(c.d);
    if(ST2.show==="Bars"&&on&&x!=null){const w=Math.max(2,Math.min(100,Math.round(pc*100)));
     return `<td class="pbar" title="${ordn(Math.min(99,Math.round(pc*100)))} percentile vs ${lg?"NBA players":"Celtics"}"><i style="width:${w}%;background:${TPAL[Math.round(pc*19)]}"></i><span>${txt}</span></td>`}
-   return `<td${bg}>${txt}</td>`}).join("")+`</tr>`;
+   return `<td${bg}>${txt}${ST2.show==="Values + rank"&&x!=null&&r.rk[c.k]!=null?`<sup class="rk" title="Rank among ${pool.length} NBA players with ${ST2.pool}+ minutes a game">#${r.rk[c.k]}</sup>`:""}</td>`}).join("")+`</tr>`;
  }).join("");
  ST2.pids=rows.map(r=>String(r.a.pid));renderScatter(stSel("scatter",rows),pool,lf,rows.length);if(tabT)renderStGraph(rows,pool,lf);if(window.labDraw)labDraw(rows,pool,lf);if(window.stChartsDraw)stChartsDraw(rows,pool,lf);if(typeof renderStViz==="function")renderStViz(stSel("viz",rows),pool,lf,rows.length);else if($("stViz"))$("stViz").style.display="none";if(window.stGameFill)try{stGameFill()}catch(e){}syncUrl();
  $("stTbl").innerHTML=rows.length?`<table class="st"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`:`<div class="note" style="padding:12px">No players match these filters.</div>`;
@@ -2853,10 +2859,12 @@ function zones(d){
  const total=d.length||1,halo="fill:#fff;font:700 12px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none";
  const minF=VIZ_CFG.minFGA,rel=relScale(ZO.filter(z=>Zs[z].n>=minF).map(z=>efgOfCell(Zs[z])));
  let o=legend(title(),T(30,24,"ZONES · COLOR = "+colorBy()),{div:.6}),labs="";
+ const t0=o.length;
  ZO.forEach(z=>{
   const Z=Zs[z],col=Z.n>=minF?PAL[Math.round(vizT(Z,tt(val(Z)),rel)*19)]:"#12171c";
   o+=`<path data-z="${z}" d="${paths[z]}" fill="${col}" stroke="none" opacity="${Z.n?.92:1}" style="cursor:pointer"/>`;
  });
+ o=o.slice(0,t0)+blendG(o.slice(t0),6);
  const dv=(a,b)=>`<path d="M${f1(P(a[0],a[1]))}L${f1(P(b[0],b[1]))}" stroke="#e8ecef" stroke-opacity=".45" stroke-dasharray="3 4" fill="none" pointer-events="none"/>`;
  o+=(VIZ_CFG.mergeZones?"":dv([-80,137.5],[-80,223.6])+dv([80,137.5],[80,223.6])+dv([-90,219.8],[-90,YMAX])+dv([90,219.8],[90,YMAX])+dv([-220,89.5],[-250,89.5])+dv([220,89.5],[250,89.5]))+courtLines(P);
  if(zsel&&Zs[zsel]&&Zs[zsel].n)o+=`<path d="${paths[zsel]}" fill="#fff" fill-opacity=".3" stroke="none" pointer-events="none"/>`;
@@ -2903,10 +2911,12 @@ function distance(d){
  const halo="fill:#fff;font:700 11px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none";
  const minF=VIZ_CFG.minFGA,rel=relScale(Bs.filter(b=>b.n>=minF).map(efgOfCell));
  let o=legend(title(),T(30,24,"DISTANCE BANDS (3 FT) · COLOR = "+colorBy()),{div:.6});
+ const t0=o.length;
  for(let k=0;k<NB;k++){
   const Z=Bs[k],col=Z.n>=minF?PAL[Math.round(vizT(Z,tt(val(Z)),rel)*19)]:"#12171c";
   o+=`<path data-b="${k}" d="${paths[k]}" fill="${col}" stroke="${col}" stroke-width=".7" style="cursor:pointer"/>`;
  }
+ o=o.slice(0,t0)+blendG(o.slice(t0),4);
  // thin ring lines between bands (kept inside the court)
  for(let k=1;k<NB;k++){
   const pts=arc(0,0,30*k,0,180,90).filter(q=>Math.abs(q[0])<=250&&q[1]<=YMAX);
@@ -3810,7 +3820,9 @@ let vzRaf=0;
 function vizRefresh(){refresh();if(CUR==="player"&&PL_ID!=null)renderDiet(PL_ID)}
 document.addEventListener("input",e=>{if(e.target.id==="blendR"){S.blend=+e.target.value;try{localStorage.setItem("celticsHub.blend",S.blend)}catch(x){}draw()}});
 document.addEventListener("click",e=>{if(e.target.id==="zlBtn"){S.zl=!S.zl;draw()}});
-try{S.blend=+localStorage.getItem("celticsHub.blend")||0}catch(e){}
+try{const bv=localStorage.getItem("celticsHub.blend");S.blend=bv==null||bv===""?80:(+bv||0)}catch(e){}
+// blend for the tile views (zones, rings, distance bands): a soft blur over the tiles only, never the labels or court lines
+function blendG(inner,sdMax){const b=Math.max(0,Math.min(100,+S.blend||0));if(b<=0)return inner;return `<defs><filter id="tbBlur" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${(b/100*sdMax).toFixed(2)}"/></filter></defs><g filter="url(#tbBlur)">${inner}</g>`}
 document.addEventListener("click",e=>{const b=e.target.closest("#szSeg button[data-sz]");if(!b)return;vizSet("size",b.dataset.sz);vizChanged()});
 function vizChanged(){applyViz();vizSave();vizSyncUi();syncUrl();if(vzRaf)cancelAnimationFrame(vzRaf);vzRaf=requestAnimationFrame(()=>{vzRaf=0;vizRefresh()})}
 (()=>{
@@ -3867,7 +3879,7 @@ const DL={
  ssa:{get:()=>ST2.tab==="Compare"&&ST2.sa!=="ts"?ST2.sa:null,set:v=>{if(!COLS.some(c=>c.k===v))return false;ST2.sa=v;return true}},
  ssb:{get:()=>ST2.tab==="Compare"&&ST2.sb!=="pts"?ST2.sb:null,set:v=>{if(!COLS.some(c=>c.k===v))return false;ST2.sb=v;return true}},
  spctl:{get:()=>ST2.pctl!=="Off"?ST2.pctl:null,set:v=>{if(!["Off","Team","League"].includes(v))return false;ST2.pctl=v;return true}},
- sshow:{get:()=>ST2.show!=="Values"?ST2.show:null,set:v=>{if(!["Values","Percentiles","Bars"].includes(v))return false;ST2.show=v;return true}},
+ sshow:{get:()=>ST2.show!=="Values"?ST2.show:null,set:v=>{if(!["Values","Values + rank","Percentiles","Bars"].includes(v))return false;ST2.show=v;return true}},
  spool:{get:()=>ST2.pool!==15?String(ST2.pool):null,set:v=>{const n=parseInt(v);if(![10,15,20].includes(n))return false;ST2.pool=n;return true}},
  spos:{get:()=>ST2.pos!=="All"?ST2.pos:null,set:v=>{if(!["All","G","F","C"].includes(v))return false;ST2.pos=v;return true}},
  smin:{get:()=>ST2.min?String(ST2.min):null,set:v=>{const n=parseInt(v);if(![0,10,20,25].includes(n))return false;ST2.min=n;return true}},
@@ -3900,7 +3912,7 @@ function syncUrl(){
  try{
   const raw=location.hash.replace(/^#/,""),qi=raw.indexOf("?");let base=qi<0?raw:raw.slice(0,qi);
   if(/^shots(-|$)/.test(base))base="shots";            // the view / player / lineup now travel in the query
-  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|league-standings|league-cup|league-draft(-\d{4})?|league-transactions|grid|starred|live)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
+  const qs=/^team-[A-Za-z]{3}(-[a-z]+)?$/.test(base)?(/^ts=\d{4}-\d{2}$/.test(qi<0?"":raw.slice(qi+1))?raw.slice(qi+1):""):/^(|home|league|league-standings|league-cup|league-draft(-\d{4})?|league-transactions|grid|starred|live|admin|videos)$/.test(base)?"":stateParams().toString(),nh=(base||qs?"#"+base:"")+(qs?"?"+qs:"");
   if(nh!==location.hash)history.replaceState(null,"",location.pathname+location.search+nh);
  }catch(e){}
 }
@@ -8490,8 +8502,11 @@ navSync(CUR);
  }
  function apply(){ST2._whoDirty=true;save();if(typeof renderStats==="function")renderStats();else render()}
  const dd=$$("whoDD"),ad=$$("whoAdd");let ditems=[];
- function ddShow(){const q=ad.value;ditems=findP(q,ST2.team,8).filter(p=>!ST2.sel.includes(p.pid));
-  dd.innerHTML=ditems.length?(q.trim()?"":`<div class="gsH">${esc(TEAMS[ST2.team])}</div>`)+ditems.map((p,i)=>`<button type="button" role="option" data-di="${i}">${esc(p.name)}<small>${esc(p.team)}</small></button>`).join(""):'<div class="gsH">No match</div>';dd.hidden=false}
+ function ddShow(){const q=ad.value,at=$$("whoAddTeam")?$$("whoAddTeam").value:"";
+  if(at){const t=q.trim().toLowerCase().split(/\s+/).filter(Boolean);ditems=everyone().filter(p=>p.team===at&&t.every(x=>p.name.toLowerCase().includes(x))&&!ST2.sel.includes(p.pid)).sort((a,b)=>b.min-a.min).slice(0,40)}
+  else ditems=findP(q,ST2.team,8).filter(p=>!ST2.sel.includes(p.pid));
+  dd.innerHTML=ditems.length?(q.trim()&&!at?"":`<div class="gsH">${esc(TEAMS[at||ST2.team])}</div>`)+ditems.map((p,i)=>`<button type="button" role="option" data-di="${i}">${esc(p.name)}<small>${esc(p.team)}</small></button>`).join(""):'<div class="gsH">No match</div>';dd.hidden=false}
+ const at0=$$("whoAddTeam");if(at0){at0.innerHTML='<option value="">Any team</option>'+Object.entries(TEAMS).sort((a,b)=>a[1].localeCompare(b[1])).map(([a,n])=>`<option value="${a}">${n}</option>`).join("");at0.addEventListener("change",()=>{ddShow();ad.focus()})}
  if(ad){ad.addEventListener("focus",ddShow);ad.addEventListener("input",ddShow);
   ad.addEventListener("keydown",e=>{if(e.key==="Enter"&&ditems[0]){addP(ditems[0].pid);e.preventDefault()}else if(e.key==="Escape")dd.hidden=true});
   dd.addEventListener("mousedown",e=>{const b=e.target.closest("button[data-di]");if(b){e.preventDefault();addP(ditems[+b.dataset.di].pid)}})}
@@ -8513,7 +8528,7 @@ navSync(CUR);
  const PCOL=["#1f9d55","#d9a21b","#3b82d6","#d9534f"];
  const VIEWS=[["radar","Radar"],["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"],["age","Career by age"],["role","Role map"],["form","Rolling form"],["hot","Hot / cold"],["zones","Shot zones"],["onoff","On / off"],["net","Lineup network"],["card","Trading cards"],["multi","Small multiples"]];
  const KEY="celticsHub.lab";
- const LAB=Object.assign({v:"radar",m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
+ const LAB=Object.assign({v:"radar",bl:80,m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(LAB))}catch(e){}};
  const col=k=>COLS.find(c=>c.k===k);
  const fmt=(c,x)=>x==null||!isFinite(x)?"\u2013":(c.sign&&x>0?"+":"")+x.toFixed(c.d);
@@ -8652,11 +8667,16 @@ navSync(CUR);
   return `<div class="labSel"><label>Across ${opt("labRX",kx)}</label> <label>Up ${opt("labRY",ky)}</label></div>`+legend(ctx)+svg(W,H,o)+`<p class="labN">Each grey dot is an NBA player (${ctx.n} with ${ST2.pool}+ minutes a game). Dashed lines are the medians, so the corners are roles: high on both, low on both, and the two mixes in between. USG proxy is shot attempts, free-throw trips and turnovers per 36 minutes. Hover a dot for the name.</p>`}
  // rolling form and hot/cold (Celtics game logs only)
  const FMS=["pts","reb","ast","stl","blk","tov","min","fg3m","pm"],FML={pts:"PTS",reb:"REB",ast:"AST",stl:"STL",blk:"BLK",tov:"TOV",min:"MIN",fg3m:"3PM",pm:"+/-"};
+ const EXT={};   // game log + shots for players on teams we do not track, from /player/{id}/season (NBA site, cached on the server)
+ function extGet(pid){const e=EXT[pid];if(e)return e;const o=EXT[pid]={state:"loading",rows:[],games:{},shots:[]};
+  fetch((typeof API==="string"?API:"")+"/player/"+encodeURIComponent(pid)+"/season").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+   if(!d||!((d.rows&&d.rows.length)||(d.shots&&d.shots.length)))throw 0;(d.games||[]).forEach(g=>{o.games[g.id]=g});o.rows=d.rows||[];o.shots=(d.shots||[]).map(x=>({x:x.x,y:x.y,made:x.made,three:x.is_three,pid:+pid}));o.state="ok"}).catch(()=>{o.state="fail"}).then(()=>{if(["form","hot","zones"].includes(LAB.v))paint()});return o}
+ function extLog(pid){const o=extGet(pid);return{st:o.state,log:o.rows.filter(r=>r.min>0).map(r=>({r,g:o.games[r.game]||{}}))}}
  function logOf(pid){const go=new Map(GAMES.map((g,i)=>[g.id,i])),gi=id=>go.has(id)?go.get(id):1e6;
   return STAT_ROWS.filter(r=>String(r.pid)===pid&&r.min>0&&(!GAMES.length||AID.has(r.game))).sort((a,b)=>gi(a.game)-gi(b.game)).map(r=>({r,g:GAMES.find(x=>x.id===r.game)||{}}))}
  const fSel=()=>`<div class="labSel"><label>Stat <select id="labFM">${FMS.map(m=>`<option value="${m}"${m===LAB.fm?" selected":""}>${FML[m]}</option>`).join("")}</select></label>`+(LAB.v==="form"?` <label>Average of last <select id="labFW">${["3","5","10"].map(m=>`<option value="${m}"${m===LAB.fw?" selected":""}>${m} games</option>`).join("")}</select></label>`:"")+`</div>`;
- const logs=ctx=>ctx.sel.map(s=>({s,log:s.team==="BOS"?logOf(s.pid):[]}));
- function noLog(ctx,ls){const miss=ls.filter(x=>x.log.length<3);return miss.length?`<p class="labN">${miss.map(x=>esc(x.s.name)).join(", ")} ${miss.length>1?"have":"has"} no game log here (game logs are Celtics-only for now, or fewer than 3 games are selected).</p>`:""}
+ const logs=ctx=>ctx.sel.map(s=>{const l=s.team==="BOS"?logOf(s.pid):[];if(l.length||s.team==="BOS")return{s,log:l,st:"ok"};const e=extLog(s.pid);return{s,log:e.log,st:e.st}});
+ function noLog(ctx,ls){const miss=ls.filter(x=>x.log.length<3);if(!miss.length)return"";const ld=miss.filter(x=>x.st==="loading"),fl=miss.filter(x=>x.st==="fail");return `<p class="labN">${ld.length?"Loading the game log for "+ld.map(x=>esc(x.s.name)).join(", ")+" from the NBA site\u2026 ":""}${fl.length?"Could not load a game log for "+fl.map(x=>esc(x.s.name)).join(", ")+" (the NBA site did not answer; try again in a minute). ":""}${miss.length>ld.length+fl.length?miss.filter(x=>x.st==="ok").map(x=>esc(x.s.name)).join(", ")+" has fewer than 3 games in the selection.":""}</p>`}
  function vForm(ctx){
   const k=FMS.includes(LAB.fm)?LAB.fm:"pts",w=+LAB.fw||5,ls=logs(ctx),ok=ls.filter(x=>x.log.length>=3);
   if(!ok.length)return fSel()+noLog(ctx,ls);
@@ -8680,7 +8700,7 @@ navSync(CUR);
   o+=T(110,H-6,"Earlier games",{s:10,c:"var(--mute)"})+T(W-10,H-6,"Latest game",{a:"end",s:10,c:"var(--mute)"});
   return fSel()+`<div style="overflow-x:auto">`+svg(W,H,o)+`</div><p class="labN">One cell per game, oldest on the left. Red means a better night than that player's own average, blue means a worse one (2 SD is the deepest colour). Hover a cell for the game.${k==="tov"?" For turnovers, red is more turnovers.":""}</p>`+noLog(ctx,ls)}
 
- // shot zones (Celtics shots, vs the Celtics average in each zone)
+ // shot zones (vs typical NBA shooting in each zone)
  const ZP=(a=>{const arc=[];for(let i=0;i<=24;i++){const t=Math.acos(-80/237.5)+(Math.acos(80/237.5)-Math.acos(-80/237.5))*i/24;arc.push([237.5*Math.cos(t),237.5*Math.sin(t)])}return arc})();
  const AY=Math.sqrt(237.5**2-220**2),AW=Math.sqrt(237.5**2-80**2);
  const arcP=(x0,x1)=>{const out=[];for(let i=0;i<=20;i++){const x=x0+(x1-x0)*i/20;out.push([x,Math.sqrt(237.5**2-x*x)])}return out};
@@ -8698,22 +8718,24 @@ navSync(CUR);
  function zoneOf(s){if(s.three){if(s.y<90&&s.x<-220)return"c3L";if(s.y<90&&s.x>220)return"c3R";return s.x<-80?"w3L":s.x>80?"w3R":"t3"}
   if(Math.hypot(s.x,s.y)<40)return"ra";if(Math.abs(s.x)<=80&&s.y<190)return"paint";return s.x<-80?"midL":s.x>80?"midR":"midC"}
  function vZones(ctx){
-  const sh=typeof SHOTS!=="undefined"?SHOTS:[];if(!sh.length)return `<p class="labN">Shot locations have not loaded yet.</p>`;
-  const tz={};ZONES.forEach(z=>tz[z.id]={a:0,m:0});sh.forEach(x=>{const z=tz[zoneOf(x)];z.a++;z.m+=x.made?1:0});
+  const sh=typeof SHOTS!=="undefined"?SHOTS:[];if(!sh.length&&!ctx.sel.some(s=>s.team!=="BOS"))return `<p class="labN">Shot locations have not loaded yet.</p>`;
+  const NZ={ra:.66,paint:.42,midL:.40,midC:.41,midR:.40,c3L:.385,c3R:.385,w3L:.355,t3:.35,w3R:.355},tz={};ZONES.forEach(z=>{tz[z.id]={a:1,m:NZ[z.id]}});
   const courts=ctx.sel.map(s=>{
-   if(s.team!=="BOS")return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b><p class="labN">Shot charts are Celtics-only for now.</p></div>`;
-   const pz={};ZONES.forEach(z=>pz[z.id]={a:0,m:0});sh.filter(x=>String(x.pid)===s.pid).forEach(x=>{const z=pz[zoneOf(x)];z.a++;z.m+=x.made?1:0});
+   let mine=s.team==="BOS"?sh.filter(x=>String(x.pid)===s.pid):[];let extNote="";
+   if(!mine.length&&s.team!=="BOS"){const e=extGet(s.pid);mine=e.shots;if(e.state==="loading")return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b><p class="labN">Loading shots from the NBA site\u2026</p></div>`;if(e.state==="fail")return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b><p class="labN">Could not load this player's shots from the NBA site right now. Try again in a minute.</p></div>`}
+   const pz={};ZONES.forEach(z=>pz[z.id]={a:0,m:0});mine.forEach(x=>{const z=pz[zoneOf(x)];z.a++;z.m+=x.made?1:0});
    const tot=Object.values(pz).reduce((a,z)=>a+z.a,0);
-   const X=x=>260+x,Y=y=>425-y;let o=`<rect x="10" y="${Y(420)}" width="500" height="${Y(-47)-Y(420)+0}" fill="none" stroke="var(--line)"/>`;
+   const X=x=>260+x,Y=y=>425-y;let o=`<rect x="10" y="${Y(420)}" width="500" height="${Y(-47)-Y(420)+0}" fill="none" stroke="var(--line)"/>`;const tb0=o.length;
    ZONES.forEach(z=>{const p=pz[z.id],t=tz[z.id],fg=p.a?p.m/p.a:null,base=t.a?t.m/t.a:null,df=fg!=null&&base!=null&&p.a>=3?Math.max(-.2,Math.min(.2,fg-base))/.2:null;
-    const fill=df==null?"var(--tile)":TPAL[Math.round((df+1)/2*19)],tip=`${z.n}: ${p.m}/${p.a}${p.a?" ("+Math.round(100*fg)+"%)":""}${base!=null?" \u00b7 Celtics "+Math.round(100*base)+"%":""}`;
+    const fill=df==null?"var(--tile)":TPAL[Math.round((df+1)/2*19)],tip=`${z.n}: ${p.m}/${p.a}${p.a?" ("+Math.round(100*fg)+"%)":""}${base!=null?" \u00b7 typical NBA "+Math.round(100*base)+"%":""}`;
     const pts=z.id==="ra"?null:z.poly.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ");
     o+=z.id==="ra"?"":`<polygon points="${pts}" fill="${fill}" stroke="var(--card)" stroke-width="2"><title>${esc(tip)}</title></polygon>`});
    const ra=ZONES[0],p0=pz.ra,t0=tz.ra,fg0=p0.a?p0.m/p0.a:null,b0=t0.a?t0.m/t0.a:null,d0=fg0!=null&&b0!=null&&p0.a>=3?Math.max(-.2,Math.min(.2,fg0-b0))/.2:null;
    o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="40" fill="${d0==null?"var(--tile)":TPAL[Math.round((d0+1)/2*19)]}" stroke="var(--card)" stroke-width="2"><title>${esc("At the rim: "+p0.m+"/"+p0.a)}</title></circle>`;
+   o=o.slice(0,tb0)+`<defs><filter id="zb${ctx.sel.indexOf(s)}" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur class="labBlr" stdDeviation="${(Math.max(0,Math.min(100,+LAB.bl||0))/100*7).toFixed(2)}"/></filter></defs><g filter="url(#zb${ctx.sel.indexOf(s)})">`+o.slice(tb0)+"</g>";
    ZONES.forEach(z=>{const p=pz[z.id];if(!p.a)return;o+=T(X(z.c[0]),Y(z.c[1])+(z.id==="ra"?-14:0),Math.round(100*p.m/p.a)+"%",{a:"middle",w:800,s:13})+T(X(z.c[0]),Y(z.c[1])+(z.id==="ra"?0:14)+(z.id==="ra"?-1:0),p.m+"/"+p.a,{a:"middle",s:10,c:"var(--mute)"})});
    return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b> <small>${tot} shots</small>${tot<10?`<p class="labN">Very few shots recorded.</p>`:""}${svg(520,480,o)}</div>`}).join("");
-  return `<div class="zoneG">${courts}</div><p class="labN">Each zone shows the player's field goal % and makes/attempts. Red means he shoots better there than the Celtics average, blue worse; grey means fewer than 3 shots. Hover a zone for the exact comparison.</p>`}
+  return `<div class="labSel"><label>Blend <span class="labBe">tiles</span> <input type="range" id="labBl" min="0" max="100" step="5" value="${+LAB.bl||0}" aria-label="Blend the zone colours"> <span class="labBe">smooth</span> <output id="labBlV">${+LAB.bl||0}</output></label></div><div class="zoneG">${courts}</div><p class="labN">Each zone shows the player's field goal % and makes/attempts. Red means the player shoots better there than a typical NBA player (rim about 66%, paint 42%, mid-range about 40%, corner threes 38%, other threes 35%), blue worse; grey means fewer than 3 shots. Hover a zone for the exact comparison. Players from other teams load their shots from the NBA site, so they take a moment.</p>`}
  // on / off
  function vOnoff(ctx){
   const ids=[...new Set(ONOFF.players.map(r=>String(r.pid)))];
@@ -8762,6 +8784,7 @@ navSync(CUR);
  }
  window.labDraw=(rows,pool,lf)=>{LAST=[rows,pool,lf];const box=$$("labCard"),t=$$("stTblCard");if(!box)return;box.style.display=t&&t.style.display==="none"?"none":"";if(box.style.display==="none")return;paint()};
  document.addEventListener("click",e=>{const b=e.target.closest("[data-labv]");if(!b||!b.closest("#labCard"))return;LAB.v=b.dataset.labv;save();paint()});
+ document.addEventListener("input",e=>{if(e.target.id!=="labBl")return;LAB.bl=+e.target.value;save();const o=$$("labBlV");if(o)o.textContent=LAB.bl;document.querySelectorAll("#labCard .labBlr").forEach(f=>f.setAttribute("stdDeviation",(LAB.bl/100*7).toFixed(2)))});
  document.addEventListener("change",e=>{const m={labM:"m",labAM:"am",labRX:"rx",labRY:"ry",labFM:"fm",labFW:"fw"}[e.target.id];if(m){LAB[m]=e.target.value;save();paint()}});
  window.labState=LAB;
 })();

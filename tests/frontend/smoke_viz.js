@@ -47,7 +47,7 @@ const exportMocks = (w, calls) => {
   click(w, '#vzBody button[data-vz="palette"][data-v="Viridis Heat"]'); await sleep(120);
   const after = new Set(fills(w));
   check("A3 palette swatch recolors the chart (and only the chart)", w.ev("PAL[0]") === "rgb(68,1,84)" && ![...after].some(c => before.has(c) && c.startsWith("rgb(59,")) && w.ev("TPAL[0]") === "rgb(59,91,200)");
-  w.ev('ST2.show="Values"'); await w.go("#stats");
+  w.ev('ST2.show="Values";ST2.pctl="League"'); await w.go("#stats");
   const bgs = [...D.querySelectorAll("#stTbl td[style*=background]")].map(t => t.getAttribute("style"));
   check("A4 the Stats table keeps its own fixed palette", bgs.length > 20 && !bgs.some(s => s.includes("68,1,84")), `${bgs.length} shaded cells`);
   await w.go("#shots");
@@ -77,7 +77,7 @@ const exportMocks = (w, calls) => {
   range("lineOpacity", .5); range("strokeScale", 1.5); await sleep(150);
   const cl = D.querySelector('#court path[stroke-linejoin="round"][stroke-width][pointer-events]');
   check("A9 line opacity and width sliders change the court lines", cl && near(+cl.getAttribute("stroke-opacity"), 0.375) && near(+cl.getAttribute("stroke-width"), 1.35), cl && cl.getAttribute("stroke-opacity") + " / " + cl.getAttribute("stroke-width"));
-  w.ev('S.view="Heat map";ui()'); await sleep(100);
+  w.ev('S.view="Heat map";S.blend=0;ui()'); await sleep(100);
   const radii = () => [...D.querySelectorAll("#court polygon")].map(p => { const xs = p.getAttribute("points").split(" ").map(v => +v.split(",")[0]); return Math.max(...xs) - Math.min(...xs) });
   range("markerScale", 1); await sleep(100); const r1 = radii(); range("markerScale", 1.2); await sleep(150); const r2 = radii();
   const ratio = r2.slice(10, 40).map((r, i) => r / r1[10 + i]);

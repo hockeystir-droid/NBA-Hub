@@ -13,7 +13,7 @@
 
 - [ ] Game logs and shot charts for players on other teams (Stats Who bar shows season totals only for them)
 - [ ] Player snapshot cards under the Who bar (photo, key stats with league ranks, percentile bars), up to four side by side
-- [ ] Ranks beside table values, and a display setting for per game / per 36 / per 100 plus ranks or percentiles
+- [x] Ranks beside table values (Cells show: Values + rank); per game / per 36 / per 100, shading and cell style are remembered
 
 ## Chart videos (MP4)
 - [x] 1 Comet trail, 2 Breathing shot chart, 3 Age race, 4 Stat skyline (Videos page)
@@ -33,4 +33,5 @@
 ## Player lab - still to build
 - [x] Radar, career by age, role map, rolling form, hot/cold (batch 2)
 - [x] Shot zones, on/off bars, lineup network, trading cards, small multiples (batch 3)
-- [ ] Shot zones and game logs for other teams' players
+- [x] Game logs and shot zones for other teams' players (loaded from the NBA site on demand)
+- [ ] On/off, lineup network and lineups for other teams' players (needs play-by-play for every team)
