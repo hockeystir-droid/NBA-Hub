@@ -433,6 +433,15 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 @media (max-width:560px){.tmenu{grid-template-columns:1fr 1fr}}
 .top h1{margin-right:auto}#themeBtn{margin-left:8px;white-space:nowrap}
 .vdGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}.vdCard{display:flex;flex-direction:column;gap:8px}.vdCard h3{margin:0;font-size:17px}.vdCard .note{margin:0}.vdBox{aspect-ratio:16/9;background:#0a1210;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8aa096;font-size:13px;text-align:center;padding:10px}.vdBox video{width:100%;height:100%;display:block;background:#0a1210}.vdOpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.vdOpt label{color:var(--mute)}.vdOpt input,.vdOpt select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit;min-width:0}.vdOpt input.wide{flex:1 1 220px}.vdBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.vdBar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}.vdAct{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vdErr{color:var(--loss);font-size:13px}@media (max-width:520px){.vdGrid{grid-template-columns:1fr}}
+.stLay{display:grid;grid-template-columns:272px minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}.stLay.closed{grid-template-columns:minmax(0,1fr)}.stLay.closed .stSide{display:none}
+.stSide{position:sticky;top:58px;max-height:calc(100vh - 72px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px 10px}.stMain{min-width:0}
+.sdHd{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;font-size:13px}.sdX{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;width:28px;height:28px;font-size:18px;line-height:1;cursor:pointer}
+.sdSec{border-top:1px solid var(--line);padding:6px 0}.sdSec>summary{cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:4px 2px;list-style:none;display:flex;justify-content:space-between}.sdSec>summary::after{content:"\25BE"}.sdSec:not([open])>summary::after{content:"\25B8"}.sdBody{padding:6px 0 2px}
+.sdL{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin:0 0 10px}.sdL select{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px}
+.stSide .fxBar{flex-direction:column;align-items:stretch;gap:10px;padding:0}.stSide .fxg{flex-direction:column;align-items:flex-start;gap:4px}.stSide .seg{flex-wrap:wrap}
+.stSide .card{border:0;box-shadow:none;background:none;padding:0;margin:0}.stSide .stctl .frow{flex-direction:column;align-items:flex-start;gap:4px}.stSide details.stmore>summary{font-size:13px}
+.stBar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+@media (max-width:900px){.stLay{grid-template-columns:minmax(0,1fr)}.stSide{position:static;max-height:none}}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e03131;margin-left:4px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvscore{text-align:center}.lvscore.islive{box-shadow:0 0 0 1px #e0313155}.lvtop{display:flex;gap:12px;justify-content:center;align-items:center}.lvpill{background:#e03131;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.lvpill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}.lvpill.off{background:#555}.lvstat{font-size:18px;font-weight:700}
@@ -675,15 +684,26 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
 <section id="gamesView" style="display:none"><div id="gmBody"></div></section>
 <section id="immaculateGrid" style="display:none"><div id="grBody"></div><div id="grLb" class="grlb"></div></section>
 <section id="statsView" style="display:none">
-<div class="tabs sttabs stgroups" id="stTabs" role="tablist" aria-label="Stats view"></div>
-<div class="tabs stsub" id="stSub" role="tablist" aria-label="Chart type" style="display:none"></div>
-<div class="card stctl" id="stCtlCard"><div id="stCtl"></div></div>
+<div class="stLay" id="stLay">
+<aside class="stSide" id="stSide" aria-label="Stats controls">
+ <div class="sdHd"><b>Controls</b><button type="button" class="sdX" id="stSideX" aria-label="Hide controls" title="Hide controls">&#8249;</button></div>
+ <details class="sdSec" open><summary>View</summary><div class="sdBody">
+  <label class="sdL"><span>Show</span><select id="stViewSel" aria-label="Which stats view"></select></label>
+  <label class="sdL" id="stSubL" style="display:none"><span>Chart type</span><select id="stSubSel" aria-label="Which chart"></select></label>
+ </div></details>
+ <details class="sdSec" open><summary>Players &amp; filters</summary><div class="sdBody" id="stFxHost"></div></details>
+ <details class="sdSec" open id="sdTable"><summary>Table columns &amp; shading</summary><div class="sdBody"><div class="card stctl" id="stCtlCard"><div id="stCtl"></div></div></div></details>
+ <div id="stLegacy" hidden><div class="tabs sttabs stgroups" id="stTabs" role="tablist" aria-label="Stats view"></div><div class="tabs stsub" id="stSub" role="tablist" aria-label="Chart type" style="display:none"></div></div>
+</aside>
+<div class="stMain" id="stMain">
+<div class="stBar"><button type="button" class="vtbtn" id="stSideT" aria-expanded="true">&#9776; Hide controls</button><span class="note" id="stBarTxt" style="margin:0"></span></div>
 <div class="card" id="stGraph"></div>
 <div class="card" id="stTblCard"><div class="note" id="stNote" style="margin:0 0 8px"></div><div class="twrap" id="stTbl"></div>
 <p class="note">Shading = percentile (red high, blue low; turnovers reversed). Change what it compares against in More options above. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
 <div class="card" id="stScatter"></div>
 <div class="card" id="stCharts" style="display:none"></div>
 <div class="card" id="stViz" style="display:none"></div>
+</div></div>
 </section>
 <section id="liveView" style="display:none">
 <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><b style="font-size:18px">Game night</b><span style="display:flex;gap:8px"><button type="button" class="btn" id="lvAwake" aria-pressed="false">Keep screen awake</button><button type="button" class="btn" id="lvBig" aria-pressed="false">Big screen</button></span></div>
@@ -2085,7 +2105,7 @@ function buildSampleLeague(){
    fgm:fga*fgp,fga,fg3m:fg3a*Math.max(.2,Math.min(.5,.35+.05*gauss())),fg3a,ftm:fta*Math.max(.5,Math.min(.95,.77+.08*gauss())),fta,pm:gauss()*2.5,net:gauss()*4}));
  }
 }
-const ST2={game:"",ign:{},onlySel:false,all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:false,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
+const ST2={game:"",ign:{},onlySel:false,all:false,star:"All",sort:"pts",dir:-1,pos:"All",min:0,mode:"Per game",pctl:"League",show:"Values",pool:15,preset:"All",x:"ts",y:"pts",lg:"On",fit:"On",tab:"Table",more:true,gm:"auto",gm2:"none",off:new Set(),pin:true,hl:null,v:"",pick:[],sa:"ts",sb:"pts",ds:"pts",gs:"pts",roll:"5"};
 const ST_TABS=["Table","Scatter","Compare","Roster","Trends","Impact","Charts","Game log"];
 const ST_GROUPS=[["Players",["Table","Roster"],"Leaders and rosters"],["Side by side",["Compare","Scatter"],"Put players next to each other"],["Over time",["Trends","Charts","Game log"],"Streaks, game logs and charts"],["Impact",["Impact"],"On/off and lineups"]],ST_LAST={};
 const STV={Compare:[["radar","Radar overlay"],["heat","Heat grid"],["slope","Slope"]],Roster:[["bubbles","Minutes vs output"],["dist","Distribution"],["ladder","Rank ladder"]],Trends:[["log","Game log"],["hot","Hot / cold"]],Impact:[["net","Net bars"],["lineups","Lineups"]],"Game log":[["gbox","Box score"],["gflow","Game flow"],["gwater","Quarters"],["ggrow","Game growth"],["gstat","Game stat charts"]]};
@@ -7254,7 +7274,7 @@ var CS={game:"",t:0,play:false,speed:5,trails:true,follow:false,vb:null,d:[],fl:
  let st={cards:{},order:{}};try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.cards)st=v}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const counters={};let dragEl=null;
- const eligible=c=>{if(c.closest("#lbOv,#tmOv,#gameView,#homeView,.card .card")||(c.parentElement&&c.parentElement.classList.contains("split")))return false;const p=c.parentElement;if(!p)return false;const d=getComputedStyle(p).display;return d!=="grid"&&d!=="flex"&&d!=="inline-grid"&&d!=="inline-flex"};
+ const eligible=c=>{if(c.closest("#lbOv,#tmOv,#gameView,#homeView,#stSide,.card .card")||(c.parentElement&&c.parentElement.classList.contains("split")))return false;const p=c.parentElement;if(!p)return false;const d=getComputedStyle(p).display;return d!=="grid"&&d!=="flex"&&d!=="inline-grid"&&d!=="inline-flex"};
  const keyOf=c=>c.dataset.ckey;
  const title=c=>{const l=c.querySelector(".lbl,h2,h3,b");let t=l?l.textContent.trim():"";if(!t)t=(c.id||"").replace(/Card$/,"").replace(/([A-Z])/g," $1").trim();return(t||"Section").slice(0,48)};
  const apply=c=>{const s=st.cards[keyOf(c)]||{};c.classList.toggle("cardCol",!!s.col);c.style.maxWidth=s.w&&s.w<100?s.w+"%":"";c.style.marginRight=s.w&&s.w<100?"auto":"";
@@ -8322,6 +8342,45 @@ navSync(CUR);
  document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.vd||!t.closest("#videosView"))return;(VD.opts[t.dataset.k]||(VD.opts[t.dataset.k]={}))[t.dataset.vd]=t.value});
  window.videosEnter=function(){render()};
  window.VIDEOS=VD;
+})();
+</script>
+<script>
+// ---- STATS SIDEBAR: one place for every control, graphs stay in the main pane; the sidebar opens and closes
+(()=>{
+ const KEY="celticsHub.stSide",$$=id=>document.getElementById(id);
+ let open=window.innerWidth>=900;try{const v=localStorage.getItem(KEY);if(v==="0")open=false;else if(v==="1")open=true}catch(e){}
+ function apply(){const L=$$("stLay");if(!L)return;L.classList.toggle("closed",!open);const t=$$("stSideT");if(t){t.innerHTML=open?"&#9776; Hide controls":"&#9776; Show controls";t.setAttribute("aria-expanded",String(open))}
+  try{localStorage.setItem(KEY,open?"1":"0")}catch(e){}}
+ function sync(){
+  const vs=$$("stViewSel"),ss=$$("stSubSel");if(!vs||typeof ST_GROUPS==="undefined"||typeof ST2==="undefined")return;
+  const want=ST2.all?"__all":ST2.tab;
+  const sig=ST_GROUPS.length+"|"+ST_TABS.length;
+  if(vs.dataset.sig!==sig){vs.innerHTML=ST_GROUPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(t=>`<option value="${t}">${t}</option>`).join("")}</optgroup>`).join("")+`<optgroup label="Everything"><option value="__all">All views, stacked</option></optgroup>`;vs.dataset.sig=sig}
+  if(vs.value!==want)vs.value=want;
+  const subs=!ST2.all&&STV[ST2.tab],L=$$("stSubL");
+  if(subs){const cur=subs.find(x=>x[0]===ST2.v)||subs[0],sg=ST2.tab;if(ss.dataset.tab!==sg){ss.innerHTML=subs.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");ss.dataset.tab=sg}ss.value=cur[0];L.style.display=""}
+  else{L.style.display="none";ss.dataset.tab=""}
+  const tbl=ST2.tab==="Table"||ST2.all,sd=$$("sdTable");if(sd)sd.style.display=tbl?"":"none";
+  const bt=$$("stBarTxt");if(bt){const nm=ST2.all?"All views":ST2.tab+(subs?" \u00b7 "+((subs.find(x=>x[0]===ST2.v)||subs[0])[1]):"");bt.textContent=nm}
+ }
+ function dock(){
+  const bar=$$("fxBar"),host=$$("stFxHost");if(!bar||!host)return;
+  const onStats=typeof CUR==="string"&&CUR==="stats";
+  if(onStats){if(bar.parentNode!==host){if(!bar._home){bar._home=bar.parentNode;bar._next=bar.nextSibling}host.appendChild(bar)}}
+  else if(bar._home&&bar.parentNode===host){bar._home.insertBefore(bar,bar._next&&bar._next.parentNode===bar._home?bar._next:null)}
+ }
+ document.addEventListener("change",e=>{
+  const v=e.target.closest&&e.target.closest("#stViewSel"),s=e.target.closest&&e.target.closest("#stSubSel");
+  if(v){const val=v.value;if(val==="__all"){if(!ST2.all){const b=document.querySelector("#stTabs button[data-stall]");if(b)b.click()}}else{const b=document.querySelector(`#stTabs button[data-st="${CSS.escape(val)}"]`);if(b)b.click()}}
+  if(s){const b=document.querySelector(`#stSub button[data-sv="${CSS.escape(s.value)}"]`);if(b)b.click()}
+ });
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#stSideT,#stSideX")){open=!open;apply()}});
+ const w=window.renderStats;
+ if(typeof w==="function"&&!w._sd){window.renderStats=function(){const r=w.apply(this,arguments);try{sync();dock()}catch(e){console.error(e)}return r};window.renderStats._sd=1}
+ window.addEventListener("hashchange",()=>setTimeout(()=>{dock();sync()},0));
+ setInterval(()=>{try{dock()}catch(e){}},700);
+ apply();try{sync();dock()}catch(e){}
+ window.stSideSync=()=>{sync();dock();apply()};
 })();
 </script>
 </body></html>

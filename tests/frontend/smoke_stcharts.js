@@ -11,7 +11,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
     LEAGUE = Array.from({ length: 60 }, (_, i) => ({ pid: i < 3 ? c[i] : 9000 + i, name: (i < 3 ? PLAYERS[i].n : "Player " + (i + 1)), team: i < 3 ? "BOS" : T[i % 6], gp: 50, min: 1500 + i * 10, pts: 50 * (6 + i / 3), reb: 50 * (2 + i % 7), ast: 50 * (1 + i % 5), stl: 40 + (i % 4) * 10, blk: 20 + (i % 6) * 5, tov: 100 + (i % 3) * 20, fgm: 300 + i * 4, fga: 700 + i * 6, fg3m: 80 + i, fg3a: 240, ftm: 150, fta: 190, pm: i })); _stxC = null; renderStats(); });
   await seed();
   check("S1 the Stats page has a Charts tab", await p.evaluate(() => [...document.querySelectorAll("#stTabs button")].map(x => x.textContent).includes("Charts")));
-  await p.click('#stTabs [data-st="Charts"]'); await p.waitForTimeout(400); await seed(); await p.waitForTimeout(300);
+  await p.selectOption('#stViewSel',"Charts"); await p.waitForTimeout(400); await seed(); await p.waitForTimeout(300);
   const ids = () => p.evaluate(() => [...document.querySelectorAll("#stCharts .cvPanel")].map(x => x.dataset.scid).join());
   check("S2 the table hides and the charts card shows, defaults leaders + distribution, 4 chips", await p.evaluate(() => $("stCharts").style.display !== "none" && $("stTblCard").style.display === "none" && document.querySelectorAll("#stCharts .cvChip").length === 9) && await ids() === "lead,dist");
   const l = await p.evaluate(() => { const pn = document.querySelector('#stCharts [data-scid="lead"]'); return { dots: pn.querySelectorAll("svg circle").length, first: pn.querySelector("svg text:nth-of-type(4)") && pn.querySelector("svg").textContent.includes("Player 60"), sel: pn.querySelector("select").value }; });

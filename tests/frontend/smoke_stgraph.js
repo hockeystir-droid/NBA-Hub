@@ -45,10 +45,10 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("G16 clicking a player's name in the graph opens that player", await p.evaluate(() => /player-/.test(location.hash)));
   await p.goto(BASE + "/#stats?sgm=ast&soff=" + first); await p.waitForTimeout(1500);
   check("G17 link restores graph stat and unticked players", /^AST/.test(await lbl()) && !(await bars()).includes(first));
-  await p.click('#stTabs button[data-st="Scatter"]'); await p.waitForTimeout(300);
+  await p.selectOption('#stViewSel',"Scatter"); await p.waitForTimeout(300);
   check("G18 Scatter tab still works and hides the bar graph", await p.evaluate(() => getComputedStyle($("stGraph")).display === "none" && !!document.querySelector("#stScatter svg")));
   // league average source: NBA list wins when present, Celtics average otherwise (labelled)
-  await p.click('#stTabs button[data-st="Table"]'); await p.waitForTimeout(300);
+  await p.selectOption('#stViewSel',"Table"); await p.waitForTimeout(300);
   const src = await p.evaluate(() => { const o = {}; NBA_ALL.length = 0; renderStats(); o.fallback = /Celtics avg|League avg/.test($("stGraph").textContent);
     for (let i = 0; i < 30; i++) NBA_ALL.push(toAgg({ id: 900000 + i, name: "N" + i, team: "LAL", gp: 40, min: 30, pts: 10 + i, reb: 4, ast: 3, stl: 1, blk: 1, tov: 2, fgm: 5, fga: 11, fg3m: 1, fg3a: 3, ftm: 2, fta: 3, pm: 0 })); renderStats(); o.nba = /NBA avg/.test($("stGraph").textContent); return o });
   check("G19 uses real league data when loaded (NBA avg) and labels any fallback", src.fallback && src.nba, JSON.stringify(src));

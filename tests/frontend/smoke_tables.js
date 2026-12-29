@@ -46,7 +46,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("R10 on a game page the replay is that game only", rg.games.length === 1 && rg.games[0] === gid && !rg.hasSel, JSON.stringify(rg));
 
   // ================= BEST FIT =================
-  await go("#stats"); await p.click('#stTabs button[data-st="Scatter"]'); await p.waitForTimeout(500);
+  await go("#stats"); await p.selectOption('#stViewSel',"Scatter"); await p.waitForTimeout(500);
   const fitInfo = async () => p.evaluate(() => {
     const L = document.querySelector("svg line[data-fit]"), C = [...document.querySelectorAll("#stScatter circle[data-pid]")].map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
     if (!L) return null; const n = C.length, mx = C.reduce((a, c) => a + c[0], 0) / n, my = C.reduce((a, c) => a + c[1], 0) / n; let sxx = 0, syy = 0, sxy = 0; C.forEach(c => { sxx += (c[0] - mx) ** 2; syy += (c[1] - my) ** 2; sxy += (c[0] - mx) * (c[1] - my) });
@@ -72,7 +72,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await p.click('#stScatter button[data-s="fit"]'); await p.click('#stScatter button[data-s="lg"]');
 
   // ================= TABLES =================
-  await p.click('#stTabs button[data-st="Table"]'); await p.waitForTimeout(300);
+  await p.selectOption('#stViewSel',"Table"); await p.waitForTimeout(300);
   const hash = () => ev(() => location.hash.split("?")[0]);
   await p.locator("#stTbl tbody tr:nth-child(2) td:nth-child(4)").click();
   check("T1 stats: clicking a cell highlights the row (and does not leave)", await ev(() => document.querySelectorAll("#stTbl tr.rsel").length === 1 && document.querySelectorAll("#stTbl tr.rsel")[0].rowIndex === 2) && await hash() === "#stats");

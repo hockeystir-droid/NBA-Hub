@@ -9,6 +9,8 @@
 ## Later
 - [x] (first version) Courtside interactive map: zoom and pan around the floor, see shots in real time, and the flight of the ball (arc) for each shot.
 
+- [ ] Move the per-chart controls (scatter X/Y, Charts chips, Game log picker) into the Stats sidebar too
+
 ## Chart videos (MP4)
 - [x] 1 Comet trail, 2 Breathing shot chart, 3 Age race, 4 Stat skyline (Videos page)
 - [x] 5 Bar chart race (career points or threes)

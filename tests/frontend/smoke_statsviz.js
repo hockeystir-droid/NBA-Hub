@@ -8,7 +8,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   p.on("pageerror", e => errs.push(e.message));
   p.on("console", m => { if (m.type() === "error" && !/403|Failed to load/.test(m.text())) errs.push(m.text()) });
   await p.goto(BASE + "/#stats"); await p.waitForTimeout(1800);
-  const go = async (tab, sv) => { await p.click(`#stTabs button[data-st="${tab}"]`); if (sv) await p.click(`#stSub button[data-sv="${sv}"]`); await p.waitForTimeout(250) };
+  const go = async (tab, sv) => { await p.selectOption('#stViewSel', tab); if (sv) await p.selectOption('#stSubSel', sv); await p.waitForTimeout(250) };
   const viz = () => p.evaluate(() => $("stViz").innerHTML.length);
   check("V1 eight tabs", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#stTabs button[data-st]")].map(b => b.textContent))) === JSON.stringify(["Table", "Roster", "Compare", "Scatter", "Trends", "Charts", "Game log", "Impact"]));
   check("V2 table tab hides the new card and sub tabs", await p.evaluate(() => $("stViz").style.display === "none" && $("stSub").style.display === "none" && $("stTblCard").style.display !== "none"));
@@ -64,7 +64,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   await go("Impact", "lineups");
   check("V22 lineup bubbles", await p.evaluate(() => document.querySelectorAll("#vLnSvg circle[data-ln]").length >= 1));
   // filters carry through
-  await p.click("#stCtl details summary"); await p.click('#fxBar button[data-fx="pos"][data-v="G"]'); await p.waitForTimeout(300);
+  await p.click('#fxBar button[data-fx="pos"][data-v="G"]'); await p.waitForTimeout(300);
   await go("Compare", "heat");
   const gr = await p.evaluate(() => document.querySelectorAll("#vHeatTbl tbody tr").length);
   check("V23 position filter narrows the heat grid", gr < hr && gr > 0, gr + " vs " + hr);

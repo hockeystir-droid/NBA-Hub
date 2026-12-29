@@ -15,17 +15,16 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("L3 Filters sheet for Stats has no Table tab", await p.evaluate(() => { CUR = "stats"; fShow("games"); const n = document.querySelectorAll("#fTabs button").length; return n === 0 }));
   await p.click('#fxBar button[data-fx="mode"][data-v="Per 75"]'); await p.waitForTimeout(200);
   check("L4 Show as changes the table", (await txt("#stNote"))[0].length > 0 && await p.evaluate(() => ST2.mode === "Per 75"));
-  await p.click("summary:has-text('More options')"); await p.waitForTimeout(150);
   await p.click('#fxBar button[data-fx="pos"][data-v="G"]'); await p.waitForTimeout(200);
   check("L5 More options stays open after choosing something", await p.evaluate(() => document.querySelector("details.stmore").open));
   check("L6 position filter applies (guards only)", await p.evaluate(() => [...document.querySelectorAll("#stTbl tbody tr small")].every(s => s.textContent.trim() === "G")));
   await p.click('#fxBar button[data-fx="pos"][data-v="All"]');
-  await p.click('#stTabs button[data-st="Scatter"]'); await p.waitForTimeout(300);
+  await p.selectOption('#stViewSel',"Scatter"); await p.waitForTimeout(300);
   check("L7 Scatter tab shows the chart and hides the table", await vis("#stScatter") && !(await vis("#stTblCard")) && await p.evaluate(() => document.querySelectorAll("#stScatter circle").length > 10));
   check("L8 Columns and shading options are hidden on Scatter", !(await vis('#statsView button[data-s="preset"]')));
   check("L9 tab is kept in the link", await p.evaluate(() => DL.stab.get() === "scatter"));
   check("L10 link restores the tab", await p.evaluate(() => { ST2.tab = "Table"; return DL.stab.set("scatter") && ST2.tab === "Scatter" && !DL.stab.set("bogus") }));
-  await p.click('#stTabs button[data-st="Table"]');
+  await p.selectOption('#stViewSel',"Table");
 
   // ---- filter chips
   await p.goto(BASE + "/#shots"); await p.waitForTimeout(2000);
@@ -41,7 +40,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
 
   // ---- grouped chart types
   check("L16 four chart groups", (await txt("#vgroup button")).join("|") === "Where|How well|When|Who");
-  check("L17 Where group shows nine views", (await txt("#view button")).join("|") === "Heat map|Zones|Topographic|Radial|Lasso|Distance|Dashboard|Share|Defense");
+  check("L17 Where group shows ten views", (await txt("#view button")).join("|") === "Heat map|Zones|Topographic|Radial|Lasso|Distance|Dashboard|Share|Defense|Courtside");
   await p.click('#view button:has-text("Topographic")'); await p.waitForTimeout(500);
   await p.click('#vgroup button:has-text("When")'); await p.waitForTimeout(400);
   check("L18 When shows its seven views and selects the first", (await txt("#view button")).join("|") === "Quarters|Clock|Rolling|By game|Hot hand|Heat check|Replay" && await p.evaluate(() => S.view === "Quarters"));
@@ -49,7 +48,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("L19 going back to Where remembers Topographic", await p.evaluate(() => S.view === "Topographic"));
   const seen = [];
   for (const g of ["Where", "When", "Who"]) { await p.click(`#vgroup button:has-text("${g}")`); for (const v of await txt("#view button")) { await p.click(`#view button:has-text("${v}")`); await p.waitForTimeout(250); seen.push(await p.evaluate(() => S.view)); } }
-  check("L20 every view in the three groups is reachable", new Set(seen).size === 21, seen.join(","));
+  check("L20 every view in the three groups is reachable", new Set(seen).size === 22, seen.join(","));
   check("L21 the group follows a deep link to a hidden view", await p.evaluate(() => { S.view = "Passes"; ui(); return [...document.querySelectorAll("#vgroup button.on")].map(b => b.textContent).join() === "Who" }));
   await p.evaluate(() => { S.view = "Heat map"; ui() });
 

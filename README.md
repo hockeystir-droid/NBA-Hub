@@ -324,3 +324,6 @@ Usage is (FGA + 0.44 FTA + TOV) per 36 minutes. Player pages cached before this 
 
 ### More chart videos
 Bar chart race (career points or threes; needs each player's saved career totals), Shot rain (a season's shots in order), Momentum wave and Lineup pulse (one game, from stored play-by-play; leave Game id blank for the latest), and Standings horse race (every team in the stored games). Shot migration and the ridgeline are not built yet; they need old shot locations and per-game logs.
+
+## Stats sidebar
+The Stats page now has a controls sidebar on the left and the graphs in the main pane. View and Chart type are dropdowns, Players & filters (Show as, Position, Starred, Min MPG, My selection / Show all) are below them, and Table columns & shading only appears on the Table view. "Hide controls" / "Show controls" closes and opens it, and the choice is remembered. On a phone the sidebar sits above the graphs. Per-chart controls (the X/Y pickers, chips on Charts, etc.) are still inside their own chart cards.
