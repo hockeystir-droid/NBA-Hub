@@ -470,6 +470,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 .tcS{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;text-align:center}.tcS b{display:block;font-size:20px;line-height:1.1}.tcS span{font-size:10px;font-weight:800;letter-spacing:.08em}.tcF{text-align:center;font-size:11px;font-weight:700;margin-top:8px;opacity:.8}
 .smG{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.sm{display:block;text-align:center;background:var(--tile);border:2px solid transparent;border-radius:12px;padding:4px;color:inherit;text-decoration:none;font-size:11px;font-weight:700}.sm.on{border-width:2.5px}
 sup.rk{font-size:9px;color:var(--mute);margin-left:3px;font-weight:600}
+#chTip .chEx{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);color:var(--ink);line-height:1.4}#chTip .chEx b{font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}#chTip .chExT{display:block;margin-top:6px;border:0;background:none;color:var(--green);font:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:0}#chTip.pin{max-width:300px}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e03131;margin-left:4px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvscore{text-align:center}.lvscore.islive{box-shadow:0 0 0 1px #e0313155}.lvtop{display:flex;gap:12px;justify-content:center;align-items:center}.lvpill{background:#e03131;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.lvpill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}.lvpill.off{background:#555}.lvstat{font-size:18px;font-weight:700}
@@ -993,7 +994,7 @@ function draw(){
  if(hm&&VIZ_CFG.scale!=="By metric")$("legNote").textContent+=" Color scale: "+colorBy()+" (set in Chart style).";
  $("courtTitle").textContent=title()+" · "+S.view;
  $("ext").style.display=hm?"":"none";$("metricR").style.display=hm?"":"none";
- {const bb=$("blendBar");if(bb){bb.style.display=/^(Heat map|Zones|Radial|Distance)$/.test(S.view)?"":"none";$("blendR").value=S.blend||0;$("blendV").textContent=S.blend||0;$("zlBtn").style.display=S.view==="Heat map"?"":"none";$("zlBtn").setAttribute("aria-pressed",!!S.zl)}}
+ {const bb=$("blendBar");if(bb){bb.style.display=S.view==="Heat map"?"":"none";$("blendR").value=S.blend||0;$("blendV").textContent=S.blend||0;$("zlBtn").style.display=S.view==="Heat map"?"":"none";$("zlBtn").setAttribute("aria-pressed",!!S.zl)}}
  const t3=topo&&S.terrain==="3D";
  $("terrR").style.display=topo?"":"none";["hgtR","angR"].forEach(i=>$(i).style.display=t3?"":"none");
  svg.style.touchAction=(t3||S.view==="Lasso")?"none":"";
@@ -1123,7 +1124,7 @@ function dotMap(d){
   list.forEach(b=>{
    if(b.c[1]>YMAX||b.n<minF)return;
    const f=Math.sqrt(b.n/maxN),t=tColor(b,maxN),rr=HS*(.62+.38*f)*Math.min(1.25,VIZ_CFG.markerScale);
-   tiles+=`<polygon points="${hexPts(b.c[0],b.c[1],rr)}" fill="${pal[Math.round(t*19)]}" fill-opacity="${freqM?1:(.45+.55*f).toFixed(2)}"><title>${b.n} shots, ${(100*b.m/b.n).toFixed(0)}% FG, ${(b.pts/b.n).toFixed(2)} pts/shot</title></polygon>`});
+   tiles+=`<polygon points="${hexPts(b.c[0],b.c[1],rr)}" fill="${pal[Math.round(t*19)]}" fill-opacity="${freqM?1:(.45+.55*f).toFixed(2)}"><title>${b.n} shots, ${(100*b.m/b.n).toFixed(0)}% FG, ${(b.pts/b.n).toFixed(2)} pts/shot, ${(b.pts-b.base)/b.n>=0?"+":""}${((b.pts-b.base)/b.n).toFixed(2)} pts/shot vs avg</title></polygon>`});
  }else{
   // Blend: every cell of the court takes a share of the shots around it (Gaussian), so thin data spreads into continuous color.
   const sig=HS*(.7+blend/100*3.3),s2=2*sig*sig,reach=sig*3,cells=[];
@@ -1132,7 +1133,7 @@ function dotMap(d){
   list.forEach(b=>{cells.forEach(e=>{const dx=e.c[0]-b.c[0],dy=e.c[1]-b.c[1];if(Math.abs(dx)>reach||Math.abs(dy)>reach)return;const w=Math.exp(-(dx*dx+dy*dy)/s2);e.n+=b.n*w;e.m+=b.m*w;e.pts+=b.pts*w;e.base+=b.base*w})});
   const mx=Math.max(1e-6,...cells.map(e=>e.n));
   cells.forEach(e=>{const f=e.n/mx;if(f<(freqM?.004:.03))return;const t=tColor(e,mx);
-   tiles+=`<polygon points="${hexPts(e.c[0],e.c[1],HS*1.04)}" fill="${pal[Math.round(t*19)]}" fill-opacity="${freqM?1:Math.min(1,.3+.7*Math.sqrt(f)).toFixed(2)}"/>`});
+   tiles+=`<polygon points="${hexPts(e.c[0],e.c[1],HS*1.04)}" fill="${pal[Math.round(t*19)]}" fill-opacity="${freqM?1:Math.min(1,.3+.7*Math.sqrt(f)).toFixed(2)}"><title>About ${Math.round(e.n)} shots nearby, ${(100*e.m/e.n).toFixed(0)}% FG, ${(e.pts-e.base)/e.n>=0?"+":""}${((e.pts-e.base)/e.n).toFixed(2)} pts/shot vs avg</title></polygon>`});
   if(blend>55){const sd=((blend-55)/45*5).toFixed(1);o+=`<defs><filter id="hmBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${sd}"/></filter></defs>`;tiles=`<g filter="url(#hmBlur)">${tiles}</g>`}
  }
  o+=tiles+courtLines();
@@ -1303,14 +1304,12 @@ function radial(d){
  const dir=a=>a<30?"right baseline":a<60?"right wing":a<120?"straight on":a<150?"left wing":"left baseline";
  const lab=(k,j)=>`${k*4}\u2013${k*4+4} ft \u00b7 ${dir(j*15+7.5)}`;
  const minF=VIZ_CFG.minFGA,rel=relScale(C.flat().filter(c=>c.n>=minF).map(efgOfCell));let o=legend(title(),T(30,24,"RINGS = DISTANCE \u00b7 SPOKES = ANGLE"),{div:1.2}),cells=[];
- const t0=o.length;
  for(let k=0;k<NR;k++)for(let j=0;j<NS;j++){
   const c=C[k][j],sel=rsel&&rsel.k===k&&rsel.j===j;
   const fill=c.n>=minF?PAL[Math.round(vizT(c,tt(tv(c)),rel)*19)]:"#0d1217",op=c.n>=minF?Math.min(1,.4+c.n/12):1;
   o+=`<path data-k="${k}" data-j="${j}" d="${wedge(rr(k*40),rr(k*40+40),j*15,j*15+15)}" fill="${fill}" fill-opacity="${op.toFixed(2)}" stroke="${sel?"#fff":"#05070a"}" stroke-width="${sel?2.5:SW(1.2)}"/>`;
   if(c.n>=10)cells.push({k,j,v:tv(c),n:c.n,fg:100*c.m/c.n});
  }
- o=o.slice(0,t0)+blendG(o.slice(t0),3);
  const mx=Math.max(1,...SC.map(c=>c.n));
  SC.forEach((c,j)=>{if(c.n<minF)return;o+=`<path d="${wedge(rr(320)+4,rr(320)+4+Math.max(2,40*c.n/mx),j*15+2,j*15+13)}" fill="${PAL[Math.round(vizT(c,tt(tv(c)),rel)*19)]}"/>`});
  const r3=rr(237.5);
@@ -2859,12 +2858,10 @@ function zones(d){
  const total=d.length||1,halo="fill:#fff;font:700 12px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none";
  const minF=VIZ_CFG.minFGA,rel=relScale(ZO.filter(z=>Zs[z].n>=minF).map(z=>efgOfCell(Zs[z])));
  let o=legend(title(),T(30,24,"ZONES · COLOR = "+colorBy()),{div:.6}),labs="";
- const t0=o.length;
  ZO.forEach(z=>{
   const Z=Zs[z],col=Z.n>=minF?PAL[Math.round(vizT(Z,tt(val(Z)),rel)*19)]:"#12171c";
   o+=`<path data-z="${z}" d="${paths[z]}" fill="${col}" stroke="none" opacity="${Z.n?.92:1}" style="cursor:pointer"/>`;
  });
- o=o.slice(0,t0)+blendG(o.slice(t0),6);
  const dv=(a,b)=>`<path d="M${f1(P(a[0],a[1]))}L${f1(P(b[0],b[1]))}" stroke="#e8ecef" stroke-opacity=".45" stroke-dasharray="3 4" fill="none" pointer-events="none"/>`;
  o+=(VIZ_CFG.mergeZones?"":dv([-80,137.5],[-80,223.6])+dv([80,137.5],[80,223.6])+dv([-90,219.8],[-90,YMAX])+dv([90,219.8],[90,YMAX])+dv([-220,89.5],[-250,89.5])+dv([220,89.5],[250,89.5]))+courtLines(P);
  if(zsel&&Zs[zsel]&&Zs[zsel].n)o+=`<path d="${paths[zsel]}" fill="#fff" fill-opacity=".3" stroke="none" pointer-events="none"/>`;
@@ -2911,12 +2908,10 @@ function distance(d){
  const halo="fill:#fff;font:700 11px system-ui,sans-serif;paint-order:stroke;stroke:#05070a;stroke-width:3px;pointer-events:none";
  const minF=VIZ_CFG.minFGA,rel=relScale(Bs.filter(b=>b.n>=minF).map(efgOfCell));
  let o=legend(title(),T(30,24,"DISTANCE BANDS (3 FT) · COLOR = "+colorBy()),{div:.6});
- const t0=o.length;
  for(let k=0;k<NB;k++){
   const Z=Bs[k],col=Z.n>=minF?PAL[Math.round(vizT(Z,tt(val(Z)),rel)*19)]:"#12171c";
   o+=`<path data-b="${k}" d="${paths[k]}" fill="${col}" stroke="${col}" stroke-width=".7" style="cursor:pointer"/>`;
  }
- o=o.slice(0,t0)+blendG(o.slice(t0),4);
  // thin ring lines between bands (kept inside the court)
  for(let k=1;k<NB;k++){
   const pts=arc(0,0,30*k,0,180,90).filter(q=>Math.abs(q[0])<=250&&q[1]<=YMAX);
@@ -3821,8 +3816,7 @@ function vizRefresh(){refresh();if(CUR==="player"&&PL_ID!=null)renderDiet(PL_ID)
 document.addEventListener("input",e=>{if(e.target.id==="blendR"){S.blend=+e.target.value;try{localStorage.setItem("celticsHub.blend",S.blend)}catch(x){}draw()}});
 document.addEventListener("click",e=>{if(e.target.id==="zlBtn"){S.zl=!S.zl;draw()}});
 try{const bv=localStorage.getItem("celticsHub.blend");S.blend=bv==null||bv===""?80:(+bv||0)}catch(e){}
-// blend for the tile views (zones, rings, distance bands): a soft blur over the tiles only, never the labels or court lines
-function blendG(inner,sdMax){const b=Math.max(0,Math.min(100,+S.blend||0));if(b<=0)return inner;return `<defs><filter id="tbBlur" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${(b/100*sdMax).toFixed(2)}"/></filter></defs><g filter="url(#tbBlur)">${inner}</g>`}
+// the Blend slider only applies to the hexagon heat map; zone, ring and band charts stay crisp
 document.addEventListener("click",e=>{const b=e.target.closest("#szSeg button[data-sz]");if(!b)return;vizSet("size",b.dataset.sz);vizChanged()});
 function vizChanged(){applyViz();vizSave();vizSyncUi();syncUrl();if(vzRaf)cancelAnimationFrame(vzRaf);vzRaf=requestAnimationFrame(()=>{vzRaf=0;vizRefresh()})}
 (()=>{
@@ -7294,15 +7288,61 @@ var CS={game:"",t:0,play:false,speed:5,trails:true,follow:false,vb:null,d:[],fl:
    if(t)return{n,t};
    if(n.tagName.toLowerCase()==="svg")break}
   return null};
+
+ // plain-basketball explanations for the pinned info card
+ const EXK="celticsHub.explain";let EXON=true;try{EXON=localStorage.getItem(EXK)!=="0"}catch(e){}
+ const N=(t,re)=>{const m=String(t).match(re);return m?parseFloat(String(m[1]).replace("\u2212","-")):null};
+ const lvl=(v,avg,hi,lo,unit)=>v==null?"":v>=hi?` ${v}${unit} is excellent.`:v>=avg?` ${v}${unit} is above average.`:v>=lo?` ${v}${unit} is a little below average.`:` ${v}${unit} is well below average.`;
+ const RULES=[
+  [/(\d{1,2})(?:st|nd|rd|th) percentile/i,(m)=>{const n=+m[1];return `Better than about ${n} of every 100 NBA players in the comparison group.${n>=90?" That is elite.":n>=75?" That is a clear strength.":n<=25?" That is a weak spot.":""}`}],
+  [/([+\-\u2212]?\d+\.\d+)\s*pts?\/shot vs avg|([+\-\u2212]\d\.\d\d)\s*(?:pts|points)/i,(m)=>{const v=parseFloat((m[1]||m[2]).replace("\u2212","-"));const p=Math.round(Math.abs(v)*100);return `${v>=0?"Gains":"Loses"} about ${p} points per 100 shots compared with an average player taking the same shots from the same spots.`}],
+  [/points vs avg|pts\/shot vs avg|vs avg/i,()=>"Compares the points each shot earns with what an average player gets from the same spot on the floor: red is better than average, blue is worse."],
+  [/\bTS%/i,(m,t)=>{const v=N(t,/TS%\D{0,12}(\d+(?:\.\d+)?)/i);return "True shooting counts threes and free throws, so it shows how many points a player scores per shot he uses. League average is about 58%."+lvl(v,58,62,54,"%")}],
+  [/\beFG%/i,(m,t)=>{const v=N(t,/eFG%\D{0,12}(\d+(?:\.\d+)?)/i);return "Effective FG% is regular shooting % with threes given extra credit for being worth more. League average is about 54%."+lvl(v,54,58,50,"%")}],
+  [/\b3P%|3-point %|three-point %/i,(m,t)=>{const v=N(t,/3P%\D{0,12}(\d+(?:\.\d+)?)/i);return "Share of three-point attempts that go in. About 36% is average; 40% is excellent."+lvl(v,36,40,33,"%")}],
+  [/(\d+(?:\.\d+)?)%\s*FG\b|\bFG%/i,(m,t)=>{const v=N(t,/(\d+(?:\.\d+)?)%\s*FG\b/i)||N(t,/FG%\D{0,12}(\d+(?:\.\d+)?)/i);return "Share of shots that go in. The NBA average is about 46%, but it depends on where the shot is taken: roughly 65% at the rim and 36% from three."+(v==null?"":v>=50?` ${v}% is a strong mark.`:v>=45?` ${v}% is around average.`:` ${v}% is below average.`)}],
+  [/ON-OFF|on\/off|\bon [+\-\u2212]?\d.*\boff [+\-\u2212]?\d/i,()=>"On/off is how much better (or worse) the team scores against opponents, per 100 possessions, when he is on the floor than when he sits. It is noisy over small samples, so treat it as a clue."],
+  [/net rating|\bnet [+\-\u2212]?\d|\bNET\b/i,()=>"Net rating is points scored minus points allowed per 100 possessions while this player or lineup is on the floor. Above zero means the team is winning those minutes."],
+  [/typical NBA \d+%/i,()=>"This zone's field goal % next to what a typical NBA player shoots from there. Above it means he is better than usual from that spot."],
+  [/USG/i,()=>"Usage proxy: how many shots, free-throw trips and turnovers a player ends per 36 minutes, a rough measure of how much of the offense runs through him."],
+  [/\bPTS\b/,(m,t)=>{const v=N(t,/PTS\D{0,6}(\d+(?:\.\d+)?)/);return "Points scored."+(v==null?"":v>=25?" 25+ per game is star-scorer territory.":v>=18?" About 18+ per game is a primary scorer.":v>=10?" 10 to 18 is a solid rotation scorer.":" Under 10 is a role player.")}],
+  [/\bREB\b/,()=>"Rebounds: how often he secures a missed shot. 8+ per game is strong for a forward or center; 4+ for a guard is good."],
+  [/\bAST\b/,()=>"Assists: passes that lead straight to a made basket. 6+ per game marks a real playmaker."],
+  [/\bSTL\b/,()=>"Steals: taking the ball from the other team. About 1.5+ per game is very good."],
+  [/\bBLK\b/,()=>"Blocks: rejecting a shot. About 1.5+ per game marks a rim protector."],
+  [/\bTOV\b/,()=>"Turnovers: giving the ball away. Lower is better, but stars with the ball a lot always have a few."],
+  [/\b3PM\b/,()=>"Threes made per game."],
+  [/\bMIN\b/,()=>"Minutes played, which shows how much the coach trusts him."],
+  [/\+\/-|plus.?minus/i,()=>"Plus/minus: how many more points the team scored than it allowed while he was on the floor."],
+  [/#(\d+)\b.*(?:of|among)\s*(\d+)|rank/i,()=>"Rank among NBA players in the comparison group; #1 is best (for turnovers, fewest)."],
+  [/\bOVR\b/,()=>"Overall rating from 0 to 99: the average of this player's percentile ratings (scoring, rebounding, playmaking, defense, efficiency, three-point shooting)."],
+  [/\bage\b \d+/i,()=>"Most players peak between about 25 and 29, so the shape of this line shows whether he is still climbing."],
+  [/margin|point differential/i,()=>"Margin is points scored minus points allowed. Positive means the team won that stretch."],
+  [/win prob/i,()=>"The chance this team wins from this moment, based on score, time left and how teams like this usually finish."],
+  [/minutes together|\bmin together/i,()=>"How long these players shared the floor. Longer means more reliable numbers."]
+ ];
+ const CTX=[
+  [/radar|shape/i,"Each corner is a percentile (the outer edge is best), so a bigger shape means a better all-around player and a lopsided one shows a specialist."],
+  [/heat map|zones|radial|distance|topograph/i,"Colors show how well shots from that spot score compared with an average shot from the same place: hot colors mean more points than normal, cool colors fewer."],
+  [/waterfall|quarter/i,"Each bar is how the team did in that quarter: up means it won the quarter, down means it lost it."]
+ ];
+ function explain(text,n){const t=String(text),out=[],seen=new Set();
+  RULES.forEach(r=>{if(out.length>=2)return;if(r===RULES[2]&&out.some(x=>/points per 100 shots/.test(x)))return;const m=t.match(r[0]);if(!m)return;const x=r[1](m,t);if(x&&!seen.has(x)){seen.add(x);out.push(x)}});
+  if(!out.length){let c="";try{const card=n.closest(".card");c=((card&&(card.querySelector(".lbl,h2,h3,b")||{}).textContent)||"")+" "+((document.getElementById("courtTitle")||{}).textContent||"")}catch(e){}
+   const h=CTX.find(r=>r[0].test(c));if(h)out.push(h[1])}
+  return out.join(" ")}
+ window.explainTip=explain;
  const pidOf=n=>{const e=n.closest("[data-pid],[data-open]");return e?(e.dataset.pid||e.dataset.open):null};
  const html=(t,n,pin)=>{const m=String(t).match(/^([^:\n]{1,60}):\s+(.*)$/s),head=m?m[1]:"",rest=(m?m[2]:t).split(/,\s+|\n|\s\u00b7\s/).filter(Boolean),pid=pidOf(n);
-  return(head?`<b>${eh(head)}</b>`:"")+`<div class="chTl">${rest.map(x=>`<span>${eh(x)}</span>`).join("")}</div>`+(pin&&pid&&/^\d+$/.test(pid)?`<a href="#player-${eh(pid)}" class="chLk">Open player page \u2192</a>`:"")+(pin?`<button type="button" class="chX" aria-label="Close">\u2715</button>`:"")};
+  return(head?`<b>${eh(head)}</b>`:"")+`<div class="chTl">${rest.map(x=>`<span>${eh(x)}</span>`).join("")}</div>`+(pin&&pid&&/^\d+$/.test(pid)?`<a href="#player-${eh(pid)}" class="chLk">Open player page \u2192</a>`:"")+(pin?exBlock(t,n):"")+(pin?`<button type="button" class="chX" aria-label="Close">\u2715</button>`:"")};
+ const exBlock=(t,n)=>{let x="";try{x=explain(t,n)}catch(e){}if(!x)return"";return EXON?`<div class="chEx"><b>In basketball terms</b>${eh(x)}<button type="button" class="chExT" data-chex="off">Hide these</button></div>`:`<button type="button" class="chExT" data-chex="on">\u{1F4A1} What does this mean?</button>`};
  const place=(x,y)=>{const t=mk(),w=t.offsetWidth,h=t.offsetHeight;let l=x+14,tp=y+14;if(l+w>innerWidth-8)l=x-w-14;if(tp+h>innerHeight-8)tp=y-h-14;t.style.left=Math.max(6,l)+"px";t.style.top=Math.max(6,tp)+"px"};
- const show=(o,x,y,pin)=>{const t=mk();t.innerHTML=html(o.t,o.n,pin);t.className=pin?"pin":"";t.style.display="block";cur=o.n;place(x,y)};
+ let lastO=null;const show=(o,x,y,pin)=>{lastO=o;const t=mk();t.innerHTML=html(o.t,o.n,pin);t.className=pin?"pin":"";t.style.display="block";cur=o.n;place(x,y)};
  const hide=()=>{if(tip)tip.style.display="none";cur=null;pinned=null};
  document.addEventListener("mousemove",e=>{if(pinned)return;const o=e.target instanceof SVGElement?tipOf(e.target):null;if(!o){if(cur)hide();return}if(o.n!==cur)show(o,e.clientX,e.clientY,false);else place(e.clientX,e.clientY)},{passive:true});
  document.addEventListener("click",e=>{
   if(e.target.closest&&e.target.closest("#chTip .chX")){hide();return}
+  const xb=e.target.closest&&e.target.closest("#chTip [data-chex]");if(xb){EXON=xb.dataset.chex==="on";try{localStorage.setItem(EXK,EXON?"1":"0")}catch(_){}if(pinned&&lastO){const r=tip.getBoundingClientRect();show(lastO,r.left-14,r.top-14,true)}return}
   if(e.target.closest&&e.target.closest("#chTip"))return;
   const o=e.target instanceof SVGElement?tipOf(e.target):null;
   if(o&&!e.target.closest("a,button,select,input")){pinned=o.n;show(o,e.clientX,e.clientY,true);return}
@@ -8528,7 +8568,7 @@ navSync(CUR);
  const PCOL=["#1f9d55","#d9a21b","#3b82d6","#d9534f"];
  const VIEWS=[["radar","Radar"],["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"],["age","Career by age"],["role","Role map"],["form","Rolling form"],["hot","Hot / cold"],["zones","Shot zones"],["onoff","On / off"],["net","Lineup network"],["card","Trading cards"],["multi","Small multiples"]];
  const KEY="celticsHub.lab";
- const LAB=Object.assign({v:"radar",bl:80,m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
+ const LAB=Object.assign({v:"radar",m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(LAB))}catch(e){}};
  const col=k=>COLS.find(c=>c.k===k);
  const fmt=(c,x)=>x==null||!isFinite(x)?"\u2013":(c.sign&&x>0?"+":"")+x.toFixed(c.d);
@@ -8725,17 +8765,16 @@ navSync(CUR);
    if(!mine.length&&s.team!=="BOS"){const e=extGet(s.pid);mine=e.shots;if(e.state==="loading")return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b><p class="labN">Loading shots from the NBA site\u2026</p></div>`;if(e.state==="fail")return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b><p class="labN">Could not load this player's shots from the NBA site right now. Try again in a minute.</p></div>`}
    const pz={};ZONES.forEach(z=>pz[z.id]={a:0,m:0});mine.forEach(x=>{const z=pz[zoneOf(x)];z.a++;z.m+=x.made?1:0});
    const tot=Object.values(pz).reduce((a,z)=>a+z.a,0);
-   const X=x=>260+x,Y=y=>425-y;let o=`<rect x="10" y="${Y(420)}" width="500" height="${Y(-47)-Y(420)+0}" fill="none" stroke="var(--line)"/>`;const tb0=o.length;
+   const X=x=>260+x,Y=y=>425-y;let o=`<rect x="10" y="${Y(420)}" width="500" height="${Y(-47)-Y(420)+0}" fill="none" stroke="var(--line)"/>`;
    ZONES.forEach(z=>{const p=pz[z.id],t=tz[z.id],fg=p.a?p.m/p.a:null,base=t.a?t.m/t.a:null,df=fg!=null&&base!=null&&p.a>=3?Math.max(-.2,Math.min(.2,fg-base))/.2:null;
     const fill=df==null?"var(--tile)":TPAL[Math.round((df+1)/2*19)],tip=`${z.n}: ${p.m}/${p.a}${p.a?" ("+Math.round(100*fg)+"%)":""}${base!=null?" \u00b7 typical NBA "+Math.round(100*base)+"%":""}`;
     const pts=z.id==="ra"?null:z.poly.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ");
     o+=z.id==="ra"?"":`<polygon points="${pts}" fill="${fill}" stroke="var(--card)" stroke-width="2"><title>${esc(tip)}</title></polygon>`});
    const ra=ZONES[0],p0=pz.ra,t0=tz.ra,fg0=p0.a?p0.m/p0.a:null,b0=t0.a?t0.m/t0.a:null,d0=fg0!=null&&b0!=null&&p0.a>=3?Math.max(-.2,Math.min(.2,fg0-b0))/.2:null;
    o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="40" fill="${d0==null?"var(--tile)":TPAL[Math.round((d0+1)/2*19)]}" stroke="var(--card)" stroke-width="2"><title>${esc("At the rim: "+p0.m+"/"+p0.a)}</title></circle>`;
-   o=o.slice(0,tb0)+`<defs><filter id="zb${ctx.sel.indexOf(s)}" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur class="labBlr" stdDeviation="${(Math.max(0,Math.min(100,+LAB.bl||0))/100*7).toFixed(2)}"/></filter></defs><g filter="url(#zb${ctx.sel.indexOf(s)})">`+o.slice(tb0)+"</g>";
    ZONES.forEach(z=>{const p=pz[z.id];if(!p.a)return;o+=T(X(z.c[0]),Y(z.c[1])+(z.id==="ra"?-14:0),Math.round(100*p.m/p.a)+"%",{a:"middle",w:800,s:13})+T(X(z.c[0]),Y(z.c[1])+(z.id==="ra"?0:14)+(z.id==="ra"?-1:0),p.m+"/"+p.a,{a:"middle",s:10,c:"var(--mute)"})});
    return `<div class="zoneC"><b style="color:${s.color}">${esc(s.name)}</b> <small>${tot} shots</small>${tot<10?`<p class="labN">Very few shots recorded.</p>`:""}${svg(520,480,o)}</div>`}).join("");
-  return `<div class="labSel"><label>Blend <span class="labBe">tiles</span> <input type="range" id="labBl" min="0" max="100" step="5" value="${+LAB.bl||0}" aria-label="Blend the zone colours"> <span class="labBe">smooth</span> <output id="labBlV">${+LAB.bl||0}</output></label></div><div class="zoneG">${courts}</div><p class="labN">Each zone shows the player's field goal % and makes/attempts. Red means the player shoots better there than a typical NBA player (rim about 66%, paint 42%, mid-range about 40%, corner threes 38%, other threes 35%), blue worse; grey means fewer than 3 shots. Hover a zone for the exact comparison. Players from other teams load their shots from the NBA site, so they take a moment.</p>`}
+  return `<div class="zoneG">${courts}</div><p class="labN">Each zone shows the player's field goal % and makes/attempts. Red means the player shoots better there than a typical NBA player (rim about 66%, paint 42%, mid-range about 40%, corner threes 38%, other threes 35%), blue worse; grey means fewer than 3 shots. Hover a zone for the exact comparison. Players from other teams load their shots from the NBA site, so they take a moment.</p>`}
  // on / off
  function vOnoff(ctx){
   const ids=[...new Set(ONOFF.players.map(r=>String(r.pid)))];
@@ -8784,8 +8823,7 @@ navSync(CUR);
  }
  window.labDraw=(rows,pool,lf)=>{LAST=[rows,pool,lf];const box=$$("labCard"),t=$$("stTblCard");if(!box)return;box.style.display=t&&t.style.display==="none"?"none":"";if(box.style.display==="none")return;paint()};
  document.addEventListener("click",e=>{const b=e.target.closest("[data-labv]");if(!b||!b.closest("#labCard"))return;LAB.v=b.dataset.labv;save();paint()});
- document.addEventListener("input",e=>{if(e.target.id!=="labBl")return;LAB.bl=+e.target.value;save();const o=$$("labBlV");if(o)o.textContent=LAB.bl;document.querySelectorAll("#labCard .labBlr").forEach(f=>f.setAttribute("stdDeviation",(LAB.bl/100*7).toFixed(2)))});
- document.addEventListener("change",e=>{const m={labM:"m",labAM:"am",labRX:"rx",labRY:"ry",labFM:"fm",labFW:"fw"}[e.target.id];if(m){LAB[m]=e.target.value;save();paint()}});
+  document.addEventListener("change",e=>{const m={labM:"m",labAM:"am",labRX:"rx",labRY:"ry",labFM:"fm",labFW:"fw"}[e.target.id];if(m){LAB[m]=e.target.value;save();paint()}});
  window.labState=LAB;
 })();
 </script>

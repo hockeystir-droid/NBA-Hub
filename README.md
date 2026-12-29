@@ -338,3 +338,6 @@ The lab also has shot zones (FG% by court zone against the Celtics average), on/
 
 ## Other teams, ranks and blend
 The lab's rolling form, hot/cold and shot zones now work for any player: game logs and shot charts for players outside the tracked teams load on demand from the NBA site (cached on the server). In the Who bar, "Add a player" has a team picker (Any team, or one team's roster) next to the search box. Stats "Cells show" has a "Values + rank" option, and your per game / per 36 / per 100, shading and cell style are remembered. Shot charts (Heat map, Zones, Radial, Distance) and the lab's shot zones have a Blend slider that starts at 80%; your last setting is remembered.
+
+## "In basketball terms" on charts
+Click any dot, bar, tile or slice on a chart to pin its info card. The card now ends with a plain-language line (for example what true shooting % or points vs average means, with the player's number put in context). "Hide these" turns the lines off and leaves a "What does this mean?" link; the choice is remembered. The Blend slider now applies only to the hexagon heat map (starts at 80%); zone, ring and band charts and the lab's shot zones stay crisp.

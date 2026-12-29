@@ -4,21 +4,19 @@ let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')))
 await p.goto('http://localhost:8765/#shots');await p.evaluate(()=>{try{localStorage.clear()}catch(e){}});await p.reload();await p.waitForTimeout(2500);
 const view=async v=>{await p.locator('#view button',{hasText:new RegExp('^'+v+'$')}).click();await p.waitForTimeout(500)};
 ok('B1 every shot chart starts at 80% blend',await p.evaluate(()=>S.blend===80&&document.getElementById('blendR').value==='80'&&document.getElementById('blendV').textContent==='80'),await p.evaluate(()=>S.blend));
-for(const v of ['Heat map','Zones','Radial','Distance'])ok('B2 blend slider shows on '+v,(await view(v),await p.locator('#blendBar').isVisible()));
-await view('Zones');ok('B3 zones tiles are blurred at 80%',await p.evaluate(()=>{const g=document.querySelector('#court g[filter]');return !!g&&parseFloat(document.querySelector('#tbBlur feGaussianBlur').getAttribute('stdDeviation'))>3}));
-await view('Radial');ok('B4 radial wedges are blurred too',await p.evaluate(()=>!!document.querySelector('#court g[filter] path[data-k]')));
-await view('Distance');ok('B5 distance bands are blurred too',await p.evaluate(()=>!!document.querySelector('#court g[filter] path[data-b]')));
+await view('Heat map');ok('B2 blend slider shows on the hexagon heat map',await p.locator('#blendBar').isVisible());
+ok('B3 the heat map is blended at 80% (soft filter on the hexagons)',await p.evaluate(()=>!!document.querySelector('#hmBlur')));
+for(const v of ['Zones','Radial','Distance']){await view(v);ok('B4 '+v+' has no blend slider and stays crisp',!(await p.locator('#blendBar').isVisible())&&await p.evaluate(()=>!document.querySelector('#court g[filter]')&&!document.querySelector('#court filter')))}
+await view('Heat map');
 await p.evaluate(()=>{const r=document.getElementById('blendR');r.value=0;r.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForTimeout(400);
-ok('B6 sliding to 0 gives crisp tiles',await p.evaluate(()=>!document.querySelector('#court g[filter]')&&S.blend===0));
+ok('B6 sliding to 0 gives crisp hexagon tiles',await p.evaluate(()=>!document.querySelector('#hmBlur')&&S.blend===0));
 await p.reload();await p.waitForTimeout(2500);
 ok('B7 a chosen 0 is remembered after a reload',await p.evaluate(()=>S.blend===0));
 await p.evaluate(()=>{localStorage.removeItem('celticsHub.blend')});await p.reload();await p.waitForTimeout(2500);
 await p.locator('#vgroup button',{hasText:/^When$/}).click();await p.waitForTimeout(300);await view('Quarters');ok('B8 blend slider hides on views without tiles',!(await p.locator('#blendBar').isVisible()));
-// lab shot zones
+// lab shot zones stay crisp
 await p.goto('http://localhost:8765/#stats');await p.waitForTimeout(2500);
 await p.click('#labCard [data-labv="zones"]');await p.waitForTimeout(600);
-ok('B9 the Player lab shot zones have a blend slider starting at 80%',await p.evaluate(()=>document.getElementById('labBl').value==='80'&&parseFloat(document.querySelector('#labCard .labBlr').getAttribute('stdDeviation'))>5));
-await p.evaluate(()=>{const r=document.getElementById('labBl');r.value=0;r.dispatchEvent(new Event('input',{bubbles:true}))});
-ok('B10 moving it changes the blur live',await p.evaluate(()=>parseFloat(document.querySelector('#labCard .labBlr').getAttribute('stdDeviation'))===0&&document.getElementById('labBlV').textContent==='0'));
+ok('B9 the Player lab shot zones have no blend slider and no blur',await p.locator('#labBl').count()===0&&await p.locator('#labCard filter').count()===0);
 ok('B11 no page errors',errs.length===0,errs.join('|'));
 await b.close();process.exit(f?1:0)})();
