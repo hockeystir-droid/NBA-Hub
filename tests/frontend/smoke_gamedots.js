@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')));if(!c)f++};
+await p.goto('http://localhost:8765/#stats');await p.waitForTimeout(3000);
+await p.evaluate(()=>{ST2.who="team";ST2._whoDirty=true;renderStats();GF.last=10;gChanged()});await p.waitForTimeout(400);
+await p.selectOption('#stViewSel','Scatter').catch(()=>{});await p.waitForTimeout(500);
+await p.evaluate(()=>{document.querySelector('#stScatter button[data-s="dots"][data-v="Games"]').click()});await p.waitForTimeout(500);
+const n0=await p.evaluate(()=>document.querySelectorAll('#stScatter circle[data-pid]').length);
+const lim=await p.evaluate(()=>AID.size);
+ok('G1 game dots: one dot per game for the chosen players in the last 10 games',n0>0&&lim===10,n0+' dots, '+lim+' games');
+ok('G2 each player has their own colour',await p.evaluate(()=>{const m=new Map();document.querySelectorAll('#stScatter circle[data-pid]').forEach(c=>m.set(c.dataset.pid,c.style.fill));return m.size<2||new Set(m.values()).size===m.size}));
+await p.selectOption('#plSpd','140');await p.click('#plBtn');await p.waitForTimeout(450);
+const early=await p.evaluate(()=>document.querySelectorAll('#stScatter circle[data-pid]').length);
+await p.waitForTimeout(2600);
+const late=await p.evaluate(()=>({n:document.querySelectorAll('#stScatter circle[data-pid]').length,gp:AID.size}));
+ok('G3 playing adds dots as games arrive (replays the 10 selected games)',early<late.n&&late.gp===10,JSON.stringify([early,late]));
+ok('G4 no page errors',errs.length===0,errs.join('|'));
+await b.close();process.exit(f?1:0)})();

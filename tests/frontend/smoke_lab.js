@@ -12,7 +12,7 @@ ok('L2 the card has ten stat rows with a rank and a percentile bar',await p.loca
 for(const i of [0,1]){await p.click('#whoAdd');await p.waitForTimeout(250);await p.locator('#whoDD button[data-di]').first().click();await p.waitForTimeout(500)}
 ok('L3 three picks give three cards',await p.locator('#labCard .labCard1').count()===3,await p.locator('#labCard .labCard1').count());
 const view=async v=>{await goV(p,v);await p.waitForTimeout(500)};
-await view('dumb');ok('L4 dumbbell draws a dot per player per stat',await p.locator('#labCard svg circle').count()===30,await p.locator('#labCard svg circle').count());
+await view('dumb');ok('L4 dumbbell draws a dot per player per stat',await p.locator('#labCard svg circle:not(.svgKey *)').count()===30,await p.locator('#labCard svg circle:not(.svgKey *)').count());
 await view('fly');ok('L5 butterfly draws two bars per stat',await p.locator('#labCard svg rect').count()===20,await p.locator('#labCard svg rect').count());
 await view('strip');ok('L6 strip shows the whole pool plus the picks',await p.locator('#labCard svg circle').count()>300);
 await view('swarm');ok('L7 beeswarm draws the pool and a stat picker changes it',await p.locator("#labCard svg circle").count()>=40);

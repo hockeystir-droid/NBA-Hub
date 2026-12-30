@@ -341,3 +341,10 @@ The lab's rolling form, hot/cold and shot zones now work for any player: game lo
 
 ## "In basketball terms" on charts
 Click any dot, bar, tile or slice on a chart to pin its info card. The card now ends with a plain-language line (for example what true shooting % or points vs average means, with the player's number put in context). "Hide these" turns the lines off and leaves a "What does this mean?" link; the choice is remembered. The Blend slider now applies only to the hexagon heat map (starts at 80%); zone, ring and band charts and the lab's shot zones stay crisp.
+
+## Trend lines, replay, graph options, in-image keys
+- **Trend line** toggle (off by default, remembered) on Minutes vs output, Game log, the Charts-tab bubble chart and the lab's Role map, Rolling form and Career by age. Each draws the straight best-fit line, writes the equation under the graph and shows x/y as you hover along it.
+- **Game log** takes any number of players, each with its own colour.
+- **Graph options**: every graph's own settings sit in a hideable menu above it (remembered); general settings stay in the sidebar.
+- **Play season** bar on Stats: replays the currently selected games one by one (so "Last 10" plays those 10); tables, graphs and comparisons rebuild as games count. Scatter has Dots: players / games for a per-game scatter. Speed and scrubber included.
+- Colour keys are drawn inside the SVG (`svgKey`) so exported images are readable.
