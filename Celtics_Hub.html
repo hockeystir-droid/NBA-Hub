@@ -330,6 +330,7 @@ button.star{border:0;background:transparent;color:var(--mute);font-size:17px;lin
 #stViz .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.vsel{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}.vsel select{width:auto;margin:0}
 .vpick{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.vpick button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 11px;font-size:12px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.vpick button.on{font-weight:700}.vpick i,.vleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .playBar{display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;gap:4px;align-items:stretch;padding:6px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}.playBar .plHd{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.playBar input[type=range]{width:100%;margin:0;height:16px;accent-color:var(--gold)}.playBar .plTxt{font-size:13px;color:var(--mute)}.playBar button{align-self:flex-start}.playBar .plRow{display:flex;gap:10px;align-items:center;justify-content:space-between}.playBar{gap:8px}.playBar .plTxt{font-size:12px;line-height:1.3}.playBar .plSp select{max-width:96px;padding:4px 6px}.playBar .vtbtn{padding:5px 12px}.playBar .plSp{font-size:12px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}.playBar.live .plTxt{color:var(--ink);font-weight:700}
+.tpIntro{font-size:13px;color:var(--ink);margin:6px 0 8px;line-height:1.4}.tpHint{background:var(--tile);border-radius:10px;padding:8px 12px}.tpEnds{display:flex;align-items:center;gap:12px;margin:6px 0 10px;flex-wrap:wrap}.tpEnds>div{display:flex;align-items:center;gap:8px;background:var(--tile);border-radius:12px;padding:8px 12px}.tpEnds small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.tpArr{font-size:20px;color:var(--mute)}.tpChain{display:flex;flex-direction:column;gap:2px;margin:8px 0}.tpN{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.tpN.goal{border-color:var(--green);background:var(--tile)}.tpLk{font-size:12px;color:var(--mute);padding:0 0 0 22px}.tpLk i{font-style:normal;color:var(--green);margin-right:4px}
 .gopt{margin:2px 0 8px}.gopt>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);border-radius:99px;user-select:none}.gopt>summary::-webkit-details-marker{display:none}.gopt>summary::before{content:"\25B8";font-size:10px}.gopt[open]>summary::before{content:"\25BE"}.gopt>div.gbody{margin-top:6px}
 .vleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0}.vleg span{display:inline-flex;align-items:center;gap:6px}
 .vheat td.pl,.vheat th.pl{position:sticky;left:0;z-index:1;background:var(--card)}@media (max-width:560px){.sttabs,.stsub{flex-wrap:wrap}.vlad{grid-template-columns:40px 1fr 92px}}
@@ -2310,7 +2311,7 @@ function renderScatter(rows,pool,lf,total){
  const ctl=`<div class="ctl"><b style="font-size:12px;color:var(--mute)">X</b><select data-sc="x">${opts(ST2.x)}</select><b style="font-size:12px;color:var(--mute)">Y</b><select data-sc="y">${opts(ST2.y)}</select>`
   +`<div class="seg" title="Players: one dot per player. Games: one dot per game for the players chosen in the Who bar. Press Play season to watch the games arrive."><button type="button" class="${gmode?"":"on"}" data-s="dots" data-v="Players">Dots: players</button><button type="button" class="${gmode?"on":""}" data-s="dots" data-v="Games">Dots: games</button></div>`
   +(hasLg?`<div class="seg"><button type="button" class="${showLg?"on":""}" data-s="lg" data-v="${showLg?"Off":"On"}">NBA players ${showLg?"on":"off"}</button></div>`:"")
-  +`<div class="seg"><button type="button" class="${ST2.fit==="Off"?"":"on"}" data-s="fit" data-v="${ST2.fit==="Off"?"On":"Off"}">Best fit ${ST2.fit==="Off"?"off":"on"}</button><button type="button" class="${ST2.curve==="On"?"on":""}" data-s="curve" data-v="${ST2.curve==="On"?"Off":"On"}" title="The one curve that fits the data best (straight, quadratic, exponential, power, 1/x or log)">Best curve ${ST2.curve==="On"?"on":"off"}</button><button type="button" class="${ST2.funl==="On"?"on":""}" data-s="funl" data-v="${ST2.funl==="On"?"Off":"On"}" title="Straight lines through the upper and lower averages of the cloud">Funnel \u00b7 line ${ST2.funl==="On"?"on":"off"}</button><button type="button" class="${ST2.fun==="On"?"on":""}" data-s="fun" data-v="${ST2.fun==="On"?"Off":"On"}" title="The upper and lower averages, each traced by its best-fitting curve">Funnel \u00b7 curve ${ST2.fun==="On"?"on":"off"}</button></div></div>`;
+  +`<div class="seg"><button type="button" class="${ST2.fit==="Off"?"":"on"}" data-s="fit" data-v="${ST2.fit==="Off"?"On":"Off"}">Best fit ${ST2.fit==="Off"?"off":"on"}</button><button type="button" class="${ST2.box==="On"?"on":""}" data-s="box" data-v="${ST2.box==="On"?"Off":"On"}" title="Shade the middle half (Q1 to Q3) of each axis and draw a box-and-whisker plot along each edge">Quartiles ${ST2.box==="On"?"on":"off"}</button><button type="button" class="${ST2.curve==="On"?"on":""}" data-s="curve" data-v="${ST2.curve==="On"?"Off":"On"}" title="The one curve that fits the data best (straight, quadratic, exponential, power, 1/x or log)">Best curve ${ST2.curve==="On"?"on":"off"}</button><button type="button" class="${ST2.funl==="On"?"on":""}" data-s="funl" data-v="${ST2.funl==="On"?"Off":"On"}" title="Straight lines through the upper and lower averages of the cloud">Funnel \u00b7 line ${ST2.funl==="On"?"on":"off"}</button><button type="button" class="${ST2.fun==="On"?"on":""}" data-s="fun" data-v="${ST2.fun==="On"?"Off":"On"}" title="The upper and lower averages, each traced by its best-fitting curve">Funnel \u00b7 curve ${ST2.fun==="On"?"on":"off"}</button></div></div>`;
  const all=mine.concat(lg);
  if(mine.length<2){box.innerHTML=`<div class="lbl">Compare stats</div>${stIgnBar("scatter",total)}${ctl}<div class="note">Not enough players with data for ${cx.l} and ${cy.l}.</div>`;return}
 
@@ -2333,16 +2334,20 @@ function renderScatter(rows,pool,lf,total){
  }
  const sg3=v=>{const a=Math.abs(v);return (a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toFixed(3))};
  const tp=trendParts({curve:ST2.curve==="On"?[{pts:all.map(p=>[p.x,p.y]),name:"Best curve"}]:[],fun:[].concat(ST2.funl==="On"?[{pts:all.map(p=>[p.x,p.y]),mode:"line"}]:[],ST2.fun==="On"?[{pts:all.map(p=>[p.x,p.y]),mode:"curve"}]:[]),fits:fit?[{...fit,color:"var(--gold)",name:"Best fit"}]:[],sx,sy,x0,x1,L,pw:W-L-R,T,bot:H-B,xl:cx.l,yl:cy.l,H0:H});
+ const bx=ST2.box==="On"?boxStats(all.map(p=>p.x)):null,by=ST2.box==="On"?boxStats(all.map(p=>p.y)):null;
+ const qb=bx&&by?`<rect x="${sx(bx.q1).toFixed(1)}" y="${T}" width="${(sx(bx.q3)-sx(bx.q1)).toFixed(1)}" height="${H-B-T}" style="fill:var(--gold);opacity:.08"/><rect x="${L}" y="${sy(by.q3).toFixed(1)}" width="${W-L-R}" height="${(sy(by.q1)-sy(by.q3)).toFixed(1)}" style="fill:var(--gold);opacity:.08"/>`:"";
+ const qm=bx&&by?boxH(bx,sx,H-B-22,14,"#8a6d2f")+boxV(by,sy,W-R-22,14,"#8a6d2f"):"";
  const dot=(p,r,st)=>`<circle data-pid="${eh(p.pid)}" cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${r}" style="${st};cursor:pointer"><title>${p.tip?eh(p.tip):eh(p.n)}${p.team?" ("+eh(p.team)+")":""}: ${cx.l} ${p.x.toFixed(1)}, ${cy.l} ${p.y.toFixed(1)}</title></circle>`;
  const dots=lg.map(p=>dot(p,3,`fill:${(window.tmc&&tmc(p.team))||"var(--mute)"};opacity:.6`)).join("")+mine.map(p=>dot(p,gmode?5:5.5,`fill:${p.col||"var(--green)"};stroke:var(--card);stroke-width:1.5`)).join("");
  const names=gmode?"":mine.map(p=>`<text x="${(sx(p.x)+7).toFixed(1)}" y="${(sy(p.y)+3).toFixed(1)}" style="fill:var(--ink);font-size:10px;pointer-events:none">${eh(String(p.n).split(" ").pop())}</text>`).join("");
  const sky=svgKey(gmode?gcol.map(p=>({c:p.col,l:p.n})):[{c:"var(--green)",l:"Celtics"}].concat(showLg?[{c:"var(--mute)",l:"Other NBA players"}]:[]),W),skyG=sky.h?`<g transform="translate(0 ${H+tp.extra})">${sky.s}</g>`:"";
- box.innerHTML=`<div class="lbl">Compare stats</div>${stIgnBar("scatter",total)}${ctl}<svg viewBox="0 0 ${W} ${H+tp.extra+sky.h}" role="img" aria-label="${cy.l} versus ${cx.l}"><defs><clipPath id="scclip"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-B-T}"/></clipPath></defs>${grid}${medl}${tp.lines}${dots}${names}${tp.hover}`
+ box.innerHTML=`<div class="lbl">Compare stats</div>${stIgnBar("scatter",total)}${ctl}<svg viewBox="0 0 ${W} ${H+tp.extra+sky.h}" role="img" aria-label="${cy.l} versus ${cx.l}"><defs><clipPath id="scclip"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-B-T}"/></clipPath></defs>${grid}${qb}${medl}${tp.lines}${dots}${names}${qm}${tp.hover}`
   +tp.eq+skyG
   +`<text x="${(L+W-R)/2}" y="${H-2}" text-anchor="middle" style="fill:var(--mute);font-size:11px">${cx.l}</text><text transform="translate(11 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" style="fill:var(--mute);font-size:11px">${cy.l}</text></svg>`
   +(fit?(()=>{const ar=Math.abs(fit.r),str=ar>=.7?"strong":ar>=.4?"moderate":ar>=.2?"weak":"almost no";const dir=fit.r>0?"positive":fit.r<0?"negative":"";
    return `<p class="fitnote" id="fitNote"><i></i><b>Best fit</b> (${showLg?"all "+fit.n+" players shown":"Celtics, "+fit.n+" players"}): ${cy.l} = ${sg3(fit.a)} ${fit.b<0?"\u2212":"+"} ${sg3(Math.abs(fit.b))} \u00d7 ${cx.l} \u00b7 r = ${fit.r.toFixed(2)} (${str}${dir?" "+dir:""} link) \u00b7 R\u00b2 = ${(fit.r*fit.r).toFixed(2)}. Dots above the line beat what ${cx.l} predicts.</p>`})():"")
   +(gmode?`<div class="vleg">${gcol.map(p=>`<span><i style="background:${p.col}"></i>${eh(p.n)}</span>`).join("")}</div><p class="note">One dot per game (${mine.length} of ${gAll.length} games shown). The axes stay put while you press Play season, so you can watch the dots arrive. Choose the games with the Recent / filters, for example Last 10.</p>`:"")
+  +(bx&&by?`<p class="note"><b>${eh(cx.l)}</b>: ${boxTxt(bx,1)}.<br><b>${eh(cy.l)}</b>: ${boxTxt(by,1)}. Shaded bands = middle half of players. Boxes on the edges: the box is the middle half, the thick line the median, the whiskers reach the furthest value within 1.5 × IQR, circles are outliers.</p>`:"")
   +`<p class="note">Green = Celtics in the selected games (${ST2.mode}). ${showLg?"Grey = other NBA players. ":""}Dashed lines = medians. Tap a dot to open the player.</p>`;
 }
 $("statsView").addEventListener("change",e=>{
@@ -4788,6 +4793,20 @@ let PLAYTOTAL=0;
  new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});sched()}
 // ---- TREND LINES: a toggle, the equation and a hover readout for every x-y graph --------------------------
 const TREND_LS="celticsHub.trend";let TREND={};try{TREND=JSON.parse(localStorage.getItem(TREND_LS)||"{}")||{}}catch(e){}
+// ---- QUARTILES AND BOX-AND-WHISKER: box = middle half (Q1 to Q3), line = median, whiskers reach the furthest value within 1.5 x IQR, dots = outliers
+function boxStats(a){a=a.filter(v=>v!=null&&isFinite(v)).slice().sort((x,y)=>x-y);const n=a.length;if(n<4)return null;
+ const q=p=>{const i=p*(n-1),f=Math.floor(i),c=Math.ceil(i);return a[f]+(a[c]-a[f])*(i-f)},q1=q(.25),med=q(.5),q3=q(.75),iqr=q3-q1,inn=a.filter(v=>v>=q1-1.5*iqr&&v<=q3+1.5*iqr);
+ return{n,min:a[0],max:a[n-1],q1,med,q3,iqr,lo:inn[0],hi:inn[inn.length-1],out:a.filter(v=>v<q1-1.5*iqr||v>q3+1.5*iqr)}}
+const boxTxt=(b,d)=>`Q1 ${b.q1.toFixed(d)} \u00b7 median ${b.med.toFixed(d)} \u00b7 Q3 ${b.q3.toFixed(d)} \u00b7 IQR ${b.iqr.toFixed(d)}`;
+function boxH(b,sx,y,h,c){const m=y+h/2,f=v=>sx(v).toFixed(1);let o=`<g class="boxplot" data-box="h"><line x1="${f(b.lo)}" x2="${f(b.q1)}" y1="${m}" y2="${m}" style="stroke:${c};stroke-width:1.6"/><line x1="${f(b.q3)}" x2="${f(b.hi)}" y1="${m}" y2="${m}" style="stroke:${c};stroke-width:1.6"/><line x1="${f(b.lo)}" x2="${f(b.lo)}" y1="${y+h*.25}" y2="${y+h*.75}" style="stroke:${c};stroke-width:1.6"/><line x1="${f(b.hi)}" x2="${f(b.hi)}" y1="${y+h*.25}" y2="${y+h*.75}" style="stroke:${c};stroke-width:1.6"/>`
+ +`<rect x="${f(b.q1)}" y="${y}" width="${Math.max(1,sx(b.q3)-sx(b.q1)).toFixed(1)}" height="${h}" rx="3" style="fill:${c};fill-opacity:.25;stroke:${c};stroke-width:1.6"/><line x1="${f(b.med)}" x2="${f(b.med)}" y1="${y}" y2="${y+h}" style="stroke:${c};stroke-width:3"/>`;
+ b.out.forEach(v=>o+=`<circle cx="${f(v)}" cy="${m}" r="2.6" style="fill:none;stroke:${c};stroke-width:1.3"/>`);return o+`</g>`}
+function boxV(b,sy,x,w,c){const m=x+w/2,f=v=>sy(v).toFixed(1);let o=`<g class="boxplot" data-box="v"><line y1="${f(b.lo)}" y2="${f(b.q1)}" x1="${m}" x2="${m}" style="stroke:${c};stroke-width:1.5"/><line y1="${f(b.q3)}" y2="${f(b.hi)}" x1="${m}" x2="${m}" style="stroke:${c};stroke-width:1.5"/><line y1="${f(b.lo)}" y2="${f(b.lo)}" x1="${x+w*.25}" x2="${x+w*.75}" style="stroke:${c};stroke-width:1.5"/><line y1="${f(b.hi)}" y2="${f(b.hi)}" x1="${x+w*.25}" x2="${x+w*.75}" style="stroke:${c};stroke-width:1.5"/>`
+ +`<rect y="${f(b.q3)}" x="${x}" height="${Math.max(1,sy(b.q1)-sy(b.q3)).toFixed(1)}" width="${w}" rx="3" style="fill:${c};fill-opacity:.25;stroke:${c};stroke-width:1.5"/><line y1="${f(b.med)}" y2="${f(b.med)}" x1="${x}" x2="${x+w}" style="stroke:${c};stroke-width:3"/>`;
+ b.out.forEach(v=>o+=`<circle cy="${f(v)}" cx="${m}" r="2.4" style="fill:none;stroke:${c};stroke-width:1.2"/>`);return o+`</g>`}
+function boxRows(rows,sx,x0,W,d){rows=rows.filter(r=>r.b);if(!rows.length)return{s:"",h:0};let y=8,o=`<line x1="${x0}" x2="${x0+W}" y1="2" y2="2" style="stroke:var(--line)"/>`;
+ rows.forEach(r=>{o+=`<text x="${x0}" y="${y+9}" style="fill:var(--ink);font-size:11px;font-weight:700">${String(r.l).replace(/&/g,"&amp;").replace(/</g,"&lt;")} <tspan style="fill:var(--mute);font-weight:500">${boxTxt(r.b,d)}${r.b.out.length?" \u00b7 "+r.b.out.length+" outlier"+(r.b.out.length>1?"s":""):""}</tspan></text>`+boxH(r.b,sx,y+14,14,r.c);y+=38});
+ return{s:`<g class="boxRows">${o}</g>`,h:y+2}}
 // colour key drawn INSIDE the svg, so an exported or screenshotted image still says who is who
 function svgKey(items,W,x0){items=(items||[]).filter(i=>i&&i.l);x0=x0||0;if(!items.length)return{s:"",h:0};
  const e=v=>String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),pad=14;let x=x0+pad,y=16,rows=1,out="";
@@ -4902,7 +4921,8 @@ function vDist(rows,pool,lf){
  const lo=Math.min(0,popV[0]),hi=popV[popV.length-1],pad=(hi-lo)*.04,x0=lo<0?lo-pad:0,x1=hi+pad;
  const ph=vPhone(),W=vW(),L=20,Rg=20,H=ph?330:300,top=ph?84:70,bot=H-34,sx=v=>L+(v-x0)/(x1-x0)*(W-L-Rg),yb=id=>top+8+vHash(id)*(bot-top-16);
  const ticks=vTicks(x0,x1,6);
- let s=`<svg viewBox="0 0 ${W} ${H}" id="vDistSvg" role="img" aria-label="${eh(c.l)} for every player" style="width:100%;height:auto;display:block">`
+ const bxA=boxStats(popV),bxM=boxStats(mine.map(o=>o.v)),dr=boxRows([{b:bxA,c:"var(--mute)",l:"All players"},{b:bxM,c:VIZ_CFG.secondary,l:"Celtics"}],sx,L,W-L-Rg,1);
+ let s=`<svg viewBox="0 0 ${W} ${H+dr.h}" id="vDistSvg" role="img" aria-label="${eh(c.l)} for every player" style="width:100%;height:auto;display:block">`
   +`<rect x="${sx(q(.25)).toFixed(1)}" y="${top}" width="${(sx(q(.75))-sx(q(.25))).toFixed(1)}" height="${bot-top}" style="fill:var(--tile)"/>`
   +ticks.map(v=>`<line x1="${sx(v).toFixed(1)}" x2="${sx(v).toFixed(1)}" y1="${top}" y2="${bot}" style="stroke:var(--line);opacity:.7"/><text x="${sx(v).toFixed(1)}" y="${H-18}" text-anchor="middle" style="fill:var(--mute);font-size:10px">${v}</text>`).join("")
   +others.map((o,i)=>`<circle cx="${sx(o.v).toFixed(1)}" cy="${yb(o.a.pid||i).toFixed(1)}" r="2.6" style="fill:var(--mute);opacity:.38"><title>${eh(o.a.name||"")} ${o.v.toFixed(1)}</title></circle>`).join("")
@@ -4912,7 +4932,7 @@ function vDist(rows,pool,lf){
   s+=`<line x1="${sx(o.v).toFixed(1)}" x2="${sx(o.v).toFixed(1)}" y1="${ly+3}" y2="${yb(id).toFixed(1)}" style="stroke:${VIZ_CFG.secondary}" stroke-width=".7" opacity=".5"/>`
    +`<circle data-pid="${eh(id)}" cx="${sx(o.v).toFixed(1)}" cy="${yb(id).toFixed(1)}" r="5.6" fill="${VIZ_CFG.secondary}" style="stroke:var(--card);stroke-width:1.5;cursor:pointer"><title>${eh(pInfo(id).n)}: ${c.l} ${o.v.toFixed(1)}</title></circle>`
    +`<text x="${sx(o.v).toFixed(1)}" y="${ly}" text-anchor="middle" style="fill:var(--ink);font-size:10px;pointer-events:none">${eh(vLast(pInfo(id).n))}</text>`});
- s+=`<text x="${(L+W-Rg)/2}" y="${H-3}" text-anchor="middle" style="fill:var(--mute);font-size:11px">${eh(c.l)} (${eh(ST2.mode.toLowerCase())})</text></svg>`;
+ s+=`<text x="${(L+W-Rg)/2}" y="${H-3}" text-anchor="middle" style="fill:var(--mute);font-size:11px">${eh(c.l)} (${eh(ST2.mode.toLowerCase())})</text>${dr.h?`<g transform="translate(0 ${H})">${dr.s}</g>`:""}</svg>`;
  return sel+s+`<p class="note">Each dot is a player${others.length?` (${others.length} others in grey)`:" (league data not loaded, so only the Celtics are shown)"}. Shaded band = middle half of players, dashed line = median.${c.low?" For this stat lower is better.":""} Green dots are the Celtics in the selected games. Tap one to open the player.</p>`;
 }
 // ---------- 6. rank ladder
@@ -4933,7 +4953,7 @@ function vLadder(rows,pool,lf){
 // ---------- 7. game log with rolling average
 function vLog(rows){
  const picks=vPickIds(rows,99),cols=vColN(picks.length),s=ST2.gs,sl=(VG_STATS.find(x=>x[0]===s)||VG_STATS[0])[1],W=+ST2.roll||5;
- const ctl=`<div class="ctl">${vSel("gs",VG_STATS,s,"Stat")}${vSel("roll",[["3","3 games"],["5","5 games"],["10","10 games"]],String(W),"Average of")}${trendBtn("log",1)}</div>`;
+ const ctl=`<div class="ctl">${vSel("gs",VG_STATS,s,"Stat")}${vSel("roll",[["3","3 games"],["5","5 games"],["10","10 games"]],String(W),"Average of")}${trendBtn("log",1)}<div class="seg"><button type="button" class="${TREND["log:box"]?"on":""}" data-trend="log:box" title="One box-and-whisker plot per player of their game-by-game values">Box plots ${TREND["log:box"]?"on":"off"}</button></div></div>`;
  const gs=vGames(),data=picks.map((id,j)=>({id,j,g:vPlayerGames(id).map(r=>({gi:r.gi,v:vGameVal(r,s),r})).filter(o=>o.v!=null)})).filter(d=>d.g.length);
  if(!data.length||gs.length<2)return vPickBar(rows,99,picks,cols)+ctl+vEmpty("Not enough games for a trend line.");
  data.forEach(d=>d.roll=d.g.map((o,i)=>{const w=d.g.slice(Math.max(0,i-W+1),i+1);return{gi:o.gi,v:w.reduce((a,b)=>a+b.v,0)/w.length}}));
@@ -4943,8 +4963,10 @@ function vLog(rows){
    return `<g data-log="${eh(d.id)}"><path d="${path(d.g)}" fill="none" stroke="${c}" stroke-width="1" opacity=".35"/>`
     +d.g.map(o=>`<circle cx="${sx(o.gi).toFixed(1)}" cy="${sy(o.v).toFixed(1)}" r="3" fill="${c}" opacity=".55"><title>${eh(vLast(pInfo(d.id).n))} ${o.r.g.date.slice(5).replace("-","/")} ${o.r.g.home?"vs":"@"} ${eh(o.r.g.opp)}: ${sl} ${vNum(o.v)}</title></circle>`).join("")
     +`<path data-roll="${eh(d.id)}" d="${path(d.roll)}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>`}).join("")});
+ const lbx=trendOn("log:box")?(()=>{const bw=vW(),Lb=14,vals2=data.flatMap(d=>d.g.map(o=>o.v)),a0=Math.min(...vals2),a1=Math.max(...vals2),pd=(a1-a0)*.05||1,sxb=v=>Lb+(v-(a0-pd))/((a1+pd)-(a0-pd))*(bw-Lb-14),r=boxRows(data.map(d=>({b:boxStats(d.g.map(o=>o.v)),c:cols[d.j],l:pInfo(d.id).n})),sxb,Lb,bw-Lb-14,1);
+  if(!r.h)return"";const tk=vTicks(a0-pd,a1+pd,6);return `<svg viewBox="0 0 ${bw} ${r.h+22}" id="vLogBox" role="img" aria-label="${eh(sl)} spread per player" style="width:100%;height:auto;display:block">${r.s}${tk.map(v=>`<text x="${sxb(v).toFixed(1)}" y="${r.h+14}" text-anchor="middle" style="fill:var(--mute);font-size:10px">${v}</text>`).join("")}</svg>`})():"";
  const leg=`<div class="vleg">`+data.map(d=>`<span><i style="background:${cols[d.j]}"></i>${eh(pInfo(d.id).n)} · avg ${vNum(vWin(d.g.map(o=>o.r),s))}</span>`).join("")+`</div>`;
- return vPickBar(rows,99,picks,cols)+ctl+svg+leg+`<p class="note">Dots = single games (hover for the opponent). Thick line = rolling average of the last ${W} games the player appeared in.${trendOn("log")?" Straight line = trend across the whole season (slope = how much the stat changes per game).":""}</p>`;
+ return vPickBar(rows,99,picks,cols)+ctl+svg+lbx+leg+`<p class="note">Dots = single games (hover for the opponent). Thick line = rolling average of the last ${W} games the player appeared in.${trendOn("log")?" Straight line = trend across the whole season (slope = how much the stat changes per game).":""}</p>`;
 }
 // ---------- 8. hot / cold tracker
 function vHot(rows){
@@ -5889,8 +5911,9 @@ function scDist(ctx){
  const mine=ctx.rows.filter(r=>r.mine&&r.v[c.k]!=null).sort((a,b)=>a.v[c.k]-b.v[c.k]);let lastX=-99,lvl=0;
  mine.forEach(r=>{const x=X(r.v[c.k]);lvl=x-lastX<42?lvl+1:0;lastX=x;const z=(r.v[c.k]-mu)/sd*(c.low?-1:1);
   g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${(T+lvl*11).toFixed(1)}" y2="${Y(0)}" style="stroke:var(--green)" stroke-width="1.6" stroke-opacity=".7"/><circle cx="${x.toFixed(1)}" cy="${(Y(pdf(Math.min(hi,Math.max(lo,r.v[c.k]))))).toFixed(1)}" r="4" style="fill:var(--green);stroke:var(--card)" stroke-width="1.2"><title>${eh(r.name)} ${scFmt(c,r.v[c.k])} \u00b7 ${zTxt(z)} SD</title></circle>`+tvTxt((x+3).toFixed(1),(T-2+lvl*11).toFixed(1),eh(r.name.split(" ").pop())+" "+zTxt(z),"--green","start","700 9px")});
+ const sdr=boxRows([{b:boxStats(vs),c:"var(--mute)",l:"All players"},{b:boxStats(ctx.rows.filter(r=>r.mine).map(r=>r.v[c.k])),c:"var(--green)",l:"Celtics"}],X,L,Rr-L,1);
  g+=[-3,-2,-1,0,1,2,3].map(z=>{const v=mu+z*sd;return tvTxt(X(v).toFixed(1),H-18,v.toFixed(v<10?1:0),"--mute","middle")+tvTxt(X(v).toFixed(1),H-6,z===0?"avg":(z>0?"+":"\u2212")+Math.abs(z)+" SD","--mute","middle","9px")}).join("");
- return`<div class="cvSet">${scSel("dist",ctx,"col","Stat",c)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Normal curve for ${eh(c.l)}: average ${mu.toFixed(2)}, standard deviation ${sd.toFixed(2)}" style="width:100%;height:auto;display:block">${g}</svg><p class="note">Grey bars: the ${vs.length} qualified players. Black bell: normal curve with the same average (${mu.toFixed(1)}) and SD (${sd.toFixed(1)}); blue = within 1 SD (about 68%) and 2 SD (about 95%). Green lines are Celtics players with their SD from the league average${c.low?" (flipped for this stat, so + is fewer)":""}. Stats with a long right tail (blocks, steals, points) bend away from the bell.</p>`;
+ return`<div class="cvSet">${scSel("dist",ctx,"col","Stat",c)}</div><svg viewBox="0 0 ${W} ${H+sdr.h}" role="img" aria-label="Normal curve for ${eh(c.l)}: average ${mu.toFixed(2)}, standard deviation ${sd.toFixed(2)}" style="width:100%;height:auto;display:block">${g}${sdr.h?`<g transform="translate(0 ${H})">${sdr.s}</g>`:""}</svg><p class="note">Grey bars: the ${vs.length} qualified players. Black bell: normal curve with the same average (${mu.toFixed(1)}) and SD (${sd.toFixed(1)}); blue = within 1 SD (about 68%) and 2 SD (about 95%). Green lines are Celtics players with their SD from the league average${c.low?" (flipped for this stat, so + is fewer)":""}. Stats with a long right tail (blocks, steals, points) bend away from the bell.</p>`;
 }
 function scPie(ctx){
  const cols=ctx.cols.filter(q=>["pts","reb","ast","stl","blk","tov"].includes(q.k));if(!cols.length)return"";
@@ -6271,6 +6294,78 @@ function cpGuess(id){
  if(CP.done||CP.guesses.includes(id))return;CP.guesses.push(id);
  if(id===CP.ans.id){CP.done=true;CP.win=true;gmFinish("career",true,7-CP.guesses.length)}else if(CP.guesses.length>=6){CP.done=true;gmFinish("career",false,0)}
  if(GM.mode==="daily")gmSet("career",{g:CP.guesses,done:CP.done,win:CP.win});cpRender()}
+// ---------- Teammate path: get from player A to player B through players who shared a team in a season
+GM_LIST.push({id:"tmpath",t:"Teammate path",i:"\u{1F517}",d:"Get from one player to another using only players who were teammates. Fewer steps, higher score."});
+const TP={st:"idle",D:null,A:null,B:null,chain:[],par:0,hints:0,miss:0,done:false,win:false,gaveUp:false,msg:"",hint:"",route:null};
+async function tpLoad(){
+ if(TP.st==="ready")return true;if(TP.st==="loading")return false;
+ if(typeof API==="undefined"||!API){TP.st="missing";return false}
+ TP.st="loading";
+ try{const r=await fetch(API+"/teammates/graph");if(!r.ok)throw new Error("HTTP "+r.status);tpIndex(await r.json());TP.st="ready";return true}catch(e){TP.st="missing";return false}}
+function tpIndex(g){
+ const names={},mins={},rost=new Map(),ps=new Map();
+ Object.keys(g.players||{}).forEach(id=>{names[id]=g.players[id][0];mins[id]=g.players[id][1]});
+ (g.stints||[]).forEach(([p,t,s])=>{const k=t+"|"+s;if(!rost.has(k))rost.set(k,[]);rost.get(k).push(p);if(!ps.has(p))ps.set(p,[]);ps.get(p).push(k)});
+ const ids=Object.keys(mins).sort((a,b)=>mins[b]-mins[a]);
+ TP.D={names,mins,rost,ps,adj:new Map(),norm:ids.map(id=>({id,n:gmName(names[id])})),known:ids.slice(0,Math.min(400,ids.length)),seasons:(g.seasons||[]).length}}
+const tpNb=id=>{const D=TP.D;let s=D.adj.get(id);if(s)return s;s=new Set();(D.ps.get(id)||[]).forEach(k=>D.rost.get(k).forEach(p=>{if(p!==id)s.add(p)}));D.adj.set(id,s);return s};
+const tpShared=(a,b)=>{const sb=new Set(TP.D.ps.get(b)||[]);return(TP.D.ps.get(a)||[]).filter(k=>sb.has(k)).sort((x,y)=>x.split("|")[1].localeCompare(y.split("|")[1])||x.localeCompare(y))};
+const tpShareTxt=(a,b)=>{const by={};tpShared(a,b).forEach(k=>{const[t,s]=k.split("|");(by[t]=by[t]||[]).push(s)});return Object.keys(by).map(t=>t+" "+by[t].join(", ")).join(" \u00b7 ")};
+function tpBfs(a,b){if(a===b)return[a];const prev=new Map([[a,null]]);let q=[a];while(q.length){const nx=[];for(const u of q)for(const v of tpNb(u)){if(prev.has(v))continue;prev.set(v,u);if(v===b){const path=[];for(let x=b;x!=null;x=prev.get(x))path.push(x);return path.reverse()}nx.push(v)}q=nx}return null}
+const tpN=id=>TP.D.names[id]||("#"+id);
+function tpNew(){
+ const D=TP.D,r=gmRng(GM.mode==="daily"?"tp|"+gmDay():"tp|"+Math.random()),k=D.known;let pick=null,best=null;
+ for(let t=0;t<400&&!pick;t++){const a=k[Math.floor(r()*k.length)],b=k[Math.floor(r()*k.length)];if(a===b)continue;const p=tpBfs(a,b);if(!p)continue;const n=p.length-1;if(n>=3&&n<=5)pick=p;else if(n>=2&&(!best||Math.abs(n-3.5)<Math.abs(best.length-1-3.5)))best=p}
+ pick=pick||best;if(!pick){TP.st="missing";TP.msg="";return false}
+ TP.A=pick[0];TP.B=pick[pick.length-1];TP.par=pick.length-1;TP.chain=[TP.A];TP.hints=0;TP.miss=0;TP.done=false;TP.win=false;TP.gaveUp=false;TP.msg="";TP.hint="";TP.route=null;
+ if(GM.mode==="daily"){const rc=gmRec("tmpath");if(rc&&Array.isArray(rc.c)&&rc.c[0]===TP.A){TP.chain=rc.c;TP.hints=rc.h||0;TP.done=!!rc.done;TP.win=!!rc.win;TP.gaveUp=!!rc.gu;TP.miss=rc.m||0;if(TP.gaveUp)TP.route=tpBfs(TP.A,TP.B)}}
+ return true}
+async function tpEnter(){
+ TP.msg="";tpRender();
+ if(!(await tpLoad())&&TP.st!=="ready"){if(TP.st==="loading"){setTimeout(tpEnter,800);return}tpRender();return}
+ if(tpNew())tpRender();else tpRender()}
+const tpScore=()=>Math.max(1,10-2*Math.max(0,TP.chain.length-1-TP.par)-TP.hints-Math.min(3,TP.miss));
+function tpSave(){if(GM.mode==="daily")gmSet("tmpath",{c:TP.chain,h:TP.hints,m:TP.miss,done:TP.done,win:TP.win,gu:TP.gaveUp})}
+const tpAv=(id,sz)=>gmAv(id,tpN(id),sz);
+function tpLink(a,b){return`<div class="tpLk"><i>\u2194</i> ${eh(tpShareTxt(a,b)||"")}</div>`}
+function tpRender(){
+ const el=$("gmBody");if(!el)return;
+ if(TP.st==="missing"||TP.st==="idle"){el.innerHTML=`<div class="card">${gmModeBar("tmpath")}<div class="lbl">Teammate path</div><p class="note">This game needs the teammate data, which is built once from the NBA site: open the <a class="lnk" href="#admin">Admin page</a> and press <b>Build teammate data</b> (it takes a few minutes and runs in the background). Then come back here.</p><div class="note" id="tpSt"></div></div>`;tpPoll();return}
+ if(TP.st==="loading"||!TP.A){el.innerHTML=`<div class="card">${gmModeBar("tmpath")}<div class="note">Loading the teammate data\u2026</div></div>`;return}
+ const last=TP.chain[TP.chain.length-1],steps=TP.chain.length-1,canFinish=!TP.done&&tpNb(last).has(TP.B);
+ let h=`<div class="card">${gmModeBar("tmpath")}<div class="lbl">Teammate path</div><p class="tpIntro">Start at <b>${eh(tpN(TP.A))}</b> and reach <b>${eh(tpN(TP.B))}</b>. Each player you add must have been a teammate (same team, same season, both played) of the one before. Shortest route: <b>${TP.par}</b> steps.</p>`
+  +`<div class="tpEnds"><div>${tpAv(TP.A,44)}<b>${eh(tpN(TP.A))}</b><small>start</small></div><span class="tpArr">\u2192</span><div>${tpAv(TP.B,44)}<b>${eh(tpN(TP.B))}</b><small>goal</small></div></div>`
+  +`<div class="tpChain">${TP.chain.map((id,i)=>(i?tpLink(TP.chain[i-1],id):"")+`<div class="tpN${id===TP.B?" goal":""}">${tpAv(id,30)}<b>${eh(tpN(id))}</b></div>`).join("")}</div>`;
+ if(TP.done){
+  h+=`<div class="whRes ${TP.win?"ok":"bad"}">${TP.win?`Connected in <b>${steps}</b> step${steps===1?"":"s"} (shortest is ${TP.par}). Score ${tpScore()}/10.`:"The shortest route was:"}</div>`;
+  if(!TP.win){const rt=TP.route||tpBfs(TP.A,TP.B)||[];h+=`<div class="tpChain">${rt.map((id,i)=>(i?tpLink(rt[i-1],id):"")+`<div class="tpN${id===TP.B?" goal":""}">${tpAv(id,30)}<b>${eh(tpN(id))}</b></div>`).join("")}</div>`}
+  else if(steps>TP.par){const rt=tpBfs(TP.A,TP.B)||[];h+=`<div class="tpIntro">A shortest route: ${rt.map(tpN).map(eh).join(" \u2192 ")}</div>`}
+  h+=`<div class="gmBtns"><button type="button" class="fbtn" data-tpshare="1">Copy result</button>${GM.mode==="practice"?`<button type="button" class="fbtn" data-gmnew="1">New pair</button>`:""}</div>`}
+ else h+=`<div class="whIn"><input id="tpIn" type="text" autocomplete="off" placeholder="${canFinish?"Name "+eh(tpN(TP.B))+" to finish\u2026":"Who played with "+eh(tpN(last))+"?"}" aria-label="Add a teammate"><div class="whOpts" id="tpOpts"></div></div>`
+  +(canFinish?`<div class="tpIntro"><b>${eh(tpN(last))}</b> played with <b>${eh(tpN(TP.B))}</b>. Name ${eh(tpN(TP.B))} to finish!</div>`:"")
+  +`<div class="gmBtns"><button type="button" class="fbtn" data-tphint="1">Hint (\u22121)</button><button type="button" class="fbtn" data-tpundo="1"${TP.chain.length<2?" disabled":""}>Undo</button><button type="button" class="fbtn" data-tpgive="1">Give up</button></div>`
+  +(TP.hint?`<div class="tpIntro tpHint">${eh(TP.hint)}</div>`:"");
+ h+=`<div class="grmsg" role="status" aria-live="polite">${eh(TP.msg)}</div><p class="note" style="margin:8px 0 0">${TP.D.seasons} seasons of rosters. Score: 10, minus 2 for each step over the shortest route, 1 per hint, up to 3 for wrong names.</p></div>`;
+ el.innerHTML=h}
+function tpMatches(v){v=gmName(v);if(v.length<2)return[];return TP.D.norm.filter(p=>p.n.includes(v)).slice(0,8).map(p=>p.id)}
+function tpPick(id){
+ if(TP.done)return;const last=TP.chain[TP.chain.length-1];TP.hint="";
+ if(TP.chain.includes(id)){TP.msg=tpN(id)+" is already on your path.";tpRender();return}
+ if(!tpNb(last).has(id)){TP.miss++;TP.msg=tpN(id)+" never shared a team and season with "+tpN(last)+".";tpSave();tpRender();return}
+ TP.chain.push(id);TP.msg="";
+ if(id===TP.B){TP.done=true;TP.win=true;gmFinish("tmpath",true,tpScore())}
+ tpSave();tpRender()}
+function tpHint(){if(TP.done)return;const last=TP.chain[TP.chain.length-1],p=tpBfs(last,TP.B);if(!p||p.length<2)return;TP.hints++;const nx=p[1];
+ TP.hint=nx===TP.B?`Name ${tpN(TP.B)} to finish.`:`A good next player: ${tpN(nx).split(" ").map(x=>x[0]+".").join(" ")} \u2013 ${tpShareTxt(last,nx)}. ${p.length-1} steps left from ${tpN(last)}.`;tpSave();tpRender()}
+function tpUndo(){if(TP.done||TP.chain.length<2)return;TP.chain.pop();TP.hint="";TP.msg="";tpSave();tpRender()}
+function tpGive(){if(TP.done)return;TP.done=true;TP.win=false;TP.gaveUp=true;TP.route=tpBfs(TP.A,TP.B);gmFinish("tmpath",false,0);tpSave();tpRender()}
+async function tpPoll(){try{const r=await fetch((typeof API!=="undefined"&&API?API:"")+"/teammates/status");if(!r.ok)return;const j=await r.json(),el=$("tpSt");if(el)el.textContent=j.running?`Building: ${j.msg} (${j.done} of ${j.total} seasons)\u2026`:j.ready?"The data is ready. Reload this page.":""; if(j.running&&GM.game==="tmpath")setTimeout(tpPoll,4000);if(j.ready&&!j.running&&TP.st==="missing"){TP.st="idle";if(GM.game==="tmpath")tpEnter()}}catch(e){}}
+GM_ENTER.tmpath=tpEnter;
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#gamesView button");if(!t||GM.game!=="tmpath")return;const d=t.dataset;
+ if(d.tppick){tpPick(d.tppick);return}if(d.tphint){tpHint();return}if(d.tpundo){tpUndo();return}if(d.tpgive){tpGive();return}
+ if(d.tpshare){const ok=await gmCopy(gmShare("Teammate path",[tpN(TP.A)+" \u2192 "+tpN(TP.B)+(TP.win?" in "+(TP.chain.length-1)+" steps (shortest "+TP.par+")":" \u2013 gave up")]));TP.msg=ok?"Copied.":"Copy failed.";tpRender()}});
+document.addEventListener("input",e=>{if(e.target.id==="tpIn"&&TP.D){const o=$("tpOpts");if(o)o.innerHTML=tpMatches(e.target.value).map(id=>`<button type="button" data-tppick="${id}">${eh(tpN(id))}</button>`).join("")}});
+document.addEventListener("keydown",e=>{if(CUR==="games"&&GM.game==="tmpath"&&e.key==="Enter"&&e.target.id==="tpIn"){const m=tpMatches(e.target.value);const x=m.find(id=>gmName(tpN(id))===gmName(e.target.value))||(m.length===1?m[0]:null);if(x)tpPick(x)}});
 // ---------- Word search
 const WS_WORDS=["CELTICS","LAKERS","WARRIORS","NUGGETS","KNICKS","RAPTORS","BULLS","SPURS","HEAT","SUNS","MAGIC","HAWKS","PISTONS","PACERS","BUCKS","ROCKETS","THUNDER","WIZARDS","HORNETS","GRIZZLIES","PELICANS","KINGS","MAVERICKS","CAVALIERS","BLAZERS","JAZZ","NETS","CLIPPERS","REBOUND","DUNK","LAYUP","ASSIST","STEAL","BLOCK","SCREEN","TIPOFF","BUZZER","HOOP","COURT","PARQUET","FASTBREAK","JUMPER","DRIBBLE","CROSSOVER","PLAYOFFS","FINALS","DRAFT","ROOKIE","CLUTCH","FREETHROW","OVERTIME","BENCH","CENTER","GUARD","FORWARD"];
 const WS_N=12,WS_DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
@@ -6530,6 +6625,7 @@ function adRender(){
  <div class="card" style="margin:0"><b>Rows</b>${Object.entries(db.tables).map(([t,n])=>k(eh(t),n==null?"\u2013":n.toLocaleString())).join("")}</div>
  <div class="card" style="margin:0"><b>Backups</b>${bkMsg}${bk.latest?k("Latest",eh(bk.latest)+" \u00b7 "+bk.size_mb+" MB"):""}${bk.count?k("Snapshots kept",bk.count):""}<div style="margin-top:8px">${btn("backup","Back up now")}</div>${msg("backup")}</div>
  <div class="card" style="margin:0"><b>Caches</b>${k("Cache files",d.caches.files+" \u00b7 "+d.caches.mb+" MB")}<p class="note" style="margin:6px 0">Clearing forgets saved NBA and news responses so they are fetched fresh. Games, stars, notes and streaks are not touched.</p>${btn("clear-caches","Clear caches")}${msg("clear-caches")}</div>
+ <div class="card" style="margin:0"><b>Teammate data</b>${(()=>{const t=d.teammates||{};return (t.running?k("Building",eh(t.msg||"")+" ("+t.done+" of "+t.total+" seasons)"):t.ready?k("Built",new Date(t.built*1000).toLocaleDateString()+" \u00b7 "+(t.size/1e6).toFixed(1)+" MB"):'<div class="adW">Not built yet.</div>')+((t.failed||[]).length?k("Seasons that failed",eh(t.failed.join(", "))):"")})()}<p class="note" style="margin:6px 0">Who played with whom, for the Teammate path game. Reads each season\u2019s game logs from the NBA site (a few minutes, runs in the background). Run it again after a season to add it.</p>${btn("teammates/build",d.teammates&&d.teammates.ready?"Rebuild teammate data":"Build teammate data")}${msg("teammates/build")}</div>
  <div class="card" style="margin:0"><b>Reddit sign-in</b>${d.security.reddit_oauth?`<div class="adO">Reddit credentials are set.</div>`:`<div class="adW">Not set. Reddit often blocks the anonymous feed.</div>`}<p class="note" style="margin:6px 0">Create a "script" app at reddit.com/prefs/apps, then paste its client id (under the app name) and secret. Only these two are needed to read posts. Your Reddit username and password are not used. They are saved in the server's private .env file, never shown again.</p><input id="adRid" autocomplete="off" spellcheck="false" placeholder="Client id" aria-label="Reddit client id" style="width:100%;box-sizing:border-box;padding:8px;margin:2px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif"><input id="adRsec" type="password" autocomplete="new-password" placeholder="Client secret" aria-label="Reddit client secret" style="width:100%;box-sizing:border-box;padding:8px;margin:2px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif"><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="fbtn" data-adred="save">Save and test</button>${d.security.reddit_oauth?`<button type="button" class="fbtn alt" data-adred="clear">Remove</button>`:""}</div>${msg("reddit")}</div>
  <div class="card" style="margin:0"><b>Feeds</b>${fs.length?fs.map(([a,v])=>k(eh(a),eh(v))).join(""):'<div class="note">No feed status yet.</div>'}</div></div></div>`}
 document.addEventListener("click",async e=>{
@@ -6537,7 +6633,7 @@ document.addEventListener("click",async e=>{
  if(AD.arm!==id){AD.arm=id;clearTimeout(AD.armT);AD.armT=setTimeout(()=>{AD.arm="";adRender()},4000);adRender();return}
  AD.arm="";clearTimeout(AD.armT);AD.msg[id]="Working\u2026";adRender();
  try{const r=await fetch(API+"/admin/"+id,{method:"POST"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
-  AD.msg[id]=id==="integrity"?"Integrity check: "+j.result+" ("+j.pages+" pages)":id==="clear-caches"?"Cleared "+j.memory_entries+" saved responses and "+j.files_removed+" cache files.":(j.ok?"Done.\n":"Failed.\n")+(j.output||"");
+  AD.msg[id]=id==="teammates/build"?(j.started?"Started. Check back in a few minutes (this page updates when you reload).":"A build is already running."):id==="integrity"?"Integrity check: "+j.result+" ("+j.pages+" pages)":id==="clear-caches"?"Cleared "+j.memory_entries+" saved responses and "+j.files_removed+" cache files.":(j.ok?"Done.\n":"Failed.\n")+(j.output||"");
   if(id!=="integrity"){const r2=await fetch(API+"/admin/status");if(r2.ok)AD.d=await r2.json()}}catch(err){AD.msg[id]="That did not work ("+err.message+")."}
  if(CUR==="admin")adRender()});
 

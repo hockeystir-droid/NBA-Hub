@@ -348,3 +348,7 @@ Click any dot, bar, tile or slice on a chart to pin its info card. The card now 
 - **Graph options**: every graph's own settings sit in a hideable menu above it (remembered); general settings stay in the sidebar.
 - **Play season** bar on Stats: replays the currently selected games one by one (so "Last 10" plays those 10); tables, graphs and comparisons rebuild as games count. Scatter has Dots: players / games for a per-game scatter. Speed and scrubber included.
 - Colour keys are drawn inside the SVG (`svgKey`) so exported images are readable.
+
+## Teammate path game, quartiles and box plots
+- **Teammate path** (Games hub): get from player A to player B through players who were teammates (same team, same season, played). Daily and practice modes, hints, undo, give up (shows a shortest route), score out of 10. Needs the teammate data: Admin page -> *Build teammate data* (reads each season's NBA game logs in the background; `TEAMMATES_FROM` in config sets the first season, default 1996). Saved as `teammates_graph.json` next to the database (git-ignored). See `app/teammates.py`, `tests/test_teammates.py`, `tests/frontend/smoke_tmpath.js`.
+- **Quartiles / box-and-whisker**: Scatter *Quartiles* toggle (IQR bands plus a box plot on each axis), box plots under the Distribution views, and *Box plots* in the Game log (one per player).

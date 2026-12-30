@@ -4,10 +4,10 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse
+from fastapi.responses import StreamingResponse, HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from . import analytics as analyticsmod
-from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod, admin as adminmod, contracts as contractsmod, videojobs as videomod, vidcharts as vidchartsmod
+from . import stars as starsmod, leagueavg, news as newsmod, teams as teamsmod, teamyears as teamyearsmod, playerbio as playerbiomod, playerseason as playerseasonmod, standings as standingsmod, gamepreview as gamepreviewmod, teampreview as teampreviewmod, almanac as almanacmod, teamstats as teamstatsmod, teamplayoffs as teamplayoffsmod, draft as draftmod, transactions as transactionsmod, notes as notesmod, gamesync as gamesyncmod, passcode as passcodemod, otd as otdmod, admin as adminmod, contracts as contractsmod, videojobs as videomod, vidcharts as vidchartsmod, teammates as teammatesmod
 from .config import (STATIC_DIR, ALLOWED_ORIGINS, TEAM, TRACKED_TEAMS, NBA_TEAMS, current_season, game_scope,
                      season_label, SEASON_TYPES)
 from .db import init_db, conn
@@ -652,3 +652,22 @@ def pwa_sw():
 @app.get("/lite", response_class=HTMLResponse)
 def lite():
     return _page("index.html") or HTMLResponse("<h1>No lite page installed</h1>", status_code=404)
+
+
+# ---- teammate-path game: who played with whom (see app/teammates.py) ---------------------------------
+@app.get("/teammates/status")
+def teammates_status():
+    return teammatesmod.status()
+
+@app.get("/teammates/graph")
+def teammates_graph():
+    g = teammatesmod.load()
+    if not g:
+        raise HTTPException(404, "The teammate data has not been built yet (Admin page -> Build teammate data)")
+    return JSONResponse(g, headers={"Cache-Control": "public, max-age=3600"})
+
+@app.post("/admin/teammates/build", dependencies=[Depends(adminmod.guard)])
+def admin_teammates_build(start: int | None = None):
+    if start:
+        teammatesmod.FIRST_YEAR = max(1946, min(int(start), 2100))
+    return {"started": teammatesmod.start_background()}

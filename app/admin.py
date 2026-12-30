@@ -5,7 +5,7 @@ Guard: with SYNC_PASSCODE set, every admin call needs the passcode. With none se
 import importlib, os, sqlite3, subprocess, sys, time
 from pathlib import Path
 from fastapi import HTTPException, Request
-from . import config, passcode, reddit, news
+from . import config, passcode, reddit, news, teammates
 from .db import conn
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +62,7 @@ def status() -> dict:
         "backup": _backup_info(),
         "security": {"passcode_set": bool(passcode.configured()), "reddit_oauth": reddit.using_oauth(), "allowed_origins": list(config.ALLOWED_ORIGINS)},
         "feeds": {"reddit": dict(reddit.status), "news": dict(news.status)},
+        "teammates": teammates.status(),
         "almanac_pdf": any((ROOT / "almanac").glob("*.pdf")) if (ROOT / "almanac").is_dir() else False,
     }
 
