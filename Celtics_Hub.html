@@ -435,7 +435,7 @@ body[data-csz="S"]{--cw:520px}body[data-csz="M"]{--cw:590px}body[data-csz="L"],b
 @media (max-width:560px){.tmenu{grid-template-columns:1fr 1fr}}
 .top h1{margin-right:auto}#themeBtn{margin-left:8px;white-space:nowrap}
 .vdGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}.vdCard{display:flex;flex-direction:column;gap:8px}.vdCard h3{margin:0;font-size:17px}.vdCard .note{margin:0}.vdBox{aspect-ratio:16/9;background:#0a1210;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8aa096;font-size:13px;text-align:center;padding:10px}.vdBox video{width:100%;height:100%;display:block;background:#0a1210}.vdOpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.vdOpt label{color:var(--mute)}.vdOpt input,.vdOpt select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit;min-width:0}.vdOpt input.wide{flex:1 1 220px}.vdBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.vdBar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}.vdAct{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vdErr{color:var(--loss);font-size:13px}@media (max-width:520px){.vdGrid{grid-template-columns:1fr}}
-.stLay{display:grid;grid-template-columns:272px minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}.stMain>.whoBar{margin-top:0}.stLay.closed{grid-template-columns:minmax(0,1fr)}.stLay.closed .stSide{display:none}
+.stLay{display:grid;grid-template-columns:272px minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}.stMain>#whoSlot>.whoBar{margin-top:0}#whoBar.stuck{position:fixed;top:58px;z-index:40;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:whoSlide .18s ease-out}@keyframes whoSlide{from{transform:translateY(-12px);opacity:.6}to{transform:none;opacity:1}}@media (max-width:900px){#whoBar.stuck{box-shadow:0 4px 14px rgba(0,0,0,.25)}}.stLay.closed{grid-template-columns:minmax(0,1fr)}.stLay.closed .stSide{display:none}
 .stSide{position:sticky;top:58px;max-height:calc(100vh - 72px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px 10px}.stMain{min-width:0}
 .sdHd{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;font-size:13px}.sdX{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;width:28px;height:28px;font-size:18px;line-height:1;cursor:pointer}
 .sdSec{border-top:1px solid var(--line);padding:6px 0}.sdSec>summary{cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:4px 2px;list-style:none;display:flex;justify-content:space-between}.sdSec>summary::after{content:"\25BE"}.sdSec:not([open])>summary::after{content:"\25B8"}.sdBody{padding:6px 0 2px}
@@ -728,7 +728,7 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
  <div id="stLegacy" hidden><div class="tabs sttabs stgroups" id="stTabs" role="tablist" aria-label="Stats view"></div><div class="tabs stsub" id="stSub" role="tablist" aria-label="Chart type" style="display:none"></div></div>
 </aside>
 <div class="stMain" id="stMain">
-<div class="card whoBar" id="whoBar"><div class="whoRow"><label class="whoL"><span>Team</span><select id="whoTeam" aria-label="Team"></select></label><div class="whoPl"><span class="whoCap">Players <small>(up to 4)</small></span><div class="whoChips" id="whoChips"></div><div class="whoAddW"><select id="whoAddTeam" aria-label="Add a player from team"><option value="">Any team</option></select><input type="search" id="whoAdd" placeholder="+ add player" autocomplete="off" aria-label="Add a player"><div class="gsRes whoDD" id="whoDD" role="listbox" hidden></div></div></div><div class="whoM"><span class="whoCap">Focus</span><div class="seg" id="whoMode"></div></div></div><div class="whoN" id="whoNote"></div></div>
+<div id="whoSlot"><div class="card whoBar" id="whoBar"><div class="whoRow"><label class="whoL"><span>Team</span><select id="whoTeam" aria-label="Team"></select></label><div class="whoPl"><span class="whoCap">Players <small>(up to 4)</small></span><div class="whoChips" id="whoChips"></div><div class="whoAddW"><select id="whoAddTeam" aria-label="Add a player from team"><option value="">Any team</option></select><input type="search" id="whoAdd" placeholder="+ add player" autocomplete="off" aria-label="Add a player"><div class="gsRes whoDD" id="whoDD" role="listbox" hidden></div></div></div><div class="whoM"><span class="whoCap">Focus</span><div class="seg" id="whoMode"></div></div></div><div class="whoN" id="whoNote"></div></div></div>
 <div class="stBar"><button type="button" class="vtbtn" id="stSideT" aria-expanded="true">&#9776; Hide controls</button><span class="note" id="stBarTxt" style="margin:0"></span></div>
 <div class="card" id="stTblCard"><div class="note" id="stNote" style="margin:0 0 8px"></div><div class="twrap" id="stTbl"></div>
 <p class="note">Plain numbers by default. To colour cells by percentile (red high, blue low; turnovers reversed), use Shade vs under Table columns &amp; shading. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
@@ -4740,6 +4740,16 @@ function vSlope(rows){
  return sel+s+`</svg><p class="note">Each line is one player's percentile in the left stat and in the right stat. <b style="color:var(--green)">Green</b> = better at the right stat, <b style="color:#d1495b">red</b> = better at the left. Top ${list.length} by minutes. Higher on the page is better for both.</p>`;
 }
 // ---------- shared XY plot
+// the player / team bar slides over the top of the page (and the controls column) once you scroll past it
+{const slot=()=>document.getElementById("whoSlot"),bar=()=>document.getElementById("whoBar"),lay=()=>document.getElementById("stLay");
+ let busy=0;const upd=()=>{busy=0;const s=slot(),b=bar(),l=lay();if(!s||!b||!l||!s.offsetParent)return;
+  const sr=s.getBoundingClientRect(),stuck=b.classList.contains("stuck");
+  // measure from the slot: its top stays where the bar would sit in the page
+  if(!stuck&&sr.top<=58&&sr.height>0){s.style.height=b.offsetHeight+"px";b.classList.add("stuck")}
+  else if(stuck&&sr.top>58){b.classList.remove("stuck");s.style.height="";b.style.left=b.style.width=""}
+  if(b.classList.contains("stuck")){const r=l.getBoundingClientRect();b.style.left=r.left+"px";b.style.width=r.width+"px"}
+  if(typeof syncPlayH==="function")syncPlayH()};
+ const q=()=>{if(!busy){busy=1;requestAnimationFrame(upd)}};window.addEventListener("scroll",q,{passive:true});window.addEventListener("resize",q)}
 // ---- PLAY SEASON: replays the games one at a time; every stats table, graph and comparison rebuilds as the games count ------
 let PLAYTOTAL=0;
 {const P={base:[],n:0,t:null,on:false};
@@ -4761,7 +4771,7 @@ let PLAYTOTAL=0;
   if(e.target.closest("#plFull"))reset()});
  document.addEventListener("input",e=>{if(e.target.id==="plRng"){stop();P.n=+e.target.value;apply()}});
  document.addEventListener("change",e=>{if(e.target.id==="plSpd"&&P.on)run()});
- const syncH=()=>{const w=document.getElementById("whoBar"),b=$b("playBar");if(!w||!b)return;b.style.minHeight="";if(matchMedia("(max-width:900px)").matches)return;const t=w.getBoundingClientRect().bottom-b.getBoundingClientRect().top;if(t>60)b.style.minHeight=Math.round(t)+"px"};if(window.ResizeObserver){const w=document.getElementById("whoBar");if(w)new ResizeObserver(syncH).observe(w)}window.addEventListener("resize",syncH);setTimeout(syncH,600);
+ window.syncPlayH=()=>{const w=document.getElementById("whoBar"),b=$b("playBar");if(!w||!b)return;if(w.classList.contains("stuck"))return;b.style.minHeight="";if(matchMedia("(max-width:900px)").matches)return;const t=w.getBoundingClientRect().bottom-b.getBoundingClientRect().top;if(t>60)b.style.minHeight=Math.round(t)+"px"};if(window.ResizeObserver){const w=document.getElementById("whoBar");if(w)new ResizeObserver(()=>syncPlayH()).observe(w)}window.addEventListener("resize",syncPlayH);setTimeout(syncPlayH,600);
  window.playReset=reset;window.playState=P;
  window.addEventListener("hashchange",()=>{if(P.base.length&&!/^#stats/.test(location.hash))reset()})}
 // ---- graph options: each graph's own settings sit in a hideable "Graph options" menu above it ------------------------
