@@ -355,3 +355,7 @@ Click any dot, bar, tile or slice on a chart to pin its info card. The card now 
 
 ## Customizable videos
 Every card on the Videos page has its own pickers: player chips (type a name, press Enter), a team menu, season and Games (regular/playoffs/both) menus, a stat menu (points, rebounds, assists, steals, blocks, minutes, TS%), a game menu for Momentum wave and Lineup pulse (only games with stored play-by-play), and optional player filters on Breathing shot chart and Shot rain. The Stat skyline can show points scored, allowed or total; the Horse race can run only chosen teams. Choices are remembered in the browser. `GET /videos/games?team=&need=plays|stints` lists the games for the game menu. Tests: `python -m tests.test_videoopts`, `tests/frontend/smoke_vidopts.js`.
+
+## Graph colours and comparison views
+- **Colours:** every graph card on the Stats page has a "Colours" menu: five presets (Celtics, Ocean, Sunset, Colour-blind safe, Vivid) or a custom two-colour gradient. The choice is kept per graph, "Use these colours for every graph" shares it, and everything is remembered in the browser. The table keeps its fixed colours.
+- **New Player lab views:** Head-to-head duel, Player twins, Career race (age scrubber and Play), Role fingerprint, Era-adjusted (league scoring per season is approximate), Slope chart (two players or two seasons), Percentile mountain, Chemistry grid, Game strip (shared colour scale and hot streaks) and Shot-zone duel. Tests: `tests/frontend/smoke_lab10.js`, `smoke_pal.js`.

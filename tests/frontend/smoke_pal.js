@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let f=0;const ck=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)f++};
+await p.goto('http://localhost:8765/#stats');await p.waitForSelector('#labCard',{timeout:20000});await p.waitForTimeout(2500);
+ck('P1 every graph card has a Colours menu',await p.locator('#labCard>details.palM,#stGraph>details.palM,#stScatter>details.palM').count()>=2);
+await p.evaluate(()=>{document.querySelectorAll("details.palM").forEach(d=>d.open=true)});
+const card=await p.evaluate(()=>{const c=document.querySelector('#labCard');return !!c});
+const btn='#labCard [data-gpp="ocean"]';
+ck('P2 five presets plus custom',await p.locator('#labCard .palB').count()===6);
+const before=await p.evaluate(()=>getComputedStyle(document.getElementById('labCard')).getPropertyValue('--green').trim());
+await p.click(btn);await p.waitForTimeout(700);
+const after=await p.evaluate(()=>document.getElementById('labCard').style.getPropertyValue('--green'));
+ck('P3 picking a preset recolours that card',after==='#0b6fa4');
+ck('P4 other cards unchanged',await p.evaluate(()=>!document.getElementById('stScatter').style.getPropertyValue('--green')));
+ck('P5 choice is remembered',await p.evaluate(()=>JSON.parse(localStorage.getItem('celticsHub.gpal')).per.labCard.p==='ocean'));
+await p.click('#labCard [data-gpp="custom"]');await p.waitForTimeout(500);
+await p.evaluate(()=>{const i=document.querySelector('#labCard input[data-gpa="a"]');i.value='#ff0000';i.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForTimeout(600);
+ck('P6 custom gradient colour applies',await p.evaluate(()=>document.getElementById('labCard').style.getPropertyValue('--green').replace(/\s/g,'')==='rgb(255,0,0)'));
+await p.click('#labCard [data-gpall="labCard"]');await p.waitForTimeout(700);
+ck('P7 "use for every graph" shares it',await p.evaluate(()=>JSON.parse(localStorage.getItem('celticsHub.gpal')).g.p==='custom'&&Object.keys(JSON.parse(localStorage.getItem('celticsHub.gpal')).per).length===0));
+ck('P8 table colours stay the default',await p.evaluate(()=>TPAL[0]===TPAL0[0]));
+ck('P9 no page errors',errs.length===0);if(errs.length)console.log(errs);
+await p.screenshot({path:'/tmp/claude-0/s/522987828929/scratchpad/pal.png'});
+console.log(f?f+' FAILED':'ALL PASSED');await b.close();process.exit(f?1:0)})()

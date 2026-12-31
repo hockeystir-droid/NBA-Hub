@@ -333,6 +333,8 @@ button.star{border:0;background:transparent;color:var(--mute);font-size:17px;lin
 .tpIntro{font-size:13px;color:var(--ink);margin:6px 0 8px;line-height:1.4}.tpHint{background:var(--tile);border-radius:10px;padding:8px 12px}.tpEnds{display:flex;align-items:center;gap:12px;margin:6px 0 10px;flex-wrap:wrap}.tpEnds>div{display:flex;align-items:center;gap:8px;background:var(--tile);border-radius:12px;padding:8px 12px}.tpEnds small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.tpArr{font-size:20px;color:var(--mute)}.tpChain{display:flex;flex-direction:column;gap:2px;margin:8px 0}.tpN{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.tpN.goal{border-color:var(--green);background:var(--tile)}.tpLk{font-size:12px;color:var(--mute);padding:0 0 0 22px}.tpLk i{font-style:normal;color:var(--green);margin-right:4px}
 .vdPrev svg{display:block;width:100%;height:100%}#sdTable{display:none!important}.fxM .seg{flex-wrap:wrap;max-width:100%}.fxM .fxg{flex-wrap:wrap;max-width:100%}.gopt{max-width:100%}.gopt .gbody{min-width:0}.vdTag{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#cfe;font-size:11px;padding:3px 8px;border-radius:99px}
 .vdOpt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}.vdL,.vdF{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.vdL select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 9px;max-width:100%}.vdF.wide{flex:1 1 100%}.vdF small{text-transform:none;letter-spacing:0;font-weight:500}.vdChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 7px;background:var(--card);text-transform:none;letter-spacing:0}.vdChip{display:inline-flex;align-items:center;gap:4px;background:var(--tile);border-radius:99px;padding:3px 4px 3px 10px;font-size:13px;font-weight:600;color:var(--ink)}.vdChip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px;line-height:1;padding:0 6px}.vdChips input{flex:1 1 140px;min-width:120px;border:0;outline:0;background:none;font:inherit;font-size:13px;color:var(--ink)}.vdSug{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.vdSug button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0}
+.raceB{display:flex;flex-direction:column;gap:6px;margin-top:8px}.raceR{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;font-size:13px}.raceT{height:12px;border-radius:99px;background:var(--tile);overflow:hidden;display:block}.raceT i{display:block;height:100%;border-radius:99px}.raceV small{color:var(--mute)}@media(max-width:600px){.raceR{grid-template-columns:90px 1fr 110px}}
+.palRow{display:flex;flex-wrap:wrap;gap:6px}.palB{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 11px 5px 7px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.palB.on{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 28%,transparent)}.palDots{display:inline-flex}.palDots i{width:12px;height:12px;border-radius:50%;margin-right:-4px;border:1.5px solid var(--card)}.palCus{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mute)}.palCus input{width:44px;height:30px;border:1px solid var(--line);border-radius:8px;padding:1px;background:var(--card);vertical-align:middle}.palBar{flex:1 1 140px;height:16px;border-radius:99px;border:1px solid var(--line)}.palAct{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .gopt{margin:2px 0 8px}.gopt>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);border-radius:99px;user-select:none}.gopt>summary::-webkit-details-marker{display:none}.gopt>summary::before{content:"\25B8";font-size:10px}.gopt[open]>summary::before{content:"\25BE"}.gopt>div.gbody{margin-top:6px}
 .vleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0}.vleg span{display:inline-flex;align-items:center;gap:6px}
 .vheat td.pl,.vheat th.pl{position:sticky;left:0;z-index:1;background:var(--card)}@media (max-width:560px){.sttabs,.stsub{flex-wrap:wrap}.vlad{grid-template-columns:40px 1fr 92px}}
@@ -4648,9 +4650,58 @@ document.getElementById("homeView").addEventListener("click",e=>{
  const h=e.target.closest("#hero");if(h&&!e.target.closest("button")&&DATA.latest&&DATA.latest.id)location.hash="game-"+DATA.latest.id});
 })();</script><script>
 // ---- STATS VIEWS: Compare / Roster / Trends / Impact tabs ---------------------------------------------
-const VCOL=()=>[VIZ_CFG.primary,VIZ_CFG.secondary,"#e0a526","#8a5cc2"];
+// ---- GRAPH COLOURS: 5 presets and a custom two-colour gradient, chosen separately for every graph card ----------------
+const GP_LS="celticsHub.gpal";
+const GPALS=[
+ {id:"celtics",n:"Celtics",c:null,h:null},
+ {id:"ocean",n:"Ocean",c:["#0b6fa4","#27b3a8","#7a5cc8","#f0a030","#5fb0e8","#2a8c5a"],h:[[10,40,100],[40,110,190],[200,225,240],[250,205,130],[225,95,60]]},
+ {id:"sunset",n:"Sunset",c:["#e8541e","#f2b01e","#a02a8a","#e0306a","#5b3fb5","#ee8a2a"],h:[[60,30,120],[160,40,140],[235,90,80],[250,170,60],[255,235,140]]},
+ {id:"safe",n:"Colour-blind safe",c:["#0072b2","#e69f00","#009e73","#cc79a7","#56b4e9","#d55e00"],h:[[0,114,178],[86,180,233],[238,238,238],[230,159,0],[213,94,0]]},
+ {id:"vivid",n:"Vivid",c:["#e6194b","#3cb44b","#4363d8","#f58231","#911eb4","#42d4f4"],h:[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]]}];
+let GPS={g:{p:"celtics"},per:{}};try{const v=JSON.parse(localStorage.getItem(GP_LS)||"null");if(v&&v.g&&v.per)GPS=v}catch(e){}
+const gpSave=()=>{try{localStorage.setItem(GP_LS,JSON.stringify(GPS))}catch(e){}};
+const gpCfg=id=>GPS.per[id]||GPS.g||{p:"celtics"};
+const gpStop=(st,t)=>{const x=Math.max(0,Math.min(1,t))*(st.length-1),k=Math.min(st.length-2,Math.floor(x));return mixRgb(st[k],st[k+1],x-k)};
+const gpRgb=a=>"rgb("+a.join(",")+")";
+const gpGrad=(A,B,n)=>Array.from({length:n},(_,i)=>gpRgb(mixRgb(A,B,n<2?0:i/(n-1))));
+let GPCUR=null,TPAL0=null;
+function gpResolve(cfg){
+ if(!cfg||!cfg.p||cfg.p==="celtics")return null;
+ if(cfg.p==="custom"){const A=hexRgb(cfg.a)||[0,122,51],B=hexRgb(cfg.b)||[186,150,83];return{grad:[A,B],cols:gpGrad(A,B,6),heat:[A,mixRgb(A,B,.5),B]}}
+ const P=GPALS.find(x=>x.id===cfg.p);return P&&P.c?{cols:P.c,heat:P.h}:null}
+function gpUse(id){
+ if(!TPAL0)TPAL0=TPAL.slice();
+ const r=gpResolve(id?gpCfg(id):null);GPCUR=r;
+ for(let i=0;i<20;i++)TPAL[i]=r?gpRgb(gpStop(r.heat,i/19)):TPAL0[i];
+ const el=id&&document.getElementById(id);
+ if(el){if(r){el.style.setProperty("--green",r.cols[0]);el.style.setProperty("--gold",r.cols[1])}else{el.style.removeProperty("--green");el.style.removeProperty("--gold")}}}
+const GP_CARDS=["stGraph","stScatter","stCharts","stViz","labCard"];
+function gpWrap(){['renderStGraph:stGraph','renderScatter:stScatter','stChartsDraw:stCharts','renderStViz:stViz'].forEach(x=>{const[fn,id]=x.split(":");const f=window[fn];if(typeof f!=="function"||f.__gp)return;
+ const w=function(){try{gpUse(id);return f.apply(this,arguments)}finally{try{gpUse(null)}catch(e){}}};w.__gp=1;window[fn]=w})}
+gpWrap();window.addEventListener("load",gpWrap);setTimeout(gpWrap,0);
+function palUI(){
+ if(typeof CUR==="undefined"||CUR!=="stats")return;
+ GP_CARDS.forEach(id=>{const c=document.getElementById(id);if(!c||c.style.display==="none")return;
+  const cfg=gpCfg(id),own=!!GPS.per[id],sig=JSON.stringify([cfg,own]);
+  let d=c.querySelector(":scope>details.palM");
+  if(!d){d=document.createElement("details");d.className="gopt palM";d.dataset.k="pal-"+id;d.open=!!(GPS.open&&GPS.open[id]);d.innerHTML='<summary title="Colours for this graph only">Colours</summary><div class="gbody"></div>';d.addEventListener("toggle",()=>{GPS.open=GPS.open||{};GPS.open[id]=d.open;gpSave()});
+   const fm=c.querySelector(":scope>details.fxM");c.insertBefore(d,fm?fm.nextSibling:c.firstChild)}
+  const b=d.querySelector(".gbody");if(b.dataset.h===sig)return;b.dataset.h=sig;
+  const A=cfg.a||"#007a33",B=cfg.b||"#ba9653";
+  b.innerHTML=`<div class="palRow">${GPALS.map(p=>`<button type="button" class="palB${cfg.p===p.id?" on":""}" data-gpp="${p.id}" data-gpc="${id}" title="${p.n}"><span class="palDots">${(p.c||["#007a33","#ba9653","#e0a526","#8a5cc2"]).slice(0,4).map(x=>`<i style="background:${x}"></i>`).join("")}</span>${p.n}</button>`).join("")}<button type="button" class="palB${cfg.p==="custom"?" on":""}" data-gpp="custom" data-gpc="${id}"><span class="palDots"><i style="background:${A}"></i><i style="background:${B}"></i></span>Custom</button></div>`
+   +`<div class="palCus"${cfg.p==="custom"?"":' style="display:none"'}><label>From <input type="color" value="${A}" data-gpa="a" data-gpc="${id}"></label><span class="palBar" id="palBar-${id}" style="background:linear-gradient(90deg,${A},${B})"></span><label>To <input type="color" value="${B}" data-gpa="b" data-gpc="${id}"></label></div>`
+   +`<div class="palAct"><button type="button" class="btn" data-gpall="${id}">Use these colours for every graph</button>${own?`<button type="button" class="btn" data-gpreset="${id}">Back to the shared colours</button>`:""}</div>`});}
+let gpT=0;const gpRedraw=()=>{clearTimeout(gpT);gpT=setTimeout(()=>{try{renderStats()}catch(e){console.error(e)}try{palUI()}catch(e){}},120)};
+document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest("[data-gpp]");
+ if(p){const id=p.dataset.gpc,k=p.dataset.gpp,cur=gpCfg(id);GPS.per[id]=k==="custom"?{p:"custom",a:cur.a||"#007a33",b:cur.b||"#ba9653"}:{p:k};gpSave();gpRedraw();return}
+ const a=e.target.closest&&e.target.closest("[data-gpall]");if(a){GPS.g=Object.assign({},gpCfg(a.dataset.gpall));GPS.per={};gpSave();gpRedraw();return}
+ const r=e.target.closest&&e.target.closest("[data-gpreset]");if(r){delete GPS.per[r.dataset.gpreset];gpSave();gpRedraw()}});
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.gpa)return;const id=t.dataset.gpc,cur=Object.assign({p:"custom"},gpCfg(id),{p:"custom"});cur[t.dataset.gpa]=t.value;GPS.per[id]=cur;gpSave();
+ const bar=document.getElementById("palBar-"+id);if(bar)bar.style.background=`linear-gradient(90deg,${cur.a||"#007a33"},${cur.b||"#ba9653"})`;
+ const bb=t.closest(".gbody");if(bb)bb.dataset.h=JSON.stringify([cur,true]);gpRedraw()});
+const VCOL=()=>GPCUR&&GPCUR.cols?GPCUR.cols:[VIZ_CFG.primary,VIZ_CFG.secondary,"#e0a526","#8a5cc2"];
 // as many distinct colours as there are players: the four house colours, then evenly spaced hues
-const vColN=n=>{const b=VCOL(),o=b.slice(0,Math.min(n,b.length));for(let i=b.length;i<n;i++){const k=i-b.length;o.push(`hsl(${Math.round((k*137.508+20)%360)} ${62+(k%3)*8}% ${k%2?58:50}%)`)}return o};
+const vColN=n=>{if(GPCUR&&GPCUR.grad)return gpGrad(GPCUR.grad[0],GPCUR.grad[1],Math.max(2,n)).slice(0,n);const b=VCOL(),o=b.slice(0,Math.min(n,b.length));for(let i=b.length;i<n;i++){const k=i-b.length;o.push(`hsl(${Math.round((k*137.508+20)%360)} ${62+(k%3)*8}% ${k%2?58:50}%)`)}return o};
 const vLast=n=>String(n||"").split(" ").pop();
 const vPct=(r,k)=>ST2.pctl==="Team"?(r.p[k]==null?null:r.p[k]):(r.pl[k]!=null?r.pl[k]:(r.p[k]==null?null:r.p[k]));
 const vP99=p=>Math.min(99,Math.max(1,Math.round(p*100)));
@@ -4796,7 +4847,7 @@ let PLAYTOTAL=0;
   const tc=document.getElementById("stCtlCard"),tb=document.getElementById("stTblCard");
   if(tc&&tb&&!tb.contains(tc)){const d=document.createElement("details");d.className="gopt";d.dataset.k="tbl-opts";d.open=ST["tbl-opts"]!==false;d.innerHTML='<summary title="Columns, shading and how each cell is shown">Table options</summary><div class="gbody"></div>';d.querySelector(".gbody").appendChild(tc);d.addEventListener("toggle",()=>{ST["tbl-opts"]=d.open;try{localStorage.setItem(LS,JSON.stringify(ST))}catch(_){}});
    const fm=tb.querySelector(":scope>details.fxM");tb.insertBefore(d,fm?fm.nextSibling:tb.firstChild);const sd=document.getElementById("sdTable");if(sd)sd.style.setProperty("display","none","important")}};
- let q=0;const run=()=>{q=0;try{mirror()}catch(e){console.error(e)};document.querySelectorAll(SEL).forEach(el=>{if(el.closest("details.gopt")||el.dataset.gw)return;const sib=el.parentNode,d=document.createElement("details"),k=keyOf(el);d.className="gopt";d.dataset.k=k;if(ST[k]!==false)d.open=true;
+ let q=0;const run=()=>{q=0;try{gpWrap()}catch(e){}try{mirror()}catch(e){console.error(e)};try{palUI()}catch(e){console.error(e)};document.querySelectorAll(SEL).forEach(el=>{if(el.closest("details.gopt")||el.dataset.gw)return;const sib=el.parentNode,d=document.createElement("details"),k=keyOf(el);d.className="gopt";d.dataset.k=k;if(ST[k]!==false)d.open=true;
    d.innerHTML='<summary title="Show or hide the settings for this graph">Graph options</summary><div class="gbody"></div>';sib.insertBefore(d,el);
    // gather this run of option rows (they sit side by side at the top of the graph)
    let n=el;const body=d.querySelector(".gbody");while(n&&n.nodeType===1&&n.matches&&n.matches(".ctl,.cvSet,.labSel")){const nx=n.nextElementSibling;n.dataset.gw="1";body.appendChild(n);n=nx}
@@ -8864,11 +8915,12 @@ navSync(CUR);
  const LM=["pts","reb","ast","stl","blk","tov","fg","tp","ts","efg"];
  const SIMF=["pts","reb","ast","stl","blk","tov","ts","tp","min"];
  const PCOL=["#1f9d55","#d9a21b","#3b82d6","#d9534f"];
- const VIEWS=[["radar","Radar"],["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"],["age","Career by age"],["role","Role map"],["form","Rolling form"],["hot","Hot / cold"],["zones","Shot zones"],["onoff","On / off"],["net","Lineup network"],["card","Trading cards"],["multi","Small multiples"]];
- const GRPS=[["snap","Snapshots",["radar","cards","card","multi"]],["cmp","Head to head",["dumb","fly","sim"]],["lg","In the league",["strip","swarm","role"]],["time","Over time",["age","form","hot"]],["imp","Shooting & impact",["zones","onoff","net"]]];
+ const labC=i=>GPCUR?(GPCUR.grad?vColN(4)[i%4]:GPCUR.cols[i%GPCUR.cols.length]):PCOL[i%4];
+ const VIEWS=[["radar","Radar"],["cards","Cards"],["dumb","Dumbbell"],["fly","Butterfly"],["strip","Percentile strip"],["swarm","Beeswarm"],["sim","Similar players"],["age","Career by age"],["role","Role map"],["form","Rolling form"],["hot","Hot / cold"],["zones","Shot zones"],["onoff","On / off"],["net","Lineup network"],["card","Trading cards"],["multi","Small multiples"],["duel","Head-to-head duel"],["twins","Player twins"],["race","Career race"],["print","Role fingerprint"],["era","Era-adjusted"],["slope","Slope chart"],["mount","Percentile mountain"],["chem","Chemistry grid"],["gstrip","Game strip"],["zduel","Shot-zone duel"]];
+ const GRPS=[["snap","Snapshots",["radar","print","cards","card","multi"]],["cmp","Head to head",["duel","dumb","fly","slope","sim","zduel"]],["lg","In the league",["strip","swarm","role","mount","twins"]],["time","Over time",["age","race","era","form","hot","gstrip"]],["imp","Shooting & impact",["zones","onoff","net","chem"]]];
  const grpOf=v=>(GRPS.find(g=>g[2].includes(v))||GRPS[0])[0];window.labGroupOf=grpOf;
  const KEY="celticsHub.lab";
- const LAB=Object.assign({v:"radar",lg:{},m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
+ const LAB=Object.assign({v:"radar",lg:{},m:"pts",rx:"usg",ry:"ts",fm:"pts",fw:"5",am:"pts",ra:25,em:"both",sm:"players"},(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})());
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(LAB))}catch(e){}};
  const col=k=>COLS.find(c=>c.k===k);
  const fmt=(c,x)=>x==null||!isFinite(x)?"\u2013":(c.sign&&x>0?"+":"")+x.toFixed(c.d);
@@ -8876,7 +8928,7 @@ navSync(CUR);
  function nm(pid,a){let n="";try{n=pInfo(pid).n}catch(e){}return n||(a&&a.name)||(typeof ncGet==="function"&&ncGet(pid))||"#"+pid}
  function build(rows,pool,lf){
   const mode=ST2.mode,find=pid=>{let a=null;const r=rows.find(r=>String(r.a.pid)===pid);if(r)return r.a;try{a=LEAGUE.find(x=>String(x.pid)===pid)||NBA_ALL.find(x=>String(x.pid)===pid)}catch(e){}return a};
-  const sel=[];ST2.sel.map(String).forEach(pid=>{const a=find(pid);if(a&&a.gp)sel.push({pid,a,name:nm(pid,a),team:a._lg||a.team?a.team||"BOS":"BOS",color:PCOL[sel.length%4]})});
+  const sel=[];ST2.sel.map(String).forEach(pid=>{const a=find(pid);if(a&&a.gp)sel.push({pid,a,name:nm(pid,a),team:a._lg||a.team?a.team||"BOS":"BOS",color:labC(sel.length)})});
   const dist={};COLS.forEach(c=>{dist[c.k]=pool.map(a=>c.f(a,lf(a),mode)).filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b)});
   const val=(a,k)=>col(k).f(a,lf(a),mode);
   const bl=(a,x)=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;a[m]<x?l=m+1:h=m}return l},bu=(a,x)=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;a[m]<=x?l=m+1:h=m}return l};
@@ -9118,8 +9170,168 @@ navSync(CUR);
    const ring=g=>`<polygon points="${RAX.map((_,i)=>pt(i,g).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--line)" ${g===.5?'stroke-dasharray="3 2"':""}/>`;
    const poly=`<polygon points="${ps.map((p,i)=>pt(i,Math.max(.04,p==null?0:p)).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="${colr}" fill-opacity=".25" stroke="${colr}" stroke-width="2"/>`;
    return `<a class="sm${s?" on":""}" href="#player-${esc(pid)}" title="${esc(nm(pid,r.a))}"${s?` style="border-color:${s.color}"`:""}>${svg(110,110,ring(1)+ring(.5)+poly)}<span>${esc(nm(pid,r.a).split(" ").slice(-1)[0])}</span></a>`}).join("")}</div><p class="labN">The same eight-corner shape (${RAX.map(k=>col(k).l).join(", ")}; the same order as the Radar view) for every player on the list, busiest first. Dashed ring = NBA median. Your picks are outlined. Use the Who bar's team picker to see another team. Click a shape for the player page.</p>`}
- const FN={radar:vRadar,cards:vCards,dumb:vDumb,fly:vFly,strip:vStrip,swarm:vSwarm,sim:vSim,age:vAge,role:vRole,form:vForm,hot:vHot,zones:vZones,onoff:vOnoff,net:vNet,card:vCard,multi:vMulti};
- function paint(){
+ // ===================== COMPARISON VIEWS: duel, twins, career race, fingerprint, era-adjusted, slope, mountain, chemistry, game strip, shot-zone duel =====================
+ const needN=(n,w)=>`<p class="labN">Pick ${n===2?"two":"at least "+n} players in the Who bar above${w?" to "+w:""}. ${n===2?"The first two you picked are used.":""}</p>`;
+ const sgn=(x,d)=>(x>0?"+":"")+x.toFixed(d);
+ const spline=(pts,closed)=>{const n=pts.length;if(n<3)return "M"+pts.map(p=>p.join(",")).join("L");const g=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];let d="M"+pts[0][0].toFixed(1)+","+pts[0][1].toFixed(1);const m=closed?n:n-1;for(let i=0;i<m;i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d+(closed?"Z":"")};
+ const lastName=s=>esc(String(s).split(" ").slice(-1)[0]);
+ // ---- 1. head-to-head duel (tug of war) ----
+ const DUEL=["pts","reb","ast","stl","blk","tov","fg","tp","ts","efg","min"];
+ function vDuel(ctx){
+  if(ctx.sel.length<2)return needN(2,"duel them");
+  const A=ctx.sel[0],B=ctx.sel[1],W=820,L=70,R=750,rh=34,H=DUEL.length*rh+70;let wa=0,wb=0,tie=0,o="";
+  DUEL.forEach((k,i)=>{const c=col(k),a=A.v[k],b=B.v[k],y=58+i*rh;if(a==null||b==null)return;
+   const sa=c.low?b:a,sb=c.low?a:b,tot=(Math.abs(sa)+Math.abs(sb))||1,fa=Math.max(.04,Math.min(.96,sa<0||sb<0?(sa>sb?.65:sa<sb?.35:.5):sa/tot)),eq=Math.abs(a-b)<1e-9;
+   if(eq)tie++;else if((c.low?a<b:a>b))wa++;else wb++;
+   const xm=L+(R-L)*fa,lead=eq?null:(c.low?a<b:a>b)?A:B;
+   o+=T(L-10,y+5,c.l,{a:"end",w:800,s:12})+`<rect x="${L}" y="${y-9}" width="${(xm-L).toFixed(1)}" height="18" rx="4" fill="${A.color}" opacity="${lead===A?1:.5}"/><rect x="${xm.toFixed(1)}" y="${y-9}" width="${(R-xm).toFixed(1)}" height="18" rx="4" fill="${B.color}" opacity="${lead===B?1:.5}"/>`
+    +`<line x1="${xm.toFixed(1)}" x2="${xm.toFixed(1)}" y1="${y-13}" y2="${y+13}" stroke="var(--ink)" stroke-width="2"/>`+T(L+8,y+4,fmt(c,a),{s:12,w:800,c:"#fff"})+T(R-8,y+4,fmt(c,b),{a:"end",s:12,w:800,c:"#fff"})+(lead?T(R+14,y+4,"\u25c0".repeat(0)+(lead===A?"\u2190":"\u2192"),{s:12,c:lead.color,w:800}):"")});
+  o=T(L,22,esc(A.name),{w:800,s:14,c:A.color})+T(R,22,esc(B.name),{a:"end",w:800,s:14,c:B.color})+T((L+R)/2,24,`${wa} \u2013 ${wb}${tie?" ("+tie+" level)":""}`,{a:"middle",w:800,s:20})+T((L+R)/2,40,"categories won",{a:"middle",s:10,c:"var(--mute)"})+o;
+  return legend(ctx)+svg(W,H,o)+`<p class="labN">Each row is a tug of war: the line sits where the two players' shares of the combined number meet, so a longer bar means more of the stat (for turnovers, fewer is better). The brighter side won the category. Based on ${esc(ST2.mode.toLowerCase())}.</p>`}
+ // ---- 2. player twins: closest statistical matches drawn on top of each other ----
+ function simZ(ctx){const pool=ctx.pool.filter(a=>a.gp),F=SIMF,raw=a=>F.map(k=>ctx.val(a,k));
+  const mu=F.map((k,j)=>{const v=pool.map(a=>raw(a)[j]).filter(x=>x!=null&&isFinite(x));return v.reduce((s,x)=>s+x,0)/Math.max(1,v.length)});
+  const sd=F.map((k,j)=>{const v=pool.map(a=>raw(a)[j]).filter(x=>x!=null&&isFinite(x));return Math.sqrt(v.reduce((s,x)=>s+(x-mu[j])**2,0)/Math.max(1,v.length))||1});
+  const z=a=>raw(a).map((x,j)=>x==null||!isFinite(x)?0:(x-mu[j])/sd[j]);return{pool,z,dist:(u,v)=>Math.sqrt(u.reduce((s,x,j)=>s+(x-v[j])**2,0))}}
+ function radarSvg(series,W,H,note){
+  const cx=W/2-90,cy=H/2,R=Math.min(H/2-46,175),n=RAX.length,ang=i=>-Math.PI/2+2*Math.PI*i/n,pt=(i,p)=>[cx+R*p*Math.cos(ang(i)),cy+R*p*Math.sin(ang(i))];let o="";
+  [.25,.5,.75,1].forEach(g=>{o+=`<polygon points="${RAX.map((_,i)=>pt(i,g).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="${g===.5?1.6:.8}"${g===.5?' stroke-dasharray="4 3"':""}/>`});
+  RAX.forEach((k,i)=>{const e=pt(i,1),l=pt(i,1.15);o+=`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="var(--line)"/>`+T(l[0],l[1]+4,col(k).l,{a:Math.abs(l[0]-cx)<8?"middle":l[0]>cx?"start":"end",w:700,s:12})});
+  series.slice().reverse().forEach(s=>{const pts=RAX.map((k,i)=>pt(i,Math.max(.03,s.p[k]==null?0:s.p[k])));o+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="${s.color}" fill-opacity="${s.main?.2:.05}" stroke="${s.color}" stroke-width="${s.main?3:1.8}"${s.main?"":' stroke-dasharray="5 3"'}/>`});
+  return o}
+ function vTwins(ctx){
+  const s=ctx.sel[0];if(!s)return needN(1,"find their twins");
+  const Z=simZ(ctx),zs=Z.z(s.a),nb=Z.pool.filter(a=>String(a.pid)!==s.pid).map(a=>({a,d:Z.dist(zs,Z.z(a))})).sort((x,y)=>x.d-y.d).slice(0,3);
+  if(!nb.length)return `<p class="labN">Not enough players in the pool to find a match.</p>`;
+  const maxd=Math.max(...nb.map(x=>x.d))*1.9||1,series=[{name:s.name,color:s.color,main:1,p:Object.fromEntries(RAX.map(k=>[k,s.p[k]]))}].concat(nb.map((x,i)=>({name:nm(String(x.a.pid),x.a),color:labC(i+1),p:Object.fromEntries(RAX.map(k=>[k,ctx.pct(k,ctx.val(x.a,k))])),sim:Math.max(0,Math.round(100*(1-x.d/maxd))),pid:String(x.a.pid),team:x.a.team||""})));
+  KEYI=series.map(x=>({c:x.color,l:x.name}));
+  const list=`<div class="labLeg">${series.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.name)}${x.sim!=null?` <small>${x.sim}% alike</small>`:""}</span>`).join("")}</div>`;
+  return list+svg(820,460,radarSvg(series,820,460))+`<p class="labN">${esc(s.name)} (solid) with the three players who match him most closely on ${SIMF.map(k=>col(k).l).join(", ")} (dashed), drawn on the same percentile radar. Where the shapes overlap, they play alike. The list shows how alike each match is. Only the first player you picked is used.</p>`}
+ // ---- 3. career race: players lined up by age, with a scrubber ----
+ const AGEST=["pts","reb","ast","tov","ts","min"];
+ let RACE_T=0,RACEC=null;
+ function raceData(ctx){const k=AGEST.includes(LAB.am)?LAB.am:"pts";return{k,c:col(k)||col("pts"),sers:ctx.sel.map(s=>{const d=carGet(s.pid);if(!d||typeof d==="string")return{s,st:d};const by={};(d.regular||[]).forEach(r=>{if(r.age!=null&&(!by[r.season]||r.team==="TOT"))by[r.season]=r});return{s,pts:Object.values(by).filter(r=>r[k]!=null).map(r=>({age:+r.age,v:+r[k],season:r.season})).sort((a,b)=>a.age-b.age)}})}}
+ function raceInner(ctx){
+  const D=raceData(ctx),{k,c,sers}=D,ra=LAB.ra||25;
+  if(sers.length&&sers.every(x=>x.st==="fail"))return `<p class="labN">Career history comes from the NBA site and could not be loaded right now. Try again in a minute.</p>`;
+  const all=[].concat(...sers.map(x=>x.pts||[]));if(!all.length)return `<p class="labN">Loading career data\u2026</p>`;
+  const W=820,H=330,L=50,R=790,T0=20,B=H-36,a0=Math.min(...all.map(p=>p.age))-.5,a1=Math.max(...all.map(p=>p.age))+.5,v1=Math.max(...all.map(p=>p.v))*1.1,v0=k==="ts"||k==="min"?Math.min(...all.map(p=>p.v))*.9:0;
+  const X=a=>L+(R-L)*(a-a0)/(a1-a0),Y=v=>B-(B-T0)*(v-v0)/((v1-v0)||1);let o="";
+  for(let i=0;i<=4;i++){const v=v0+(v1-v0)*i/4;o+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+T(L-6,Y(v)+4,v.toFixed(c.d),{a:"end",s:10,c:"var(--mute)"})}
+  for(let a=Math.ceil(a0);a<=a1;a+=a1-a0>16?2:1)o+=T(X(a),B+16,a,{a:"middle",s:10,c:"var(--mute)"});
+  const at=sers.map(x=>{if(!x.pts)return null;const q=x.pts.filter(p=>p.age<=ra);return q.length?q[q.length-1]:null});
+  sers.forEach(x=>{if(!x.pts||!x.pts.length)return;const q=x.pts.filter(p=>p.age<=ra);o+=`<polyline points="${x.pts.map(p=>X(p.age).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")}" fill="none" stroke="${x.s.color}" stroke-width="2" opacity=".28"/>`+(q.length?`<polyline points="${q.map(p=>X(p.age).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")}" fill="none" stroke="${x.s.color}" stroke-width="3.4"/>`+`<circle cx="${X(q[q.length-1].age).toFixed(1)}" cy="${Y(q[q.length-1].v).toFixed(1)}" r="6" fill="${x.s.color}" stroke="var(--card)" stroke-width="2"/>`:"")});
+  o+=`<line x1="${X(ra)}" x2="${X(ra)}" y1="${T0}" y2="${B}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`+T(X(ra),T0-6,"age "+ra,{a:"middle",w:800,s:12});
+  const rows=sers.map((x,i)=>({x,p:at[i]})).sort((a,b)=>(b.p?b.p.v:-1e9)-(a.p?a.p.v:-1e9)*(c.low?-1:1)),top=rows.length&&rows[0].p?rows[0].p.v:1,lead=rows[0]&&rows[0].p?rows[0].x.s:null;
+  const bars=`<div class="raceB">${rows.map(r=>`<div class="raceR"><b style="color:${r.x.s.color}">${esc(r.x.s.name)}</b><span class="raceT"><i style="width:${r.p?Math.max(3,Math.round(100*(r.p.v-(k==="ts"||k==="min"?v0:0))/((top-(k==="ts"||k==="min"?v0:0))||1))):0}%;background:${r.x.s.color}"></i></span><span class="raceV">${r.p?fmt(c,r.p.v)+" <small>"+esc(r.p.season)+"</small>":"not in the league yet"}</span></div>`).join("")}</div>`;
+  return svg(W,H,o)+`<p class="labN">${lead?`At age ${ra}, ${esc(lead.name)} is ahead in ${c.l}. `:""}Drag the slider (or press Play) to move through the careers: bold lines show each player up to that age, faint lines the rest. Values are the season ending at or before that age.</p>`+bars}
+ function vRace(ctx){
+  if(ctx.sel.length<1)return needN(1,"race their careers");RACEC=ctx;
+  const sel=`<div class="labSel"><label>Stat <select id="labAM">${AGEST.map(m=>`<option value="${m}"${m===(AGEST.includes(LAB.am)?LAB.am:"pts")?" selected":""}>${col(m).l}</option>`).join("")}</select></label><label>Age <input type="range" id="labRA" min="19" max="42" step="1" value="${LAB.ra||25}"> <b id="labRAv">${LAB.ra||25}</b></label><button type="button" class="btn" id="labRP">\u25b6 Play</button></div>`;
+  return sel+legend(ctx)+`<div id="raceBody">${raceInner(ctx)}</div>`}
+ // ---- 4. role fingerprint ----
+ const PRINT=["pts","reb","ast","stl","blk","tov","fg","tp","ts","efg","min","pm"];
+ function vPrint(ctx){
+  const ks=PRINT.filter(k=>ctx.ok(k));if(ks.length<5)return `<p class="labN">Not enough league data yet.</p>`;
+  const W=820,H=480,cx=300,cy=240,R=170,n=ks.length,ang=i=>-Math.PI/2+2*Math.PI*i/n,pt=(i,p)=>[cx+R*p*Math.cos(ang(i)),cy+R*p*Math.sin(ang(i))];let o="";
+  [.25,.5,.75,1].forEach(g=>{o+=`<circle cx="${cx}" cy="${cy}" r="${R*g}" fill="none" stroke="var(--line)" stroke-width="${g===.5?1.6:.8}"${g===.5?' stroke-dasharray="4 3"':""}/>`});
+  ks.forEach((k,i)=>{const l=pt(i,1.14),e=pt(i,1);o+=`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="var(--line)" stroke-width=".6"/>`+T(l[0],l[1]+4,col(k).l,{a:Math.abs(l[0]-cx)<8?"middle":l[0]>cx?"start":"end",s:10.5,w:700,c:"var(--mute)"})});
+  ctx.sel.forEach(s=>{const pts=ks.map((k,i)=>pt(i,Math.max(.06,s.p[k]==null?0:s.p[k])));o+=`<path d="${spline(pts,true)}" fill="${s.color}" fill-opacity=".18" stroke="${s.color}" stroke-width="3" stroke-linejoin="round"/>`});
+  const tx=580;o+=T(tx,40,"Strongest areas",{w:800,s:12,c:"var(--mute)"});
+  ctx.sel.forEach((s,j)=>{const top=ks.filter(k=>s.p[k]!=null).sort((a,b)=>s.p[b]-s.p[a]).slice(0,3);o+=T(tx,70+j*74,esc(s.name),{w:800,s:13,c:s.color})+T(tx,88+j*74,top.map(k=>col(k).l+" "+ordn(Math.min(99,Math.round(s.p[k]*100)))).join("  \u00b7  "),{s:11,c:"var(--mute)"})});
+  return legend(ctx)+svg(W,H,o)+`<p class="labN">A smooth outline built from ${n} stats (percentile among ${ctx.n} players; centre = lowest, rim = best, dashed ring = median). Think of it as a player's signature: guards, bigs and scorers have clearly different shapes, and two players with matching outlines play the same role.</p>`}
+ // ---- 5. era-adjusted ----
+ const LGPPG={1979:109.3,1980:108.1,1981:108.0,1982:108.5,1983:110.1,1984:110.8,1985:110.2,1986:109.9,1987:109.2,1988:109.1,1989:106.3,1990:105.7,1991:105.3,1992:104.5,1993:101.5,1994:100.9,1995:99.5,1996:96.9,1997:95.1,1998:91.6,1999:97.5,2000:94.8,2001:95.5,2002:95.1,2003:93.4,2004:97.2,2005:97.0,2006:98.1,2007:99.9,2008:100.0,2009:100.4,2010:99.6,2011:96.3,2012:98.1,2013:101.0,2014:100.0,2015:102.7,2016:105.6,2017:106.3,2018:111.2,2019:111.8,2020:112.1,2021:110.6,2022:114.7,2023:114.2,2024:114.5,2025:115};
+ const ERA_TO=114;
+ const eraF=season=>{const y=parseInt(String(season).slice(0,4),10),l=LGPPG[y];return l?ERA_TO/l:null};
+ function vEra(ctx){
+  if(!ctx.sel.length)return needN(1,"adjust for era");
+  const mode=LAB.em||"both",sel=`<div class="labSel"><label>Show <select id="labEM">${[["both","Raw and era-adjusted"],["adj","Era-adjusted only"],["raw","Raw only"]].map(([v,l])=>`<option value="${v}"${v===mode?" selected":""}>${l}</option>`).join("")}</select></label></div>`;
+  const sers=ctx.sel.map(s=>{const d=carGet(s.pid);if(!d||typeof d==="string")return{s,st:d};const by={};(d.regular||[]).forEach(r=>{if(r.age!=null&&(!by[r.season]||r.team==="TOT"))by[r.season]=r});return{s,pts:Object.values(by).filter(r=>r.pts!=null).map(r=>{const f=eraF(r.season);return{age:+r.age,raw:+r.pts,adj:f?+r.pts*f:+r.pts,fit:!!f,season:r.season}}).sort((a,b)=>a.age-b.age)}});
+  if(sers.every(x=>x.st==="fail"))return sel+`<p class="labN">Career history comes from the NBA site and could not be loaded right now. Try again in a minute.</p>`;
+  const all=[].concat(...sers.map(x=>x.pts||[]));if(!all.length)return sel+`<p class="labN">Loading career data\u2026</p>`;
+  const W=820,H=380,L=50,R=790,T0=20,B=H-40,a0=Math.min(...all.map(p=>p.age))-.5,a1=Math.max(...all.map(p=>p.age))+.5,v1=Math.max(...all.map(p=>Math.max(mode==="raw"?0:p.adj,mode==="adj"?0:p.raw)))*1.1,X=a=>L+(R-L)*(a-a0)/(a1-a0),Y=v=>B-(B-T0)*v/v1;let o="";
+  for(let i=0;i<=4;i++){const v=v1*i/4;o+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+T(L-6,Y(v)+4,v.toFixed(0),{a:"end",s:10,c:"var(--mute)"})}
+  for(let a=Math.ceil(a0);a<=a1;a+=a1-a0>16?2:1)o+=T(X(a),B+16,a,{a:"middle",s:10,c:"var(--mute)"});o+=T((L+R)/2,B+34,"Age during the season",{a:"middle",s:11,c:"var(--mute)"});
+  sers.forEach(x=>{if(!x.pts||!x.pts.length)return;if(mode!=="adj")o+=`<polyline points="${x.pts.map(p=>X(p.age).toFixed(1)+","+Y(p.raw).toFixed(1)).join(" ")}" fill="none" stroke="${x.s.color}" stroke-width="2" stroke-dasharray="6 4" opacity=".6"/>`;
+   if(mode!=="raw")o+=`<polyline points="${x.pts.map(p=>X(p.age).toFixed(1)+","+Y(p.adj).toFixed(1)).join(" ")}" fill="none" stroke="${x.s.color}" stroke-width="3"/>`+x.pts.map(p=>`<circle cx="${X(p.age).toFixed(1)}" cy="${Y(p.adj).toFixed(1)}" r="4" fill="${x.s.color}" stroke="var(--card)" stroke-width="1.5"><title>${esc(x.s.name)} ${esc(p.season)}: ${p.raw.toFixed(1)} raw, ${p.adj.toFixed(1)} era-adjusted</title></circle>`).join("")});
+  const best=sers.filter(x=>x.pts&&x.pts.length).map(x=>{const b=x.pts.slice().sort((p,q)=>q.adj-p.adj)[0];return `<span><i style="background:${x.s.color}"></i>${esc(x.s.name)}: best year ${b.adj.toFixed(1)} era-adjusted (${b.raw.toFixed(1)} raw, ${esc(b.season)})</span>`}).join("");
+  return sel+legend(ctx)+`<div class="labLeg">${best}</div>`+svg(W,H,o)+`<p class="labN">Points per game, scaled as if every season had today's league scoring (about ${ERA_TO} points per team per game). Solid = era-adjusted, dashed = raw. League scoring per season is approximate and rounded; seasons with no entry are left unadjusted. Rebounds, assists and shooting are not scaled.</p>`}
+ // ---- 6. slope chart ----
+ function vSlope(ctx){
+  const mode=LAB.sm||"players",sel=`<div class="labSel"><label>Compare <select id="labSM">${[["players","Two players"],["seasons","Two seasons of one player"]].map(([v,l])=>`<option value="${v}"${v===mode?" selected":""}>${l}</option>`).join("")}</select></label></div>`;
+  if(mode==="players"){
+   if(ctx.sel.length<2)return sel+needN(2,"slope them");
+   const A=ctx.sel[0],B=ctx.sel[1],W=820,L=250,R=570,top=36,bot=330,H=bot+34,Y=p=>bot-(bot-top)*p;let o=T(L,20,esc(A.name),{a:"end",w:800,s:13,c:A.color})+T(R,20,esc(B.name),{a:"start",w:800,s:13,c:B.color})+`<line x1="${L}" x2="${L}" y1="${top}" y2="${bot}" stroke="var(--line)" stroke-width="2"/><line x1="${R}" x2="${R}" y1="${top}" y2="${bot}" stroke="var(--line)" stroke-width="2"/>`;
+   LM.forEach(k=>{const pa=A.p[k],pb=B.p[k];if(pa==null||pb==null)return;const c=col(k),win=pa>=pb?A:B;
+    o+=`<line x1="${L}" y1="${Y(pa).toFixed(1)}" x2="${R}" y2="${Y(pb).toFixed(1)}" stroke="${win.color}" stroke-width="2.6" opacity=".8"><title>${c.l}: ${esc(A.name)} ${fmt(c,A.v[k])} (${ordn(Math.round(pa*99))}) vs ${esc(B.name)} ${fmt(c,B.v[k])} (${ordn(Math.round(pb*99))})</title></line><circle cx="${L}" cy="${Y(pa).toFixed(1)}" r="4.5" fill="${A.color}"/><circle cx="${R}" cy="${Y(pb).toFixed(1)}" r="4.5" fill="${B.color}"/>`
+     +T(L-12,Y(pa)+4,`${c.l} ${fmt(c,A.v[k])}`,{a:"end",s:11,c:A.color,w:700})+T(R+12,Y(pb)+4,`${fmt(c,B.v[k])} ${c.l}`,{s:11,c:B.color,w:700})});
+   o+=T(L,bot+22,"worse",{a:"end",s:10,c:"var(--mute)"})+T(R,bot+22,"worse",{s:10,c:"var(--mute)"})+T(L,top-6,"better",{a:"end",s:10,c:"var(--mute)"});
+   return sel+legend(ctx)+svg(W,H,o)+`<p class="labN">Each line joins a stat's league percentile for the first player (left) to the second (right). A line rising to the right means the second player is better at it; the line takes the colour of whoever is ahead. Percentiles are among ${ctx.n} NBA players.</p>`}
+  const s=ctx.sel[0];if(!s)return sel+needN(1,"slope two of their seasons");
+  const d=carGet(s.pid);if(!d||typeof d==="string")return sel+`<p class="labN">${d==="fail"?"Career history could not be loaded right now.":"Loading career data\u2026"}</p>`;
+  const by={};(d.regular||[]).forEach(r=>{if(!by[r.season]||r.team==="TOT")by[r.season]=r});const ss=Object.keys(by).sort();if(ss.length<2)return sel+`<p class="labN">Only one season on record.</p>`;
+  const s1=ss.includes(LAB.s1)?LAB.s1:ss[Math.max(0,ss.length-2)],s2=ss.includes(LAB.s2)?LAB.s2:ss[ss.length-1],o2=v=>ss.map(x=>`<option value="${x}"${x===v?" selected":""}>${x}</option>`).join("");
+  const r1=by[s1],r2=by[s2],ks=AGEST;let o="";const W=820,rh=52,H=ks.length*rh+20,L=210,R=610;
+  ks.forEach((k,i)=>{const c=col(k),a=+r1[k],b=+r2[k];if(!isFinite(a)||!isFinite(b))return;const y=24+i*rh,mx=Math.max(a,b)*1.15||1,mn=Math.min(a,b)*.85,sp=(mx-mn)||1,ya=y+36-32*(a-mn)/sp,yb=y+36-32*(b-mn)/sp,better=c.low?b<a:b>a;
+   o+=T(80,y+22,c.l,{w:800,s:13})+`<line x1="${L}" y1="${ya.toFixed(1)}" x2="${R}" y2="${yb.toFixed(1)}" stroke="${better?"var(--win)":"var(--loss)"}" stroke-width="3"/><circle cx="${L}" cy="${ya.toFixed(1)}" r="5" fill="${s.color}"/><circle cx="${R}" cy="${yb.toFixed(1)}" r="5" fill="${s.color}"/>`+T(L-12,ya+4,fmt(c,a),{a:"end",s:12,w:700})+T(R+12,yb+4,fmt(c,b),{s:12,w:700})+T(R+80,y+22,(b>=a?"+":"")+(a?(100*(b-a)/a).toFixed(0):"0")+"%",{s:12,w:800,c:better?"var(--win)":"var(--loss)"})});
+  o+=T(L,12,s1,{a:"middle",w:800,s:12})+T(R,12,s2,{a:"middle",w:800,s:12});
+  return sel+`<div class="labSel"><label>From <select id="labS1">${o2(s1)}</select></label><label>To <select id="labS2">${o2(s2)}</select></label></div>`+svg(W,H,o)+`<p class="labN">${esc(s.name)}'s two seasons side by side. Green lines went the right way (turnovers are better when lower), red the wrong way; each row has its own scale so you can see direction and size at a glance.</p>`}
+ // ---- 7. percentile mountain ----
+ const MOUNT=["pts","reb","ast","stl","blk","tov","fg","tp","ts","efg","min"];
+ function vMount(ctx){
+  if(!ctx.sel.length)return needN(1,"build their mountain");const ks=MOUNT.filter(k=>ctx.ok(k)),W=820,H=360,L=40,R=790,T0=24,B=300,X=i=>L+(R-L)*i/(ks.length-1),Y=p=>B-(B-T0)*p;let o="";
+  [0,.25,.5,.75,1].forEach(g=>{o+=`<line x1="${L}" x2="${R}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)" stroke-width="${g===.5?1.6:.8}"${g===.5?' stroke-dasharray="4 3"':""}/>`+T(L-6,Y(g)+4,Math.round(g*100),{a:"end",s:10,c:"var(--mute)"})});
+  ks.forEach((k,i)=>{o+=T(X(i),B+18,col(k).l,{a:"middle",s:11,w:700})});
+  ctx.sel.slice().reverse().forEach((s,ri)=>{const first=ri===ctx.sel.length-1,pts=ks.map((k,i)=>[X(i),Y(s.p[k]==null?0:s.p[k])]),d=spline(pts,false);
+   o+=first?`<path d="${d}L${R},${B}L${L},${B}Z" fill="${s.color}" fill-opacity=".28"/><path d="${d}" fill="none" stroke="${s.color}" stroke-width="3"/>`:`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+   if(first)pts.forEach((p,i)=>{const pr=s.p[ks[i]];if(pr!=null)o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${s.color}" stroke="var(--card)" stroke-width="1.5"><title>${esc(s.name)} ${col(ks[i]).l} ${fmt(col(ks[i]),s.v[ks[i]])} \u00b7 ${ordn(Math.min(99,Math.round(pr*100)))} percentile</title></circle>`})});
+  return legend(ctx)+svg(W,H,o)+`<p class="labN">Height is the league percentile in each stat (top = best of ${ctx.n} players; turnovers reversed). The filled mountain is the first player; dashed ridges are the others. Peaks are strengths, valleys are weaknesses.</p>`}
+ // ---- 8. lineup chemistry grid ----
+ function vChem(ctx){
+  const ids=ONOFF.players.length?Object.entries(ONOFF.players.filter(inG).reduce((m,r)=>(m[r.pid]=(m[r.pid]||0)+r.secs,m),{})).sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>e[0]):[];
+  if(ids.length<3)return `<p class="labN">No lineup data for the selected games yet.</p>`;
+  const sel=new Set(ctx.sel.map(s=>s.pid)),N=ids.length,cw=Math.min(62,Math.floor(640/N)),L=96,T0=70,W=L+N*cw+20,H=T0+N*cw+24;let o="";
+  const cell=(i,j)=>{const lo=Math.min(+ids[i],+ids[j]),hi=Math.max(+ids[i],+ids[j]),t=ooSum(ONOFF.pairs.filter(r=>r.a===lo&&r.b===hi&&inG(r)));return{t,net:ooNet(t)}};
+  ids.forEach((p,i)=>{const nmL=nm(p).split(" ").slice(-1)[0],hot=sel.has(p);o+=T(L-8,T0+i*cw+cw/2+4,esc(nmL),{a:"end",s:11,w:hot?800:600,c:hot?"var(--green)":"var(--ink)"})+`<text transform="translate(${L+i*cw+cw/2} ${T0-8}) rotate(-45)" font-size="11" font-weight="${hot?800:600}" fill="${hot?"var(--green)":"var(--ink)"}">${esc(nmL)}</text>`});
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=L+j*cw,y=T0+i*cw;if(i===j){o+=`<rect x="${x}" y="${y}" width="${cw-2}" height="${cw-2}" rx="4" fill="var(--tile)"/>`;continue}
+   const c=cell(i,j),n=c.net==null?null:Math.max(-15,Math.min(15,c.net)),mins=Math.round(c.t.secs/60);
+   o+=`<rect x="${x}" y="${y}" width="${cw-2}" height="${cw-2}" rx="4" fill="${n==null||!mins?"var(--tile)":TPAL[Math.round((n+15)/30*19)]}" opacity="${sel.size&&!sel.has(ids[i])&&!sel.has(ids[j])?.35:1}"><title>${esc(nm(ids[i]))} + ${esc(nm(ids[j]))}: ${mins} min together${c.net==null?"":", net "+sgn(c.net,1)+" per 100"}</title></rect>`+(mins?T(x+cw/2-1,y+cw/2+3,c.net==null?"":sgn(c.net,0),{a:"middle",s:11,w:800}):"")}
+  return svg(W,H,o)+`<p class="labN">Every pair among the ten Celtics with the most minutes. The number is how the team scored per 100 possessions (points for minus points against) while the two shared the floor; red is good, blue is bad, grey means they have not played together. ${sel.size?"Your picks' rows and columns are brightest.":"Pick a player in the Who bar to highlight their row and column."}</p>`}
+ // ---- 9. game strip on a shared scale ----
+ function vGStrip(ctx){
+  const k=FMS.includes(LAB.fm)?LAB.fm:"pts",ls=logs(ctx),ok=ls.filter(x=>x.log.length>=3);
+  if(!ok.length)return fSel()+noLog(ctx,ls);
+  const all=[].concat(...ok.map(x=>x.log.map(e=>e.r[k]||0))),mn=Math.min(...all),mxv=Math.max(...all),sp=(mxv-mn)||1,N=Math.max(...ok.map(x=>x.log.length)),cw=Math.max(14,Math.min(30,Math.floor(680/N))),W=110+N*cw+10,rh=40,H=ok.length*rh+34;let o="";
+  ok.forEach((x,ri)=>{const v=x.log.map(e=>e.r[k]||0),avg=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-avg)**2,0)/v.length)||1,y=10+ri*rh;o+=T(104,y+20,lastName(x.s.name),{a:"end",w:800,s:12,c:x.s.color});
+   const hot=v.map(z=>z>avg+.5*sd);let i=0;while(i<v.length){if(hot[i]){let j=i;while(j<v.length&&hot[j])j++;if(j-i>=3)o+=`<rect x="${110+i*cw}" y="${y+rh-9}" width="${(j-i)*cw-2}" height="4" rx="2" fill="var(--gold)"><title>${j-i}-game hot streak</title></rect>`;i=j}else i++}
+   v.forEach((val,i)=>{const e=x.log[i],t=(val-mn)/sp;o+=`<rect x="${110+i*cw}" y="${y}" width="${cw-2}" height="${rh-12}" rx="3" fill="${TPAL[Math.round(t*19)]}"><title>${esc((e.g.date||"").slice(5))} ${e.g.home?"vs":"@"} ${esc(e.g.opp||"")} \u00b7 ${FML[k]} ${val} (avg ${avg.toFixed(1)})</title></rect>`+(cw>=20?T(110+i*cw+(cw-2)/2,y+(rh-12)/2+4,String(val),{a:"middle",s:10,w:700,c:t>.35&&t<.8?"#111":"#fff"}):"")})});
+  o+=T(110,H-4,"Earlier games",{s:10,c:"var(--mute)"})+T(W-10,H-4,"Latest game",{a:"end",s:10,c:"var(--mute)"});
+  return fSel()+`<div style="overflow-x:auto">`+svg(W,H,o)+`</div><p class="labN">One cell per game on ONE shared colour scale (${mn}\u2013${mxv} ${FML[k]}), so a darker red cell is a bigger number whoever produced it, and rows can be compared directly. A gold bar underneath marks a hot streak: three or more games in a row clearly above that player's own average.</p>`+noLog(ctx,ls)}
+ // ---- 10. shot-zone duel ----
+ function zoneCalc(s){let mine=s.team==="BOS"?(typeof SHOTS!=="undefined"?SHOTS:[]).filter(x=>String(x.pid)===s.pid):[];
+  if(!mine.length&&s.team!=="BOS"){const e=extGet(s.pid);if(e.state==="loading")return{st:"loading"};if(e.state==="fail")return{st:"fail"};mine=e.shots}
+  const pz={};ZONES.forEach(z=>pz[z.id]={a:0,m:0});mine.forEach(x=>{const z=pz[zoneOf(x)];z.a++;z.m+=x.made?1:0});return{st:"ok",pz,tot:Object.values(pz).reduce((a,z)=>a+z.a,0)}}
+ function courtSvg(fillOf,labOf){const X=x=>260+x,Y=y=>425-y;let o=`<rect x="10" y="${Y(420)}" width="500" height="${Y(-47)-Y(420)}" fill="none" stroke="var(--line)"/>`;
+  ZONES.forEach(z=>{if(z.id==="ra")return;o+=`<polygon points="${z.poly.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ")}" fill="${fillOf(z.id)}" stroke="var(--card)" stroke-width="2"/>`});
+  o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="40" fill="${fillOf("ra")}" stroke="var(--card)" stroke-width="2"/>`;
+  ZONES.forEach(z=>{const t=labOf(z.id);if(t)o+=T(X(z.c[0]),Y(z.c[1])+4,t,{a:"middle",w:800,s:13})});return o}
+ function vZDuel(ctx){
+  if(ctx.sel.length<2)return needN(2,"duel their shot zones");
+  const A=ctx.sel[0],B=ctx.sel[1],za=zoneCalc(A),zb=zoneCalc(B),bad=[za,zb].find(x=>x.st!=="ok");
+  if(bad)return `<p class="labN">${bad.st==="loading"?"Loading shots from the NBA site\u2026":"Could not load shots from the NBA site right now. Try again in a minute."}</p>`;
+  const fg=(z,id)=>{const p=z.pz[id];return p.a>=3?p.m/p.a:null};
+  const mk=(z,c)=>`<div class="zoneC"><b style="color:${c.color}">${esc(c.name)}</b> <small>${z.tot} shots</small>${svg(520,480,courtSvg(id=>{const f=fg(z,id);return f==null?"var(--tile)":TPAL[Math.round(Math.max(0,Math.min(1,(f-.2)/.5))*19)]},id=>{const f=fg(z,id);return f==null?"":Math.round(100*f)+"%"}))}</div>`;
+  const dif=id=>{const a=fg(za,id),b=fg(zb,id);return a==null||b==null?null:a-b};
+  const third=`<div class="zoneC"><b>Difference</b> <small style="color:${A.color}">${esc(lastName(A.name))} better</small> / <small style="color:${B.color}">${esc(lastName(B.name))} better</small>${svg(520,480,courtSvg(id=>{const d=dif(id);return d==null?"var(--tile)":TPAL[Math.round((Math.max(-.2,Math.min(.2,d))/.2+1)/2*19)]},id=>{const d=dif(id);return d==null?"":(d>0?"+":"")+Math.round(100*d)}))}</div>`;
+  return `<div class="zoneG">${mk(za,A)}${mk(zb,B)}${third}</div><p class="labN">Left and middle: each player's field goal % by zone (zones with under 3 shots stay grey). Right: the difference in percentage points, ${esc(A.name)} minus ${esc(B.name)}: red where ${esc(lastName(A.name))} shoots better, blue where ${esc(lastName(B.name))} does.</p>`}
+ // events for the new views
+ document.addEventListener("input",e=>{if(e.target.id==="labRA"){LAB.ra=+e.target.value;save();const v=$$("labRAv");if(v)v.textContent=LAB.ra;const b=$$("raceBody");if(b&&RACEC)b.innerHTML=raceInner(RACEC)}});
+ document.addEventListener("change",e=>{const m={labEM:"em",labSM:"sm",labS1:"s1",labS2:"s2"}[e.target.id];if(m){LAB[m]=e.target.value;save();paint()}});
+ document.addEventListener("click",e=>{if(e.target.id==="labRP"){if(RACE_T){clearInterval(RACE_T);RACE_T=0;e.target.textContent="\u25b6 Play";return}e.target.textContent="\u275a\u275a Pause";LAB.ra=19;RACE_T=setInterval(()=>{const r=$$("labRA");if(!r){clearInterval(RACE_T);RACE_T=0;return}LAB.ra=Math.min(42,(LAB.ra||19)+1);r.value=LAB.ra;r.dispatchEvent(new Event("input",{bubbles:true}));if(LAB.ra>=42){clearInterval(RACE_T);RACE_T=0;const b=$$("labRP");if(b)b.textContent="\u25b6 Play"}},420)}});
+ const FN={radar:vRadar,cards:vCards,dumb:vDumb,fly:vFly,strip:vStrip,swarm:vSwarm,sim:vSim,age:vAge,role:vRole,form:vForm,hot:vHot,zones:vZones,onoff:vOnoff,net:vNet,card:vCard,multi:vMulti,duel:vDuel,twins:vTwins,race:vRace,print:vPrint,era:vEra,slope:vSlope,mount:vMount,chem:vChem,gstrip:vGStrip,zduel:vZDuel};
+ function paint(){gpUse("labCard");try{paint0()}finally{gpUse(null)}}
+ function paint0(){
   const box=$$("labCard");if(!box||!LAST)return;KEYI=null;
   const [rows,pool,lf]=LAST,ctx=build(rows,pool,lf);
   if(!VIEWS.some(x=>x[0]===LAB.v))LAB.v="radar";const gi=grpOf(LAB.v),vn=Object.fromEntries(VIEWS);

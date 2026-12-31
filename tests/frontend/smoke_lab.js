@@ -41,9 +41,9 @@ await p.evaluate(()=>{ST2.sel=[];ST2._whoDirty=true;renderStats()});await p.wait
 ok('L13 no picks shows a hint instead of an error',(await p.locator('#labCard').innerText()).includes('Pick one to four players'));
 await p.evaluate(()=>{ST2.sel=[];location.hash='#stats'});
 await p.evaluate(()=>{document.querySelector('#stViewSel').value='Compare'});
-ok('L13b the lab has five groups, each with its own short row of views',await p.locator('#labGrp button').count()===5&&await p.locator('#labSeg button').count()>=3&&await p.locator('#labSeg button').count()<=4,await p.locator('#labGrp button').count()+' '+await p.locator('#labSeg button').count());
+ok('L13b the lab has five groups, each with its own short row of views',await p.locator('#labGrp button').count()===5&&await p.locator('#labSeg button').count()>=3&&await p.locator('#labSeg button').count()<=6,await p.locator('#labGrp button').count()+' '+await p.locator('#labSeg button').count());
 await p.click('#labCard [data-labg="time"]');await p.waitForTimeout(300);
-ok('L13c picking a group opens one of its views and swaps the second row',await p.evaluate(()=>[...document.querySelectorAll('#labSeg button')].map(b=>b.dataset.labv).join())==='age,form,hot'&&await p.locator('#labSeg .on').count()===1);
+ok('L13c picking a group opens one of its views and swaps the second row',await p.evaluate(()=>[...document.querySelectorAll('#labSeg button')].map(b=>b.dataset.labv).join())==='age,race,era,form,hot,gstrip'&&await p.locator('#labSeg .on').count()===1);
 await p.click('#labCard [data-labv="hot"]');await p.click('#labCard [data-labg="snap"]');await p.click('#labCard [data-labg="time"]');await p.waitForTimeout(300);
 ok('L13d going back to a group remembers the view you last used there',await p.evaluate(()=>document.querySelector('#labSeg .on').dataset.labv)==='hot');
 ok('L14 no page errors',errs.length===0,errs.join('|'));
