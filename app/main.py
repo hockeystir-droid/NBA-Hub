@@ -419,12 +419,21 @@ def player_season(pid: str, season: str | None = None, season_type: str = "regul
 def video_kinds():
     return [{"kind": k, "name": v} for k, v in vidchartsmod.KINDS.items()]
 
+@app.get("/videos/games")
+def video_games(team: str, need: str = "plays", limit: int = 40):
+    """Finished games of a team that have stored play-by-play (need=plays) or lineup stints (need=stints): the choices for the game-based videos."""
+    tbl = "stints" if need == "stints" else "plays"
+    with conn() as c:
+        rows = c.execute(f"SELECT game_id,start_utc,home,away,home_score,away_score FROM games g WHERE (home=? OR away=?) AND status=3 "
+                         f"AND EXISTS (SELECT 1 FROM {tbl} t WHERE t.game_id=g.game_id) ORDER BY start_utc DESC LIMIT ?", (_team(team), _team(team), max(1, min(limit, 200)))).fetchall()
+    return [{"id": r["game_id"], "date": str(r["start_utc"])[:10], "home": r["home"], "away": r["away"], "score": f'{r["home_score"]}-{r["away_score"]}'} for r in rows]
+
 @app.get("/videos/{kind}")
 def video_start(kind: str, players: str | None = None, metric: str | None = None, team: str | None = None, season: str | None = None,
-                season_type: str | None = None, game_id: str | None = None, refresh: int = 0):
+                season_type: str | None = None, game_id: str | None = None, teams: str | None = None, refresh: int = 0):
     """Starts rendering the video (or finds the finished one) and reports {key, state, progress}; poll until state is 'ready', then play /videos/file/{key}.mp4."""
     try:
-        r = videomod.start(kind, {"players": players, "metric": metric, "team": team, "season": season, "season_type": season_type, "game_id": game_id}, bool(refresh))
+        r = videomod.start(kind, {"players": players, "metric": metric, "team": team, "season": season, "season_type": season_type, "game_id": game_id, "teams": teams}, bool(refresh))
     except vidchartsmod.VideoError as e:
         raise HTTPException(400, str(e))
     if r["state"] == "ready":

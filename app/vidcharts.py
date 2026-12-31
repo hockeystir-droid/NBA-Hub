@@ -465,7 +465,7 @@ def shotrain(data, path, progress=None, secs=22):
     """data = {"title","team","shots":[[x,y,made,label?],...] in game order}. Every shot drops onto the court in order; makes glow, misses fade."""
     shots = data["shots"]
     if len(shots) < 5:
-        raise VideoError("not enough shots for the rain")
+        raise VideoError("Not enough stored shots for that choice. Try another season (or \"All stored seasons\"), another team, or fewer player filters.")
     N = len(shots)
     X = np.array([s[0] for s in shots], float); Y = np.array([s[1] for s in shots], float); M = np.array([s[2] for s in shots], int)
     total = int(FPS * secs); tail = FPS * 2
@@ -487,15 +487,18 @@ def shotrain(data, path, progress=None, secs=22):
         k = int(landed.sum())
         if k:
             mk, ms = landed & (M == 1), landed & (M == 0)
-            ax.scatter(X[ms], Y[ms], s=14, color="#ff5d6c", alpha=np.clip(.55 - age[ms] * .12, .13, .55), linewidths=0, zorder=2)
-            ax.scatter(X[mk], Y[mk], s=20, color=GREEN, alpha=.75, linewidths=0, zorder=3)
-            fresh = landed & (age < .9)
-            ax.scatter(X[fresh & (M == 1)], Y[fresh & (M == 1)], s=420 * (1 - age[fresh & (M == 1)]), color=GREEN, alpha=.22, linewidths=0, zorder=4)
+            if ms.any():
+                ax.scatter(X[ms], Y[ms], s=14, color="#ff5d6c", alpha=float(np.clip(.55 - age[ms].mean() * .12, .13, .55)), linewidths=0, zorder=2)
+            if mk.any():
+                ax.scatter(X[mk], Y[mk], s=20, color=GREEN, alpha=.75, linewidths=0, zorder=3)
+            fresh = landed & (age < .9) & (M == 1)
+            if fresh.any():
+                ax.scatter(X[fresh], Y[fresh], s=420 * (1 - age[fresh]), color=GREEN, alpha=.22, linewidths=0, zorder=4)
         drop = (start <= i) & (land > i)
         if drop.any():
             f = (i - start[drop]) / fall
             yy = Y[drop] + (1 - f ** 2) * 190
-            ax.scatter(X[drop], yy, s=32, color=np.where(M[drop] == 1, GREEN, "#ff5d6c"), alpha=.9, linewidths=0, zorder=5)
+            ax.scatter(X[drop], yy, s=32, color=list(np.where(M[drop] == 1, GREEN, "#ff5d6c")), alpha=.9, linewidths=0, zorder=5)
         side.clear(); side.axis("off")
         made = int(cum_m[k - 1]) if k else 0
         side.text(0, .95, f"{k:,}", color=FG, fontsize=54, fontweight="bold", va="top")
@@ -720,7 +723,7 @@ def short_season(s):
 
 def load_careers(profiles, names, kind="comet", metric="pts", min_gp=20):
     """profiles: list of playerbio.profile() dicts (one per player, in the same order as names). Returns the data dict for comet / agerace."""
-    metric_names = {"pts": "Points per game", "reb": "Rebounds per game", "ast": "Assists per game", "ts": "True shooting %"}
+    metric_names = {"pts": "Points per game", "reb": "Rebounds per game", "ast": "Assists per game", "ts": "True shooting %", "stl": "Steals per game", "blk": "Blocks per game", "min": "Minutes per game"}
     players = []
     for k, (prof, name) in enumerate(zip(profiles, names)):
         rows = [r for r in _year_rows((prof or {}).get("regular")) if (r.get("gp") or 0) >= min_gp and r.get("min")]
@@ -743,12 +746,15 @@ def load_careers(profiles, names, kind="comet", metric="pts", min_gp=20):
     return {"title": "Age race", "metric": metric_names.get(metric, metric), "players": players,
             "sub": f"{metric_names.get(metric, metric)}, lined up by age instead of year."}
 
-def load_shots_by_month(conn, team, season_sql, season_args):
+def _pid_sql(pids):
+    return (" AND s.person_id IN (%s)" % ",".join("?" * len(pids)), [int(p) for p in pids]) if pids else ("", [])
+
+def load_shots_by_month(conn, team, season_sql, season_args, pids=None):
     """Shots from the stored games as {'months': [{'label','shots':[[x,y,made]]}]}, grouped by calendar month of the game (UTC, shifted back 8h so late games count on their own night)."""
     sql = f"""SELECT s.x,s.y,s.made,g.start_utc FROM shots s JOIN games g ON g.game_id=s.game_id
-              WHERE s.team=? AND g.status=3 AND {season_sql.replace('game_id', 's.game_id')} ORDER BY g.start_utc"""
+              WHERE s.team=? AND g.status=3 AND {season_sql.replace('game_id', 's.game_id')}{_pid_sql(pids)[0]} ORDER BY g.start_utc"""
     by = {}
-    for x, y, m, d in conn.execute(sql, (team, *season_args)).fetchall():
+    for x, y, m, d in conn.execute(sql, (team, *season_args, *_pid_sql(pids)[1])).fetchall():
         try:
             dt = datetime.fromisoformat(str(d).replace("Z", "+00:00"))
         except ValueError:
@@ -757,7 +763,7 @@ def load_shots_by_month(conn, team, season_sql, season_args):
         by.setdefault(key, []).append([x, y, int(m)])
     return {"months": [{"label": datetime(k[0], k[1], 1).strftime("%B %Y"), "shots": v} for k, v in sorted(by.items())]}
 
-def load_skyline(conn, team, season_sql, season_args):
+def load_skyline(conn, team, season_sql, season_args, metric="pts"):
     sql = f"""SELECT game_id,start_utc,home,away,home_score,away_score FROM games g
               WHERE (home=? OR away=?) AND status=3 AND {season_sql} ORDER BY start_utc"""
     games = []
@@ -769,8 +775,9 @@ def load_skyline(conn, team, season_sql, season_args):
             lab = datetime.fromisoformat(str(d).replace("Z", "+00:00")).strftime("%b %d").replace(" 0", " ")
         except ValueError:
             lab = str(d)[:10]
-        games.append({"label": lab, "opp": ("vs " if h == team else "@ ") + opp, "v": us, "win": us > them})
-    return {"team": team, "stat": "points scored", "games": games}
+        v = {"pts": us, "opp": them, "total": us + them}.get(metric, us)
+        games.append({"label": lab, "opp": ("vs " if h == team else "@ ") + opp, "v": v, "win": us > them})
+    return {"team": team, "stat": {"pts": "points scored", "opp": "points allowed", "total": "total points in the game"}.get(metric, "points scored"), "games": games}
 
 
 def load_race(profiles, names, metric="pts"):
@@ -791,11 +798,11 @@ def load_race(profiles, names, metric="pts"):
     lab = "Career points" if metric == "pts" else "Career three-pointers made"
     return {"title": lab + ", season by season", "unit": lab.lower(), "players": players, "sub": "Running regular-season totals at the end of each season."}
 
-def load_shotrain(conn, team, season_sql, season_args):
+def load_shotrain(conn, team, season_sql, season_args, pids=None):
     sql = f"""SELECT s.x,s.y,s.made,g.start_utc FROM shots s JOIN games g ON g.game_id=s.game_id
-              WHERE s.team=? AND g.status=3 AND {season_sql.replace('game_id', 's.game_id')} ORDER BY g.start_utc, s.game_id, s.action_number"""
+              WHERE s.team=? AND g.status=3 AND {season_sql.replace('game_id', 's.game_id')}{_pid_sql(pids)[0]} ORDER BY g.start_utc, s.game_id, s.action_number"""
     shots, labels = [], []
-    for x, y, m, d in conn.execute(sql, (team, *season_args)).fetchall():
+    for x, y, m, d in conn.execute(sql, (team, *season_args, *_pid_sql(pids)[1])).fetchall():
         shots.append([x, y, int(m)])
         try:
             labels.append(datetime.fromisoformat(str(d).replace("Z", "+00:00")).strftime("%b %d").replace(" 0", " "))
@@ -855,11 +862,12 @@ def load_lineups(conn, team, game_id=None):
     return {"team": tm, "names": names, "stints": st, "length": st[-1]["e"] if st else 0,
             "title": f"Lineup pulse: {tm} vs {opp}" if tm == home else f"Lineup pulse: {tm} at {opp}"}
 
-def load_horse(conn, season_sql, season_args):
+def load_horse(conn, season_sql, season_args, teams=None):
     sql = f"SELECT home,away,home_score,away_score FROM games g WHERE status=3 AND home_score IS NOT NULL AND {season_sql} ORDER BY start_utc, game_id"
     run, wins = {}, {}
     for h, a, hs, as_ in conn.execute(sql, season_args):
         for t, w in ((h, hs > as_), (a, as_ > hs)):
             wins[t] = wins.get(t, 0) + (1 if w else 0)
             run.setdefault(t, []).append(wins[t])
-    return {"teams": [{"abbr": t, "wins": w} for t, w in run.items()]}
+    keep = set(teams) if teams else None
+    return {"teams": [{"abbr": t, "wins": w} for t, w in run.items() if keep is None or t in keep]}

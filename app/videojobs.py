@@ -52,7 +52,7 @@ def normalize(kind: str, o: dict) -> dict:
         n = {"players": ",".join(p[0] for p in res)}
         if kind == "agerace":
             m = o.get("metric") or "pts"
-            n["metric"] = m if m in ("pts", "reb", "ast", "ts") else "pts"
+            n["metric"] = m if m in ("pts", "reb", "ast", "ts", "stl", "blk", "min") else "pts"
         return n
     team = (o.get("team") or config.TEAM).upper()
     if not re.fullmatch(r"[A-Z]{2,3}", team):
@@ -71,6 +71,16 @@ def normalize(kind: str, o: dict) -> dict:
         n = {"team": team, "game_id": g}
     if kind == "horserace":
         n = {"season": season, "season_type": st}
+        tl = [t.strip().upper() for t in (o.get("teams") or "").split(",") if t.strip()][:12]
+        if any(not re.fullmatch(r"[A-Z]{2,3}", t) for t in tl):
+            raise vidcharts.VideoError("bad team list")
+        if tl:
+            n["teams"] = ",".join(sorted(set(tl)))
+    if kind in ("breathing", "shotrain") and (o.get("players") or "").strip():
+        n["players"] = ",".join(p[0] for p in resolve_players(o["players"], 6))
+    if kind == "skyline":
+        m = o.get("metric")
+        n["metric"] = m if m in ("pts", "opp", "total") else "pts"
     return n
 
 def key_for(kind, n):
@@ -96,17 +106,19 @@ def build_data(kind, n):
             return (vidcharts.load_momentum if kind == "momentum" else vidcharts.load_lineups)(c, n["team"], n["game_id"] or None)
     sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
     with conn() as c:
+        pids = n["players"].split(",") if n.get("players") else None
+        who = (" · " + ", ".join(resolve_players(i)[0][1].split()[-1] for i in pids)) if pids else ""
         if kind == "horserace":
-            return vidcharts.load_horse(c, sql, args)
+            return vidcharts.load_horse(c, sql, args, n["teams"].split(",") if n.get("teams") else None)
         if kind == "shotrain":
-            d = vidcharts.load_shotrain(c, n["team"], sql, args)
-            d["team"] = n["team"] + (" · " + n["season"] if n["season"] != "all" else "")
+            d = vidcharts.load_shotrain(c, n["team"], sql, args, pids)
+            d["team"] = n["team"] + who + (" · " + n["season"] if n["season"] != "all" else "")
             return d
         if kind == "breathing":
-            d = vidcharts.load_shots_by_month(c, n["team"], sql, args)
-            d["team"] = n["team"] + (" · " + n["season"] if n["season"] != "all" else "")
+            d = vidcharts.load_shots_by_month(c, n["team"], sql, args, pids)
+            d["team"] = n["team"] + who + (" · " + n["season"] if n["season"] != "all" else "")
             return d
-        d = vidcharts.load_skyline(c, n["team"], sql, args)
+        d = vidcharts.load_skyline(c, n["team"], sql, args, n.get("metric", "pts"))
         d["team"] = n["team"] + (" · " + n["season"] if n["season"] != "all" else "")
         return d
 
