@@ -4,7 +4,7 @@ let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')))
 await p.goto('http://localhost:8765/#home');await p.waitForTimeout(1500);
 await p.click('#nav button[data-r="videos"]');await p.waitForTimeout(500);
 ok('V1 Videos opens from the top bar',await p.evaluate(()=>location.hash==='#videos'&&document.getElementById('videosView').style.display!=='none'));
-ok('V2 nine chart cards',await p.locator('.vdCard').count()===9);
+ok('V2 nineteen chart cards',await p.locator('.vdCard').count()===19);
 ok('V3 comet and age race default to the four players',await p.evaluate(()=>document.querySelector('.vdCard[data-vk="comet"]').textContent.includes('Pierce')));
 await p.click('button[data-vdgo="skyline"]');
 let ready=false;for(let i=0;i<60&&!ready;i++){await p.waitForTimeout(2000);ready=await p.locator('#vdBox-skyline video').count()>0}

@@ -8682,6 +8682,17 @@ navSync(CUR);
   {k:"momentum",t:"Momentum wave",d:"One game's score margin as a rolling tide: green when your team leads, the opponent's colour when it trails. Needs stored play-by-play.",o:["team","game:plays"]},
   {k:"lineuppulse",t:"Lineup pulse",d:"Five circles grow and shrink with each player's running plus-minus, swapping at every substitution. Needs stored play-by-play.",o:["team","game:stints"]},
   {k:"horserace",t:"Standings horse race",d:"Every team runs down a track as its wins add up, game by game, in about 20 seconds. Pick teams to race only those.",o:["season","stype","teams"]}
+,
+  {k:"h2hrace",t:"Team vs team race",d:"Two teams run the season side by side: running point differential and record, game by game.",o:["pair","season","stype"]},
+  {k:"shotgrowth",t:"Shot chart growth",d:"One player's shots pile onto the court season after season, with FG% for each year on the side.",o:["players:1","season","stype"]},
+  {k:"winprob",t:"Win probability wave",d:"One game's chance of winning rises and falls with every basket. Needs stored play-by-play.",o:["team","game:plays"]},
+  {k:"netbar",t:"Lineup net-rating race",d:"The team's five-man lineups race on plus-minus as the games pile up. Needs stored lineup data.",o:["team","season","stype"]},
+  {k:"minshare",t:"Minutes share",d:"A stacked area of who plays the minutes, game by game, with a rolling average.",o:["team","season","stype"]},
+  {k:"zonemorph",t:"Shot zone morph",d:"A radar of where shots come from reshapes season by season (or month by month if one season is stored).",o:["team","season","stype","shooters:6"]},
+  {k:"ladder",t:"Scoring ladder",d:"Career point totals climb a ladder of milestones, season by season. Leave empty for Celtics greats.",o:["players:8"]},
+  {k:"boxtape",t:"Box-score tape",d:"A player's games scroll by as a ticker of tiles while the season averages update.",o:["players:1","season","stype"]},
+  {k:"migration",t:"Shot migration",d:"Stacked columns show where shots come from (rim, paint, mid-range, corner and above-break threes) period by period.",o:["team","season","stype","shooters:6"]},
+  {k:"ridgeline",t:"Scoring ridgeline",d:"Ridges show how often each player scores each number of points, growing as the games are added.",o:["team","season","stype","shooters:6"]}
  ];
  const METRICS={metric:[["pts","Points per game"],["reb","Rebounds per game"],["ast","Assists per game"],["stl","Steals per game"],["blk","Blocks per game"],["min","Minutes per game"],["ts","True shooting %"]],
   racemetric:[["pts","Career points"],["fg3m","Career threes"]],skymetric:[["pts","Points scored"],["opp","Points allowed"],["total","Total points in the game"]]};
@@ -8708,19 +8719,31 @@ navSync(CUR);
   lineuppulse:pv([[60,96,34,G],[110,70,26,Y],[160,100,40,B],[210,72,22,P],[262,96,30,R]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${c[3]}" opacity=".8"/><circle cx="${c[0]}" cy="${c[1]}" r="${c[2]+8}" fill="none" stroke="${c[3]}" opacity=".3"/>`).join("")+`<text x="160" y="170" fill="${M}" font-size="10" text-anchor="middle">each circle grows with a player's running plus-minus</text>`),
   horserace:pv(Array.from({length:7},(_,i)=>`<path d="M24 ${24+i*21}H300" stroke="#26332e"/><circle cx="${40+[240,210,190,160,130,100,70][i]}" cy="${24+i*21}" r="7" fill="${[G,Y,B,P,R,M,"#55a"][i]}"/>`).join("")+`<path d="M300 14V166" stroke="${M}" stroke-dasharray="3 3"/><text x="296" y="176" fill="${M}" font-size="10" text-anchor="end">finish</text>`)
  };
+
+ PREV.h2hrace=pv(ax(30,16,300,150)+`<path d="M34 100 C80 96 120 70 170 62 S250 40 296 30" stroke="${G}" stroke-width="4" fill="none"/><path d="M34 100 C80 104 120 110 170 104 S250 92 296 96" stroke="${Y}" stroke-width="4" fill="none"/><circle cx="296" cy="30" r="6" fill="${G}"/><circle cx="296" cy="96" r="6" fill="${Y}"/>`);
+ PREV.shotgrowth=pv(`<path d="M80 150V40Q160 8 240 40V150Z" fill="none" stroke="#3c4a44" stroke-width="2"/><rect x="130" y="96" width="60" height="54" fill="none" stroke="#3c4a44" stroke-width="2"/>`+[[110,70],[130,110],[160,90],[190,120],[210,60],[150,140],[175,70],[225,100],[100,120],[165,125],[140,55]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${i%3?G:R}" opacity=".85"/>`).join("")+`<rect x="256" y="40" width="46" height="8" rx="3" fill="${G}"/><rect x="256" y="56" width="38" height="8" rx="3" fill="${G}" opacity=".7"/><rect x="256" y="72" width="30" height="8" rx="3" fill="${G}" opacity=".5"/>`);
+ PREV.winprob=pv(ax(30,16,300,150)+`<line x1="30" y1="83" x2="300" y2="83" stroke="#3c4a44" stroke-width="1.5"/><path d="M30 83 L70 90 110 70 150 96 190 60 230 40 270 34 300 24 V83Z" fill="${G}" opacity=".3"/><path d="M30 83 L70 90 110 70 150 96 190 60 230 40 270 34 300 24" stroke="#eaf3ee" stroke-width="3" fill="none"/><circle cx="300" cy="24" r="5" fill="${Y}"/>`);
+ PREV.netbar=pv(`<line x1="150" y1="14" x2="150" y2="166" stroke="#3c4a44" stroke-width="1.5"/>`+[[40,G],[28,G],[16,G],[-12,R],[-30,R]].map((r,i)=>`<rect x="${r[0]>0?150:150+r[0]*2.2}" y="${24+i*28}" width="${Math.abs(r[0])*2.2}" height="18" rx="3" fill="${r[1]}"/>`).join(""));
+ PREV.minshare=pv(ax(30,16,300,150)+`<path d="M30 150V110Q120 96 200 100T300 92V150Z" fill="${G}" opacity=".9"/><path d="M30 110Q120 96 200 100T300 92V70Q200 76 120 70T30 76Z" fill="${Y}" opacity=".9"/><path d="M30 76Q120 70 200 76T300 70V44Q200 38 120 46T30 44Z" fill="${B}" opacity=".9"/><path d="M30 44Q120 46 200 38T300 44V20H30Z" fill="${M}" opacity=".7"/>`);
+ PREV.zonemorph=pv(`<g stroke="#3c4a44" fill="none" stroke-width="1.5"><circle cx="160" cy="90" r="30"/><circle cx="160" cy="90" r="60"/></g><path d="M160 36 L196 62 L214 92 L190 130 L160 118 L120 140 L108 90 L130 56Z" fill="${G}" opacity=".35" stroke="${G}" stroke-width="3"/><path d="M160 46 L180 70 L200 90 L184 118 L160 130 L134 120 L116 92 L138 64Z" fill="none" stroke="${M}" stroke-width="2" stroke-dasharray="5 4"/>`);
+ PREV.ladder=pv(ax(30,16,300,150)+[40,70,100,130].map(y=>`<line x1="30" y1="${y}" x2="300" y2="${y}" stroke="#2a3a33" stroke-width="2"/>`).join("")+`<path d="M30 150 L80 130 L130 104 L180 76 L240 48 L290 28" stroke="${G}" stroke-width="4" fill="none"/><path d="M30 150 L80 136 L130 118 L180 100 L240 84 L290 70" stroke="${Y}" stroke-width="4" fill="none"/><circle cx="290" cy="28" r="5" fill="${G}"/><circle cx="290" cy="70" r="5" fill="${Y}"/>`);
+ PREV.boxtape=pv([0,1,2,3].map(i=>`<rect x="${14+i*76}" y="30" width="66" height="84" rx="8" fill="#16261f" stroke="${i===1?Y:"#2a3a33"}" stroke-width="2"/><rect x="${26+i*76}" y="${100-[30,46,20,34][i]}" width="42" height="${[30,46,20,34][i]}" fill="${i===1?Y:G}"/>`).join("")+`<path d="M20 150 Q100 140 160 142 T300 134" stroke="${G}" stroke-width="3" fill="none"/>`);
+ PREV.migration=pv(ax(30,16,300,150)+[0,1,2,3,4].map(i=>{const t=[10,16,24,32,40][i],m=[30,26,20,14,8][i],r=[30,28,28,28,26][i],x=48+i*52;return `<rect x="${x}" y="${150-r}" width="34" height="${r}" fill="${G}"/><rect x="${x}" y="${150-r-m}" width="34" height="${m}" fill="${Y}"/><rect x="${x}" y="${150-r-m-t}" width="34" height="${t}" fill="${P}"/>`}).join(""));
+ PREV.ridgeline=pv([[40,"#2ee27a"],[78,"#f5c542"],[116,"#5aa9ff"],[154,"#ff6b6b"]].map((r,i)=>`<path d="M30 ${r[0]+6} Q${100+i*14} ${r[0]-34} ${170+i*12} ${r[0]+2} T300 ${r[0]+6}Z" fill="${r[1]}" opacity=".55" stroke="${r[1]}" stroke-width="2"/>`).join(""));
  const DEF_PL="Jayson Tatum, Jaylen Brown, Paul Pierce, Larry Bird";
  const VD={opts:{},timers:{},games:{}};
  try{const v=JSON.parse(localStorage.getItem("celticsHub.vdOpts")||"null");if(v&&typeof v==="object")VD.opts=v}catch(e){}
  const saveOpts=()=>{try{localStorage.setItem("celticsHub.vdOpts",JSON.stringify(VD.opts))}catch(e){}};
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- const optsOf=k=>VD.opts[k]||(VD.opts[k]={players:k==="barrace"?[]:DEF_PL.split(", "),shooters:[],teams:[],metric:k==="barrace"?"pts":"pts",team:"BOS",season:"all",stype:"regular",gid:""});
+ const optsOf=k=>VD.opts[k]||(VD.opts[k]={players:k==="barrace"||k==="ladder"?[]:k==="shotgrowth"||k==="boxtape"?["Jayson Tatum"]:DEF_PL.split(", "),shooters:[],teams:k==="h2hrace"?["BOS","NYK"]:[],metric:k==="barrace"?"pts":"pts",team:"BOS",season:"all",stype:"regular",gid:""});
  const sel=(kk,name,list,cur,label)=>`<label class="vdL"><span>${label}</span><select data-vd="${name}" data-k="${kk}">${list.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cur)?" selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
  const chips=(kk,name,arr,ph,max)=>`<div class="vdPk" data-pk="${name}" data-k="${kk}" data-max="${max}"><div class="vdChips">${arr.map((n,i)=>`<span class="vdChip">${esc(n)}<button type="button" data-vdrm="${i}" data-name="${name}" data-k="${kk}" aria-label="Remove ${esc(n)}">\u00d7</button></span>`).join("")}<input type="text" autocomplete="off" data-vdq="${name}" data-k="${kk}" placeholder="${arr.length>=max?"Maximum reached":ph}" ${arr.length>=max?"disabled":""} aria-label="${esc(ph)}"></div><div class="vdSug" id="vdSug-${kk}-${name}"></div></div>`;
  function optHtml(k){
   const v=optsOf(k.k);
   return k.o.map(spec=>{const[n,arg]=spec.split(":");
-   return n==="players"?`<div class="vdF wide"><span>Players <small>(up to ${arg}${k.k==="barrace"?"; empty = Celtics greats":""})</small></span>${chips(k.k,"players",v.players,"Type a name\u2026",+arg)}</div>`
+   return n==="players"?`<div class="vdF wide"><span>${+arg===1?"Player":"Players"} <small>(${+arg===1?"one":"up to "+arg}${k.k==="barrace"||k.k==="ladder"?"; empty = Celtics greats":""})</small></span>${chips(k.k,"players",v.players,"Type a name\u2026",+arg)}</div>`
    :n==="shooters"?`<div class="vdF wide"><span>Only these players <small>(optional, up to ${arg}; empty = everyone)</small></span>${chips(k.k,"shooters",v.shooters,"Add a player\u2026",+arg)}</div>`
+   :n==="pair"?`<div class="vdF wide"><span>Teams <small>(pick two)</small></span>${chips(k.k,"teams",v.teams,"Add a team (e.g. BOS)\u2026",2)}</div>`
    :n==="teams"?`<div class="vdF wide"><span>Only these teams <small>(optional; empty = all 30)</small></span>${chips(k.k,"teams",v.teams,"Add a team (e.g. BOS)\u2026",12)}</div>`
    :n==="team"?sel(k.k,"team",teamOpts(),v.team,"Team")
    :n==="season"?sel(k.k,"season",seasonList(),v.season,"Season")

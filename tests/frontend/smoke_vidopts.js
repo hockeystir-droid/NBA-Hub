@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 let f=0;const ck=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)f++};
 await p.goto('http://localhost:8765/#videos');await p.waitForSelector('.vdCard');await p.waitForTimeout(800);
-ck('O1 nine cards',await p.locator('.vdCard').count()===9);
+ck('O1 nineteen cards',await p.locator('.vdCard').count()===19);
 ck('O2 team is a dropdown',await p.locator('.vdCard[data-vk=skyline] select[data-vd=team]').count()===1);
 ck('O3 season + games + show selects on skyline',await p.locator('.vdCard[data-vk=skyline] select').count()===4);
 ck('O4 horse race has team chips box',await p.locator('.vdCard[data-vk=horserace] [data-pk=teams]').count()===1);
@@ -25,6 +25,10 @@ ck('O10 request carries skyline metric',/metric=opp/.test(url)&&/team=BOS/.test(
 await p.reload();await p.waitForSelector('.vdCard');
 ck('O11 choices are remembered',await p.locator('.vdCard[data-vk=skyline] select[data-vd=metric]').inputValue()==='opp'&&await p.locator('.vdCard[data-vk=barrace] .vdChip').count()===1);
 ck('O12 game picker lists games',await p.locator('.vdCard[data-vk=momentum] select[data-vd=gid] option').count()>=1);
+ck('O14 team race has a two-team picker',await p.locator('.vdCard[data-vk=h2hrace] [data-pk=teams]').count()===1&&await p.locator('.vdCard[data-vk=h2hrace] .vdChip').count()===2);
+ck('O15 every new card shows an example picture',await p.evaluate(()=>['h2hrace','shotgrowth','winprob','netbar','minshare','zonemorph','ladder','boxtape','migration','ridgeline'].every(k=>document.querySelector('.vdCard[data-vk='+k+'] .vdPrev svg'))));
+ck('O16 single-player videos take one player',await p.locator('.vdCard[data-vk=boxtape] .vdChip').count()===1);
+ck('O17 win probability has a game picker',await p.locator('.vdCard[data-vk=winprob] select[data-vd=gid]').count()===1);
 ck('O13 no page errors',errs.length===0);if(errs.length)console.log(errs);
 await p.screenshot({path:'/tmp/claude-0/s/522987828929/scratchpad/vd.png'});
 console.log(f?f+' FAILED':'ALL PASSED');await b.close();process.exit(f?1:0)})()

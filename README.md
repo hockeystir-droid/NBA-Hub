@@ -359,3 +359,6 @@ Every card on the Videos page has its own pickers: player chips (type a name, pr
 ## Graph colours and comparison views
 - **Colours:** every graph card on the Stats page has a "Colours" menu: five presets (Celtics, Ocean, Sunset, Colour-blind safe, Vivid) or a custom two-colour gradient. The choice is kept per graph, "Use these colours for every graph" shares it, and everything is remembered in the browser. The table keeps its fixed colours.
 - **New Player lab views:** Head-to-head duel, Player twins, Career race (age scrubber and Play), Role fingerprint, Era-adjusted (league scoring per season is approximate), Slope chart (two players or two seasons), Percentile mountain, Chemistry grid, Game strip (shared colour scale and hot streaks) and Shot-zone duel. Tests: `tests/frontend/smoke_lab10.js`, `smoke_pal.js`.
+
+## Ten more videos
+Team vs team race, Shot chart growth, Win probability wave, Lineup net-rating race, Minutes share, Shot zone morph, Scoring ladder, Box-score tape, Shot migration and Scoring ridgeline (code in `app/vidcharts2.py`, options in `app/videojobs.py`). The zone morph and migration videos group shots by season when two or more seasons are stored, otherwise by month. Tests: `python -m tests.test_video2`, `tests/frontend/smoke_vidopts.js`.

@@ -5,7 +5,7 @@ again returns the same file until something changes. `start()` begins a render a
 import hashlib, json, logging, re, threading
 from pathlib import Path
 
-from . import config, vidcharts, playerbio
+from . import config, vidcharts, vidcharts2, playerbio
 from .config import DB_PATH, current_season, game_scope
 from .db import conn
 
@@ -14,7 +14,9 @@ DIR = Path(str(DB_PATH)).with_name("videos")
 DEFAULT_PLAYERS = "Jayson Tatum,Jaylen Brown,Paul Pierce,Larry Bird"
 RACE_PLAYERS = {"pts": "Larry Bird,Paul Pierce,John Havlicek,Kevin McHale,Robert Parish,Kevin Garnett,Ray Allen,Jayson Tatum,Jaylen Brown,Bill Russell",
                 "fg3m": "Ray Allen,Paul Pierce,Jayson Tatum,Jaylen Brown,Larry Bird,Isaiah Thomas,Kemba Walker,Marcus Smart,Al Horford,Kyrie Irving"}
-DB_KINDS = ("breathing", "skyline", "shotrain", "momentum", "lineuppulse", "horserace")
+vidcharts.KINDS.update(vidcharts2.KINDS2)
+LADDER_PLAYERS = "Larry Bird,Paul Pierce,John Havlicek,Kevin Garnett,Ray Allen,Jayson Tatum,Jaylen Brown,Bill Russell"
+DB_KINDS = ("breathing", "skyline", "shotrain", "momentum", "lineuppulse", "horserace") + vidcharts2.DB_KINDS2
 _jobs: dict = {}
 _lock = threading.Lock()      # matplotlib is not thread safe: one render at a time
 _state = threading.Lock()
@@ -40,9 +42,75 @@ def _stamp(season_sql, season_args):
     with conn() as c:
         return str(tuple(c.execute(f"SELECT count(*), max(start_utc) FROM games g WHERE status=3 AND {season_sql}", season_args).fetchone()))
 
+
+def _scope_opts(o, default_season="all"):
+    season = o.get("season") or default_season
+    if season != "all" and not re.fullmatch(r"\d{4}-\d{2}", season):
+        raise vidcharts.VideoError("bad season")
+    st = o.get("season_type") or "regular"
+    if st not in ("regular", "playoffs", "all"):
+        raise vidcharts.VideoError("bad season type")
+    return {"season": season, "season_type": st}
+
+def _team_opt(o, key="team"):
+    t = (o.get(key) or config.TEAM).upper()
+    if not re.fullmatch(r"[A-Z]{2,3}", t):
+        raise vidcharts.VideoError("bad team")
+    return t
+
+def _normalize2(kind, o):
+    if kind == "ladder":
+        return {"players": ",".join(p[0] for p in resolve_players(o.get("players") or LADDER_PLAYERS, 8))}
+    if kind in ("shotgrowth", "boxtape"):
+        res = resolve_players(o.get("players") or "Jayson Tatum", 1)
+        return {"players": res[0][0], **_scope_opts(o)}
+    if kind == "h2hrace":
+        tl = [t.strip().upper() for t in (o.get("teams") or "").split(",") if t.strip()]
+        if len(tl) < 2:
+            raise vidcharts.VideoError("pick two teams to race")
+        if any(not re.fullmatch(r"[A-Z]{2,3}", t) for t in tl[:2]):
+            raise vidcharts.VideoError("bad team list")
+        return {"a": tl[0], "b": tl[1], **_scope_opts(o, current_season())}
+    if kind == "winprob":
+        g = o.get("game_id") or ""
+        if g and not re.fullmatch(r"\d{10}", g):
+            raise vidcharts.VideoError("bad game id")
+        return {"team": _team_opt(o), "game_id": g}
+    n = {"team": _team_opt(o), **_scope_opts(o)}
+    if kind in ("zonemorph", "migration", "ridgeline") and (o.get("players") or "").strip():
+        n["players"] = ",".join(p[0] for p in resolve_players(o["players"], 6))
+    return n
+
+def _build2(kind, n):
+    if kind == "ladder":
+        ids = n["players"].split(",")
+        return vidcharts2.load_ladder([playerbio.profile(i) for i in ids], [resolve_players(i)[0][1] for i in ids])
+    if kind == "winprob":
+        with conn() as c:
+            return vidcharts2.load_winprob(c, n["team"], n["game_id"] or None)
+    sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
+    pids = n["players"].split(",") if n.get("players") else None
+    with conn() as c:
+        if kind == "h2hrace":
+            return vidcharts2.load_h2h(c, n["a"], n["b"], sql, args)
+        if kind == "shotgrowth":
+            return vidcharts2.load_growth(c, n["players"], sql, args)
+        if kind == "boxtape":
+            return vidcharts2.load_tape(c, n["players"], sql, args)
+        if kind == "netbar":
+            return vidcharts2.load_netbar(c, n["team"], sql, args)
+        if kind == "minshare":
+            return vidcharts2.load_minshare(c, n["team"], sql, args)
+        if kind == "ridgeline":
+            return vidcharts2.load_ridge(c, n["team"], sql, args, pids)
+        d = vidcharts2.load_zones(c, n["team"], sql, args, pids)
+        return d
+
 def normalize(kind: str, o: dict) -> dict:
     if kind not in vidcharts.KINDS:
         raise vidcharts.VideoError("unknown video: " + kind)
+    if kind in vidcharts2.KINDS2:
+        return _normalize2(kind, o)
     if kind == "barrace":
         m = o.get("metric") if o.get("metric") in ("pts", "fg3m") else "pts"
         res = resolve_players(o.get("players") or RACE_PLAYERS[m], 12)
@@ -91,6 +159,8 @@ def key_for(kind, n):
     return hashlib.sha1(json.dumps([kind, n, stamp, 3], sort_keys=True).encode()).hexdigest()[:16]
 
 def build_data(kind, n):
+    if kind in vidcharts2.KINDS2:
+        return _build2(kind, n)
     if kind == "barrace":
         ids = n["players"].split(",")
         names = [resolve_players(i)[0][1] for i in ids]

@@ -705,6 +705,9 @@ RENDER = {"comet": comet, "breathing": breathing, "agerace": agerace, "skyline":
 
 def render(kind, data, path, progress=None):
     if kind not in RENDER:
+        from . import vidcharts2
+        if kind in vidcharts2.RENDER2:
+            return vidcharts2.RENDER2[kind](data, path, progress=progress)
         raise VideoError("unknown video " + kind)
     RENDER[kind](data, path, progress=progress)
 
