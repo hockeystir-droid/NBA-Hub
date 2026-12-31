@@ -45,7 +45,7 @@ def _stamp(season_sql, season_args):
 
 def _scope_opts(o, default_season="all"):
     season = o.get("season") or default_season
-    if season != "all" and not re.fullmatch(r"\d{4}-\d{2}", season):
+    if season not in ("all", "history") and not re.fullmatch(r"\d{4}-\d{2}", season):
         raise vidcharts.VideoError("bad season")
     st = o.get("season_type") or "regular"
     if st not in ("regular", "playoffs", "all"):
@@ -81,6 +81,21 @@ def _normalize2(kind, o):
         n["players"] = ",".join(p[0] for p in resolve_players(o["players"], 6))
     return n
 
+def _build_history(kind, n, pids):
+    """Every season since 1996-97, fetched from the NBA site once and then kept next to the database."""
+    st = n.get("season_type") or "regular"
+    if kind == "shotgrowth":
+        return vidcharts2.hist_growth(DIR, n["players"], st)
+    if kind in ("zonemorph", "migration"):
+        if pids:
+            return vidcharts2.hist_player_zones(DIR, pids, st)
+        from . import teampreview
+        tid = teampreview._tid(n["team"])
+        if not tid:
+            raise vidcharts.VideoError("unknown team")
+        return vidcharts2.hist_team_zones(DIR, n["team"], tid, st, int(current_season()[:4]))
+    raise vidcharts.VideoError("Whole-history mode is only available for Shot chart growth, Shot zone morph and Shot migration.")
+
 def _build2(kind, n):
     if kind == "ladder":
         ids = n["players"].split(",")
@@ -88,8 +103,10 @@ def _build2(kind, n):
     if kind == "winprob":
         with conn() as c:
             return vidcharts2.load_winprob(c, n["team"], n["game_id"] or None)
-    sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
     pids = n["players"].split(",") if n.get("players") else None
+    if n.get("season") == "history":
+        return _build_history(kind, n, pids)
+    sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
     with conn() as c:
         if kind == "h2hrace":
             return vidcharts2.load_h2h(c, n["a"], n["b"], sql, args)
@@ -153,7 +170,7 @@ def normalize(kind: str, o: dict) -> dict:
 
 def key_for(kind, n):
     stamp = ""
-    if kind in DB_KINDS:
+    if kind in DB_KINDS and n.get("season") != "history":
         sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
         stamp = _stamp(sql, args)
     return hashlib.sha1(json.dumps([kind, n, stamp, 3], sort_keys=True).encode()).hexdigest()[:16]

@@ -463,3 +463,143 @@ def ridgeline(data, path, progress=None, secs=16):
 
 RENDER2 = {"h2hrace": h2hrace, "shotgrowth": shotgrowth, "winprob": winprob, "netbar": netbar, "minshare": minshare, "zonemorph": zonemorph,
            "ladder": ladder, "boxtape": boxtape, "migration": migration, "ridgeline": ridgeline}
+
+
+# ============================ history: every season since 1996-97, straight from the NBA site ============================
+import json, logging, time
+from pathlib import Path
+log = logging.getLogger("celtics.videos")
+HIST_FROM = 1996
+_STYPES = {"regular": ["Regular Season"], "playoffs": ["Playoffs"], "all": ["Regular Season", "Playoffs"]}
+
+def _fresh(f, y=None, cur=None):
+    """Past seasons never change, so their cache file is kept forever; the current season is refreshed daily."""
+    if not f.exists():
+        return False
+    if y is not None and cur is not None and y < cur:
+        return True
+    return time.time() - f.stat().st_mtime < 86400
+
+def _season_of_date(s):
+    s = str(s).replace("-", "")
+    try:
+        y, m = int(s[:4]), int(s[4:6])
+    except ValueError:
+        return "?"
+    y = y if m >= 10 else y - 1
+    return f"{y}-{(y + 1) % 100:02d}"
+
+def _nba_rows(team_id, player_id, season, ptype):
+    from nba_api.stats.endpoints import shotchartdetail
+    e = shotchartdetail.ShotChartDetail(team_id=team_id, player_id=player_id, season_nullable=season, season_type_all_star=ptype, context_measure_simple="FGA", timeout=60)
+    return e.shot_chart_detail.get_data_frame().to_dict("records")
+
+def _num(v):
+    try:
+        return None if v is None or v != v else float(v)
+    except (TypeError, ValueError):
+        return None
+
+def _count8(rows):
+    n, mk = [0] * 8, [0] * 8
+    for r in rows:
+        x, y = _num(r.get("LOC_X")), _num(r.get("LOC_Y"))
+        z = zone8(x, y, str(r.get("SHOT_TYPE") or "").startswith("3"))
+        if z is not None:
+            n[z] += 1; mk[z] += 1 if int(_num(r.get("SHOT_MADE_FLAG")) or 0) else 0
+    return n, mk
+
+def _periods_from(counts):
+    per = []
+    for label, (n, mk) in counts.items():
+        t = sum(n)
+        if t >= 15:
+            per.append({"label": label, "share": [100 * v / t for v in n], "fg": [100 * mk[j] / n[j] if n[j] >= 3 else None for j in range(8)], "n": t})
+    return per
+
+def hist_team_zones(cache_dir, abbr, team_id, stype, current_start, rows_fn=None, pause=0.6):
+    rows_fn = rows_fn or _nba_rows
+    cache_dir = Path(cache_dir); cache_dir.mkdir(parents=True, exist_ok=True)
+    counts, failed, streak = {}, 0, 0
+    for y in range(HIST_FROM, current_start + 1):
+        season = f"{y}-{(y + 1) % 100:02d}"
+        f = cache_dir / f"zh_{abbr}_{season}_{stype}.json"
+        d = None
+        if _fresh(f, y, current_start):
+            try:
+                d = json.loads(f.read_text())
+            except (OSError, ValueError):
+                d = None
+        if d is None:
+            n, mk = [0] * 8, [0] * 8
+            try:
+                for pt in _STYPES[stype]:
+                    a, b = _count8(rows_fn(team_id, 0, season, pt))
+                    n = [p + q for p, q in zip(n, a)]; mk = [p + q for p, q in zip(mk, b)]
+                    time.sleep(pause)
+            except Exception as e:
+                failed += 1; streak += 1
+                log.warning("history %s %s: %s", abbr, season, e)
+                if streak >= 3:
+                    break   # the NBA site is not answering: stop instead of waiting through every season
+                continue
+            streak = 0
+            d = {"n": n, "mk": mk}
+            try:
+                f.write_text(json.dumps(d))
+            except OSError:
+                pass
+        if sum(d["n"]) >= 15:
+            counts[season] = (d["n"], d["mk"])
+    per = _periods_from(counts)
+    if len(per) < 2:
+        raise VideoError("Could not load historical shots from the NBA site (%d seasons failed). Check the server's internet connection and try again." % failed if failed else "The NBA site returned no historical shots for that team.")
+    return {"team": abbr, "periods": per}
+
+def hist_player_shots(cache_dir, pid, stype, rows_fn=None):
+    """A player's whole career of shots: [{x,y,made,season}] and his name."""
+    rows_fn = rows_fn or _nba_rows
+    cache_dir = Path(cache_dir); cache_dir.mkdir(parents=True, exist_ok=True)
+    f = cache_dir / f"zp_{pid}_{stype}.json"
+    if _fresh(f):
+        try:
+            return json.loads(f.read_text())
+        except (OSError, ValueError):
+            pass
+    shots, name = [], ""
+    for pt in _STYPES[stype]:
+        for r in rows_fn(0, int(pid), "", pt):
+            x, y = _num(r.get("LOC_X")), _num(r.get("LOC_Y"))
+            if x is None or y is None:
+                continue
+            name = name or str(r.get("PLAYER_NAME") or "")
+            shots.append([x, y, 1 if int(_num(r.get("SHOT_MADE_FLAG")) or 0) else 0, _season_of_date(r.get("GAME_DATE")), str(r.get("GAME_DATE")), 1 if str(r.get("SHOT_TYPE") or "").startswith("3") else 0])
+        time.sleep(.6)
+    shots.sort(key=lambda s: s[4])
+    d = {"name": name, "shots": shots}
+    try:
+        f.write_text(json.dumps(d))
+    except OSError:
+        pass
+    return d
+
+def hist_growth(cache_dir, pid, stype, rows_fn=None):
+    d = hist_player_shots(cache_dir, pid, stype, rows_fn)
+    if len(d["shots"]) < 20:
+        raise VideoError("The NBA site returned too few shots for that player.")
+    return {"name": d["name"] or "Player", "shots": [s[:3] for s in d["shots"]], "seasons": [s[3] for s in d["shots"]]}
+
+def hist_player_zones(cache_dir, pids, stype, rows_fn=None):
+    """Zone shares per season for the chosen players together (career shots, any team)."""
+    counts = {}
+    for pid in pids:
+        for x, y, m, season, _, three in hist_player_shots(cache_dir, pid, stype, rows_fn)["shots"]:
+            z = zone8(x, y, three)
+            if z is None:
+                continue
+            n, mk = counts.setdefault(season, ([0] * 8, [0] * 8))
+            n[z] += 1; mk[z] += m
+    per = sorted(_periods_from(counts), key=lambda p: p["label"])
+    if len(per) < 2:
+        raise VideoError("Not enough historical shots for those players.")
+    return {"team": "Selected players", "periods": per}

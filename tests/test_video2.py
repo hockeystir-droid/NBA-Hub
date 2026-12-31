@@ -63,5 +63,31 @@ lad = {"title": "Career scoring ladder", "players": [{"name": "A", "color": "#2e
 check("W7 ladder renders", rend("ladder", lad, secs=1))
 check("W14 options are cleaned", vj.normalize("h2hrace", {"teams": "bos,mia"})["a"] == "BOS" and vj.normalize("winprob", {})["game_id"] == "")
 check("W15 kinds are listed", {"ridgeline", "ladder", "winprob"} <= set(vj.vidcharts.KINDS))
+
+# ---- history mode with a fake NBA feed ----
+import pathlib, random as _r
+def fake_rows(team_id, player_id, season, ptype):
+    _r.seed(hash((team_id, player_id, season, ptype)) % 1000)
+    y = int(season[:4]) if season else 2015
+    n = 120 if season != "2003-04" else 5
+    return [{"LOC_X": _r.uniform(-240, 240), "LOC_Y": _r.uniform(0, 400), "SHOT_TYPE": "3PT Field Goal" if _r.random() < min(.6, (y - 1990) / 60) else "2PT Field Goal", "SHOT_MADE_FLAG": _r.randint(0, 1), "GAME_DATE": f"{y if season else 2000 + _r.randint(5, 20)}1115", "PLAYER_NAME": "Test Player"} for _ in range(n)]
+hd = pathlib.Path(d) / "hist"
+z = v2.hist_team_zones(hd, "BOS", 1610612738, "regular", 2026, rows_fn=fake_rows, pause=0)
+check("H1 history gives one period per season, skipping seasons with too few shots", len(z["periods"]) == 30 and z["periods"][0]["label"] == "1996-97" and "2003-04" not in [p["label"] for p in z["periods"]])
+check("H2 history results are cached on disk", len(list(hd.glob("zh_BOS_*.json"))) >= 30)
+calls = []
+v2.hist_team_zones(hd, "BOS", 1610612738, "regular", 2026, rows_fn=lambda *a: calls.append(a) or [], pause=0)
+check("H3 a second run only refetches the current season", len(calls) <= 2)
+check("H4 history zone morph renders", rend("zonemorph", z, secs=1))
+g = v2.hist_growth(hd, 5, "regular", rows_fn=fake_rows)
+check("H5 player career growth has several seasons", len(set(g["seasons"])) > 5 and g["name"] == "Test Player")
+pz = v2.hist_player_zones(hd, [5, 6], "regular", rows_fn=fake_rows)
+check("H6 player zones group by season", len(pz["periods"]) > 5)
+def boom(*a): raise RuntimeError("blocked")
+try:
+    v2.hist_team_zones(hd, "MIA", 1610612748, "regular", 2026, rows_fn=boom, pause=0); check("H7 an unreachable NBA site gives a clear error", False)
+except Exception as e:
+    check("H7 an unreachable NBA site gives a clear error", "NBA site" in str(e))
+check("H8 history season accepted", vj.normalize("zonemorph", {"season": "history", "team": "BOS"})["season"] == "history")
 print("ALL PASSED" if not fails else f"{fails} FAILED")
 raise SystemExit(1 if fails else 0)

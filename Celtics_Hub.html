@@ -8684,11 +8684,11 @@ navSync(CUR);
   {k:"horserace",t:"Standings horse race",d:"Every team runs down a track as its wins add up, game by game, in about 20 seconds. Pick teams to race only those.",o:["season","stype","teams"]}
 ,
   {k:"h2hrace",t:"Team vs team race",d:"Two teams run the season side by side: running point differential and record, game by game.",o:["pair","season","stype"]},
-  {k:"shotgrowth",t:"Shot chart growth",d:"One player's shots pile onto the court season after season, with FG% for each year on the side.",o:["players:1","season","stype"]},
+  {k:"shotgrowth",t:"Shot chart growth",d:"One player's whole career of shots piles onto the court season after season, with FG% for each year on the side.",o:["players:1","season","stype"]},
   {k:"winprob",t:"Win probability wave",d:"One game's chance of winning rises and falls with every basket. Needs stored play-by-play.",o:["team","game:plays"]},
   {k:"netbar",t:"Lineup net-rating race",d:"The team's five-man lineups race on plus-minus as the games pile up. Needs stored lineup data.",o:["team","season","stype"]},
   {k:"minshare",t:"Minutes share",d:"A stacked area of who plays the minutes, game by game, with a rolling average.",o:["team","season","stype"]},
-  {k:"zonemorph",t:"Shot zone morph",d:"A radar of where shots come from reshapes season by season (or month by month if one season is stored).",o:["team","season","stype","shooters:6"]},
+  {k:"zonemorph",t:"Shot zone morph",d:"A radar of where shots come from reshapes season by season, all the way back to 1996-97 (first run fetches from the NBA site and is slow).",o:["team","season","stype","shooters:6"]},
   {k:"ladder",t:"Scoring ladder",d:"Career point totals climb a ladder of milestones, season by season. Leave empty for Celtics greats.",o:["players:8"]},
   {k:"boxtape",t:"Box-score tape",d:"A player's games scroll by as a ticker of tiles while the season averages update.",o:["players:1","season","stype"]},
   {k:"migration",t:"Shot migration",d:"Stacked columns show where shots come from (rim, paint, mid-range, corner and above-break threes) period by period.",o:["team","season","stype","shooters:6"]},
@@ -8696,6 +8696,7 @@ navSync(CUR);
  ];
  const METRICS={metric:[["pts","Points per game"],["reb","Rebounds per game"],["ast","Assists per game"],["stl","Steals per game"],["blk","Blocks per game"],["min","Minutes per game"],["ts","True shooting %"]],
   racemetric:[["pts","Career points"],["fg3m","Career threes"]],skymetric:[["pts","Points scored"],["opp","Points allowed"],["total","Total points in the game"]]};
+ const HIST=["zonemorph","migration","shotgrowth"];
  const STYPES=[["regular","Regular season"],["playoffs","Playoffs"],["all","Both"]];
  const seasonList=()=>{const d=new Date(),y=d.getMonth()>=9?d.getFullYear():d.getFullYear()-1,o=[["all","All stored seasons"],["","This season"]];for(let k=1;k<=16;k++){const a=y-k;o.push([a+"-"+String((a+1)%100).padStart(2,"0"),a+"-"+String((a+1)%100).padStart(2,"0")])}return o};
  const teamOpts=()=>Array.from(new Set(Object.keys(window.NICK||{}).concat(["BOS"]))).sort().map(t=>[t,(typeof teamName==="function"?teamName(t):t)]);
@@ -8735,7 +8736,7 @@ navSync(CUR);
  try{const v=JSON.parse(localStorage.getItem("celticsHub.vdOpts")||"null");if(v&&typeof v==="object")VD.opts=v}catch(e){}
  const saveOpts=()=>{try{localStorage.setItem("celticsHub.vdOpts",JSON.stringify(VD.opts))}catch(e){}};
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- const optsOf=k=>VD.opts[k]||(VD.opts[k]={players:k==="barrace"||k==="ladder"?[]:k==="shotgrowth"||k==="boxtape"?["Jayson Tatum"]:DEF_PL.split(", "),shooters:[],teams:k==="h2hrace"?["BOS","NYK"]:[],metric:k==="barrace"?"pts":"pts",team:"BOS",season:"all",stype:"regular",gid:""});
+ const optsOf=k=>VD.opts[k]||(VD.opts[k]={players:k==="barrace"||k==="ladder"?[]:k==="shotgrowth"||k==="boxtape"?["Jayson Tatum"]:DEF_PL.split(", "),shooters:[],teams:k==="h2hrace"?["BOS","NYK"]:[],metric:k==="barrace"?"pts":"pts",team:"BOS",season:k==="zonemorph"||k==="migration"||k==="shotgrowth"?"history":"all",stype:"regular",gid:""});
  const sel=(kk,name,list,cur,label)=>`<label class="vdL"><span>${label}</span><select data-vd="${name}" data-k="${kk}">${list.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cur)?" selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
  const chips=(kk,name,arr,ph,max)=>`<div class="vdPk" data-pk="${name}" data-k="${kk}" data-max="${max}"><div class="vdChips">${arr.map((n,i)=>`<span class="vdChip">${esc(n)}<button type="button" data-vdrm="${i}" data-name="${name}" data-k="${kk}" aria-label="Remove ${esc(n)}">\u00d7</button></span>`).join("")}<input type="text" autocomplete="off" data-vdq="${name}" data-k="${kk}" placeholder="${arr.length>=max?"Maximum reached":ph}" ${arr.length>=max?"disabled":""} aria-label="${esc(ph)}"></div><div class="vdSug" id="vdSug-${kk}-${name}"></div></div>`;
  function optHtml(k){
@@ -8746,7 +8747,7 @@ navSync(CUR);
    :n==="pair"?`<div class="vdF wide"><span>Teams <small>(pick two)</small></span>${chips(k.k,"teams",v.teams,"Add a team (e.g. BOS)\u2026",2)}</div>`
    :n==="teams"?`<div class="vdF wide"><span>Only these teams <small>(optional; empty = all 30)</small></span>${chips(k.k,"teams",v.teams,"Add a team (e.g. BOS)\u2026",12)}</div>`
    :n==="team"?sel(k.k,"team",teamOpts(),v.team,"Team")
-   :n==="season"?sel(k.k,"season",seasonList(),v.season,"Season")
+   :n==="season"?sel(k.k,"season",HIST.includes(k.k)?[["history","Every season since 1996-97 (NBA site)"]].concat(seasonList()):seasonList(),v.season,"Season")
    :n==="stype"?sel(k.k,"stype",STYPES,v.stype,"Games")
    :n==="metric"||n==="racemetric"||n==="skymetric"?sel(k.k,"metric",METRICS[n],n==="racemetric"&&!["pts","fg3m"].includes(v.metric)?"pts":n==="skymetric"&&!["pts","opp","total"].includes(v.metric)?"pts":v.metric,n==="skymetric"?"Show":"Stat")
    :n==="game"?sel(k.k,"gid",[["","Latest game"]].concat((VD.games[k.k+"|"+v.team]||[]).map(g=>[g.id,`${g.date} ${g.away} at ${g.home} ${g.score}`])),v.gid,"Game"):""}).join("")}

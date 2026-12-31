@@ -362,3 +362,6 @@ Every card on the Videos page has its own pickers: player chips (type a name, pr
 
 ## Ten more videos
 Team vs team race, Shot chart growth, Win probability wave, Lineup net-rating race, Minutes share, Shot zone morph, Scoring ladder, Box-score tape, Shot migration and Scoring ridgeline (code in `app/vidcharts2.py`, options in `app/videojobs.py`). The zone morph and migration videos group shots by season when two or more seasons are stored, otherwise by month. Tests: `python -m tests.test_video2`, `tests/frontend/smoke_vidopts.js`.
+
+## Whole-history videos
+Shot zone morph, Shot migration and Shot chart growth have a season choice "Every season since 1996-97". It fetches shot locations from the NBA site (one team-season at a time; a player's career in one call), keeps each result next to the database (`videos/zh_*.json`, `zp_*.json`), and the first run for a team takes a few minutes. Past seasons are never fetched again; the current one refreshes daily. Choosing players uses their careers (any team).
