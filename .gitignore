@@ -27,3 +27,4 @@ node_modules/
 # generated art
 output/
 teammates_graph.json
+logs/

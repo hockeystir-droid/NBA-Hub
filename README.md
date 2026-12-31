@@ -365,3 +365,6 @@ Team vs team race, Shot chart growth, Win probability wave, Lineup net-rating ra
 
 ## Whole-history videos
 Shot zone morph, Shot migration and Shot chart growth have a season choice "Every season since 1996-97". It fetches shot locations from the NBA site (one team-season at a time; a player's career in one call), keeps each result next to the database (`videos/zh_*.json`, `zp_*.json`), and the first run for a team takes a few minutes. Past seasons are never fetched again; the current one refreshes daily. Choosing players uses their careers (any team).
+
+## Starting everything
+`./start.sh bg` starts the server and the ngrok tunnel together in the background (each restarts itself if it stops, and the Mac is kept awake); `./stop.sh` stops both; logs are in `logs/`. `./start.sh` runs it in the current window instead (Ctrl-C stops it).
