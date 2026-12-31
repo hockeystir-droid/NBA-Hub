@@ -11,7 +11,7 @@ ok('S4 picking Roster in the dropdown changes the view and shows a chart-type dr
 await p.selectOption('#stSubSel','dist');await p.waitForTimeout(500);
 ok('S5 the chart-type dropdown switches the chart',await p.evaluate(()=>ST2.v==='dist'));
 await p.selectOption('#stViewSel','Table');await p.waitForTimeout(500);
-ok('S6 Table brings back the columns and shading section',await vis('#sdTable')&&await vis('#stTblCard'));
+ok('S6 Table shows its own options on the table card',await vis('#stTblCard')&&await p.evaluate(()=>!!document.querySelector('#stTblCard #stCtlCard')));
 await p.selectOption('#stViewSel','Scatter');await p.waitForTimeout(500);
 ok('S7 non-table views hide the table-only section',!(await vis('#sdTable')));
 await p.selectOption('#stViewSel','__all');await p.waitForTimeout(900);
