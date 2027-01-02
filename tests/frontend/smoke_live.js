@@ -20,7 +20,7 @@ const PL = [{ action_number: 1, period: 1, clock: "PT11M30.00S", team: "BOS", pl
   await p.goto(BASE + "/#live"); await p.waitForTimeout(2500);
   const T = () => p.evaluate(() => document.getElementById("liveView").textContent.replace(/\s+/g, " "));
   let t = await T();
-  check("V1 #live shows the page and the Live nav tab is highlighted", await p.evaluate(() => getComputedStyle(document.getElementById("liveView")).display !== "none" && document.querySelector('#nav button[data-r="live"]').classList.contains("on")));
+  check("V1 #live shows the page and the Live nav tab is highlighted", await p.evaluate(() => getComputedStyle(document.getElementById("liveView")).display !== "none" && document.querySelector('#nav button[data-r="league"]').classList.contains("on")));
   check("V2 scoreboard: LIVE, quarter and clock, both scores", /LIVE/.test(t) && /Q2 3:21/.test(t) && await p.evaluate(() => [...document.querySelectorAll(".lvsc")].map(e => e.textContent).join() === "54,50"));
   check("V3 line score by quarter", await p.evaluate(() => document.querySelectorAll(".lvq tr").length === 3 && /28/.test(document.querySelector(".lvq").textContent)));
   check("V4 play feed newest first, scoring play marked", await p.evaluate(() => { const r = document.querySelectorAll(".lvplay"); return r.length === 2 && /Adebayo/.test(r[0].textContent) && r[1].classList.contains("sc"); }));

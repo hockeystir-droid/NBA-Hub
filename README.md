@@ -373,3 +373,6 @@ The ridgeline takes any chosen players on any team (stored games), or "Every sea
 
 ## Stats page layout
 The player bar stays at the top of the page (no sliding over the controls). General settings that affect every graph sit in the "General settings" bar right under it; each graph card keeps only its own options. See `TODO.md` for the planned header and mobile rework.
+
+## Navigation
+Main bar: Home, Stats, Scores, Games, Videos, Starred, Settings (the old Admin page). Under Stats: Players (menu: Player stats, Shot charts, Lineups, Head to head), Teams (menu of all 30 teams), Leaders (the Stats table) and Stats 101 (`#guide`, a searchable glossary of every stat, view and chart). Scores holds the league hub and Live game night; Games holds the Games hub and the Immaculate Grid.

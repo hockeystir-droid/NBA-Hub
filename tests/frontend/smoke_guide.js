@@ -1,0 +1,34 @@
+// node smoke_guide.js : Stats 101 page (glossary of stats, views and how to read charts). Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const p = await (await b.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await p.goto(BASE + "/?g=1#guide"); await p.waitForTimeout(1200);
+  const st = () => p.evaluate(() => ({ vis: $("guideView").style.display !== "none", items: document.querySelectorAll("#gdBody .gdI").length, tabs: [...document.querySelectorAll("#gdTabs button")].map(b => b.textContent), statsView: $("statsView").style.display }));
+  let s = await st();
+  check("Q1 #guide shows the guide, not the Stats page", s.vis && s.statsView === "none" && s.items > 40, JSON.stringify({ v: s.vis, n: s.items }));
+  check("Q2 section tabs: All, Counting stats, Shooting, ...", s.tabs[0] === "All" && s.tabs.includes("Shooting") && s.tabs.includes("Player lab") && s.tabs.includes("Shot charts"), s.tabs.join());
+  await p.fill("#gdQ", "true shooting"); await p.waitForTimeout(200);
+  let t = await p.evaluate(() => ({ n: document.querySelectorAll("#gdBody .gdI").length, txt: $("gdBody").textContent }));
+  check("Q3 search finds TS%", t.n >= 1 && /TS%/.test(t.txt), String(t.n));
+  await p.fill("#gdQ", "zzzzqq"); await p.waitForTimeout(200);
+  check("Q4 no match shows a friendly message", await p.evaluate(() => /Nothing matches/.test($("gdBody").textContent)));
+  await p.fill("#gdQ", ""); await p.click('#gdTabs [data-gt="Shooting"]'); await p.waitForTimeout(200);
+  t = await p.evaluate(() => ({ n: document.querySelectorAll("#gdBody .gdI").length, heads: [...document.querySelectorAll("#gdBody .gdG")].map(x => x.textContent) }));
+  check("Q5 a section tab filters to that section", t.n > 3 && t.heads.join() === "Shooting", JSON.stringify(t));
+  await p.click('#gdTabs [data-gt="Stats page views"]'); await p.waitForTimeout(200);
+  await p.click("#gdBody .gdI a"); await p.waitForTimeout(600);
+  check("Q6 a view entry links to its page", await p.evaluate(() => location.hash === "#stats" && $("statsView").style.display !== "none"));
+  await p.click("#navGuide"); await p.waitForTimeout(400);
+  const w = await p.evaluate(() => document.documentElement.scrollWidth);
+  check("Q7 Stats 101 reachable from the Stats sub bar", await p.evaluate(() => location.hash === "#guide"));
+  const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  ph.on("pageerror", e => errs.push(e.message));
+  await ph.goto(BASE + "/?g=2#guide"); await ph.waitForTimeout(1200);
+  check("Q8 phone: no sideways scroll", await ph.evaluate(() => document.documentElement.scrollWidth <= 392), String(await ph.evaluate(() => document.documentElement.scrollWidth)));
+  check("Q9 no script errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
+})();

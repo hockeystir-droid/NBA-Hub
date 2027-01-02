@@ -1,7 +1,7 @@
 # Celtics Hub to-do list
 
 ## Next up
-- [ ] **Rework the header bar and the overall site organisation.** It has become messy and convoluted: too many bars, menus and sub-menus stacked at the top, and controls scattered between the sidebar, the player bar, the general settings bar and each card. Plan the whole navigation and page structure before adding more.
+- [x] **Header bar and site organisation** (first pass done): main bar Home / Stats / Scores / Games / Videos / Starred / Settings; Stats sub bar Players / Teams / Leaders / Stats 101; Scores and Games have small sub bars. Still to do: move Shot charts / Lineups / Head to head into richer Players pages if they grow, and keep Stats 101 in step with every new graph.
 - [ ] **Rework the player selector for mobile.** It takes up too much room when it stays on screen. (The sliding/sticky behaviour is switched off for now: set `STICKY=true` in the who-bar block of `Celtics_Hub.html` to bring it back.)
 
 ## Settings rule (decided)
@@ -9,6 +9,7 @@
 - Anything specific to one graph or stat view lives on that graph's own card.
 
 ## Ideas / smaller items
+- Keep the Stats 101 page (glossary in the last script block of `Celtics_Hub.html`) updated whenever a stat, view or video is added.
 - Replay (Play) on the Games hub and game pages.
 - Colour key inside the image for the Charts-tab panels, Team-page charts and lab shot zones.
 - Hover readout on best-fit curves and funnels.
