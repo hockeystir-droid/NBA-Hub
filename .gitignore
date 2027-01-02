@@ -28,3 +28,16 @@ node_modules/
 output/
 teammates_graph.json
 logs/
+
+# generated caches and videos
+videos/
+player_*.json
+pseason_*.json
+team_years_*.json
+tm_po_*.json
+teamstats_*.json
+draft_*.json
+transactions.json
+contracts_*.json
+almanac/*.pdf
+almanac/pages_cache.json
