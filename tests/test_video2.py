@@ -89,5 +89,36 @@ try:
 except Exception as e:
     check("H7 an unreachable NBA site gives a clear error", "NBA site" in str(e))
 check("H8 history season accepted", vj.normalize("zonemorph", {"season": "history", "team": "BOS"})["season"] == "history")
+
+# ---- ridgeline with chosen players ----
+with conn() as c:
+    r = v2.load_ridge(c, "BOS", sql, args, [201, 999], {"201": "Mia Player", "999": "Kobe Bryant"})
+    check("R1 chosen players are found on any team and missing ones are named", [p["name"] for p in r["players"]] == ["Fn201 Ln201"] and r["missing"] == ["Kobe Bryant"] and r["team"] == "Selected players")
+    try:
+        v2.load_ridge(c, "BOS", sql, args, [999], {"999": "Kobe Bryant"}); check("R2 nobody found gives a helpful message", False)
+    except Exception as e:
+        check("R2 nobody found gives a helpful message", "Kobe Bryant" in str(e) and "NBA site" in str(e))
+    check("R3 ridge renders with a missing-player note", rend("ridgeline", r, secs=1))
+def fake_log(pid, season, ptype):
+    return [{"GAME_DATE": f"{season[:4]}-12-{k+1:02d}", "PTS": 10 + (k * 3) % 20} for k in range(20)]
+hr = v2.hist_ridge(hd, [(8, "Kobe Bryant"), (9, "Dwyane Wade")], "regular", lambda pid: ["2005-06", "2006-07", "2007-08"], rows_fn=fake_log, pause=0)
+check("R4 history ridgeline joins every season of a career", len(hr["players"]) == 2 and len(hr["players"][0]["pts"]) == 60)
+
+# ---- ridgeline falls back to the NBA site when chosen players have no stored games ----
+_called = []
+_orig = vj._build_history
+vj._build_history = lambda kind, n, pids: (_called.append(pids) or {"team": "Career game logs", "players": [{"name": "A", "pts": [10] * 6}, {"name": "B", "pts": [20] * 6}], "missing": []})
+try:
+    dd = vj._build2("ridgeline", {"team": "BOS", "season": "all", "season_type": "all", "players": "201,999"})
+    check("R5 missing players trigger a career fetch for everyone", _called == [["201", "999"]] and len(dd["players"]) == 2)
+    _called.clear()
+    dd = vj._build2("ridgeline", {"team": "BOS", "season": "all", "season_type": "all", "players": "201,202"})
+    check("R6 all players stored: no fetch", _called == [] and len(dd["players"]) == 2)
+    def _fail(kind, n, pids): raise vj.vidcharts.VideoError("offline")
+    vj._build_history = _fail
+    dd = vj._build2("ridgeline", {"team": "BOS", "season": "all", "season_type": "all", "players": "201,999"})
+    check("R7 fetch fails: stored players are still shown with the missing one named", len(dd["players"]) == 1 and len(dd["missing"]) == 1)
+finally:
+    vj._build_history = _orig
 print("ALL PASSED" if not fails else f"{fails} FAILED")
 raise SystemExit(1 if fails else 0)

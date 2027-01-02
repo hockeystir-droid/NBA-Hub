@@ -94,7 +94,15 @@ def _build_history(kind, n, pids):
         if not tid:
             raise vidcharts.VideoError("unknown team")
         return vidcharts2.hist_team_zones(DIR, n["team"], tid, st, int(current_season()[:4]))
-    raise vidcharts.VideoError("Whole-history mode is only available for Shot chart growth, Shot zone morph and Shot migration.")
+    if kind == "ridgeline":
+        if not pids:
+            raise vidcharts.VideoError("Pick the players for the whole-history ridgeline (their games are fetched from the NBA site).")
+        res = [(p, resolve_players(p)[0][1]) for p in pids]
+        def seasons_of(pid):
+            rows = (playerbio.profile(pid) or {}).get("regular") or []
+            return sorted({r["season"] for r in rows if r.get("season")})
+        return vidcharts2.hist_ridge(DIR, res, st, seasons_of)
+    raise vidcharts.VideoError("Whole-history mode is only available for Shot chart growth, Shot zone morph, Shot migration and the ridgeline.")
 
 def _build2(kind, n):
     if kind == "ladder":
@@ -119,7 +127,20 @@ def _build2(kind, n):
         if kind == "minshare":
             return vidcharts2.load_minshare(c, n["team"], sql, args)
         if kind == "ridgeline":
-            return vidcharts2.load_ridge(c, n["team"], sql, args, pids)
+            try:
+                d = vidcharts2.load_ridge(c, n["team"], sql, args, pids, {p: resolve_players(p)[0][1] for p in (pids or [])})
+            except vidcharts.VideoError:
+                if not pids:
+                    raise
+                d = None
+            if pids and (d is None or d["missing"]):
+                # some chosen players have no stored games (other teams, past seasons): fetch everyone's career from the NBA site so they can be shown together
+                try:
+                    return _build_history(kind, n, pids)
+                except Exception as e:
+                    if d is None:
+                        raise vidcharts.VideoError(f"Not all of the chosen players have stored games, and their games could not be fetched from the NBA site ({e}).")
+            return d
         d = vidcharts2.load_zones(c, n["team"], sql, args, pids)
         return d
 
