@@ -23,6 +23,9 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("W7 West shows no stored players here, with a No match line", (await p.evaluate(() => $("whoDD").textContent)).includes("No match"));
   await p.selectOption("#whoAddConf", ""); await p.selectOption("#whoAddTeam", "NYK"); await p.waitForTimeout(300);
   check("W8 a single team works", (await dd()).every(x => /NYK/.test(x)) && (await dd()).length >= 1);
+  check("W8b the list is always showing and My players shows everyone picked", await p.evaluate(() => !$("whoDD").hidden && document.querySelectorAll("#whoMine .vdMineC").length >= 2));
+  await p.click('#whoMine .vdMineC button:not(.x)'); await p.waitForTimeout(300);
+  check("W8c clicking a My players name takes him off or puts him on", await p.evaluate(() => document.querySelectorAll("#whoChips .whoChip").length) !== 2);
   await p.click('#whoMode button[data-whom="team"]'); await p.waitForTimeout(300);
   check("W9 Whole team still works", await p.evaluate(() => ST2.who === "team"));
   const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage(); ph.on("pageerror", e => errs.push(e.message));

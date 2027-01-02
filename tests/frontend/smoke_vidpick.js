@@ -13,7 +13,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("K1b the ridgeline card has no team, season or games menus and no Whole team button", await p.evaluate(() => { const c = document.querySelector('#videosView .vdCard[data-vk="ridgeline"]'); return !c.querySelector('select[data-vd]') && !c.querySelector(".vdWhole") && !!c.querySelector('select[data-vdg="gconf"]'); }));
   check("K2 three narrowing menus sit above the search bar", await p.evaluate(c => ["gconf", "gdiv", "gteam"].every(n => document.querySelector(c + ` select[data-vdg="${n}"]`)), card));
   await p.click(`${card} input[data-vdq="shooters"]`); await p.waitForTimeout(300);
-  check("K3 no filter and no typing shows no list", (await sugs()).length === 0);
+  check("K3 the list of players is always showing, with Tatum already taken out", (await sugs()).length >= 5 && !(await sugs()).includes("Jayson Tatum"));
   await p.selectOption(`${card} select[data-vdg="gconf"]`, "East"); await p.waitForTimeout(300);
   const divs = await p.evaluate(c => [...document.querySelectorAll(c + ' select[data-vdg="gdiv"] option')].map(o => o.value).filter(Boolean), card);
   check("K4 East limits divisions to Atlantic, Central, Southeast", divs.join() === "Atlantic,Central,Southeast", divs.join());
@@ -40,6 +40,16 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   check("K11 Whole team empties the list", (await chips()).length === 0);
   await p.reload(); await p.waitForTimeout(2000);
   check("K12 filters are remembered after a reload", await p.evaluate(c => document.querySelector(c + ' select[data-vdg="gteam"]').value === "MIA", card));
+  // master list
+  await p.click(`${card} [id^=vdSug] button`); await p.waitForTimeout(300);
+  const mine = await p.evaluate(c => [...document.querySelectorAll(c + " .vdMineC button:not(.x)")].map(x => x.textContent), card);
+  check("K11b every player added goes to My players, shown under the list", mine.length >= 2 && mine[0] === "Jayson Tatum", mine.join());
+  const other = "#videosView .vdCard[data-vk=\"breathing\"]";
+  check("K11c the same My players row shows on other graphs, unticked", await p.evaluate(({ c, m }) => [...document.querySelectorAll(c + " .vdMineC")].length >= m && document.querySelectorAll(c + " .vdMineC.on").length <= 1, { c: other, m: mine.length }));
+  await p.click(`${other} .vdMineC:nth-child(3) button:not(.x)`); await p.waitForTimeout(250);
+  check("K11d clicking a name in My players puts him on that graph", await p.evaluate(c => document.querySelectorAll(c + " .vdPk .vdChip").length >= 2, other));
+  await p.click(`${other} .vdMineC:nth-child(3) button.x`); await p.waitForTimeout(250);
+  check("K11e the x removes him from My players everywhere", await p.evaluate(c => document.querySelectorAll(c + " .vdMineC").length, other) === mine.length - 1);
   const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage(); ph.on("pageerror", e => errs.push(e.message));
   await ph.goto(BASE + "/?vp=2#videos"); await ph.waitForTimeout(2000);
   check("K13 phone: no sideways scroll", await ph.evaluate(() => document.documentElement.scrollWidth <= 392));
