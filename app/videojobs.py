@@ -194,7 +194,7 @@ def key_for(kind, n):
     if kind in DB_KINDS and n.get("season") != "history":
         sql, args = game_scope(n.get("season") or "all", n.get("season_type") or "all", "game_id")
         stamp = _stamp(sql, args)
-    return hashlib.sha1(json.dumps([kind, n, stamp, 3], sort_keys=True).encode()).hexdigest()[:16]
+    return hashlib.sha1(json.dumps([kind, n, stamp, 3, "r2" if kind == "ridgeline" else ""], sort_keys=True).encode()).hexdigest()[:16]
 
 def build_data(kind, n):
     if kind in vidcharts2.KINDS2:

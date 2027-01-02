@@ -1,0 +1,33 @@
+// node smoke_whopick.js : Stats page Who bar gets a tick-list of the team's players. Server on :8765.
+const { chromium } = require("playwright");
+const BASE = "http://127.0.0.1:8765";
+let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "FAIL ") + n + (d ? "  [" + d + "]" : "")); if (!ok) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const p = await (await b.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
+  p.on("pageerror", e => errs.push(e.message));
+  await p.goto(BASE + "/?wp=1#stats"); await p.waitForSelector("#whoRosList input[data-whock]", { timeout: 15000 }); await p.waitForTimeout(500);
+  const sel = () => p.evaluate(() => ST2.sel.slice());
+  const n0 = (await sel()).length;
+  check("W1 the Who bar shows a tick-list of the team's players", await p.evaluate(() => document.querySelectorAll("#whoRosList input[data-whock]").length >= 3));
+  check("W2 the default player is ticked", await p.evaluate(() => document.querySelectorAll("#whoRosList input:checked").length) === n0 && n0 === 1);
+  const free = await p.evaluate(() => [...document.querySelectorAll("#whoRosList input:not(:checked)")].map(x => x.dataset.whock));
+  await p.check(`#whoRosList input[data-whock="${free[0]}"]`); await p.waitForTimeout(400);
+  check("W3 ticking a second player adds him to the selection and a chip", (await sel()).length === 2 && await p.evaluate(() => document.querySelectorAll("#whoChips .whoChip").length) === 2);
+  await p.uncheck(`#whoRosList input[data-whock="${free[0]}"]`); await p.waitForTimeout(400);
+  check("W4 unticking removes him", (await sel()).length === 1);
+  await p.check(`#whoRosList input[data-whock="${free[0]}"]`); await p.waitForTimeout(300);
+  await p.check(`#whoRosList input[data-whock="${free[1]}"]`); await p.waitForTimeout(300);
+  await p.check(`#whoRosList input[data-whock="${free[2]}"]`); await p.waitForTimeout(400);
+  check("W5 four is the most: the rest are greyed out", (await sel()).length === 4 && await p.evaluate(() => document.querySelectorAll("#whoRosList input:disabled").length >= 1));
+  await p.click('#whoMode button[data-whom="team"]'); await p.waitForTimeout(400);
+  check("W6 Whole team still works", await p.evaluate(() => ST2.who === "team"));
+  await p.selectOption("#whoTeam", "MIA"); await p.waitForTimeout(500);
+  check("W7 changing team lists that team's players", await p.evaluate(() => [...document.querySelectorAll("#whoRosList span")].every(x => /MIA/.test(x.textContent))));
+  const ph = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  ph.on("pageerror", e => errs.push(e.message));
+  await ph.goto(BASE + "/?wp=2#stats"); await ph.waitForTimeout(1800);
+  check("W8 phone: no sideways scroll", await ph.evaluate(() => document.documentElement.scrollWidth <= 392));
+  check("W9 no script errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  await b.close(); console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);
+})();
