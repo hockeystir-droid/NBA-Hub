@@ -324,15 +324,17 @@ def zonemorph(data, path, progress=None, secs=None):
         f = _smooth(min(1, i / total)) * (len(P) - 1); a = int(f); b = min(len(P) - 1, a + 1); v = S[a] + (S[b] - S[a]) * (f - a)
         ax.clear(); ax.set_facecolor(PANEL); ax.set_theta_zero_location("N"); ax.set_theta_direction(-1); ax.set_ylim(0, mx); ax.set_xticks(ang); ax.set_xticklabels(ZONE8, color=FG, fontsize=12); ax.set_yticks([mx * .25, mx * .5, mx * .75, mx]); ax.set_yticklabels([f"{mx*q:.0f}%" for q in (.25, .5, .75, 1)], color=MUTE, fontsize=9)
         ax.grid(color=GRID); ax.spines["polar"].set_color(GRID)
-        ax.plot(np.append(ang, ang[0]), np.append(S[0], S[0][0]), color=MUTE, lw=1.6, ls="--")
+        ax.plot(np.append(ang, ang[0]), np.append(S[0], S[0][0]), color=MUTE, lw=1.8, ls="--", zorder=4)
+        ax.plot(np.append(ang, ang[0]), np.append(S[-1], S[-1][0]), color=GOLD, lw=2.2, ls=":", zorder=4)
         ax.fill(np.append(ang, ang[0]), np.append(v, v[0]), color=GREEN, alpha=.35); ax.plot(np.append(ang, ang[0]), np.append(v, v[0]), color=GREEN, lw=3.2)
-        side.clear(); side.axis("off")
+        side.clear(); side.axis("off"); side.set_xlim(0, 1); side.set_ylim(0, 1)
         cur = P[int(round(f))]
         side.text(0, .95, cur["label"], color=GOLD, fontsize=32, fontweight="bold", va="top"); side.text(0, .84, f"{cur['n']:,} shots", color=MUTE, fontsize=13, va="top")
         for j, z in enumerate(ZONE8):
             side.text(0, .72 - j * .075, f"{z}", color=FG, fontsize=12, va="center"); side.text(.55, .72 - j * .075, f"{v[j]:.0f}%", color=GREEN, fontsize=12, fontweight="bold", va="center", ha="right")
             d = round(float(v[j] - S[0][j])) + 0; side.text(.95, .72 - j * .075, f"{d:+d} vs start", color=GOLD if d >= 0 else "#ff8d8d", fontsize=11, va="center", ha="right")
-        side.text(0, .06, "Dashed outline = the first period", color=MUTE, fontsize=10.5, va="center")
+        side.plot([0, .08], [.10, .10], color=MUTE, lw=2, ls="--"); side.text(.12, .10, f"First period ({P[0]['label']})", color=MUTE, fontsize=10.5, va="center")
+        side.plot([0, .08], [.04, .04], color=GOLD, lw=2.4, ls=":"); side.text(.12, .04, f"Latest period ({P[-1]['label']})", color=GOLD, fontsize=10.5, va="center")
     encode(fig, full, draw, path, progress=progress)
 
 CATS = [("Rim", GREEN, [0]), ("Paint", "#7fd6a2", [1]), ("Mid-range", GOLD, [2, 3, 4]), ("Corner 3", "#5aa9ff", [5]), ("Above-break 3", "#c58bff", [6, 7])]
@@ -429,16 +431,65 @@ def boxtape(data, path, progress=None, secs=None):
 
 
 # ============================ 10. scoring ridgeline ============================
-def load_ridge(c, team, sql, args, pids=None):
-    q = f"SELECT p.person_id,p.player,p.pts,g.start_utc FROM player_games p JOIN games g ON g.game_id=p.game_id WHERE p.team=? AND g.status=3 AND {sql.replace('game_id','g.game_id')} ORDER BY g.start_utc, g.game_id"
+def load_ridge(c, team, sql, args, pids=None, names=None):
+    """Points per game for a team's top five scorers, or for the chosen players on any team (stored games only)."""
+    q = f"SELECT p.person_id,p.player,p.pts,g.start_utc FROM player_games p JOIN games g ON g.game_id=p.game_id WHERE g.status=3 AND {sql.replace('game_id','g.game_id')}"
+    a = list(args)
+    if not pids:
+        q += " AND p.team=?"; a.append(team)
+    q += " ORDER BY g.start_utc, g.game_id"
     by, nm = {}, {}
-    for pid, name, pts, _ in c.execute(q, (team, *args)):
+    for pid, name, pts, _ in c.execute(q, a):
         by.setdefault(pid, []).append(pts or 0); nm[pid] = name or str(pid)
     ids = [int(p) for p in pids] if pids else sorted(by, key=lambda p: -sum(by[p]))[:5]
     pl = [{"name": nm[p], "pts": by[p]} for p in ids if p in by and len(by[p]) >= 5]
+    missing = [(names or {}).get(str(p)) or str(p) for p in ids if not (p in by and len(by[p]) >= 5)]
     if not pl:
-        raise VideoError("No chosen player has five or more stored games in this choice.")
-    return {"team": team, "players": pl}
+        if pids:
+            raise VideoError("No stored games (five or more) for: " + ", ".join(missing) + ". Choose \"Every season on record\" to fetch their games from the NBA site.")
+        raise VideoError("No player has five or more stored games in this choice.")
+    return {"team": "Selected players" if pids else team, "players": pl, "missing": missing}
+
+def hist_ridge(cache_dir, players, stype, seasons_of, rows_fn=None, pause=0.6):
+    """players: [(pid, name)]. seasons_of(pid) -> list of 'YYYY-YY'. Every game of each player's career, from the NBA site (cached)."""
+    rows_fn = rows_fn or _nba_game_rows
+    cache_dir = Path(cache_dir); cache_dir.mkdir(parents=True, exist_ok=True)
+    cur = int(__import__("app.config", fromlist=["current_season"]).current_season()[:4])
+    out, missing = [], []
+    for pid, name in players:
+        games, bad = [], 0
+        for season in sorted(seasons_of(pid)):
+            y = int(season[:4])
+            for pt in _STYPES[stype]:
+                f = cache_dir / f"zg_{pid}_{season}_{pt[:3]}.json"
+                d = None
+                if _fresh(f, y, cur):
+                    try: d = json.loads(f.read_text())
+                    except (OSError, ValueError): d = None
+                if d is None:
+                    try:
+                        d = [[str(r.get("GAME_DATE")), int(_num(r.get("PTS")) or 0)] for r in rows_fn(pid, season, pt)]
+                        time.sleep(pause)
+                    except Exception as e:
+                        bad += 1; log.warning("game log %s %s: %s", pid, season, e)
+                        if bad >= 3: break
+                        continue
+                    try: f.write_text(json.dumps(d))
+                    except OSError: pass
+                games += d
+            if bad >= 3: break
+        games.sort(key=lambda g: g[0])
+        if len(games) >= 5:
+            out.append({"name": name, "pts": [g[1] for g in games]})
+        else:
+            missing.append(name)
+    if not out:
+        raise VideoError("Could not load game logs from the NBA site. Check the server's internet connection and try again.")
+    return {"team": "Career game logs", "players": out, "missing": missing}
+
+def _nba_game_rows(pid, season, ptype):
+    from nba_api.stats.endpoints import playergamelog
+    return playergamelog.PlayerGameLog(player_id=pid, season=season, season_type_all_star=ptype, timeout=60).player_game_log.get_data_frame().to_dict("records")
 
 def ridgeline(data, path, progress=None, secs=16):
     pl = data["players"]; xmax = max(max(p["pts"]) for p in pl) + 6; xs = np.linspace(0, xmax, 240); total, full = _secs(secs); n = len(pl)
@@ -458,6 +509,8 @@ def ridgeline(data, path, progress=None, secs=16):
             ax.fill_between(xs, base, base + y, color=PALETTE[r % len(PALETTE)], alpha=.55, zorder=2 + r * .01); ax.plot(xs, base + y, color=PALETTE[r % len(PALETTE)], lw=2.2, zorder=3)
             med = float(np.median(v)); ax.plot([med, med], [base, base + .35], color="white", lw=2, zorder=4)
             ax.text(-.5, base + .12, p["name"], color=FG, fontsize=12, ha="right", fontweight="bold", transform=ax.transData); ax.text(xmax - .3, base + .12, f"{k} games, median {med:.0f}", color="#d6e6dc", fontsize=10, ha="right")
+        if data.get("missing"):
+            ax.text(.0, -.075, "No games found for: " + ", ".join(data["missing"]), color="#ffb4b4", fontsize=10.5, transform=ax.transAxes)
     encode(fig, full, draw, path, progress=progress)
 
 
