@@ -613,6 +613,7 @@ body.shots.gxv #courtCard{max-width:none!important}
 #chTip{position:fixed;z-index:400;display:none;max-width:260px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;pointer-events:none}#chTip.pin{pointer-events:auto;border-color:var(--green)}#chTip b{display:block;font-size:13px;margin-bottom:3px}.chTl{display:flex;flex-direction:column;gap:1px;color:var(--mute)}.chTl span:first-child{color:var(--ink);font-weight:700}.chLk{display:block;margin-top:6px;color:var(--green);font-weight:700;text-decoration:none}.chX{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--mute);cursor:pointer}svg [data-tip],svg circle[data-pid]{cursor:pointer}
 .ignBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:0 0 8px}.ignBar .vtbtn.on{background:var(--green);color:#fff}
 .cardBar{display:flex;align-items:center;gap:8px;margin:12px 2px -6px;font-size:11.5px;color:var(--mute);user-select:none}.cardBar.col{margin-bottom:6px;padding:6px 10px;border:1px dashed var(--line);border-radius:10px}.cbDrag{cursor:grab;font-size:15px;letter-spacing:-2px}.cbT{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px}.cbBtns{display:flex;gap:2px;opacity:.55;transition:opacity .15s}.cardBar:hover .cbBtns,.cardBar:focus-within .cbBtns,.cardBar.col .cbBtns{opacity:1}.cbBtns button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:11px;padding:3px 6px;border-radius:6px}.cbBtns button:hover{background:var(--line);color:var(--ink)}.cbBtns button.on{color:var(--green)}.cardBar.over{box-shadow:0 -3px 0 var(--green)}.cardBar.drag{opacity:.5}.card.cardCol{display:none!important}.card.cardRz{resize:vertical;overflow:auto;min-height:90px}
+#genHost .fxGraph{display:none}.fxM .fxGraph{display:flex}#genHost .seg{flex-wrap:wrap}#genHost .fxBar,#genHost{max-width:100%}.genBar{margin-top:8px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}.genBar>details>summary{cursor:pointer;font-weight:800;font-size:13px}.genBar>details>summary small{font-weight:500;color:var(--mute);margin-left:8px}#genHost{margin-top:6px}
 .fxBar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 2px 2px}.fxg{display:flex;align-items:center;gap:6px}.fxg>span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 details.noteD{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card) 92%,var(--line));font-size:12.5px}details.noteD>summary{cursor:pointer;padding:7px 12px;font-weight:700;color:var(--mute);list-style:none;display:flex;gap:6px;align-items:center}details.noteD>summary::before{content:"\24D8";color:var(--green)}details.noteD>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s}details.noteD[open]>summary::after{transform:rotate(180deg)}details.noteD>summary::-webkit-details-marker{display:none}details.noteD .noteB,details.noteD .noteX{padding:0 12px 8px}details.noteD .noteB .note{margin:0}details.noteD .noteX{color:var(--mute);line-height:1.45}details.noteD .noteX b{color:var(--ink)}
 .ggCtl{margin:6px 0 10px}.ggBar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.ggBar input[type=range]{flex:1;min-width:140px}
@@ -728,12 +729,11 @@ var v=window.CELTICS_API||localStorage.getItem(k)||"";window.CELTICS_API=/^https
   <label class="sdL"><span>Show</span><select id="stViewSel" aria-label="Which stats view"></select></label>
   <label class="sdL" id="stSubL" style="display:none"><span>Chart type</span><select id="stSubSel" aria-label="Which chart"></select></label>
  </div></details>
- <details class="sdSec" open><summary>Players &amp; filters</summary><div class="sdBody" id="stFxHost"></div></details>
  <details class="sdSec" open id="sdTable"><summary>Table columns &amp; shading</summary><div class="sdBody"><div class="card stctl" id="stCtlCard"><div id="stCtl"></div></div></div></details>
  <div id="stLegacy" hidden><div class="tabs sttabs stgroups" id="stTabs" role="tablist" aria-label="Stats view"></div><div class="tabs stsub" id="stSub" role="tablist" aria-label="Chart type" style="display:none"></div></div>
 </aside>
 <div class="stMain" id="stMain">
-<div id="whoSlot"><div class="card whoBar" id="whoBar"><div class="whoRow"><label class="whoL"><span>Team</span><select id="whoTeam" aria-label="Team"></select></label><div class="whoPl"><span class="whoCap">Players <small>(up to 4)</small></span><div class="whoChips" id="whoChips"></div><div class="whoAddW"><select id="whoAddTeam" aria-label="Add a player from team"><option value="">Any team</option></select><input type="search" id="whoAdd" placeholder="+ add player" autocomplete="off" aria-label="Add a player"><div class="gsRes whoDD" id="whoDD" role="listbox" hidden></div></div></div><div class="whoM"><span class="whoCap">Focus</span><div class="seg" id="whoMode"></div></div></div><div class="whoN" id="whoNote"></div></div></div>
+<div id="whoSlot"><div class="card whoBar" id="whoBar"><div class="whoRow"><label class="whoL"><span>Team</span><select id="whoTeam" aria-label="Team"></select></label><div class="whoPl"><span class="whoCap">Players <small>(up to 4)</small></span><div class="whoChips" id="whoChips"></div><div class="whoAddW"><select id="whoAddTeam" aria-label="Add a player from team"><option value="">Any team</option></select><input type="search" id="whoAdd" placeholder="+ add player" autocomplete="off" aria-label="Add a player"><div class="gsRes whoDD" id="whoDD" role="listbox" hidden></div></div></div><div class="whoM"><span class="whoCap">Focus</span><div class="seg" id="whoMode"></div></div></div><div class="whoN" id="whoNote"></div></div></div><div class="genBar" id="genBar"><details class="gen" open><summary>General settings <small>apply to every graph and stat view</small></summary><div id="genHost"></div></details></div>
 <div class="stBar"><button type="button" class="vtbtn" id="stSideT" aria-expanded="true">&#9776; Hide controls</button><span class="note" id="stBarTxt" style="margin:0"></span></div>
 <div class="card" id="stTblCard"><div class="note" id="stNote" style="margin:0 0 8px"></div><div class="twrap" id="stTbl"></div>
 <p class="note">Plain numbers by default. To colour cells by percentile (red high, blue low; turnovers reversed), use Shade vs under Table columns &amp; shading. Tap a column to sort, tap a player for their page. NET and ON-OFF are points per 100 possessions (estimated); ON-OFF is shaded against Celtics only. Per 75 / Per 100 use estimated on-court possessions.</p></div>
@@ -4800,7 +4800,10 @@ function vSlope(rows){
 // ---------- shared XY plot
 // the player / team bar slides over the top of the page (and the controls column) once you scroll past it
 {const slot=()=>document.getElementById("whoSlot"),bar=()=>document.getElementById("whoBar"),lay=()=>document.getElementById("stLay");
- let busy=0;const upd=()=>{busy=0;const s=slot(),b=bar(),l=lay();if(!s||!b||!l||!s.offsetParent)return;
+ const STICKY=false; // set to true to make the player bar slide over the controls again (mobile rework is on the to-do list)
+ let busy=0;const upd=()=>{busy=0;const s=slot(),b=bar(),l=lay();if(!s||!b||!l)return;
+  if(!STICKY){if(b.classList.contains("stuck")){b.classList.remove("stuck");s.style.height="";b.style.left=b.style.width=""}if(typeof syncPlayH==="function")syncPlayH();return}
+  if(!s.offsetParent)return;
   const sr=s.getBoundingClientRect(),stuck=b.classList.contains("stuck");
   // measure from the slot: its top stays where the bar would sit in the page
   if(!stuck&&sr.top<=58&&sr.height>0){s.style.height=b.offsetHeight+"px";b.classList.add("stuck")}
@@ -4839,9 +4842,9 @@ let PLAYTOTAL=0;
  const SEL=".cvPanel :is(.ctl,.cvSet,.labSel), #stViz :is(.ctl,.cvSet), #stGraph .ctl, #labCard .labSel, #stCharts .cvSet";
  const CARDS=["stTblCard","labCard","stGraph","stScatter","stCharts","stViz"];
  // every card carries the shared data options (Show as, Position, Min MPG, ...) and the table's own options, so what you change sits above what it changes
- const mirror=()=>{const bar=document.getElementById("fxBar");if(!bar||typeof CUR==="undefined"||CUR!=="stats")return;const html=bar.innerHTML;if(!html)return;
-  CARDS.forEach(id=>{const c=document.getElementById(id);if(!c||c.style.display==="none")return;let m=c.querySelector(":scope>details.fxM");
-   if(!m){m=document.createElement("details");m.className="gopt fxM";m.dataset.k="fx-"+id;m.innerHTML='<summary title="The numbers and players this graph is built from">Data options</summary><div class="gbody fxBar"></div>';if(ST["fx-"+id]===false)m.open=false;else m.open=true;
+ const mirror=()=>{const bar=document.getElementById("fxBar");if(!bar||typeof CUR==="undefined"||CUR!=="stats")return;const gr=bar.querySelector(".fxGraph"),html=gr?gr.outerHTML:"";if(!html)return;
+  CARDS.forEach(id=>{const c=document.getElementById(id);if(!c||c.style.display==="none")return;let m=c.querySelector(":scope>details.fxM");if(id==="stTblCard"){if(m)m.remove();return}
+   if(!m){m=document.createElement("details");m.className="gopt fxM";m.dataset.k="fx-"+id;m.innerHTML='<summary title="Which players this graph draws">Players graphed</summary><div class="gbody fxBar"></div>';if(ST["fx-"+id]===false)m.open=false;else m.open=true;
     m.addEventListener("toggle",()=>{ST["fx-"+id]=m.open;try{localStorage.setItem(LS,JSON.stringify(ST))}catch(_){}});c.insertBefore(m,c.firstChild)}
    const g=m.querySelector(".gbody");if(g.dataset.h!==html){g.innerHTML=html;g.dataset.h=html}});
   const tc=document.getElementById("stCtlCard"),tb=document.getElementById("stTblCard");
@@ -7284,7 +7287,7 @@ try{const w=+localStorage.getItem("celticsHub.hcw");if([10,15,25].includes(w))HC
   if(stats){
    h+=seg("pos",["All","G","F","C"],ST2.pos,"Position")+seg("star",["All","Starred"],ST2.star,"Show")+seg("min",["Any","10+","20+","25+"],ST2.min?ST2.min+"+":"Any","Min MPG");
    const tot=(typeof STAT_ROWS!=="undefined"&&STAT_ROWS.length)||0,off=ST2.off.size;
-   h+=`<div class="fxg"><span>Graph shows</span><div class="seg"><button type="button" class="${ST2.ign.all?"":"on"}" data-fx="sel" data-v="mine">My selection${off?" ("+off+" hidden)":""}</button><button type="button" class="${ST2.ign.all?"on":""}" data-fx="sel" data-v="all">Show all</button></div></div>`}
+   h+=`<div class="fxg fxGraph"><span>Graph shows</span><div class="seg"><button type="button" class="${ST2.ign.all?"":"on"}" data-fx="sel" data-v="mine">My selection${off?" ("+off+" hidden)":""}</button><button type="button" class="${ST2.ign.all?"on":""}" data-fx="sel" data-v="all">Show all</button></div></div>`}
   bar.innerHTML=h;bar.style.display=""}
  window.fxRender=render;
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#fxBar button[data-fx],.fxM button[data-fx]");if(!b)return;
@@ -8692,11 +8695,11 @@ navSync(CUR);
   {k:"ladder",t:"Scoring ladder",d:"Career point totals climb a ladder of milestones, season by season. Leave empty for Celtics greats.",o:["players:8"]},
   {k:"boxtape",t:"Box-score tape",d:"A player's games scroll by as a ticker of tiles while the season averages update.",o:["players:1","season","stype"]},
   {k:"migration",t:"Shot migration",d:"Stacked columns show where shots come from (rim, paint, mid-range, corner and above-break threes) period by period.",o:["team","season","stype","shooters:6"]},
-  {k:"ridgeline",t:"Scoring ridgeline",d:"Ridges show how often each player scores each number of points, growing as the games are added.",o:["team","season","stype","shooters:6"]}
+  {k:"ridgeline",t:"Scoring ridgeline",d:"Ridges show how often each player scores each number of points, growing as the games are added. Pick any players, any team, even from the past: choose Every season to fetch their whole career from the NBA site.",o:["team","season","stype","shooters:6"]}
  ];
  const METRICS={metric:[["pts","Points per game"],["reb","Rebounds per game"],["ast","Assists per game"],["stl","Steals per game"],["blk","Blocks per game"],["min","Minutes per game"],["ts","True shooting %"]],
   racemetric:[["pts","Career points"],["fg3m","Career threes"]],skymetric:[["pts","Points scored"],["opp","Points allowed"],["total","Total points in the game"]]};
- const HIST=["zonemorph","migration","shotgrowth"];
+ const HIST=["zonemorph","migration","shotgrowth","ridgeline"];
  const STYPES=[["regular","Regular season"],["playoffs","Playoffs"],["all","Both"]];
  const seasonList=()=>{const d=new Date(),y=d.getMonth()>=9?d.getFullYear():d.getFullYear()-1,o=[["all","All stored seasons"],["","This season"]];for(let k=1;k<=16;k++){const a=y-k;o.push([a+"-"+String((a+1)%100).padStart(2,"0"),a+"-"+String((a+1)%100).padStart(2,"0")])}return o};
  const teamOpts=()=>Array.from(new Set(Object.keys(window.NICK||{}).concat(["BOS"]))).sort().map(t=>[t,(typeof teamName==="function"?teamName(t):t)]);
@@ -8743,7 +8746,7 @@ navSync(CUR);
   const v=optsOf(k.k);
   return k.o.map(spec=>{const[n,arg]=spec.split(":");
    return n==="players"?`<div class="vdF wide"><span>${+arg===1?"Player":"Players"} <small>(${+arg===1?"one":"up to "+arg}${k.k==="barrace"||k.k==="ladder"?"; empty = Celtics greats":""})</small></span>${chips(k.k,"players",v.players,"Type a name\u2026",+arg)}</div>`
-   :n==="shooters"?`<div class="vdF wide"><span>Only these players <small>(optional, up to ${arg}; empty = everyone)</small></span>${chips(k.k,"shooters",v.shooters,"Add a player\u2026",+arg)}</div>`
+   :n==="shooters"?`<div class="vdF wide"><span>Only these players <small>(optional, up to ${arg}; empty = ${k.k==="ridgeline"?"the team\u2019s top five scorers":"everyone"})</small></span>${chips(k.k,"shooters",v.shooters,"Add a player\u2026",+arg)}</div>`
    :n==="pair"?`<div class="vdF wide"><span>Teams <small>(pick two)</small></span>${chips(k.k,"teams",v.teams,"Add a team (e.g. BOS)\u2026",2)}</div>`
    :n==="teams"?`<div class="vdF wide"><span>Only these teams <small>(optional; empty = all 30)</small></span>${chips(k.k,"teams",v.teams,"Add a team (e.g. BOS)\u2026",12)}</div>`
    :n==="team"?sel(k.k,"team",teamOpts(),v.team,"Team")
@@ -8819,7 +8822,7 @@ navSync(CUR);
   const bt=$$("stBarTxt");if(bt){const nm=ST2.all?"All views":ST2.tab+(subs?" \u00b7 "+((subs.find(x=>x[0]===ST2.v)||subs[0])[1]):"");bt.textContent=nm}
  }
  function dock(){
-  const bar=$$("fxBar"),host=$$("stFxHost");if(!bar||!host)return;
+  const bar=$$("fxBar"),host=$$("genHost");if(!bar||!host)return;
   const onStats=typeof CUR==="string"&&CUR==="stats";
   if(onStats){if(bar.parentNode!==host){if(!bar._home){bar._home=bar.parentNode;bar._next=bar.nextSibling}host.appendChild(bar)}}
   else if(bar._home&&bar.parentNode===host){bar._home.insertBefore(bar,bar._next&&bar._next.parentNode===bar._home?bar._next:null)}

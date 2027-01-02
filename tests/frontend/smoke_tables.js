@@ -74,7 +74,7 @@ let fails = 0; const check = (n, ok, d = "") => { console.log((ok ? "PASS " : "F
   // ================= TABLES =================
   await p.selectOption('#stViewSel',"Table"); await p.waitForTimeout(300);
   const hash = () => ev(() => location.hash.split("?")[0]);
-  await p.locator("#stTbl tbody tr:nth-child(2) td:nth-child(4)").click();
+  await p.locator("#stTbl tbody tr:nth-child(2) td:nth-child(4)").click(); await p.waitForTimeout(250);
   check("T1 stats: clicking a cell highlights the row (and does not leave)", await ev(() => document.querySelectorAll("#stTbl tr.rsel").length === 1 && document.querySelectorAll("#stTbl tr.rsel")[0].rowIndex === 2) && await hash() === "#stats");
   await p.locator("#stTbl tbody tr:nth-child(4) td:nth-child(5)").click();
   check("T2 only one row stays highlighted", await ev(() => document.querySelectorAll("#stTbl tr.rsel").length === 1 && document.querySelector("#stTbl tr.rsel").rowIndex === 4));

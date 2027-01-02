@@ -4,7 +4,8 @@ let f=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(x||'')))
 await p.goto('http://localhost:8765/#stats');await p.waitForTimeout(3500);
 const vis=s=>p.evaluate(s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0},s);
 ok('S1 controls sidebar is open with the View dropdown',await vis('#stSide')&&await vis('#stViewSel'));
-ok('S2 the filters bar sits inside the sidebar',await p.evaluate(()=>!!document.querySelector('#stSide #fxBar button[data-fx="pos"]')));
+ok('S2 general filters sit with the player selection, not in the sidebar',await p.evaluate(()=>!!document.querySelector('#genBar #fxBar button[data-fx="pos"]')&&!document.querySelector('#stSide #fxBar')&&getComputedStyle(document.querySelector('#genBar .fxGraph')||document.body).display==='none'));
+ok('S2b the player bar stays put when scrolling',await p.evaluate(async()=>{window.scrollTo(0,1500);await new Promise(r=>setTimeout(r,400));const b=document.getElementById('whoBar');return !b.classList.contains('stuck')&&getComputedStyle(b).position!=='fixed'}));
 ok('S3 the graph is in the main pane, not the sidebar',await p.evaluate(()=>!!document.querySelector('#stMain #stGraph')&&!document.querySelector('#stSide #stGraph')));
 await p.selectOption('#stViewSel','Roster');await p.waitForTimeout(700);
 ok('S4 picking Roster in the dropdown changes the view and shows a chart-type dropdown',await p.evaluate(()=>ST2.tab==='Roster')&&await vis('#stSubSel')&&await vis('#stViz'));

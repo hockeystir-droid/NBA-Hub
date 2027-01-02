@@ -368,3 +368,8 @@ Shot zone morph, Shot migration and Shot chart growth have a season choice "Ever
 
 ## Starting everything
 `./start.sh bg` starts the server and the ngrok tunnel together in the background (each restarts itself if it stops, and the Mac is kept awake); `./stop.sh` stops both; logs are in `logs/`. `./start.sh` runs it in the current window instead (Ctrl-C stops it).
+
+The ridgeline takes any chosen players on any team (stored games), or "Every season" to fetch their whole careers' game logs from the NBA site (cached in `videos/zg_*.json`). Players with no games are listed on the video.
+
+## Stats page layout
+The player bar stays at the top of the page (no sliding over the controls). General settings that affect every graph sit in the "General settings" bar right under it; each graph card keeps only its own options. See `TODO.md` for the planned header and mobile rework.
